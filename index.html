@@ -43,6 +43,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #tbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#tbtns .btn{flex:1 1 40%;text-align:center}
 .trow{margin-bottom:12px;font-size:13px;line-height:1.7}.trow>div{padding-left:6px}
 textarea.code{width:100%;background:#0b0f20;color:#f3eefc;border:1px solid var(--line);border-radius:10px;padding:8px;font:12px/1.3 monospace;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none}
+#tprize{margin-top:8px;background:var(--ui2);border:1px solid var(--gold);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.55}
+#tprize:empty{display:none}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.slot{min-height:46px;font-size:13px;padding:6px 8px}
+.sec{font:700 14px Cinzel,serif;color:var(--gold);margin:14px 0 6px}
+.item{display:block;width:100%;text-align:left;background:var(--ui2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:13px;line-height:1.5}
+.item.match{border-color:var(--gold)}
+#right{flex-wrap:wrap;justify-content:flex-end}
 .chip{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;color:#111;margin-right:4px}
 .hidden{display:none!important}
 .modal{z-index:40;position:fixed;inset:0;background:rgba(6,8,18,.82);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -68,7 +76,7 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 
 <div id="hud" class="hidden">
   <div class="pill" id="lead"><span id="leadTxt"></span><div class="bar"><i id="leadHp"></i></div></div>
-  <div id="right"><div class="pill" id="stonesPill"></div><button class="pill" id="saveBtn">Save</button><button class="pill" id="partyBtn" title="Dragons (P)">Dragons</button></div>
+  <div id="right"><div class="pill" id="stonesPill"></div><button class="pill" id="saveBtn">Save</button><button class="pill" id="bagBtn">Bag</button><button class="pill" id="partyBtn" title="Dragons (P)">Dragons</button></div>
 </div>
 <div id="dpad">
   <button data-d="0,-1" aria-label="Up-right"><span>↑</span></button>
@@ -79,13 +87,13 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 <div id="toast"></div>
 
 <div id="battleUI" class="panel hidden"><div class="panel-in"><div id="log"></div><div id="menu" class="grid"></div></div></div>
-<div id="talkUI" class="panel hidden"><div class="panel-in"><div id="tname"></div><div id="ttext"></div><div id="tbtns"></div></div></div>
+<div id="talkUI" class="panel hidden"><div class="panel-in"><div id="tname"></div><div id="ttext"></div><div id="tprize"></div><div id="tbtns"></div></div></div>
 
 <div id="startModal" class="modal hidden"><div class="card">
   <h1>Dragonbound</h1>
   <p class="sub">Roam the isles, bind wild dragons, raise your flight.</p>
   <div id="startBody"></div>
-  <p class="help">Tap a tile to walk, or use the arrows / WASD. Wild dragons hide in tall grass. Glowing gems are binding stones. Visit the village up-right of the shrine and talk to the villagers (tap them).</p>
+  <p class="help">Tap a tile to walk, or use the arrows / WASD. Wild dragons hide in tall grass. Glowing gems are binding stones. Visit the village up-right of the shrine. Villagers offer quests and duels, and pay in gear for your dragons.</p>
 </div></div>
 
 <div id="partyModal" class="modal hidden"><div class="card">
@@ -103,6 +111,8 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
   <textarea id="saveCode" class="code" readonly rows="3"></textarea>
   <div class="foot"><button class="btn" id="saveCopy">Copy code</button><button class="btn" id="saveClose">Close</button></div>
 </div></div>
+
+<div id="bagModal" class="modal hidden"><div class="card"><h2>Bag</h2><div id="bagBody"></div><div class="foot"><button class="btn" id="bagClose">Close</button></div></div></div>
 
 <script>
 {
@@ -157,7 +167,26 @@ const SPECIES={
  brawlhorn:{n:'Brawlhorn',el:'Physical',b:[72,66,62,48],col:'#bdb4a2',dark:'#837b6c',belly:'#efe9da',wing:.7,horns:3,size:1.06,w:9,catch:.6}};
 const STARTERS=['cindrake','mistscale','mossback'];
 function learnset(sp){const k=EK[SPECIES[sp].el];return[[1,'tackle'],[1,k+'1'],[4,'claw'],[7,k+'2'],[11,sp==='cragmaw'?'tailslam':'roost'],[15,k+'3']]}
-const stat=(d,i)=>{const b=SPECIES[d.sp].b[i];return i===0?Math.floor(b*2*d.lv/100)+d.lv+10:Math.floor(b*2*d.lv/100)+5};
+const SLOTS=['helmet','armor','trinket'],SLOTN={helmet:'Helmet',armor:'Armour',trinket:'Trinket'};
+const ADJ={Physical:'Iron',Fire:'Ember',Water:'Tidal',Forest:'Verdant',Thunder:'Storm',Earth:'Granite',Psychic:'Astral',Dark:'Shadow',Death:'Bone',Ghost:'Spectral',Light:'Radiant',Poison:'Venom'};
+const BASEN={helmet:['Cap','Helm','Crown'],armor:['Hide','Mail','Plate'],trinket:['Charm','Talisman','Relic']};
+const GHP={helmet:[4,8,12],armor:[8,14,20]},GDEF={helmet:[2,4,6],armor:[4,7,10]},GPCT=[.08,.14,.2];
+const MATNAME={Physical:'Tough Hide',Fire:'Ember Seed',Water:'Sea Pearl',Forest:'Moonpetal',Thunder:'Storm Feather',Earth:'Ore Chunk',Psychic:'Mind Crystal',Dark:'Shadow Shard',Death:'Grave Dust',Ghost:'Spirit Wisp',Light:'Sun Mote',Poison:'Venom Gland'};
+const itemName=it=>`${ADJ[it.el]} ${BASEN[it.k][it.t-1]}`,stars=it=>'★'.repeat(it.t);
+function gearMods(d,i){
+ const el=SPECIES[d.sp].el,g=d.gear||{};let flat=0,pct=0;
+ for(const sl of SLOTS){const it=g[sl];if(!it)continue;const m=it.el===el;
+  if(sl==='trinket'){if(m)pct+=GPCT[it.t-1]}
+  else{const k=m?1.5:1;if(i===0)flat+=Math.floor(GHP[sl][it.t-1]*k);else if(i===2)flat+=Math.floor(GDEF[sl][it.t-1]*k)}}
+ return[flat,pct];
+}
+function itemDesc(it,d){
+ const m=d?it.el===SPECIES[d.sp].el:false;
+ if(it.k==='trinket')return`+${Math.round(GPCT[it.t-1]*100)}% to all stats, only for ${it.el} dragons`+(d?(m?' (match!)':' (no effect on this dragon)'):'');
+ const k=d&&m?1.5:1;
+ return`+${Math.floor(GHP[it.k][it.t-1]*k)} HP, +${Math.floor(GDEF[it.k][it.t-1]*k)} DEF`+(d?(m?' (type match ×1.5)':''):` (×1.5 for ${it.el} dragons)`);
+}
+const stat=(d,i)=>{const b=SPECIES[d.sp].b[i],base=i===0?Math.floor(b*2*d.lv/100)+d.lv+10:Math.floor(b*2*d.lv/100)+5,[f,pc]=gearMods(d,i);return Math.floor((base+f)*(1+pc))};
 const need=lv=>lv*lv+15;
 function makeDragon(sp,lv){const d={sp,lv,xp:0,moves:learnset(sp).filter(l=>l[0]<=lv).map(l=>l[1]).slice(-4)};d.hp=stat(d,0);return d}
 const nm=d=>SPECIES[d.sp].n;
@@ -167,7 +196,8 @@ const SAVE='dragonbound-v1';
 let G=null;
 const party=()=>G.party;
 const snapshot=()=>JSON.stringify(G,(k,v)=>k==='shown'||k==='psn'?undefined:v);
-const validSave=s=>!!(s&&Array.isArray(s.party)&&s.party.length&&s.party.length<=6&&s.party.every(d=>SPECIES[d.sp]&&Number.isFinite(d.lv)&&Number.isFinite(d.hp)&&Array.isArray(d.moves)&&d.moves.every(m=>MOVES[m]))&&Number.isFinite(s.px)&&Number.isFinite(s.py)&&Array.isArray(s.collected));
+const validItem=i=>!!(i&&SLOTS.includes(i.k)&&ELEM[i.el]&&[1,2,3].includes(i.t));
+const validSave=s=>!!(s&&Array.isArray(s.party)&&s.party.length&&s.party.length<=6&&s.party.every(d=>SPECIES[d.sp]&&Number.isFinite(d.lv)&&Number.isFinite(d.hp)&&Array.isArray(d.moves)&&d.moves.every(m=>MOVES[m])&&(!d.gear||Object.entries(d.gear).every(([k,v])=>!v||(validItem(v)&&v.k===k))))&&Number.isFinite(s.px)&&Number.isFinite(s.py)&&Array.isArray(s.collected)&&(!s.items||(Array.isArray(s.items)&&s.items.length<200&&s.items.every(validItem)))&&(!s.mats||Object.entries(s.mats).every(([k,v])=>ELEM[k]&&Number.isFinite(v)))&&(!s.quests||Object.entries(s.quests).every(([k,v])=>QUESTS[k]&&(v==='active'||v==='done')))&&(!s.found||Array.isArray(s.found)));
 const backupCode=()=>btoa(unescape(encodeURIComponent(snapshot())));
 const readCode=c=>{try{const s=JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s+/g,'')))));return validSave(s)?s:null}catch(e){return null}};
 let CLOUD=null,cloudSave=null,cloudBusy=false,cloudDirty=false,cloudTimer=null,cloudOk=false,started=false;
@@ -198,7 +228,7 @@ async function initCloud(){
 const TW=64,TH=32,MW=36,MH=36,T={GRASS:0,TALL:1,WATER:2,TREE:3,ROCK:4,PATH:5,SHRINE:6,SAND:7,HOUSE:8,WELL:9};
 const START={x:18,y:20},SHRINE={x:18,y:17};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-let MAP=[],GEMS=[];
+let MAP=[],GEMS=[],FIND=[];
 function genMap(){
  const r=rng(20261129);MAP=Array.from({length:MH},()=>Array(MW).fill(T.GRASS));
  const blob=(n,a,b,fn)=>{for(let i=0;i<n;i++){const cx=r()*MW,cy=r()*MH,rad=a+r()*(b-a);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)fn(x,y,Math.hypot(x-cx,y-cy)+(r()-.5)*1.3,rad)}};
@@ -215,9 +245,14 @@ function genMap(){
  for(let y=11;y<=19;y++)for(let x=20;x<=32;x++)if(MAP[y][x]===T.GRASS&&!npcAt(x,y)&&Math.abs((x*73856093)^(y*19349663))%100<14)FLOW.add(y*MW+x);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(x<1||y<1||x>=MW-1||y>=MH-1)MAP[y][x]=T.TREE;
  const reach=bfs(START.x,START.y,-1,-1,true);
+ for(const n of NPCS)if(n.auto){let done=false;for(let rad=0;rad<8&&!done;rad++)for(let dy=-rad;dy<=rad&&!done;dy++)for(let dx=-rad;dx<=rad&&!done;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==rad)continue;const x=n.auto[0]+dx,y=n.auto[1]+dy;if(x<1||y<1||x>=MW-1||y>=MH-1)continue;const t=MAP[y][x];if((t===T.GRASS||t===T.SAND)&&reach.has(y*MW+x)&&!inVillage(x,y)&&!NPCS.some(o=>o.x===x&&o.y===y)){n.x=x;n.y=y;done=true}}}
  GEMS=[];let tries=0;
  while(GEMS.length<12&&tries++<4000){const x=1+Math.floor(r()*(MW-2)),y=1+Math.floor(r()*(MH-2)),t=MAP[y][x];
-  if((t===T.GRASS||t===T.TALL||t===T.SAND)&&reach.has(y*MW+x)&&!inVillage(x,y)&&Math.hypot(x-START.x,y-START.y)>6&&!GEMS.some(g=>g.x===x&&g.y===y))GEMS.push({x,y,id:GEMS.length})}
+  if((t===T.GRASS||t===T.TALL||t===T.SAND)&&reach.has(y*MW+x)&&!inVillage(x,y)&&!npcAt(x,y)&&Math.hypot(x-START.x,y-START.y)>6&&!GEMS.some(g=>g.x===x&&g.y===y))GEMS.push({x,y,id:GEMS.length})}
+ FIND=[];const r2=rng(777),near=(x,y,tt,rad)=>{let c=0;for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++)if((MAP[y+dy]||[])[x+dx]===tt)c++;return c};
+ const spec=[['Forest',t=>t===T.GRASS||t===T.TALL,(x,y)=>near(x,y,T.TREE,2)>=3],['Water',t=>t===T.SAND,(x,y)=>near(x,y,T.WATER,1)>=1],['Earth',t=>t===T.GRASS||t===T.TALL||t===T.SAND,(x,y)=>near(x,y,T.ROCK,1)>=1]];
+ for(const[el,okT,okN]of spec){let n=0,k=0;while(n<6&&k++<6000){const x=1+Math.floor(r2()*(MW-2)),y=1+Math.floor(r2()*(MH-2));
+  if(okT(MAP[y][x])&&okN(x,y)&&reach.has(y*MW+x)&&!inVillage(x,y)&&!npcAt(x,y)&&!GEMS.some(g=>g.x===x&&g.y===y)&&!FIND.some(g=>g.x===x&&g.y===y)){FIND.push({x,y,el,id:FIND.length});n++}}}
 }
 const HOUSES=[
  {x:22,y:13,wall:'#eadcbc',roof:'#b8442f',door:'#6b4a2f',em:'#e9c46a',icon:'star'},
@@ -229,8 +264,18 @@ const NPCS=[
  {id:'elder',name:'Elder Maren',x:22,y:15,pal:{skin:'#e8b88a',hair:'#dcdce6',shirt:'#6c4a9c',trim:'#e9c46a',pants:'#3a2c4a',beard:'#eeeef4',hat:'#6c4a9c'}},
  {id:'healer',name:'Healer Nyra',x:26,y:15,always:1,pal:{skin:'#f1c27d',hair:'#2f7a52',shirt:'#eaf6ec',trim:'#5ee08a',pants:'#3b6a55'}},
  {id:'shop',name:'Tobin',x:30,y:15,pal:{skin:'#d9a273',hair:'#3b2a1e',shirt:'#c98a2b',trim:'#fff3c4',pants:'#4a3a2a',cap:'#a8661e'}},
- {id:'kira',name:'Kira',x:24,y:19,always:1,pal:{skin:'#f1c27d',hair:'#d94a8a',shirt:'#3e5fc4',trim:'#ffd166',pants:'#232846',band:'#ff7a45'}},
- {id:'pip',name:'Pip',x:27,y:17,pal:{skin:'#f1c27d',hair:'#e9a23b',shirt:'#5ed07a',trim:'#ffffff',pants:'#4a5fa8',k:.78}}];
+ {id:'kira',name:'Kira',x:24,y:19,pal:{skin:'#f1c27d',hair:'#d94a8a',shirt:'#3e5fc4',trim:'#ffd166',pants:'#232846',band:'#ff7a45'},trainer:{sp:'voltwing',dl:-1},prize:{k:'helmet',el:'Thunder',t:1}},
+ {id:'pip',name:'Pip',x:27,y:17,pal:{skin:'#f1c27d',hair:'#e9a23b',shirt:'#5ed07a',trim:'#ffffff',pants:'#4a5fa8',k:.78}},
+ {id:'brann',name:'Old Brannoch',x:-1,y:-1,auto:[8,19],pal:{skin:'#d9a273',hair:'#c9c9c9',shirt:'#8a7350',trim:'#d2ac6e',pants:'#4a3a2a',beard:'#d0d0d0',cap:'#6b5a3a'},trainer:{sp:'cragmaw',dl:0},prize:{k:'armor',el:'Earth',t:2}},
+ {id:'selene',name:'Selene',x:-1,y:-1,auto:[18,28],pal:{skin:'#f1c27d',hair:'#ff7fc1',shirt:'#8a5cc8',trim:'#ff9bd3',pants:'#3a2c4a',band:'#ffd6ec'},trainer:{sp:'mindscale',dl:1},prize:{k:'trinket',el:'Psychic',t:2}},
+ {id:'morwen',name:'Morwen',x:-1,y:-1,auto:[19,6],pal:{skin:'#cfd3c0',hair:'#2b2340',shirt:'#3a3550',trim:'#9fb59a',pants:'#1f1a2e',hat:'#2b2340'},trainer:{sp:'wisprake',dl:2},prize:{k:'helmet',el:'Death',t:3}}];
+const QUESTS={
+ q_moon:{giver:'elder',title:'Moonpetals for the shrine',ask:{type:'mat',el:'Forest',n:3},reward:{k:'armor',el:'Forest',t:1},offer:['The shrine garden needs Moonpetals, and they grow where Forest dragons roam.','Bring me 3 Moonpetals, found in the woods or dropped by Forest dragons.'],done:'Wonderful! The garden will bloom again. This armour is yours.'},
+ q_venom:{giver:'elder',requires:'q_moon',title:'A Poison dragon',ask:{type:'dragon',el:'Poison'},reward:{k:'armor',el:'Poison',t:2},offer:['A harder task now. I study poisons, and I need a living specimen.','Bring me a Poison dragon. Choose well, for it will stay with me.'],done:'Remarkable creature! I will care for it. Take this mail.'},
+ q_pearl:{giver:'healer',title:'Pearls for potions',ask:{type:'mat',el:'Water',n:2},reward:{k:'trinket',el:'Light',t:1},offer:['I brew my best potions with Sea Pearls, but I am out.','Could you find 2? Look on the beaches or ask Water dragons.'],done:'Perfect, thank you! A little charm for you.'},
+ q_wisp:{giver:'healer',requires:'q_pearl',title:'Spirit Wisps',ask:{type:'mat',el:'Ghost',n:2},reward:{k:'helmet',el:'Light',t:2},offer:['Restless spirits trouble the shrine at night.','Bring me 2 Spirit Wisps from Ghost dragons and I can calm them.'],done:'Their whispers fade. Take this helm, you earned it.'},
+ q_cart:{giver:'shop',title:'A dragon for my cart',ask:{type:'dragon',el:'Earth'},reward:{k:'helmet',el:'Earth',t:2},offer:['My cart ox ran off! A sturdy Earth dragon could haul it instead.','Bring me an Earth dragon, and I will part with something special.'],done:'What a strong fellow! This helm is for you, friend.'},
+ q_ore:{giver:'pip',title:'Shiny rocks',ask:{type:'mat',el:'Earth',n:2},reward:{k:'trinket',el:'Physical',t:1},offer:['I collect shiny rocks! Ore Chunks are the best.','Find me 2, from rocks lying around or Earth dragons?'],done:'Wow, so shiny! Here, you can have my lucky charm.'}};
 const npcAt=(x,y)=>NPCS.find(n=>n.x===x&&n.y===y);
 const FLOW=new Set(),inVillage=(x,y)=>x>=19&&x<=33&&y>=10&&y<=20;
 const walk=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&![T.TREE,T.ROCK,T.WATER,T.HOUSE,T.WELL].includes(MAP[y][x])&&!npcAt(x,y);
@@ -327,6 +372,13 @@ function shrine(sx,sy,time){
  const b=Math.sin(time*2)*3,g=ctx.createRadialGradient(sx,sy-46+b,2,sx,sy-46+b,26);g.addColorStop(0,'rgba(140,255,220,.8)');g.addColorStop(1,'rgba(140,255,220,0)');ctx.fillStyle=g;ell(ctx,sx,sy-46+b,26,26);
  ctx.fillStyle='#7ff5d4';poly(ctx,[sx,sy-60+b,sx+7,sy-46+b,sx,sy-34+b,sx-7,sy-46+b]);ctx.fillStyle='#d8fff4';poly(ctx,[sx,sy-60+b,sx+3,sy-46+b,sx,sy-40+b,sx-3,sy-46+b]);
 }
+function findDraw(sx,sy,el,time){
+ const b=Math.sin(time*3+sx)*2;ctx.fillStyle='rgba(0,0,0,.2)';ell(ctx,sx,sy,6,3);
+ const g=ctx.createRadialGradient(sx,sy-10+b,1,sx,sy-10+b,13);g.addColorStop(0,ELEM[el]+'aa');g.addColorStop(1,ELEM[el]+'00');ctx.fillStyle=g;ell(ctx,sx,sy-10+b,13,13);
+ if(el==='Forest'){ctx.fillStyle='#8ef0a6';ell(ctx,sx-3,sy-10+b,4,2.4,-.6);ell(ctx,sx+3,sy-11+b,4,2.4,.6);ctx.fillStyle='#e9fff0';ell(ctx,sx,sy-14+b,1.6,1.6)}
+ else if(el==='Water'){ctx.fillStyle='#e8f6ff';ell(ctx,sx,sy-10+b,4.5,4.5);ctx.fillStyle='#7fc4ff';ell(ctx,sx-1,sy-11+b,1.8,1.8)}
+ else{ctx.fillStyle='#b79a6a';poly(ctx,[sx-5,sy-6+b,sx-4,sy-12+b,sx+1,sy-15+b,sx+6,sy-9+b,sx+5,sy-6+b]);ctx.fillStyle='#e5cfa0';poly(ctx,[sx-4,sy-12+b,sx+1,sy-15+b,sx+2,sy-10+b])}
+}
 function gem(sx,sy,time){const b=Math.sin(time*3+sx)*3;ctx.fillStyle='rgba(0,0,0,.2)';ell(ctx,sx,sy,6,3);const g=ctx.createRadialGradient(sx,sy-14+b,1,sx,sy-14+b,14);g.addColorStop(0,'rgba(255,209,102,.7)');g.addColorStop(1,'rgba(255,209,102,0)');ctx.fillStyle=g;ell(ctx,sx,sy-14+b,14,14);ctx.fillStyle='#ffd166';poly(ctx,[sx,sy-22+b,sx+6,sy-14+b,sx,sy-6+b,sx-6,sy-14+b]);ctx.fillStyle='#fff3c4';poly(ctx,[sx,sy-22+b,sx+2,sy-14+b,sx,sy-10+b,sx-2,sy-14+b])}
 function blades(sx,sy,x,y,time){ctx.strokeStyle='#2a6b36';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<9;i++){const ox=((i*37+x*11+y*7)%28)-14,oy=((i*19+x*5)%12)-6,sw=Math.sin(time*2+i+x)*2;ctx.moveTo(sx+ox,sy+oy);ctx.lineTo(sx+ox+sw,sy+oy-12)}ctx.stroke();ctx.strokeStyle='#4fa457';ctx.beginPath();for(let i=0;i<6;i++){const ox=((i*23+y*13)%26)-13,oy=((i*29+y*3)%10)-5;ctx.moveTo(sx+ox,sy+oy);ctx.lineTo(sx+ox+Math.sin(time*2.3+i)*2,sy+oy-10)}ctx.stroke()}
 const HERO={skin:'#f1c27d',hair:'#4a2f20',shirt:'#b8342a',trim:'#e9c46a',pants:'#2b2d42'};
@@ -347,11 +399,18 @@ function person(sx,sy,time,pal,front,moving,ph){
  ctx.restore();
 }
 function hero(sx,sy,time,moving){person(sx,sy,time,HERO,P.dir[0]+P.dir[1]>0,moving,0)}
+function npcMark(n){
+ if(n.trainer)return G.flags['won_'+n.id]?null:['!','#e0393e'];
+ const q=questFor(n),dots=(n.always||!G.flags['m'+n.id])?['…','#2b2d42']:null;
+ if(q)return q.state==='none'?['!','#d99a00']:questReady(q)?['?','#d99a00']:dots;
+ return dots;
+}
 function npcDraw(n,sx,sy,time){
  person(sx,sy,time,n.pal,(P.x-n.x)+(P.y-n.y)>=0,false,n.x);
- if(n.always||!G.flags['m'+n.id]){const k=n.pal.k||1,by=sy-(n.pal.hat?72:54)*k-Math.abs(Math.sin(time*3))*3,kira=n.id==='kira';
+ const mk=npcMark(n);
+ if(mk){const k=n.pal.k||1,by=sy-(n.pal.hat?72:54)*k-Math.abs(Math.sin(time*3))*3;
   ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(sx-9,by-7,18,14,5);ctx.fill();poly(ctx,[sx-3,by+6,sx+3,by+6,sx,by+11]);
-  ctx.fillStyle=kira?'#e0393e':'#2b2d42';ctx.font='800 12px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(kira?'!':'…',sx,by);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+  ctx.fillStyle=mk[1];ctx.font='800 12px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(mk[0],sx,by);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
 }
 const P3=(wx,wy,z)=>[(wx-wy)*TW/2,(wx+wy)*TH/2-z];
 const quad=(a,b,c,d)=>poly(ctx,[a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]]);
@@ -404,6 +463,7 @@ function renderWorld(time){
   if(t===T.TREE)ents.push([s,()=>tree(sx,sy,x,y)]);else if(t===T.ROCK)ents.push([s,()=>rock(sx,sy)]);
   else if(t===T.SHRINE)ents.push([s,()=>shrine(sx,sy,time)]);else if(t===T.WELL)ents.push([s+.3,()=>well(sx,sy)]);else if(t===T.TALL)ents.push([s+.6,()=>blades(sx,sy,x,y,time)])}
  for(const g of GEMS)if(!G.collected.includes(g.id)){const[sx,sy]=iso(g.x,g.y);ents.push([g.x+g.y+.3,()=>gem(sx,sy,time)])}
+ for(const f of FIND)if(!G.found.includes(f.id)){const[sx,sy]=iso(f.x,f.y);ents.push([f.x+f.y+.3,()=>findDraw(sx,sy,f.el,time)])}
  const fp=Math.min(1,P.prog),ffx=lerp(F.fx,F.tx,fp),ffy=lerp(F.fy,F.ty,fp),[fsx,fsy]=iso(ffx,ffy);
  const fdir=(F.tx-F.fx)-(F.ty-F.fy);if(fdir)F.flip=fdir<0;
  if(party().length)ents.push([Math.max(F.fx+F.fy,F.tx+F.ty)+.4,()=>drawDragon(ctx,party()[0].sp,fsx,fsy,.24,F.flip,time,{phase:1})]);
@@ -427,6 +487,7 @@ function arrive(){
  const t=MAP[P.y][P.x];G.px=P.x;G.py=P.y;
  const g=GEMS.find(g=>g.x===P.x&&g.y===P.y&&!G.collected.includes(g.id));
  if(g){G.collected.push(g.id);G.stones+=2;toast('Found 2 binding stones!');}
+ const fd=FIND.find(f=>f.x===P.x&&f.y===P.y&&!G.found.includes(f.id));if(fd){G.found.push(fd.id);G.mats[fd.el]=(G.mats[fd.el]||0)+1;toast(`Found ${MATNAME[fd.el]}!`)}
  if(t===T.SHRINE){for(const d of party())d.hp=stat(d,0);if(G.stones<5)G.stones=5;toast('The shrine restores your flight.')}
  save();hud();
  if(cool>0)cool--;
@@ -492,19 +553,23 @@ function renderStart(){
  };
 }
 function begin(state){
- started=true;G=state;G.flags=G.flags||{};if(!walk(G.px,G.py)){G.px=START.x;G.py=START.y}
+ started=true;G=state;G.flags=G.flags||{};G.items=G.items||[];G.mats=G.mats||{};G.quests=G.quests||{};G.found=G.found||[];if(G.flags.kira&&!G.flags.won_kira){G.flags.won_kira=1;G.items.push(Object.assign({},NPCS.find(x=>x.id==='kira').prize))}if(!walk(G.px,G.py)){G.px=START.x;G.py=START.y}
  P=Object.assign(P,{x:G.px,y:G.py,fx:G.px,fy:G.py,tx:G.px,ty:G.py,prog:1,path:[],want:null});Object.assign(F,{fx:G.px,fy:G.py,tx:G.px,ty:G.py});
  $('startModal').classList.add('hidden');$('hud').classList.remove('hidden');mode='explore';cool=2;hud();save();
  if(!G.flags.intro){G.flags.intro=1;toast('Tip: a village lies up-right of the shrine')}
 }
 let partyResolve=null;
-function openParty(kind){
- const list=$('partyList');list.innerHTML='';$('partyTitle').textContent=kind==='explore'?'Your flight':kind==='forced'?'Choose your next dragon':'Switch dragon';
+function openParty(kind,pick){
+ const list=$('partyList');list.innerHTML='';
+ $('partyTitle').textContent=kind==='explore'?'Your flight':kind==='forced'?'Choose your next dragon':kind==='give'?'Choose a dragon to give':'Switch dragon';
  $('partyClose').classList.toggle('hidden',kind==='forced');
- party().forEach((d,i)=>{const mx=stat(d,0),b=document.createElement('button');b.className='prow'+((kind!=='explore'&&battle&&i===battle.idx)||(kind==='explore'&&i===0)?' active':'')+(d.hp<=0?' down':'');
+ party().forEach((d,i)=>{const mx=stat(d,0),ok=kind!=='give'||pick(d),b=document.createElement('button');
+  b.className='prow'+((kind==='explore'&&i===0)||(kind!=='explore'&&kind!=='give'&&battle&&i===battle.idx)?' active':'')+((d.hp<=0&&kind!=='give')||!ok?' down':'');
   b.appendChild(portrait(d.sp,76,56,.36));
-  b.insertAdjacentHTML('beforeend',`<div class="info"><b>${nm(d)}</b> · Lv ${d.lv} ${chip(SPECIES[d.sp].el)}<div class="bar" style="margin:4px 0"><i style="width:${100*d.hp/mx}%"></i></div><small>HP ${d.hp}/${mx} · XP ${d.xp}/${need(d.lv)} · ${d.moves.map(m=>MOVES[m].n).join(', ')}</small></div>`);
+  const g=d.gear||{},gl=SLOTS.filter(x=>g[x]).map(x=>itemName(g[x])+' '+stars(g[x])).join(', ');
+  b.insertAdjacentHTML('beforeend',`<div class="info"><b>${nm(d)}</b> · Lv ${d.lv} ${chip(SPECIES[d.sp].el)}<div class="bar" style="margin:4px 0"><i style="width:${100*d.hp/mx}%"></i></div><small>HP ${d.hp}/${mx} · XP ${d.xp}/${need(d.lv)} · ${d.moves.map(m=>MOVES[m].n).join(', ')}</small>${gl?`<br><small>Gear: ${gl}</small>`:''}</div>`);
   b.onclick=()=>{
+   if(kind==='give'){if(!ok)return;closeParty();giveConfirm(i);return}
    if(kind==='explore'){if(i>0){party().unshift(party().splice(i,1)[0]);save();hud();toast(`${nm(d)} now leads the flight.`)}closeParty();return}
    if(d.hp<=0||i===battle.idx)return;
    closeParty();if(kind==='forced'){const r=partyResolve;partyResolve=null;r(i)}else doTurn({t:'switch',i});
@@ -519,6 +584,7 @@ async function saveNow(){
  cloudDirty=true;if(cloudBusy)await sleep(1500);await cloudFlush();
  $('saveStatus').textContent=cloudOk&&!cloudDirty?'Saved to your Claude account at '+when(Date.now())+'.':'Could not reach cloud saving. Saved on this device; keep the backup code below to be safe.';
 }
+$('bagBtn').onclick=()=>{if(mode==='explore')openBag()};$('bagClose').onclick=()=>$('bagModal').classList.add('hidden');
 $('saveBtn').onclick=saveNow;$('saveClose').onclick=()=>$('saveModal').classList.add('hidden');
 $('saveCopy').onclick=async()=>{const t=$('saveCode');t.select();try{await navigator.clipboard.writeText(t.value);toast('Code copied')}catch(e){toast('Select the code and copy it')}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.party.length){save();cloudFlush()}});
@@ -530,9 +596,24 @@ function openTypes(){
 $('typesOpen').onclick=openTypes;$('typeClose').onclick=()=>$('typeModal').classList.add('hidden');
 $('partyBtn').onclick=()=>{if(mode==='explore')openParty('explore')};
 
-// ---------- NPC dialogue ----------
-const TIPS=['Fire burns Forest and Poison. Water douses Fire and Earth. Forest drinks Water.','Thunder zaps Water and Ghosts, but Earth swallows lightning whole.','Earth shatters Thunder, Fire and Poison, but Water and Forest crush it back.','Light beats Dark, Death and Ghost. But Dark can snuff out Light too!','Death drains life with every hit, but its dragons are fragile.','Poison can hurt a dragon every turn. Poison and Death dragons shrug it off.','Ghosts barely feel Physical hits. Try a spirit move, or Light!','Psychic outsmarts Poison and Physical dragons, but Dark minds are immune.','A weakened dragon is much easier to bind. Chip it down first!','Dragons favor home turf: Water by the lakes, Earth by the rocks, spooky ones far from the shrine.'];
-function script(n){
+// ---------- NPC dialogue, quests, duels ----------
+const TIPS=['Fire burns Forest and Poison. Water douses Fire and Earth. Forest drinks Water.','Thunder zaps Water and Ghosts, but Earth swallows lightning whole.','Earth shatters Thunder, Fire and Poison, but Water and Forest crush it back.','Light beats Dark, Death and Ghost. But Dark can snuff out Light too!','Death drains life with every hit, but its dragons are fragile.','Poison can hurt a dragon every turn. Poison and Death dragons shrug it off.','Ghosts barely feel Physical hits. Try a spirit move, or Light!','Psychic outsmarts Poison and Physical dragons, but Dark minds are immune.','Gear that matches your dragon\'s type is worth 50% more. A trinket only works for its own type!','A weakened dragon is much easier to bind. Chip it down first!','Dragons favor home turf: Water by the lakes, Earth by the rocks, spooky ones far from the shrine.'];
+const DUEL_INTRO={kira:['Hey there! I am Kira, the village duelist.','Fancy a friendly match? No binding, no running. Just skill!'],brann:['Hmph. A new face on the old road. I am Brannoch.','Earth dragons never yield. Beat mine and the armour is yours.'],selene:['Oh, a visitor! I am Selene. I read minds, but not yours yet.','Win a duel and I will gift you something I made.'],morwen:['...You walk the shadowed road alone. I am Morwen.','Beat my spirit, and take what the dead no longer need.']};
+const DUEL_AGAIN={kira:'Back for more? My Voltwing has been training!',brann:'Again? My dragons are stone, and so am I.',selene:'Another match? I knew you would ask.',morwen:'The spirits grow restless. Again?'};
+const have=el=>G.mats[el]||0;
+function questFor(n){for(const id in QUESTS){const q=QUESTS[id];if(q.giver!==n.id)continue;const st=G.quests[id];if(st==='done')continue;if(q.requires&&G.quests[q.requires]!=='done')continue;return{id,def:q,state:st==='active'?'active':'none'}}return null}
+const eligible=el=>party().some(d=>SPECIES[d.sp].el===el);
+const questReady=q=>q.def.ask.type==='mat'?have(q.def.ask.el)>=q.def.ask.n:(party().length>1&&eligible(q.def.ask.el));
+const reqText=a=>a.type==='mat'?`${a.n} ${MATNAME[a.el]}`:`a ${a.el}-type dragon`;
+const progText=a=>a.type==='mat'?`${Math.min(have(a.el),a.n)}/${a.n}`:(eligible(a.el)?'you have one':'none yet');
+function acceptQuest(q){G.quests[q.id]='active';toast('Quest accepted: '+q.def.title);save()}
+function finishQuest(n,q){G.quests[q.id]='done';G.items.push(Object.assign({},q.def.reward));save();hud();talk(n,{lines:[q.def.done,`You received ${itemName(q.def.reward)} ${stars(q.def.reward)}!`]})}
+function turnIn(n,q){if(q.def.ask.type==='mat'){G.mats[q.def.ask.el]-=q.def.ask.n;finishQuest(n,q)}else startGive(n,q)}
+let giveCtx=null;
+function startGive(n,q){if(party().length<2){toast('You need another dragon to keep.');return}giveCtx={n,q};openParty('give',d=>SPECIES[d.sp].el===q.def.ask.el)}
+function giveConfirm(i){const{n,q}=giveCtx,d=party()[i];
+ talk(n,{lines:[`Give ${nm(d)} (Lv ${d.lv}) to ${n.name}? You cannot get it back.`],choices:[{t:'Yes, give',fn:()=>{const g=d.gear||{};for(const sl of SLOTS)if(g[sl])G.items.push(g[sl]);party().splice(i,1);finishQuest(n,q)}},{t:'Keep it'}]})}
+function chat(n){
  const f=G.flags,lead=party().find(d=>d.hp>0);
  if(n.id==='elder'){
   if(!f.elder)return{lines:['Welcome to Emberhold, traveller! I am Maren, the village elder.','Wild dragons nest in the tall grass beyond the road. Treat them kindly and they may follow you.','Take these binding stones. Throw one when a wild dragon is weakened.'],fx:()=>{G.stones+=5;f.elder=1;toast('+5 binding stones')}};
@@ -544,23 +625,42 @@ function script(n){
   if(low)l.push('You are low on stones. Here, a few on the house.');l.push(TIPS[(f.tip||0)%TIPS.length]);
   return{lines:l,fx:()=>{f.tip=(f.tip||0)+1;if(low){G.stones=3;hud();toast('Stones topped up to 3')}}};
  }
- if(n.id==='kira'){
-  if(!lead)return{lines:['Your dragons are worn out! Visit Nyra first, then we duel.']};
-  return{lines:f.kira?['Back for more? My Voltwing has been training!']:['Hey there! I am Kira, the village duelist.','Fancy a friendly match? No binding, no running. Just skill!'],choices:[{t:'Duel!',fn:()=>startBattle({name:'Kira',enemy:makeDragon('voltwing',Math.max(4,lead.lv-1))})},{t:'Not now'}]};
- }
  let best=null,bd=1e9;for(const g of GEMS)if(!G.collected.includes(g.id)){const d=Math.abs(g.x-P.x)+Math.abs(g.y-P.y);if(d<bd){bd=d;best=g}}
  if(!best)return{lines:['You found every gem on the isle! You are a legend!']};
  const hx=((best.x-best.y)-(P.x-P.y))*2,vy=(best.x+best.y)-(P.x+P.y),dir=[Math.abs(vy)>Math.abs(hx)*.5?(vy<0?'up':'down'):'',Math.abs(hx)>Math.abs(vy)*.5?(hx<0?'left':'right'):''].filter(Boolean).join(' and ');
  return{lines:['Psst! I spotted something shiny...',`about ${bd} steps ${dir||'nearby'} from here!`]};
 }
+function script(n){
+ const f=G.flags,lead=party().find(d=>d.hp>0);
+ if(n.trainer){
+  if(!lead)return{lines:['Your dragons are worn out! Visit Nyra first, then we duel.']};
+  const won=f['won_'+n.id],lv=Math.min(30,Math.max(4,lead.lv+n.trainer.dl));
+  return{lines:won?[DUEL_AGAIN[n.id]]:DUEL_INTRO[n.id].slice(),foe:{sp:n.trainer.sp,lv},prize:won?null:n.prize,
+   choices:[{t:'Duel!',fn:()=>startBattle({name:n.name,enemy:makeDragon(n.trainer.sp,lv),npc:n})},{t:'Not now'}]};
+ }
+ const sc=chat(n),q=questFor(n);
+ if(q){const d=q.def;sc.need=reqText(d.ask);sc.prize=d.reward;
+  if(q.state==='none'){sc.lines.push(...d.offer);sc.choices=[{t:'Accept quest',fn:()=>acceptQuest(q)},{t:'Not now'}]}
+  else if(questReady(q)){sc.lines.push('You have what I need!');sc.choices=[{t:'Hand over',fn:()=>turnIn(n,q)},{t:'Later'}]}
+  else sc.lines.push(`About my request: I still need ${reqText(d.ask)} (${progText(d.ask)}).`)}
+ return sc;
+}
+function cardHTML(sc){
+ let h='';
+ if(sc.foe)h+=`<div>Opponent: <b>${SPECIES[sc.foe.sp].n}</b> ${chip(SPECIES[sc.foe.sp].el)} Lv ${sc.foe.lv}</div>`;
+ if(sc.need)h+=`<div>Quest: bring <b>${sc.need}</b></div>`;
+ if(sc.prize){const it=sc.prize;h+=`<div>${sc.need?'Reward':'Prize'}: ${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)} <small>(${SLOTN[it.k]})</small><br><small>${itemDesc(it)}</small></div>`}
+ return h;
+}
 let TK=null;
-function talk(n){
- TK={n,sc:script(n),i:0,typing:null,fxDone:false};mode='talk';held=null;P.path=[];P.want=null;
+function talk(n,sc){
+ TK={n,sc:sc||script(n),i:0,typing:null,fxDone:false};mode='talk';held=null;P.path=[];P.want=null;
  $('dpad').classList.add('hidden');$('talkUI').classList.remove('hidden');say();
 }
 function say(){
- const{sc,i}=TK,txt=sc.lines[i],el=$('ttext');let k=0;$('tname').textContent=TK.n.name;el.textContent='';
- if(i>=sc.lines.length-1&&!TK.fxDone){TK.fxDone=true;G.flags['m'+TK.n.id]=1;if(sc.fx)sc.fx()}
+ const{sc,i}=TK,txt=sc.lines[i],el=$('ttext'),last=i>=sc.lines.length-1;let k=0;$('tname').textContent=TK.n.name;el.textContent='';
+ $('tprize').innerHTML=last?cardHTML(sc):'';
+ if(last&&!TK.fxDone){TK.fxDone=true;G.flags['m'+TK.n.id]=1;if(sc.fx)sc.fx()}
  clearInterval(TK.typing);TK.typing=setInterval(()=>{k+=2;el.textContent=txt.slice(0,k);if(k>=txt.length){clearInterval(TK.typing);TK.typing=null;tkButtons()}},18);tkButtons();
 }
 function tkSkip(){clearInterval(TK.typing);TK.typing=null;$('ttext').textContent=TK.sc.lines[TK.i];tkButtons()}
@@ -571,8 +671,42 @@ function tkButtons(){
  else if(TK.sc.choices&&!TK.typing)TK.sc.choices.forEach(c=>add(c.t,()=>{closeTalk();if(c.fn)c.fn()}));
  else add(TK.typing?'Skip':'Close',()=>TK.typing?tkSkip():closeTalk());
 }
-function closeTalk(){if(TK)clearInterval(TK.typing);TK=null;$('talkUI').classList.add('hidden');$('dpad').classList.remove('hidden');mode='explore';cool=1;hud();save()}
+function closeTalk(){if(TK)clearInterval(TK.typing);TK=null;$('talkUI').classList.add('hidden');$('tprize').innerHTML='';$('dpad').classList.remove('hidden');mode='explore';cool=1;hud();save()}
 
+// ---------- bag: gear, materials, quests ----------
+function adjustHp(d,old){const nw=stat(d,0);d.hp=d.hp>0?Math.max(1,Math.min(nw,d.hp+(nw-old))):0}
+function equip(d,sl,it){
+ const old=stat(d,0);d.gear=d.gear||{};const prev=d.gear[sl];if(prev)G.items.push(prev);
+ if(it){G.items.splice(G.items.indexOf(it),1);d.gear[sl]=it}else delete d.gear[sl];
+ adjustHp(d,old);save();hud();
+}
+function openBag(view){
+ const el=$('bagBody');let h='';
+ if(view&&view.pick){
+  const{di,sl}=view.pick,d=party()[di],cur=(d.gear||{})[sl],opts=G.items.filter(i=>i.k===sl);
+  h+=`<div class="sec">${SLOTN[sl]} for ${nm(d)}</div>`;
+  if(cur)h+=`<button class="item" id="unequip"><b>Unequip ${itemName(cur)} ${stars(cur)}</b><br><small>${itemDesc(cur,d)}</small></button>`;
+  h+=opts.length?opts.map((it,k)=>`<button class="item${it.el===SPECIES[d.sp].el?' match':''}" data-k="${k}">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)}<br><small>${itemDesc(it,d)}</small></button>`).join(''):(cur?'':'<small>No '+SLOTN[sl].toLowerCase()+' in your bag yet.</small>');
+  h+='<div class="foot"><button class="btn" id="bagBack">Back</button></div>';
+  el.innerHTML=h;
+  $('bagBack').onclick=()=>openBag();
+  if(cur)$('unequip').onclick=()=>{equip(d,sl,null);toast('Unequipped');openBag()};
+  el.querySelectorAll('.item[data-k]').forEach(b=>b.onclick=()=>{const it=opts[+b.dataset.k];equip(d,sl,it);toast(`${nm(d)} equipped ${itemName(it)}`);openBag()});
+ }else{
+  const act=Object.keys(QUESTS).filter(id=>G.quests[id]==='active');
+  h+=`<div class="sec">Quests</div>`+(act.length?act.map(id=>{const q=QUESTS[id],g=NPCS.find(x=>x.id===q.giver);return`<div class="item"><b>${q.title}</b><br><small>${g.name} wants ${reqText(q.ask)} (${progText(q.ask)})<br>Reward: ${itemName(q.reward)} ${stars(q.reward)}</small></div>`}).join(''):'<small>No active quests. Talk to the villagers!</small>');
+  const ms=TYPES.filter(t=>have(t)>0);
+  h+=`<div class="sec">Materials</div>`+(ms.length?ms.map(t=>`<span class="chip" style="background:${ELEM[t]}">${MATNAME[t]} ×${have(t)}</span>`).join(' '):'<small>Nothing yet. Explore, or defeat wild dragons.</small>');
+  h+=`<div class="sec">Dragon gear</div>`;
+  party().forEach((d,di)=>{h+=`<div><b>${nm(d)}</b> Lv ${d.lv} ${chip(SPECIES[d.sp].el)} <small>HP ${stat(d,0)} · ATK ${stat(d,1)} · DEF ${stat(d,2)} · SPD ${stat(d,3)}</small></div><div class="slots">`+SLOTS.map(sl=>{const it=(d.gear||{})[sl];return`<button class="btn slot" data-d="${di}" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'});
+  h+=`<div class="sec">Gear in bag</div>`+(G.items.length?G.items.map(it=>`<div class="item">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)} <small>(${SLOTN[it.k]})</small><br><small>${itemDesc(it)}</small></div>`).join(''):'<small>Empty. Win duels and finish quests to earn gear.</small>');
+  el.innerHTML=h;
+  el.querySelectorAll('.slot').forEach(b=>b.onclick=()=>openBag({pick:{di:+b.dataset.d,sl:b.dataset.s}}));
+ }
+ $('bagModal').classList.remove('hidden');
+}
+
+// ---------- battle ----------
 // ---------- battle ----------
 let battle=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -585,7 +719,7 @@ function pick(){
  for(let i=0;i<ks.length;i++){r-=wt[i];if(r<=0)return makeDragon(ks[i],lv)}return makeDragon(ks[0],lv)}
 function startBattle(tr){
  const idx=party().findIndex(d=>d.hp>0);if(idx<0)return;
- battle={enemy:tr?tr.enemy:pick(),trainer:tr?tr.name:null,idx,busy:true,fx:[],proj:null};mode='battle';fade=1;held=null;
+ battle={enemy:tr?tr.enemy:pick(),trainer:tr?tr.name:null,npc:tr?tr.npc:null,idx,busy:true,fx:[],proj:null};mode='battle';fade=1;held=null;
  $('hud').classList.add('hidden');$('dpad').classList.add('hidden');$('battleUI').classList.remove('hidden');
  setMenu(null);log(battle.trainer?`${battle.trainer} challenges you to a duel!`:`A wild ${nm(battle.enemy)} swoops down!`);
  setTimeout(()=>{if(!battle)return;battle.busy=false;setMenu('main');log(`What will ${nm(party()[battle.idx])} do?`)},1300);
@@ -633,7 +767,8 @@ async function doTurn(act){
  else if(act.t==='run'){if(Math.random()<.65+(stat(cur(),3)-stat(en,3))*.02){log('You got away safely.');await sleep(800);endBattle();return}log("Couldn't get away!");await sleep(800);await useMove(en,cur(),em,'en')}
  for(const d of[cur(),en])if(d.psn&&d.hp>0){d.hp=Math.max(0,d.hp-Math.max(1,Math.floor(stat(d,0)/10)));fx(d===en?'en':'me','hit',350);log(`${nm(d)} is hurt by poison!`);await sleep(900)}
  if(en.hp<=0){fx('en','faint',900);log(battle.trainer?`${nm(en)} is down!`:`The wild ${nm(en)} fell!`);await sleep(1100);await gainXp(cur(),Math.floor(9*en.lv*(battle.trainer?1.6:1)));
-  if(battle.trainer){if(!G.flags.kira){G.flags.kira=1;G.stones+=3;log(`You beat ${battle.trainer}! +3 binding stones.`)}else log(`You beat ${battle.trainer} again!`);await sleep(1400)}
+  if(battle.trainer){const tn=battle.npc;if(tn&&tn.prize&&!G.flags['won_'+tn.id]){G.flags['won_'+tn.id]=1;G.items.push(Object.assign({},tn.prize));log(`You beat ${battle.trainer}! You won ${itemName(tn.prize)} ${stars(tn.prize)}!`)}else{G.stones+=1;log(`You beat ${battle.trainer} again! +1 binding stone.`)}await sleep(1800)}
+  else if(Math.random()<.4){const el=SPECIES[en.sp].el;G.mats[el]=(G.mats[el]||0)+1;log(`It dropped a ${MATNAME[el]}!`);await sleep(1300)}
   endBattle();return}
  if(cur().hp<=0){fx('me','faint',900);log(`${nm(cur())} is exhausted!`);await sleep(1100);
   if(party().some(d=>d.hp>0)){const i=await new Promise(r=>{partyResolve=r;openParty('forced')});battle.idx=i;log(`Go, ${nm(cur())}!`);fx('me','glow',600);await sleep(900)}
@@ -689,7 +824,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),time=now/1000;last=no
  if(mode==='battle'&&battle)renderBattle(time);else if(G)renderWorld(time);else{ctx.fillStyle='#0d1124';ctx.fillRect(0,0,VW,VH)}
  requestAnimationFrame(frame)}
 genMap();
-G={party:[],stones:5,px:START.x,py:START.y,collected:[],flags:{}};
+G={party:[],stones:5,px:START.x,py:START.y,collected:[],flags:{},items:[],mats:{},quests:{},found:[]};
 showStart();initCloud();requestAnimationFrame(frame);
 }
 </script>

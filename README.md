@@ -15,17 +15,37 @@ Open `index.html` in any modern browser (desktop or phone).
 
 The game autosaves on this device. The **Save** button also saves to your Claude account (so it follows you across devices) and shows a **backup code**. Paste the code with **Load backup code** on the start screen to restore your game anywhere.
 
+## Gear
+
+Dragons wear three pieces of gear: **Helmet**, **Armour** and a **Trinket** (open **Bag**, tap a slot).
+- Helmets and armour add HP and DEF. If the gear's type matches the dragon's type, the bonus is **x1.5**.
+- A trinket boosts ALL stats (+8% / +14% / +20% by tier) but **only for a dragon of its own type**.
+- Gear has 3 tiers (one to three stars).
+
+## Duels, quests and loot
+
+Before a duel, the trainer shows their dragon and the **prize** you will win. Prizes are given once.
+
+| Trainer | Where | Prize |
+|---|---|---|
+| Kira | village | Thunder helmet |
+| Old Brannoch | west road | Earth armour (2 stars) |
+| Selene | south road | Psychic trinket (2 stars) |
+| Morwen | far north | Death helmet (3 stars) |
+
+Villagers also give **quests** (a `!` over their head). Some ask for **materials**, found in the wild (glowing pickups) or dropped by wild dragons (40%, matching the dragon's type: Moonpetal, Sea Pearl, Ore Chunk, Spirit Wisp...). Some ask you to **hand over a dragon** of a given type. The reward is shown before you accept.
+
 ## The village (Emberhold)
 
 A village sits up-right of the shrine (follow the road east). Tap a villager to walk over and talk, or walk into them.
 
 | Who | Where | What they do |
 |---|---|---|
-| Elder Maren | red-roof house | Welcomes you, gives 5 binding stones (once) |
-| Healer Nyra | green-roof house | Fully heals your flight, free |
-| Tobin | gold-roof house | Element tips, tops your stones up to 3 if you run low |
-| Kira | blue-roof house | Friendly duel: no binding or fleeing, wins give XP (+3 stones the first time) |
-| Pip | outside by the well | Points you to the nearest uncollected gem |
+| Elder Maren | red-roof house | Gives 5 binding stones (once); quests: Moonpetals, then a Poison dragon |
+| Healer Nyra | green-roof house | Fully heals your flight, free; quests: Sea Pearls, then Spirit Wisps |
+| Tobin | gold-roof house | Element tips, stones if you run low; quest: an Earth dragon |
+| Kira | blue-roof house | Friendly duel (no binding or fleeing), see Duels above |
+| Pip | outside by the well | Points you to the nearest gem; quest: Ore Chunks |
 
 ## Battle
 
@@ -70,6 +90,7 @@ Starters: Cindrake (Fire), Mistscale (Water), Mossback (Forest). Wild: Voltwing 
 ## Roadmap ideas
 
 - Evolutions (e.g. Cindrake → Blazewyrm)
+- Crafting gear from materials, a shop with coins
 - A boss "Dragon Warden" and more trainers
 - Multiple islands / zones
 - Status effects (burn, soak, root, shock)

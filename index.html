@@ -172,24 +172,25 @@ const SPECIES={
  brawlhorn:{n:'Brawlhorn',el:'Physical',b:[72,66,62,48],col:'#bdb4a2',dark:'#837b6c',belly:'#efe9da',wing:.7,horns:3,size:1.06,w:9,catch:.6}};
 const STARTERS=['cindrake','mistscale','mossback'];
 function learnset(sp){const k=EK[SPECIES[sp].el];return[[1,'tackle'],[1,k+'1'],[4,'claw'],[7,k+'2'],[11,sp==='cragmaw'?'tailslam':'roost'],[15,k+'3']]}
-const SLOTS=['helmet','armor','trinket'],SLOTN={helmet:'Helmet',armor:'Armour',trinket:'Trinket'};
+const SLOTS=['helmet','armor','trinket'],HSLOTS=['helmet','chest','legs','gloves','trinket'],ALLK=['helmet','armor','chest','legs','gloves','trinket'],SLOTN={helmet:'Helmet',armor:'Armour',trinket:'Trinket',chest:'Chest',legs:'Legs',gloves:'Gloves'};
 const ADJ={Physical:'Iron',Fire:'Ember',Water:'Tidal',Forest:'Verdant',Thunder:'Storm',Earth:'Granite',Psychic:'Astral',Dark:'Shadow',Death:'Bone',Ghost:'Spectral',Light:'Radiant',Poison:'Venom'};
-const BASEN={helmet:['Cap','Helm','Crown'],armor:['Hide','Mail','Plate'],trinket:['Charm','Talisman','Relic']};
-const GHP={helmet:[4,8,12],armor:[8,14,20]},GDEF={helmet:[2,4,6],armor:[4,7,10]},GPCT=[.08,.14,.2];
+const BASEN={helmet:['Cap','Helm','Crown'],armor:['Hide','Mail','Plate'],trinket:['Charm','Talisman','Relic'],chest:['Tunic','Vest','Cuirass'],legs:['Leggings','Greaves','Cuisses'],gloves:['Gloves','Gauntlets','Grips']};
+const GST={helmet:{0:[4,8,12],2:[2,4,6]},armor:{0:[8,14,20],2:[4,7,10]},chest:{0:[8,14,20],2:[4,7,10]},legs:{0:[5,9,13],2:[3,5,8],3:[1,2,3]},gloves:{1:[3,5,8],2:[1,2,3]}},GPCT=[.08,.14,.2],STN=['HP','ATK','DEF','SPD'];
 const MATNAME={Physical:'Tough Hide',Fire:'Ember Seed',Water:'Sea Pearl',Forest:'Moonpetal',Thunder:'Storm Feather',Earth:'Ore Chunk',Psychic:'Mind Crystal',Dark:'Shadow Shard',Death:'Grave Dust',Ghost:'Spirit Wisp',Light:'Sun Mote',Poison:'Venom Gland'};
+const HONLY=['chest','legs','gloves'];
 const itemName=it=>`${ADJ[it.el]} ${BASEN[it.k][it.t-1]}`,stars=it=>'★'.repeat(it.t);
 function gearMods(d,i){
  const el=SPECIES[d.sp].el,g=d.gear||{};let flat=0,pct=0;
- for(const sl of SLOTS){const it=g[sl];if(!it)continue;const m=it.el===el;
+ for(const sl of ALLK){const it=g[sl];if(!it)continue;const m=it.el===el;
   if(sl==='trinket'){if(m)pct+=GPCT[it.t-1]}
-  else{const k=m?1.5:1;if(i===0)flat+=Math.floor(GHP[sl][it.t-1]*k);else if(i===2)flat+=Math.floor(GDEF[sl][it.t-1]*k)}}
+  else{const v=GST[sl][i];if(v)flat+=Math.floor(v[it.t-1]*(m?1.5:1))}}
  return[flat,pct];
 }
 function itemDesc(it,d){
  const m=d?it.el===SPECIES[d.sp].el:false;
  if(it.k==='trinket')return`+${Math.round(GPCT[it.t-1]*100)}% to all stats, only for ${it.el} dragons`+(d?(m?' (match!)':' (no effect on this dragon)'):'');
  const k=d&&m?1.5:1;
- return`+${Math.floor(GHP[it.k][it.t-1]*k)} HP, +${Math.floor(GDEF[it.k][it.t-1]*k)} DEF`+(d?(m?' (type match ×1.5)':''):` (×1.5 for ${it.el} dragons)`);
+ return Object.entries(GST[it.k]).map(([i,v])=>`+${Math.floor(v[it.t-1]*k)} ${STN[i]}`).join(', ')+(HONLY.includes(it.k)?' (hero)':'')+(d?(m?' (type match ×1.5)':''):` (×1.5 for ${it.el} dragons)`);
 }
 const stat=(d,i)=>{const b=SPECIES[d.sp].b[i],base=i===0?Math.floor(b*2*d.lv/100)+d.lv+10:Math.floor(b*2*d.lv/100)+5,[f,pc]=gearMods(d,i);return Math.floor((base+f)*(1+pc))};
 const need=lv=>lv*lv+15;
@@ -221,7 +222,7 @@ const SAVE='dragonbound-v1';
 let G=null;
 const party=()=>G.party;
 const snapshot=()=>JSON.stringify(G,(k,v)=>k==='shown'||k==='psn'?undefined:v);
-const validItem=i=>!!(i&&SLOTS.includes(i.k)&&ELEM[i.el]&&[1,2,3].includes(i.t));
+const validItem=i=>!!(i&&ALLK.includes(i.k)&&ELEM[i.el]&&[1,2,3].includes(i.t));
 const validSave=s=>!!(s&&(!s.hero||(HCLS[s.hero.cls]&&Number.isFinite(s.hero.lv)&&s.hero.lv>=1&&Number.isFinite(s.hero.hp)&&Number.isFinite(s.hero.mp)&&(!s.hero.gear||Object.entries(s.hero.gear).every(([k,v])=>!v||(validItem(v)&&v.k===k)))))&&Array.isArray(s.party)&&s.party.length&&s.party.length<=6&&s.party.every(d=>SPECIES[d.sp]&&Number.isFinite(d.lv)&&Number.isFinite(d.hp)&&Array.isArray(d.moves)&&d.moves.every(m=>MOVES[m])&&(!d.gear||Object.entries(d.gear).every(([k,v])=>!v||(validItem(v)&&v.k===k))))&&Number.isFinite(s.px)&&Number.isFinite(s.py)&&Array.isArray(s.collected)&&(!s.items||(Array.isArray(s.items)&&s.items.length<200&&s.items.every(validItem)))&&(!s.mats||Object.entries(s.mats).every(([k,v])=>ELEM[k]&&Number.isFinite(v)))&&(!s.quests||Object.entries(s.quests).every(([k,v])=>QUESTS[k]&&(v==='active'||v==='done')))&&(!s.found||Array.isArray(s.found)));
 const backupCode=()=>btoa(unescape(encodeURIComponent(snapshot())));
 const readCode=c=>{try{const s=JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s+/g,'')))));return validSave(s)?s:null}catch(e){return null}};
@@ -751,7 +752,7 @@ function openBag(view){
   h+=`<div class="sec">Quests</div>`+(act.length?act.map(id=>{const q=QUESTS[id],g=NPCS.find(x=>x.id===q.giver);return`<div class="item"><b>${q.title}</b><br><small>${g.name} wants ${reqText(q.ask)} (${progText(q.ask)})<br>Reward: ${itemName(q.reward)} ${stars(q.reward)}</small></div>`}).join(''):'<small>No active quests. Talk to the villagers!</small>');
   const ms=TYPES.filter(t=>have(t)>0);
   h+=`<div class="sec">Materials</div>`+(ms.length?ms.map(t=>`<span class="chip" style="background:${ELEM[t]}">${MATNAME[t]} ×${have(t)}</span>`).join(' '):'<small>Nothing yet. Explore, or defeat wild dragons.</small>');
-  {const hh=G.hero;h+=`<div class="sec">Your gear</div><div><b>${hName()}</b> ${HCLS[hh.cls].n} Lv ${hh.lv} <small>HP ${hs(hh,0)} · ATK ${hs(hh,1)} · DEF ${hs(hh,2)} · SPD ${hs(hh,3)}</small></div><div class="slots">`+SLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-d="-1" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'}
+  {const hh=G.hero;h+=`<div class="sec">Your gear</div><div><b>${hName()}</b> ${HCLS[hh.cls].n} Lv ${hh.lv} <small>HP ${hs(hh,0)} · ATK ${hs(hh,1)} · DEF ${hs(hh,2)} · SPD ${hs(hh,3)}</small></div><div class="slots">`+HSLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-d="-1" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'}
   h+=`<div class="sec">Dragon gear</div>`;
   party().forEach((d,di)=>{h+=`<div><b>${nm(d)}</b> Lv ${d.lv} ${chip(SPECIES[d.sp].el)} <small>HP ${stat(d,0)} · ATK ${stat(d,1)} · DEF ${stat(d,2)} · SPD ${stat(d,3)}</small></div><div class="slots">`+SLOTS.map(sl=>{const it=(d.gear||{})[sl];return`<button class="btn slot" data-d="${di}" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'});
   h+=`<div class="sec">Gear in bag</div>`+(G.items.length?G.items.map(it=>`<div class="item">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)} <small>(${SLOTN[it.k]})</small><br><small>${itemDesc(it)}</small></div>`).join(''):'<small>Empty. Win duels, finish quests, or craft gear at the village forge.</small>');
@@ -763,7 +764,7 @@ function openBag(view){
 
 // ---------- battle ----------
 // ---------- forge ----------
-const FORGE_COST={helmet:2,armor:3,trinket:3},UP_COST=[3,6],DISM=[1,2,4];
+const FORGE_COST={helmet:2,armor:3,trinket:3,chest:3,legs:2,gloves:2},UP_COST=[3,6],DISM=[1,2,4];
 let forgeTab='make',forgeSlot='helmet',forgeConfirm=null;
 function openForge(){forgeTab='make';forgeConfirm=null;renderForge();$('forgeModal').classList.remove('hidden')}
 function renderForge(){
@@ -772,7 +773,7 @@ function renderForge(){
  h+='<div class="tabs">'+[['make','Forge'],['up','Upgrade'],['dis','Melt']].map(([k,n])=>`<button class="btn slot${forgeTab===k?' sel':''}" data-tab="${k}" style="text-align:center">${n}</button>`).join('')+'</div>';
  const bag=G.items.map((it,idx)=>({it,idx}));
  if(forgeTab==='make'){
-  h+='<div class="tabs">'+SLOTS.map(sl=>`<button class="btn slot${forgeSlot===sl?' sel':''}" data-sl="${sl}" style="text-align:center">${SLOTN[sl]}</button>`).join('')+'</div>';
+  h+='<div class="tabs" style="flex-wrap:wrap">'+ALLK.map(sl=>`<button class="btn slot${forgeSlot===sl?' sel':''}" data-sl="${sl}" style="text-align:center">${SLOTN[sl]}</button>`).join('')+'</div>';
   const c=FORGE_COST[forgeSlot];
   h+=TYPES.map(t=>({t,ok:have(t)>=c})).sort((a,b)=>b.ok-a.ok).map(r=>{const it={k:forgeSlot,el:r.t,t:1};return`<button class="item${r.ok?' match':''}" data-make="${r.t}" ${r.ok?'':'disabled'}>${chip(r.t)} <b>${itemName(it)}</b> ${stars(it)}<br><small>${itemDesc(it)}</small><br><small>Cost: ${c} ${MATNAME[r.t]} (you have ${have(r.t)})</small></button>`}).join('');
  }else if(forgeTab==='up'){

@@ -55,6 +55,16 @@ A village sits up-right of the shrine (follow the road east). Tap a villager to 
 | Dorn the Smith | dark-roof house | Forge, upgrade and melt gear |
 | Pip | outside by the well | Points you to the nearest gem; quest: Ore Chunks |
 
+## You, the hero (classes)
+You fight beside your dragon. Pick a name and class on a new game (existing saves are asked once).
+Each turn: choose your dragon's move, then your own action. You have HP and MP (+2 MP per round, +25% after a fight, full at the shrine/healer). You can be targeted (~30% of enemy attacks); if you drop, you get back up after the fight with 25% HP. You share XP with your dragon.
+
+| Class | Skills (unlock level) |
+|---|---|
+| Warrior | Slash (5, free), Guard (5), Power Strike (7), Battle Cry (9) |
+| Mage | Arcane Bolt (5, free), Barrier (5), Elemental Surge (7, your dragon's type), Meteor Storm (10) |
+| Healer | Smite (5, free), Mend (5), Cleanse (7), Radiant Prayer (9); party regains 10% HP after each fight |
+
 ## Battle
 
 - **Fight:** pick one of up to 4 moves

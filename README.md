@@ -59,6 +59,8 @@ A village sits up-right of the shrine (follow the road east). Tap a villager to 
 You fight beside your dragon. Pick a name and class on a new game (existing saves are asked once).
 Each turn: choose your dragon's move, then your own action. You have HP and MP (+2 MP per round, +25% after a fight, full at the shrine/healer). You can be targeted (~30% of enemy attacks); if you drop, you get back up after the fight with 25% HP. You share XP with your dragon.
 
+**Hero gear:** you have your own Helmet, Armour and Trinket slots (Bag, *Your gear*), filled from the same bag. Gear whose type matches the dragon fighting at your side gets the x1.5 bonus (trinkets only work on a match), so switching dragons changes your stats.
+
 | Class | Skills (unlock level) |
 |---|---|
 | Warrior | Slash (5, free), Guard (5), Power Strike (7), Battle Cry (9) |

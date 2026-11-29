@@ -207,7 +207,8 @@ const HSK={
  mend:{n:'Mend',c:'healer',lv:5,mp:4,k:'mend',d:'Heal your dragon 35% and yourself 20%'},
  cleanse:{n:'Cleanse',c:'healer',lv:7,mp:3,k:'cleanse',d:'Cure poison and heal dragon 15%'},
  prayer:{n:'Radiant Prayer',c:'healer',lv:9,mp:8,k:'prayer',d:'Heal everyone 25%'}};
-const hs=(h,i)=>{const b=HCLS[h.cls].b[i];return i===0?Math.floor(b*2*h.lv/100)+h.lv+10:Math.floor(b*2*h.lv/100)+5};
+const hBond=h=>({sp:((typeof battle!=='undefined'&&battle&&party()[battle.idx])||party()[0]||{}).sp,gear:h.gear||{}});
+const hs=(h,i)=>{const b=HCLS[h.cls].b[i],base=i===0?Math.floor(b*2*h.lv/100)+h.lv+10:Math.floor(b*2*h.lv/100)+5,bd=hBond(h);if(!bd.sp)return base;const[f,pc]=gearMods(bd,i);return Math.floor((base+f)*(1+pc))};
 const mpMax=h=>15+h.lv*2+(h.cls==='mage'?10:0);
 const hName=()=>(G&&G.hero&&G.hero.name)||'Hero';
 function newHero(cls,name,lv){const h={cls,name:String(name||'Hero').replace(/[<>&"'`]/g,'').trim().slice(0,12)||'Hero',lv,xp:0};h.hp=hs(h,0);h.mp=mpMax(h);return h}
@@ -221,7 +222,7 @@ let G=null;
 const party=()=>G.party;
 const snapshot=()=>JSON.stringify(G,(k,v)=>k==='shown'||k==='psn'?undefined:v);
 const validItem=i=>!!(i&&SLOTS.includes(i.k)&&ELEM[i.el]&&[1,2,3].includes(i.t));
-const validSave=s=>!!(s&&(!s.hero||(HCLS[s.hero.cls]&&Number.isFinite(s.hero.lv)&&s.hero.lv>=1&&Number.isFinite(s.hero.hp)&&Number.isFinite(s.hero.mp)))&&Array.isArray(s.party)&&s.party.length&&s.party.length<=6&&s.party.every(d=>SPECIES[d.sp]&&Number.isFinite(d.lv)&&Number.isFinite(d.hp)&&Array.isArray(d.moves)&&d.moves.every(m=>MOVES[m])&&(!d.gear||Object.entries(d.gear).every(([k,v])=>!v||(validItem(v)&&v.k===k))))&&Number.isFinite(s.px)&&Number.isFinite(s.py)&&Array.isArray(s.collected)&&(!s.items||(Array.isArray(s.items)&&s.items.length<200&&s.items.every(validItem)))&&(!s.mats||Object.entries(s.mats).every(([k,v])=>ELEM[k]&&Number.isFinite(v)))&&(!s.quests||Object.entries(s.quests).every(([k,v])=>QUESTS[k]&&(v==='active'||v==='done')))&&(!s.found||Array.isArray(s.found)));
+const validSave=s=>!!(s&&(!s.hero||(HCLS[s.hero.cls]&&Number.isFinite(s.hero.lv)&&s.hero.lv>=1&&Number.isFinite(s.hero.hp)&&Number.isFinite(s.hero.mp)&&(!s.hero.gear||Object.entries(s.hero.gear).every(([k,v])=>!v||(validItem(v)&&v.k===k)))))&&Array.isArray(s.party)&&s.party.length&&s.party.length<=6&&s.party.every(d=>SPECIES[d.sp]&&Number.isFinite(d.lv)&&Number.isFinite(d.hp)&&Array.isArray(d.moves)&&d.moves.every(m=>MOVES[m])&&(!d.gear||Object.entries(d.gear).every(([k,v])=>!v||(validItem(v)&&v.k===k))))&&Number.isFinite(s.px)&&Number.isFinite(s.py)&&Array.isArray(s.collected)&&(!s.items||(Array.isArray(s.items)&&s.items.length<200&&s.items.every(validItem)))&&(!s.mats||Object.entries(s.mats).every(([k,v])=>ELEM[k]&&Number.isFinite(v)))&&(!s.quests||Object.entries(s.quests).every(([k,v])=>QUESTS[k]&&(v==='active'||v==='done')))&&(!s.found||Array.isArray(s.found)));
 const backupCode=()=>btoa(unescape(encodeURIComponent(snapshot())));
 const readCode=c=>{try{const s=JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s+/g,'')))));return validSave(s)?s:null}catch(e){return null}};
 let CLOUD=null,cloudSave=null,cloudBusy=false,cloudDirty=false,cloudTimer=null,cloudOk=false,started=false;
@@ -732,23 +733,25 @@ function equip(d,sl,it){
  if(it){G.items.splice(G.items.indexOf(it),1);d.gear[sl]=it}else delete d.gear[sl];
  adjustHp(d,old);save();hud();
 }
+function equipH(sl,it){const h=G.hero,old=hs(h,0);h.gear=h.gear||{};const prev=h.gear[sl];if(prev)G.items.push(prev);if(it){G.items.splice(G.items.indexOf(it),1);h.gear[sl]=it}else delete h.gear[sl];h.hp=Math.max(1,Math.min(hs(h,0),h.hp+hs(h,0)-old));save();hud()}
 function openBag(view){
  const el=$('bagBody');let h='';
  if(view&&view.pick){
-  const{di,sl}=view.pick,d=party()[di],cur=(d.gear||{})[sl],opts=G.items.filter(i=>i.k===sl);
-  h+=`<div class="sec">${SLOTN[sl]} for ${nm(d)}</div>`;
+  const{di,sl}=view.pick,H=di<0,d=H?hBond(G.hero):party()[di],cur=(d.gear||{})[sl],opts=G.items.filter(i=>i.k===sl),who=H?hName():nm(d);
+  h+=`<div class="sec">${SLOTN[sl]} for ${who}</div>`+(H?`<small>Gear matching the type of the dragon at your side gets the bonus (${SPECIES[d.sp].el}).</small>`:'');
   if(cur)h+=`<button class="item" id="unequip"><b>Unequip ${itemName(cur)} ${stars(cur)}</b><br><small>${itemDesc(cur,d)}</small></button>`;
   h+=opts.length?opts.map((it,k)=>`<button class="item${it.el===SPECIES[d.sp].el?' match':''}" data-k="${k}">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)}<br><small>${itemDesc(it,d)}</small></button>`).join(''):(cur?'':'<small>No '+SLOTN[sl].toLowerCase()+' in your bag yet.</small>');
   h+='<div class="foot"><button class="btn" id="bagBack">Back</button></div>';
   el.innerHTML=h;
   $('bagBack').onclick=()=>openBag();
-  if(cur)$('unequip').onclick=()=>{equip(d,sl,null);toast('Unequipped');openBag()};
-  el.querySelectorAll('.item[data-k]').forEach(b=>b.onclick=()=>{const it=opts[+b.dataset.k];equip(d,sl,it);toast(`${nm(d)} equipped ${itemName(it)}`);openBag()});
+  if(cur)$('unequip').onclick=()=>{H?equipH(sl,null):equip(d,sl,null);toast('Unequipped');openBag()};
+  el.querySelectorAll('.item[data-k]').forEach(b=>b.onclick=()=>{const it=opts[+b.dataset.k];H?equipH(sl,it):equip(d,sl,it);toast(`${who} equipped ${itemName(it)}`);openBag()});
  }else{
   const act=Object.keys(QUESTS).filter(id=>G.quests[id]==='active');
   h+=`<div class="sec">Quests</div>`+(act.length?act.map(id=>{const q=QUESTS[id],g=NPCS.find(x=>x.id===q.giver);return`<div class="item"><b>${q.title}</b><br><small>${g.name} wants ${reqText(q.ask)} (${progText(q.ask)})<br>Reward: ${itemName(q.reward)} ${stars(q.reward)}</small></div>`}).join(''):'<small>No active quests. Talk to the villagers!</small>');
   const ms=TYPES.filter(t=>have(t)>0);
   h+=`<div class="sec">Materials</div>`+(ms.length?ms.map(t=>`<span class="chip" style="background:${ELEM[t]}">${MATNAME[t]} ×${have(t)}</span>`).join(' '):'<small>Nothing yet. Explore, or defeat wild dragons.</small>');
+  {const hh=G.hero;h+=`<div class="sec">Your gear</div><div><b>${hName()}</b> ${HCLS[hh.cls].n} Lv ${hh.lv} <small>HP ${hs(hh,0)} · ATK ${hs(hh,1)} · DEF ${hs(hh,2)} · SPD ${hs(hh,3)}</small></div><div class="slots">`+SLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-d="-1" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'}
   h+=`<div class="sec">Dragon gear</div>`;
   party().forEach((d,di)=>{h+=`<div><b>${nm(d)}</b> Lv ${d.lv} ${chip(SPECIES[d.sp].el)} <small>HP ${stat(d,0)} · ATK ${stat(d,1)} · DEF ${stat(d,2)} · SPD ${stat(d,3)}</small></div><div class="slots">`+SLOTS.map(sl=>{const it=(d.gear||{})[sl];return`<button class="btn slot" data-d="${di}" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'});
   h+=`<div class="sec">Gear in bag</div>`+(G.items.length?G.items.map(it=>`<div class="item">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)} <small>(${SLOTN[it.k]})</small><br><small>${itemDesc(it)}</small></div>`).join(''):'<small>Empty. Win duels, finish quests, or craft gear at the village forge.</small>');
@@ -926,7 +929,7 @@ function infoBox(d,x,y,w,wild,hero){
  ctx.fillStyle=r>.5?'#5ee08a':r>.2?'#ffd166':'#ff5d5d';ctx.beginPath();ctx.roundRect(x+12,y+52,(w-24)*r,8,4);ctx.fill();
 
  if(!wild){ctx.font='700 11px Nunito,sans-serif';ctx.fillStyle='#c9c3e0';ctx.fillText(`${d.hp}/${mx}`,x+12,y+63);ctx.textAlign='right';ctx.fillStyle='#8fd0ff';ctx.fillText(`XP ${d.xp}/${need(d.lv)}`,x+w-12,y+63);ctx.textAlign='left';ctx.fillStyle='#0b0f20';ctx.beginPath();ctx.roundRect(x+12,y+72,w-24,3,2);ctx.fill();ctx.fillStyle='#8fd0ff';ctx.beginPath();ctx.roundRect(x+12,y+72,Math.max(0,(w-24)*d.xp/need(d.lv)),3,2);ctx.fill()}
- if(hero){const h=hero,mh=hs(h,0),yy=y+100;ctx.strokeStyle='#36407a';ctx.beginPath();ctx.moveTo(x+10,yy-4);ctx.lineTo(x+w-10,yy-4);ctx.stroke();
+ if(hero){const h=hero,mh=hs(h,0),yy=y+100;h.hp=Math.min(h.hp,mh);ctx.strokeStyle='#36407a';ctx.beginPath();ctx.moveTo(x+10,yy-4);ctx.lineTo(x+w-10,yy-4);ctx.stroke();
   ctx.font='800 11px Nunito,sans-serif';ctx.fillStyle='#ffd166';ctx.fillText(`${hName()} · ${HCLS[h.cls].n} Lv ${h.lv}`,x+12,yy);
   ctx.fillStyle='#0b0f20';ctx.beginPath();ctx.roundRect(x+12,yy+14,w-24,6,3);ctx.fill();ctx.fillStyle='#5ee08a';ctx.beginPath();ctx.roundRect(x+12,yy+14,Math.max(0,(w-24)*h.hp/mh),6,3);ctx.fill();
   ctx.fillStyle='#0b0f20';ctx.beginPath();ctx.roundRect(x+12,yy+23,w-24,5,3);ctx.fill();ctx.fillStyle='#5aa9ff';ctx.beginPath();ctx.roundRect(x+12,yy+23,Math.max(0,(w-24)*h.mp/mpMax(h)),5,3);ctx.fill();ctx.fillStyle='#0b0f20';ctx.beginPath();ctx.roundRect(x+12,yy+32,w-24,3,2);ctx.fill();ctx.fillStyle='#8fd0ff';ctx.beginPath();ctx.roundRect(x+12,yy+32,Math.max(0,(w-24)*(h.xp||0)/need(h.lv)),3,2);ctx.fill();ctx.font='700 10px Nunito,sans-serif';ctx.textAlign='right';ctx.fillStyle='#8fd0ff';ctx.fillText(`XP ${h.xp||0}/${need(h.lv)}`,x+w-12,yy);ctx.textAlign='left'}

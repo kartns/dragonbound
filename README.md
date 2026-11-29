@@ -36,7 +36,7 @@ Before a duel, the trainer shows their dragon and the **prize** you will win. Pr
 | Trainer | Where | Prize |
 |---|---|---|
 | Kira | village | Thunder helmet |
-| Old Brannoch | west road | Earth armour (2 stars) |
+| Old Brannoch | west road | Earth chest piece (2 stars, hero gear) |
 | Selene | south road | Psychic trinket (2 stars) |
 | Morwen | far north | Death helmet (3 stars) |
 

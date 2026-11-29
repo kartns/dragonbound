@@ -22,6 +22,13 @@ Dragons wear three pieces of gear: **Helmet**, **Armour** and a **Trinket** (ope
 - A trinket boosts ALL stats (+8% / +14% / +20% by tier) but **only for a dragon of its own type**.
 - Gear has 3 tiers (one to three stars).
 
+## The forge (Dorn the Smith)
+
+Dorn's forge is the dark-roofed house in the village. He gives you 3 Ore Chunks the first time you visit, then you can:
+- **Forge** new tier-1 gear from materials of the matching type (helmet 2, armour 3, trinket 3).
+- **Upgrade** gear in your bag: tier 1 to 2 costs 3 materials, tier 2 to 3 costs 6.
+- **Melt** gear back into materials (1, 2 or 4 depending on tier).
+
 ## Duels, quests and loot
 
 Before a duel, the trainer shows their dragon and the **prize** you will win. Prizes are given once.
@@ -45,6 +52,7 @@ A village sits up-right of the shrine (follow the road east). Tap a villager to 
 | Healer Nyra | green-roof house | Fully heals your flight, free; quests: Sea Pearls, then Spirit Wisps |
 | Tobin | gold-roof house | Element tips, stones if you run low; quest: an Earth dragon |
 | Kira | blue-roof house | Friendly duel (no binding or fleeing), see Duels above |
+| Dorn the Smith | dark-roof house | Forge, upgrade and melt gear |
 | Pip | outside by the well | Points you to the nearest gem; quest: Ore Chunks |
 
 ## Battle
@@ -90,7 +98,7 @@ Starters: Cindrake (Fire), Mistscale (Water), Mossback (Forest). Wild: Voltwing 
 ## Roadmap ideas
 
 - Evolutions (e.g. Cindrake → Blazewyrm)
-- Crafting gear from materials, a shop with coins
+- A coin shop and more recipes
 - A boss "Dragon Warden" and more trainers
 - Multiple islands / zones
 - Status effects (burn, soak, root, shock)

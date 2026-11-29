@@ -81,6 +81,8 @@ Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Ligh
 | Light | Dark, Death, Ghost | Light, Earth |
 | Poison | Forest, Water | Earth, Poison, Ghost, Death (barely) |
 
+Wild dragon levels: Lv 3-5 near the start, rising only slowly with distance and your lead dragon's level, and never above your lead dragon (minimum Lv 5 cap).
+
 Special rules: Death moves drain life; Poison moves can poison (Poison and Death dragons resist it); wild spawns depend on terrain (Water near lakes, Earth near rocks, Dark/Ghost/Death far from the shrine, Light and Physical near the village).
 
 ## Dragons (15 species)

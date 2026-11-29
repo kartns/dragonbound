@@ -11,6 +11,18 @@ Open `index.html` in any modern browser (desktop or phone).
 - **Gold gems:** +2 binding stones each
 - **Shrine (crystal):** heals your whole flight and refills stones to 5
 
+## The village (Emberhold)
+
+A village sits up-right of the shrine (follow the road east). Tap a villager to walk over and talk, or walk into them.
+
+| Who | Where | What they do |
+|---|---|---|
+| Elder Maren | red-roof house | Welcomes you, gives 5 binding stones (once) |
+| Healer Nyra | green-roof house | Fully heals your flight, free |
+| Tobin | gold-roof house | Element tips, tops your stones up to 3 if you run low |
+| Kira | blue-roof house | Friendly duel: no binding or fleeing, wins give XP (+3 stones the first time) |
+| Pip | outside by the well | Points you to the nearest uncollected gem |
+
 ## Battle
 
 - **Fight:** pick one of up to 4 moves
@@ -43,7 +55,7 @@ Cindrake, Mistscale, Mossback (starters), Voltwing, Cragmaw, Thornwyrm, and the 
 ## Roadmap ideas
 
 - Evolutions (e.g. Cindrake → Blazewyrm)
-- Trainer NPCs and a boss "Dragon Warden"
+- A boss "Dragon Warden" and more trainers
 - Multiple islands / zones
 - Status effects (burn, soak, root, shock)
 - Sound effects with WebAudio

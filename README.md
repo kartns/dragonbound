@@ -30,19 +30,30 @@ A village sits up-right of the shrine (follow the road east). Tap a villager to 
 - **Dragons:** switch your active dragon (this uses your turn)
 - **Flee:** try to escape
 
-### Elements
+### Types (12)
+
+Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Light, Poison. The full chart is in the game (Dragons, then Type chart).
 
 | Attacker | Strong vs | Weak vs |
 |---|---|---|
-| Ember | Grove | Tide, Stone, Ember |
-| Tide | Ember, Stone | Grove, Tide |
-| Grove | Tide, Stone | Ember, Grove, Storm |
-| Storm | Tide | Stone, Storm |
-| Stone | Storm, Ember | Grove |
+| Physical | Dark | Earth, Ghost (barely) |
+| Fire | Forest, Poison | Fire, Water, Earth |
+| Water | Fire, Earth | Water, Forest |
+| Forest | Water, Earth | Fire, Forest, Poison |
+| Thunder | Water, Ghost | Thunder, Forest, Earth (barely) |
+| Earth | Fire, Thunder, Poison | Forest |
+| Psychic | Physical, Poison | Psychic, Dark (barely) |
+| Dark | Psychic, Ghost, Light | Dark |
+| Death | Physical, Forest, Psychic | Death, Dark, Light |
+| Ghost | Psychic, Death | Dark |
+| Light | Dark, Death, Ghost | Light, Earth |
+| Poison | Forest, Water | Earth, Poison, Ghost, Death (barely) |
 
-## Dragons
+Special rules: Death moves drain life; Poison moves can poison (Poison and Death dragons resist it); wild spawns depend on terrain (Water near lakes, Earth near rocks, Dark/Ghost/Death far from the shrine, Light and Physical near the village).
 
-Cindrake, Mistscale, Mossback (starters), Voltwing, Cragmaw, Thornwyrm, and the rare Pyrewing and Abyssal Wyrm.
+## Dragons (15 species)
+
+Starters: Cindrake (Fire), Mistscale (Water), Mossback (Forest). Wild: Voltwing (Thunder), Cragmaw (Earth), Thornwyrm (Forest), Pyrewing (Fire), Abyssal Wyrm (Water), Mindscale (Psychic), Duskfang (Dark), Gravewyrm (Death), Wisprake (Ghost), Lumidrake (Light), Venomaw (Poison), Brawlhorn (Physical).
 
 ## Code layout (`index.html`)
 

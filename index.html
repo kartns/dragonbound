@@ -41,6 +41,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #tname{font:700 15px Cinzel,serif;color:var(--gold);margin-bottom:4px}
 #ttext{min-height:68px;font-size:16px;font-weight:700;line-height:1.35}
 #tbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#tbtns .btn{flex:1 1 40%;text-align:center}
+.trow{margin-bottom:12px;font-size:13px;line-height:1.7}.trow>div{padding-left:6px}
 .chip{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;color:#111;margin-right:4px}
 .hidden{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(6,8,18,.82);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -89,33 +90,62 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 <div id="partyModal" class="modal hidden"><div class="card">
   <h2 id="partyTitle">Your flight</h2>
   <div id="partyList"></div>
-  <div class="foot"><button class="btn" id="partyClose">Close</button></div>
+  <div class="foot"><button class="btn" id="typesOpen">Type chart</button><button class="btn" id="partyClose">Close</button></div>
 </div></div>
+
+<div id="typeModal" class="modal hidden"><div class="card"><h2>Type chart</h2><div id="typeList"></div><p class="help" style="text-align:left">Death moves drain life. Poison moves can poison (Poison and Death dragons resist it). Ghosts barely feel Physical hits. Dark is nearly immune to Psychic, and Earth to Thunder.</p><div class="foot"><button class="btn" id="typeClose">Close</button></div></div></div>
 
 <script>
 {
 // ---------- data ----------
-const ELEM={Normal:'#d7dbe6',Ember:'#ff7a45',Tide:'#45a8ff',Grove:'#5ed07a',Storm:'#c39bff',Stone:'#d2ac6e'};
-const CHART={Ember:{Grove:2,Tide:.5,Stone:.5,Ember:.5},Tide:{Ember:2,Stone:2,Grove:.5,Tide:.5},Grove:{Tide:2,Stone:2,Ember:.5,Grove:.5,Storm:.5},Storm:{Tide:2,Stone:.5,Storm:.5},Stone:{Storm:2,Ember:2,Grove:.5},Normal:{Stone:.5}};
+const ELEM={Physical:'#d7dbe6',Fire:'#ff7a45',Water:'#45a8ff',Forest:'#5ed07a',Thunder:'#ffd23f',Earth:'#d2ac6e',Psychic:'#ff7fc1',Dark:'#8a8099',Death:'#c9d1a3',Ghost:'#7f8cff',Light:'#fff3b8',Poison:'#c067e8'};
+const TYPES=Object.keys(ELEM);
+const CHART={
+ Physical:{Dark:2,Earth:.5,Ghost:.25},
+ Fire:{Forest:2,Poison:2,Water:.5,Earth:.5,Fire:.5},
+ Water:{Fire:2,Earth:2,Forest:.5,Water:.5},
+ Forest:{Water:2,Earth:2,Fire:.5,Forest:.5,Poison:.5},
+ Thunder:{Water:2,Ghost:2,Earth:.25,Thunder:.5,Forest:.5},
+ Earth:{Thunder:2,Fire:2,Poison:2,Forest:.5},
+ Psychic:{Poison:2,Physical:2,Dark:.25,Psychic:.5},
+ Dark:{Psychic:2,Ghost:2,Light:2,Dark:.5},
+ Death:{Forest:2,Physical:2,Psychic:2,Light:.5,Dark:.5,Death:.5},
+ Ghost:{Psychic:2,Death:2,Dark:.5},
+ Light:{Dark:2,Death:2,Ghost:2,Light:.5,Earth:.5},
+ Poison:{Forest:2,Water:2,Earth:.5,Poison:.5,Ghost:.5,Death:.25}};
 const eff=(m,d)=>(CHART[m]&&CHART[m][d])||1;
 const MOVES={
- tackle:{n:'Tackle',el:'Normal',p:40,a:100},claw:{n:'Claw Swipe',el:'Normal',p:55,a:95},
- tailslam:{n:'Tail Slam',el:'Normal',p:75,a:85},roost:{n:'Roost',el:'Normal',heal:.4,a:100},
- e1:{n:'Ember Spit',el:'Ember',p:40,a:100},e2:{n:'Flame Fang',el:'Ember',p:65,a:95},e3:{n:'Inferno',el:'Ember',p:95,a:80},
- t1:{n:'Bubble Jet',el:'Tide',p:40,a:100},t2:{n:'Riptide',el:'Tide',p:65,a:95},t3:{n:'Tsunami',el:'Tide',p:95,a:80},
- g1:{n:'Vine Lash',el:'Grove',p:40,a:100},g2:{n:'Thorn Volley',el:'Grove',p:65,a:95},g3:{n:'Wildroot',el:'Grove',p:95,a:80},
- s1:{n:'Spark',el:'Storm',p:40,a:100},s2:{n:'Gale Slash',el:'Storm',p:65,a:95},s3:{n:'Thunderclap',el:'Storm',p:95,a:80},
- r1:{n:'Pebble Shot',el:'Stone',p:40,a:100},r2:{n:'Rock Crush',el:'Stone',p:65,a:95},r3:{n:'Landslide',el:'Stone',p:95,a:80}};
-const EK={Ember:'e',Tide:'t',Grove:'g',Storm:'s',Stone:'r'};
+ tackle:{n:'Tackle',el:'Physical',p:40,a:100},claw:{n:'Claw Swipe',el:'Physical',p:55,a:95},
+ tailslam:{n:'Tail Slam',el:'Physical',p:75,a:85},roost:{n:'Roost',el:'Physical',heal:.4,a:100},
+ b1:{n:'Headbutt',el:'Physical',p:45,a:100},b2:{n:'Horn Charge',el:'Physical',p:70,a:95},b3:{n:'Crushing Slam',el:'Physical',p:95,a:80},
+ e1:{n:'Ember Spit',el:'Fire',p:40,a:100},e2:{n:'Flame Fang',el:'Fire',p:65,a:95},e3:{n:'Inferno',el:'Fire',p:95,a:80},
+ t1:{n:'Bubble Jet',el:'Water',p:40,a:100},t2:{n:'Riptide',el:'Water',p:65,a:95},t3:{n:'Tsunami',el:'Water',p:95,a:80},
+ g1:{n:'Vine Lash',el:'Forest',p:40,a:100},g2:{n:'Thorn Volley',el:'Forest',p:65,a:95},g3:{n:'Wildroot',el:'Forest',p:95,a:80},
+ s1:{n:'Spark',el:'Thunder',p:40,a:100},s2:{n:'Arc Bolt',el:'Thunder',p:65,a:95},s3:{n:'Thunderclap',el:'Thunder',p:95,a:80},
+ r1:{n:'Pebble Shot',el:'Earth',p:40,a:100},r2:{n:'Rock Crush',el:'Earth',p:65,a:95},r3:{n:'Landslide',el:'Earth',p:95,a:80},
+ p1:{n:'Mind Pulse',el:'Psychic',p:40,a:100},p2:{n:'Psy Lance',el:'Psychic',p:65,a:95},p3:{n:'Mindquake',el:'Psychic',p:95,a:80},
+ d1:{n:'Shade Bite',el:'Dark',p:40,a:100},d2:{n:'Night Claw',el:'Dark',p:65,a:95},d3:{n:'Eclipse',el:'Dark',p:95,a:80},
+ x1:{n:'Grave Touch',el:'Death',p:45,a:90},x2:{n:'Soul Siphon',el:'Death',p:70,a:90},x3:{n:"Reaper's Toll",el:'Death',p:100,a:75},
+ h1:{n:'Haunt',el:'Ghost',p:40,a:100},h2:{n:'Spirit Lash',el:'Ghost',p:65,a:95},h3:{n:'Phantom Howl',el:'Ghost',p:95,a:80},
+ l1:{n:'Glimmer',el:'Light',p:40,a:100},l2:{n:'Sun Lance',el:'Light',p:65,a:95},l3:{n:'Radiant Burst',el:'Light',p:95,a:80},
+ v1:{n:'Venom Spit',el:'Poison',p:35,a:100},v2:{n:'Toxic Fang',el:'Poison',p:60,a:95},v3:{n:'Blight Storm',el:'Poison',p:90,a:80}};
+const EK={Physical:'b',Fire:'e',Water:'t',Forest:'g',Thunder:'s',Earth:'r',Psychic:'p',Dark:'d',Death:'x',Ghost:'h',Light:'l',Poison:'v'};
 const SPECIES={
- cindrake:{n:'Cindrake',el:'Ember',b:[55,62,48,60],col:'#e0532d',dark:'#a8361a',belly:'#ffc887',wing:1,horns:2,w:8,catch:.6},
- mistscale:{n:'Mistscale',el:'Tide',b:[62,52,58,52],col:'#2f86d6',dark:'#1d5a99',belly:'#bfe6ff',wing:.9,horns:1,fins:1,w:8,catch:.6},
- mossback:{n:'Mossback',el:'Grove',b:[68,55,62,42],col:'#3f9a52',dark:'#2a6b38',belly:'#d9efb0',wing:.75,horns:2,spikes:1,w:8,catch:.6},
- voltwing:{n:'Voltwing',el:'Storm',b:[48,65,42,75],col:'#7f5fd6',dark:'#53399c',belly:'#efe2ff',wing:1.35,horns:1,w:12,catch:.65},
- cragmaw:{n:'Cragmaw',el:'Stone',b:[72,66,74,30],col:'#8a7350',dark:'#5c4b33',belly:'#d9c39b',wing:.6,horns:3,spikes:1,size:1.12,w:12,catch:.6},
- thornwyrm:{n:'Thornwyrm',el:'Grove',b:[60,70,55,58],col:'#6c8f2a',dark:'#47611a',belly:'#f1e59b',wing:1.05,horns:2,spikes:1,w:7,catch:.45},
- pyrewing:{n:'Pyrewing',el:'Ember',b:[58,74,50,68],col:'#d8a12a',dark:'#a5551a',belly:'#fff0a8',wing:1.3,horns:2,w:4,catch:.35},
- abyssal:{n:'Abyssal Wyrm',el:'Tide',b:[78,72,62,50],col:'#1f3f8c',dark:'#122659',belly:'#7fd6e8',wing:1.1,horns:3,fins:1,size:1.15,w:3,catch:.3}};
+ cindrake:{n:'Cindrake',el:'Fire',b:[55,62,48,60],col:'#e0532d',dark:'#a8361a',belly:'#ffc887',wing:1,horns:2,w:8,catch:.6},
+ mistscale:{n:'Mistscale',el:'Water',b:[62,52,58,52],col:'#2f86d6',dark:'#1d5a99',belly:'#bfe6ff',wing:.9,horns:1,fins:1,w:8,catch:.6},
+ mossback:{n:'Mossback',el:'Forest',b:[68,55,62,42],col:'#3f9a52',dark:'#2a6b38',belly:'#d9efb0',wing:.75,horns:2,spikes:1,w:8,catch:.6},
+ voltwing:{n:'Voltwing',el:'Thunder',b:[48,65,42,75],col:'#e0b21c',dark:'#a37a12',belly:'#fff4b0',wing:1.35,horns:1,w:12,catch:.65},
+ cragmaw:{n:'Cragmaw',el:'Earth',b:[72,66,74,30],col:'#8a7350',dark:'#5c4b33',belly:'#d9c39b',wing:.6,horns:3,spikes:1,size:1.12,w:12,catch:.6},
+ thornwyrm:{n:'Thornwyrm',el:'Forest',b:[60,70,55,58],col:'#6c8f2a',dark:'#47611a',belly:'#f1e59b',wing:1.05,horns:2,spikes:1,w:7,catch:.45},
+ pyrewing:{n:'Pyrewing',el:'Fire',b:[58,74,50,68],col:'#d8a12a',dark:'#a5551a',belly:'#fff0a8',wing:1.3,horns:2,w:4,catch:.35},
+ abyssal:{n:'Abyssal Wyrm',el:'Water',b:[78,72,62,50],col:'#1f3f8c',dark:'#122659',belly:'#7fd6e8',wing:1.1,horns:3,fins:1,size:1.15,w:3,catch:.3},
+ mindscale:{n:'Mindscale',el:'Psychic',b:[58,68,48,66],col:'#e85fa8',dark:'#a63478',belly:'#ffd6ec',wing:1.1,horns:2,eye:'#7a1fa8',w:6,catch:.5},
+ duskfang:{n:'Duskfang',el:'Dark',b:[60,72,52,64],col:'#4a3f66',dark:'#2b2340',belly:'#8f7fb8',wing:1.15,horns:3,spikes:1,eye:'#d83cff',w:5,catch:.45},
+ gravewyrm:{n:'Gravewyrm',el:'Death',b:[45,82,35,62],col:'#c9d1b0',dark:'#7e866a',belly:'#eef2dc',wing:1,horns:3,spikes:1,ribs:1,eye:'#ff3b3b',w:2,catch:.3},
+ wisprake:{n:'Wisprake',el:'Ghost',b:[50,60,45,72],col:'#8f9cff',dark:'#5963c4',belly:'#e6e9ff',wing:1.25,horns:1,ghost:1,eye:'#2a2f80',w:4,catch:.4},
+ lumidrake:{n:'Lumidrake',el:'Light',b:[66,60,60,56],col:'#ffe08a',dark:'#d8a845',belly:'#fffbe8',wing:1.3,horns:2,glow:1,eye:'#8a5a00',w:3,catch:.35},
+ venomaw:{n:'Venomaw',el:'Poison',b:[58,64,52,58],col:'#9a4fc7',dark:'#65308a',belly:'#d9f08a',wing:.9,horns:2,spikes:1,w:7,catch:.55},
+ brawlhorn:{n:'Brawlhorn',el:'Physical',b:[72,66,62,48],col:'#bdb4a2',dark:'#837b6c',belly:'#efe9da',wing:.7,horns:3,size:1.06,w:9,catch:.6}};
 const STARTERS=['cindrake','mistscale','mossback'];
 function learnset(sp){const k=EK[SPECIES[sp].el];return[[1,'tackle'],[1,k+'1'],[4,'claw'],[7,k+'2'],[11,sp==='cragmaw'?'tailslam':'roost'],[15,k+'3']]}
 const stat=(d,i)=>{const b=SPECIES[d.sp].b[i];return i===0?Math.floor(b*2*d.lv/100)+d.lv+10:Math.floor(b*2*d.lv/100)+5};
@@ -198,9 +228,10 @@ function wing(c,x,y,color,sz,flap,back){
 function drawDragon(c,spk,x,y,s,flip,t,o={}){
  const S=SPECIES[spk],sz=S.size||1,ph=o.phase||0;
  c.save();c.translate(x,y);c.scale((flip?-1:1)*s*sz,s*sz);
- if(o.alpha!==undefined)c.globalAlpha=o.alpha;
+ c.globalAlpha=(o.alpha===undefined?1:o.alpha)*(S.ghost?.72:1);
  c.fillStyle='rgba(0,0,0,.28)';ell(c,0,0,46,9);
- const bob=Math.sin(t*3+ph)*3,flap=Math.sin(t*5+ph);c.translate(0,-bob-(o.lift||0));
+ if(S.glow){const g=c.createRadialGradient(0,-40,4,0,-40,78);g.addColorStop(0,'rgba(255,240,170,.5)');g.addColorStop(1,'rgba(255,240,170,0)');c.fillStyle=g;c.beginPath();c.arc(0,-40,78,0,7);c.fill()}
+ const bob=Math.sin(t*3+ph)*3,flap=Math.sin(t*5+ph);c.translate(0,-bob-(o.lift||0)-(S.ghost?10:0));
  c.lineCap='round';c.strokeStyle=S.col;c.lineWidth=12;
  const tip=-46+Math.sin(t*2+ph)*5;
  c.beginPath();c.moveTo(-18,-28);c.quadraticCurveTo(-56,-18,-70,tip);c.stroke();
@@ -210,13 +241,14 @@ function drawDragon(c,spk,x,y,s,flip,t,o={}){
  c.fillStyle=S.col;ell(c,0,-32,32,20);
  if(S.spikes){c.fillStyle=ELEM[S.el];for(let i=0;i<4;i++)poly(c,[-22+i*11,-46+Math.abs(i-1.5)*2,-17+i*11,-58+Math.abs(i-1.5)*2,-12+i*11,-46+Math.abs(i-1.5)*2])}
  c.fillStyle=S.belly;ell(c,6,-24,22,10);
+ if(S.ribs){c.strokeStyle=S.dark;c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();c.moveTo(-4+i*8,-31);c.lineTo(-2+i*8,-19);c.stroke()}}
  c.fillStyle=S.col;c.fillRect(-16,-20,10,20);c.fillRect(16,-20,10,20);
  c.fillStyle='#f4efe4';for(const fx of[-16,16]){c.fillRect(fx,-3,3,3);c.fillRect(fx+4,-3,3,3);c.fillRect(fx+7,-3,3,3)}
  c.strokeStyle=S.col;c.lineWidth=14;c.beginPath();c.moveTo(18,-42);c.quadraticCurveTo(32,-54,36,-68);c.stroke();
  c.fillStyle=S.col;ell(c,40,-74,16,11,-.2);ell(c,54,-69,11,7,.1);
  c.fillStyle='#f2e6c9';for(let h=0;h<S.horns;h++){const hx=34-h*7;poly(c,[hx,-82,hx-14,-96+h*3,hx-4,-80])}
  if(S.fins){c.fillStyle=ELEM[S.el];poly(c,[28,-76,18,-70,26,-66])}
- c.fillStyle='#fff';ell(c,45,-77,4,4);c.fillStyle='#14121c';ell(c,46.5,-77,2,2.4);
+ c.fillStyle='#fff';ell(c,45,-77,4,4);c.fillStyle=S.eye||'#14121c';ell(c,46.5,-77,2.2,2.6);
  c.fillStyle=S.dark;ell(c,61,-71,1.6,1.2);
  wing(c,4,-48,S.col,S.wing,flap,false);
  if(o.flash){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,255,255,.75)';c.fillRect(-100,-130,200,140)}
@@ -428,10 +460,16 @@ function openParty(kind){
 }
 function closeParty(){$('partyModal').classList.add('hidden')}
 $('partyClose').onclick=closeParty;
+function openTypes(){
+ const cs=a=>a.length?a.map(x=>chip(x)).join(''):'none';
+ $('typeList').innerHTML=TYPES.map(t=>{const row=CHART[t]||{};return`<div class="trow">${chip(t)}<div>Strong vs ${cs(TYPES.filter(d=>row[d]>1))}</div><div>Weak vs ${cs(TYPES.filter(d=>row[d]<1))}</div></div>`}).join('');
+ $('typeModal').classList.remove('hidden');
+}
+$('typesOpen').onclick=openTypes;$('typeClose').onclick=()=>$('typeModal').classList.add('hidden');
 $('partyBtn').onclick=()=>{if(mode==='explore')openParty('explore')};
 
 // ---------- NPC dialogue ----------
-const TIPS=['Ember burns Grove, Tide douses Ember, and Grove drinks Tide. Know your elements!','Storm crackles through Tide, but Stone swallows lightning whole.','Stone crushes Ember and Storm, but Grove roots it down.','A weakened dragon is much easier to bind. Chip it down first!','The grass near the village holds gentle dragons. Rarer ones lurk far from the shrine.','Moves matching your dragon\'s own element hit a little harder.'];
+const TIPS=['Fire burns Forest and Poison. Water douses Fire and Earth. Forest drinks Water.','Thunder zaps Water and Ghosts, but Earth swallows lightning whole.','Earth shatters Thunder, Fire and Poison, but Water and Forest crush it back.','Light beats Dark, Death and Ghost. But Dark can snuff out Light too!','Death drains life with every hit, but its dragons are fragile.','Poison can hurt a dragon every turn. Poison and Death dragons shrug it off.','Ghosts barely feel Physical hits. Try a spirit move, or Light!','Psychic outsmarts Poison and Physical dragons, but Dark minds are immune.','A weakened dragon is much easier to bind. Chip it down first!','Dragons favor home turf: Water by the lakes, Earth by the rocks, spooky ones far from the shrine.'];
 function script(n){
  const f=G.flags,lead=party().find(d=>d.hp>0);
  if(n.id==='elder'){
@@ -477,8 +515,12 @@ function closeTalk(){if(TK)clearInterval(TK.typing);TK=null;$('talkUI').classLis
 let battle=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const log=m=>{$('log').textContent=m};
-function pick(){const zone=Math.hypot(P.x-START.x,P.y-START.y);const lv=Math.max(2,Math.min(30,2+Math.floor(zone/3)+Math.floor(Math.random()*3)-1));
- const ks=Object.keys(SPECIES),tot=ks.reduce((a,k)=>a+SPECIES[k].w,0);let r=Math.random()*tot;for(const k of ks){r-=SPECIES[k].w;if(r<=0)return makeDragon(k,lv)}return makeDragon(ks[0],lv)}
+function pick(){
+ const zone=Math.hypot(P.x-START.x,P.y-START.y),lv=Math.max(2,Math.min(30,2+Math.floor(zone/3)+Math.floor(Math.random()*3)-1));
+ let water=0,trees=0,rocks=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const t=(MAP[P.y+dy]||[])[P.x+dx];if(t===T.WATER)water++;else if(t===T.TREE)trees++;else if(t===T.ROCK)rocks++}
+ const boost=el=>({Water:water>=4?3:1,Forest:trees>=4?2.5:1,Poison:trees>=4?2:1,Earth:rocks>=1?2.5:1,Dark:zone>14?3:1,Ghost:zone>14?3:1,Death:zone>14?3:1,Light:zone<10?2.5:1,Physical:zone<10?2:1}[el]||1);
+ const ks=Object.keys(SPECIES),wt=ks.map(k=>SPECIES[k].w*boost(SPECIES[k].el)),tot=wt.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
+ for(let i=0;i<ks.length;i++){r-=wt[i];if(r<=0)return makeDragon(ks[i],lv)}return makeDragon(ks[0],lv)}
 function startBattle(tr){
  const idx=party().findIndex(d=>d.hp>0);if(idx<0)return;
  battle={enemy:tr?tr.enemy:pick(),trainer:tr?tr.name:null,idx,busy:true,fx:[],proj:null};mode='battle';fade=1;held=null;
@@ -486,7 +528,7 @@ function startBattle(tr){
  setMenu(null);log(battle.trainer?`${battle.trainer} challenges you to a duel!`:`A wild ${nm(battle.enemy)} swoops down!`);
  setTimeout(()=>{if(!battle)return;battle.busy=false;setMenu('main');log(`What will ${nm(party()[battle.idx])} do?`)},1300);
 }
-function endBattle(){battle=null;mode='explore';cool=3;fade=.8;$('battleUI').classList.add('hidden');$('hud').classList.remove('hidden');$('dpad').classList.remove('hidden');hud();save()}
+function endBattle(){for(const d of party())delete d.psn;battle=null;mode='explore';cool=3;fade=.8;$('battleUI').classList.add('hidden');$('hud').classList.remove('hidden');$('dpad').classList.remove('hidden');hud();save()}
 function setMenu(kind){
  const m=$('menu');m.innerHTML='';if(!kind)return;
  const add=(html,fn,dis)=>{const b=document.createElement('button');b.className='btn';b.innerHTML=html;b.disabled=!!dis;b.onclick=fn;m.appendChild(b)};
@@ -514,7 +556,9 @@ async function useMove(a,d,k,side){
  const dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*M.p*stat(a,1)/stat(d,2)/50+2)*e*stab*crit*(.85+Math.random()*.15)));
  d.hp=Math.max(0,d.hp-dmg);fx(other,'hit',420);await sleep(550);
  if(crit>1){log('A critical hit!');await sleep(700)}
- if(e>1){log("It's super effective!");await sleep(800)}else if(e<1){log("It's not very effective…");await sleep(800)}
+ if(e>1){log("It's super effective!");await sleep(800)}else if(e<=.25){log('It barely has any effect...');await sleep(800)}else if(e<1){log("It's not very effective…");await sleep(800)}
+ if(M.el==='Death'&&dmg>0&&a.hp>0){const h=Math.max(1,Math.floor(dmg*.3));a.hp=Math.min(stat(a,0),a.hp+h);fx(side,'glow',500);log(`${an} drained life!`);await sleep(800)}
+ if(M.el==='Poison'&&d.hp>0&&!d.psn&&!['Poison','Death'].includes(SPECIES[d.sp].el)&&Math.random()<.35){d.psn=true;log(`${nm(d)} was poisoned!`);await sleep(850)}
 }
 async function doTurn(act){
  if(!battle||battle.busy)return;battle.busy=true;setMenu(null);
@@ -523,8 +567,9 @@ async function doTurn(act){
   const ms=stat(cur(),3),es=stat(en,3),meFirst=ms>es||(ms===es&&Math.random()<.5);
   for(const[w,k]of meFirst?[['me',act.m],['en',em]]:[['en',em],['me',act.m]]){const a=w==='me'?cur():en,d=w==='me'?en:cur();if(a.hp<=0)continue;await useMove(a,d,k,w);if(d.hp<=0)break}
  }else if(act.t==='bind'){if(await bind())return;await useMove(en,cur(),em,'en')}
- else if(act.t==='switch'){battle.idx=act.i;log(`Go, ${nm(cur())}!`);fx('me','glow',600);await sleep(900);await useMove(en,cur(),em,'en')}
+ else if(act.t==='switch'){cur().psn=false;battle.idx=act.i;log(`Go, ${nm(cur())}!`);fx('me','glow',600);await sleep(900);await useMove(en,cur(),em,'en')}
  else if(act.t==='run'){if(Math.random()<.65+(stat(cur(),3)-stat(en,3))*.02){log('You got away safely.');await sleep(800);endBattle();return}log("Couldn't get away!");await sleep(800);await useMove(en,cur(),em,'en')}
+ for(const d of[cur(),en])if(d.psn&&d.hp>0){d.hp=Math.max(0,d.hp-Math.max(1,Math.floor(stat(d,0)/10)));fx(d===en?'en':'me','hit',350);log(`${nm(d)} is hurt by poison!`);await sleep(900)}
  if(en.hp<=0){fx('en','faint',900);log(battle.trainer?`${nm(en)} is down!`:`The wild ${nm(en)} fell!`);await sleep(1100);await gainXp(cur(),Math.floor(9*en.lv*(battle.trainer?1.6:1)));
   if(battle.trainer){if(!G.flags.kira){G.flags.kira=1;G.stones+=3;log(`You beat ${battle.trainer}! +3 binding stones.`)}else log(`You beat ${battle.trainer} again!`);await sleep(1400)}
   endBattle();return}

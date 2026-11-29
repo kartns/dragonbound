@@ -19,8 +19,8 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-.pill{pointer-events:auto;background:rgba(21,26,51,.86);border:1px solid var(--line);border-radius:14px;padding:7px 12px;font-size:14px;font-weight:700;backdrop-filter:blur(6px)}
-#lead{display:flex;flex-direction:column;gap:4px;min-width:140px;white-space:nowrap}
+.pill{pointer-events:auto;background:rgba(21,26,51,.86);border:1px solid var(--line);border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;backdrop-filter:blur(6px)}
+#lead{display:flex;flex-direction:column;gap:4px;min-width:108px;white-space:nowrap}
 #stonesPill{color:var(--gold)}
 .bar{height:6px;background:#0b0f20;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#5ee08a;border-radius:4px;transition:width .3s}
 #right{display:flex;gap:6px}
@@ -28,7 +28,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #dpad button{background:rgba(21,26,51,.78);border:1px solid var(--line);border-radius:12px;font-size:20px;font-weight:800}
 #dpad button span{display:inline-block;transform:rotate(-45deg)}
 #dpad button:active{background:var(--ui2)}
-#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(21,26,51,.94);border:1px solid var(--gold);border-radius:12px;padding:8px 14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast{z-index:60;position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(21,26,51,.94);border:1px solid var(--gold);border-radius:12px;padding:8px 14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 .panel{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(#171d3a,#10142a);border-top:2px solid var(--line);padding:12px 12px max(12px,env(safe-area-inset-bottom))}
 .panel-in{max-width:620px;margin:0 auto}
@@ -42,9 +42,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ttext{min-height:68px;font-size:16px;font-weight:700;line-height:1.35}
 #tbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#tbtns .btn{flex:1 1 40%;text-align:center}
 .trow{margin-bottom:12px;font-size:13px;line-height:1.7}.trow>div{padding-left:6px}
+textarea.code{width:100%;background:#0b0f20;color:#f3eefc;border:1px solid var(--line);border-radius:10px;padding:8px;font:12px/1.3 monospace;user-select:text;-webkit-user-select:text;touch-action:auto;resize:none}
 .chip{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;color:#111;margin-right:4px}
 .hidden{display:none!important}
-.modal{position:fixed;inset:0;background:rgba(6,8,18,.82);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{z-index:40;position:fixed;inset:0;background:rgba(6,8,18,.82);display:flex;align-items:center;justify-content:center;padding:14px}
 .card{background:var(--ui);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:480px;max-height:88vh;overflow:auto}
 h1{font:700 34px/1.05 Cinzel,serif;margin:0 0 4px;color:var(--gold);text-align:center}
 h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
@@ -67,7 +68,7 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 
 <div id="hud" class="hidden">
   <div class="pill" id="lead"><span id="leadTxt"></span><div class="bar"><i id="leadHp"></i></div></div>
-  <div id="right"><div class="pill" id="stonesPill"></div><button class="pill" id="partyBtn" title="Dragons (P)">Dragons</button></div>
+  <div id="right"><div class="pill" id="stonesPill"></div><button class="pill" id="saveBtn">Save</button><button class="pill" id="partyBtn" title="Dragons (P)">Dragons</button></div>
 </div>
 <div id="dpad">
   <button data-d="0,-1" aria-label="Up-right"><span>↑</span></button>
@@ -94,6 +95,14 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 </div></div>
 
 <div id="typeModal" class="modal hidden"><div class="card"><h2>Type chart</h2><div id="typeList"></div><p class="help" style="text-align:left">Death moves drain life. Poison moves can poison (Poison and Death dragons resist it). Ghosts barely feel Physical hits. Dark is nearly immune to Psychic, and Earth to Thunder.</p><div class="foot"><button class="btn" id="typeClose">Close</button></div></div></div>
+
+<div id="saveModal" class="modal hidden"><div class="card">
+  <h2>Save game</h2>
+  <p id="saveStatus" style="margin:0 0 12px;font-weight:700"></p>
+  <p class="help" style="text-align:left;margin:0 0 6px">Backup code. Paste it on the start screen to load your game anywhere:</p>
+  <textarea id="saveCode" class="code" readonly rows="3"></textarea>
+  <div class="foot"><button class="btn" id="saveCopy">Copy code</button><button class="btn" id="saveClose">Close</button></div>
+</div></div>
 
 <script>
 {
@@ -157,8 +166,33 @@ const nm=d=>SPECIES[d.sp].n;
 const SAVE='dragonbound-v1';
 let G=null;
 const party=()=>G.party;
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(G,(k,v)=>k==='shown'?undefined:v))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.party&&s.party.length)return s}catch(e){}return null}
+const snapshot=()=>JSON.stringify(G,(k,v)=>k==='shown'||k==='psn'?undefined:v);
+const validSave=s=>!!(s&&Array.isArray(s.party)&&s.party.length&&s.party.length<=6&&s.party.every(d=>SPECIES[d.sp]&&Number.isFinite(d.lv)&&Number.isFinite(d.hp)&&Array.isArray(d.moves)&&d.moves.every(m=>MOVES[m]))&&Number.isFinite(s.px)&&Number.isFinite(s.py)&&Array.isArray(s.collected));
+const backupCode=()=>btoa(unescape(encodeURIComponent(snapshot())));
+const readCode=c=>{try{const s=JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s+/g,'')))));return validSave(s)?s:null}catch(e){return null}};
+let CLOUD=null,cloudSave=null,cloudBusy=false,cloudDirty=false,cloudTimer=null,cloudOk=false,started=false;
+function save(){if(!G||!G.party.length)return;G.at=Date.now();try{localStorage.setItem(SAVE,snapshot())}catch(e){}cloudQueue()}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(validSave(s))return s}catch(e){}return null}
+function cloudQueue(){if(!CLOUD)return;cloudDirty=true;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudFlush,5000)}
+async function cloudFlush(){
+ if(!CLOUD||cloudBusy||!cloudDirty||!G||!G.party.length)return;
+ cloudBusy=true;cloudDirty=false;
+ try{await CLOUD.set({json:snapshot(),at:G.at||Date.now()});cloudOk=true}catch(e){cloudOk=false;cloudDirty=true}
+ cloudBusy=false;
+}
+const snapData=x=>{if(!x)return null;const ex=typeof x.exists==='function'?x.exists():x.exists;if(ex===false)return null;return typeof x.data==='function'?x.data():(x.data!==undefined?x.data:x)};
+async function initCloud(){
+ try{
+  if(!window.claude||!claude.use)return;
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const ref=db.collection('data/users/'+id).doc('save');
+  const d=snapData(await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(0),8000))]));
+  CLOUD=ref;
+  if(d&&d.json){const sv=JSON.parse(d.json);if(validSave(sv)){sv.at=sv.at||d.at||0;cloudSave=sv}}
+  if(!started)renderStart();
+ }catch(e){}
+}
 
 // ---------- map ----------
 const TW=64,TH=32,MW=36,MH=36,T={GRASS:0,TALL:1,WATER:2,TREE:3,ROCK:4,PATH:5,SHRINE:6,SAND:7,HOUSE:8,WELL:9};
@@ -425,8 +459,9 @@ document.querySelectorAll('#dpad button').forEach(b=>{
  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{if(held===d)held=null});
 });
 const KEYS={ArrowUp:[0,-1],w:[0,-1],ArrowRight:[1,0],d:[1,0],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0]};
-addEventListener('keydown',e=>{const d=KEYS[e.key.length===1?e.key.toLowerCase():e.key];if(d&&mode==='explore'){e.preventDefault();P.path=[];held=d}});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const d=KEYS[e.key.length===1?e.key.toLowerCase():e.key];if(d&&mode==='explore'){e.preventDefault();P.path=[];held=d}});
 addEventListener('keydown',e=>{
+ if(e.target.tagName==='TEXTAREA')return;
  if(mode==='talk'&&(e.key==='Enter'||e.key===' '||e.key==='e')){e.preventDefault();const b=document.querySelector('#tbtns .btn');if(b)b.click()}
  else if(mode==='explore'&&(e.key==='Enter'||e.key===' '||e.key==='e')){const n=npcAt(P.x+P.dir[0],P.y+P.dir[1]);if(n){e.preventDefault();talk(n)}}
 });
@@ -437,13 +472,31 @@ const $=id=>document.getElementById(id);
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
 function hud(){const d=party()[0];if(!d)return;const mx=stat(d,0);$('leadTxt').textContent=`${nm(d)} Lv${d.lv}`;$('leadHp').style.width=(100*d.hp/mx)+'%';$('stonesPill').textContent=`◆ ${G.stones}`}
 const chip=el=>`<span class="chip" style="background:${ELEM[el]}">${el}</span>`;
-function showStart(){
- const m=$('startModal'),body=$('startBody'),sv=load();m.classList.remove('hidden');
- body.innerHTML=(sv?`<button class="btn" id="cont" style="width:100%;text-align:center;margin-bottom:12px">Continue · ${SPECIES[sv.party[0].sp].n} Lv ${sv.party[0].lv}</button><p class="sub" style="margin-bottom:8px">or start fresh with a new partner:</p>`:'<p class="sub" style="margin-bottom:8px">Choose your first dragon:</p>')+'<div class="starters" id="st"></div>';
- STARTERS.forEach(k=>{const b=document.createElement('button');b.className='starter';b.appendChild(portrait(k,120,100,.78));b.insertAdjacentHTML('beforeend',`<b>${SPECIES[k].n}</b>${chip(SPECIES[k].el)}`);b.onclick=()=>begin({party:[makeDragon(k,5)],stones:5,px:START.x,py:START.y,collected:[],flags:{}});$('st').appendChild(b)});
+function bestSave(){const a=load(),b=cloudSave;return a&&b?((b.at||0)>(a.at||0)?b:a):(a||b)}
+const when=at=>{if(!at)return'';try{return new Date(at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}catch(e){return''}};
+const freshGame=k=>({party:[makeDragon(k,5)],stones:5,px:START.x,py:START.y,collected:[],flags:{}});
+function showStart(){if(!started)renderStart()}
+function renderStart(){
+ const m=$('startModal'),body=$('startBody'),sv=bestSave();m.classList.remove('hidden');
+ body.innerHTML=(sv?`<button class="btn" id="cont" style="width:100%;text-align:center;margin-bottom:12px">Continue · ${SPECIES[sv.party[0].sp].n} Lv ${sv.party[0].lv}<small>${sv.at?when(sv.at):'Saved game'}</small></button><p class="sub" style="margin-bottom:8px">or start fresh with a new partner:</p>`:'<p class="sub" style="margin-bottom:8px">Choose your first dragon:</p>')+'<div class="starters" id="st"></div><div class="foot"><button class="btn" id="codeBtn" style="text-align:center">Load backup code</button></div>';
+ STARTERS.forEach(k=>{const b=document.createElement('button');b.className='starter';b.appendChild(portrait(k,120,100,.78));b.insertAdjacentHTML('beforeend',`<b>${SPECIES[k].n}</b>${chip(SPECIES[k].el)}`);
+  b.onclick=()=>{if(!sv){begin(freshGame(k));return}
+   body.innerHTML='<p class="sub">Start a new game? This replaces your saved game.</p><div class="foot"><button class="btn" id="yes" style="text-align:center">Yes, start new</button><button class="btn" id="no" style="text-align:center">Cancel</button></div>';
+   $('yes').onclick=()=>begin(freshGame(k));$('no').onclick=renderStart};
+  $('st').appendChild(b)});
  if(sv)$('cont').onclick=()=>begin(sv);
+ $('codeBtn').onclick=()=>{
+  body.innerHTML='<p class="sub">Paste your backup code:</p><textarea id="codeIn" class="code" rows="4"></textarea><p class="help" id="codeErr" style="color:#ff8a8a"></p><div class="foot"><button class="btn" id="codeGo" style="text-align:center">Load</button><button class="btn" id="codeBack" style="text-align:center">Back</button></div>';
+  $('codeBack').onclick=renderStart;
+  $('codeGo').onclick=()=>{const sv2=readCode($('codeIn').value);if(sv2)begin(sv2);else $('codeErr').textContent='That code is not valid.'};
+ };
 }
-function begin(state){G=state;G.flags=G.flags||{};P=Object.assign(P,{x:G.px,y:G.py,fx:G.px,fy:G.py,tx:G.px,ty:G.py,prog:1,path:[]});Object.assign(F,{fx:G.px,fy:G.py,tx:G.px,ty:G.py});$('startModal').classList.add('hidden');$('hud').classList.remove('hidden');mode='explore';cool=2;hud();save();if(!G.flags.intro){G.flags.intro=1;toast('Tip: a village lies up-right of the shrine')}}
+function begin(state){
+ started=true;G=state;G.flags=G.flags||{};if(!walk(G.px,G.py)){G.px=START.x;G.py=START.y}
+ P=Object.assign(P,{x:G.px,y:G.py,fx:G.px,fy:G.py,tx:G.px,ty:G.py,prog:1,path:[],want:null});Object.assign(F,{fx:G.px,fy:G.py,tx:G.px,ty:G.py});
+ $('startModal').classList.add('hidden');$('hud').classList.remove('hidden');mode='explore';cool=2;hud();save();
+ if(!G.flags.intro){G.flags.intro=1;toast('Tip: a village lies up-right of the shrine')}
+}
 let partyResolve=null;
 function openParty(kind){
  const list=$('partyList');list.innerHTML='';$('partyTitle').textContent=kind==='explore'?'Your flight':kind==='forced'?'Choose your next dragon':'Switch dragon';
@@ -460,6 +513,15 @@ function openParty(kind){
 }
 function closeParty(){$('partyModal').classList.add('hidden')}
 $('partyClose').onclick=closeParty;
+async function saveNow(){
+ save();clearTimeout(cloudTimer);$('saveCode').value=backupCode();$('saveStatus').textContent='Saving…';$('saveModal').classList.remove('hidden');
+ if(!CLOUD){$('saveStatus').textContent='Saved on this device. Cloud saving is not available here, so keep the backup code below somewhere safe.';return}
+ cloudDirty=true;if(cloudBusy)await sleep(1500);await cloudFlush();
+ $('saveStatus').textContent=cloudOk&&!cloudDirty?'Saved to your Claude account at '+when(Date.now())+'.':'Could not reach cloud saving. Saved on this device; keep the backup code below to be safe.';
+}
+$('saveBtn').onclick=saveNow;$('saveClose').onclick=()=>$('saveModal').classList.add('hidden');
+$('saveCopy').onclick=async()=>{const t=$('saveCode');t.select();try{await navigator.clipboard.writeText(t.value);toast('Code copied')}catch(e){toast('Select the code and copy it')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.party.length){save();cloudFlush()}});
 function openTypes(){
  const cs=a=>a.length?a.map(x=>chip(x)).join(''):'none';
  $('typeList').innerHTML=TYPES.map(t=>{const row=CHART[t]||{};return`<div class="trow">${chip(t)}<div>Strong vs ${cs(TYPES.filter(d=>row[d]>1))}</div><div>Weak vs ${cs(TYPES.filter(d=>row[d]<1))}</div></div>`}).join('');
@@ -628,7 +690,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),time=now/1000;last=no
  requestAnimationFrame(frame)}
 genMap();
 G={party:[],stones:5,px:START.x,py:START.y,collected:[],flags:{}};
-showStart();requestAnimationFrame(frame);
+showStart();initCloud();requestAnimationFrame(frame);
 }
 </script>
 </body>

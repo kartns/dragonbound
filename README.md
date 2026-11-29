@@ -11,6 +11,10 @@ Open `index.html` in any modern browser (desktop or phone).
 - **Gold gems:** +2 binding stones each
 - **Shrine (crystal):** heals your whole flight and refills stones to 5
 
+## Saving
+
+The game autosaves on this device. The **Save** button also saves to your Claude account (so it follows you across devices) and shows a **backup code**. Paste the code with **Load backup code** on the start screen to restore your game anywhere.
+
 ## The village (Emberhold)
 
 A village sits up-right of the shrine (follow the road east). Tap a villager to walk over and talk, or walk into them.

@@ -79,7 +79,7 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 
 <div id="hud" class="hidden">
   <div class="pill" id="lead"><span id="leadTxt"></span><div class="bar"><i id="leadHp"></i></div></div>
-  <div id="right"><div class="pill" id="stonesPill"></div><button class="pill" id="saveBtn">Save</button><button class="pill" id="bagBtn">Bag</button><button class="pill" id="partyBtn" title="Dragons (P)">Dragons</button></div>
+  <div id="right"><div class="pill" id="stonesPill"></div><button class="pill" id="saveBtn">Save</button><button class="pill" id="heroBtn">Hero</button><button class="pill" id="bagBtn">Bag</button><button class="pill" id="partyBtn" title="Dragons (P)">Dragons</button></div>
 </div>
 <div id="dpad">
   <button data-d="0,-1" aria-label="Up-right"><span>↑</span></button>
@@ -115,6 +115,7 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
   <div class="foot"><button class="btn" id="saveCopy">Copy code</button><button class="btn" id="saveClose">Close</button></div>
 </div></div>
 
+<div id="heroModal" class="modal hidden"><div class="card"><h2>Hero</h2><div id="heroBody"></div><div class="foot"><button class="btn" id="heroClose">Close</button></div></div></div>
 <div id="bagModal" class="modal hidden"><div class="card"><h2>Bag</h2><div id="bagBody"></div><div class="foot"><button class="btn" id="bagClose">Close</button></div></div></div>
 
 <div id="forgeModal" class="modal hidden"><div class="card"><h2>Forge</h2><div id="forgeBody"></div><div class="foot"><button class="btn" id="forgeClose">Close</button></div></div></div>
@@ -317,7 +318,7 @@ function bfs(sx,sy,tx,ty,all){
 }
 
 // ---------- canvas ----------
-const cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
+const cvs=document.getElementById('c');let ctx=cvs.getContext('2d');
 let VW,VH,DPR,zoom;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;cvs.width=VW*DPR;cvs.height=VH*DPR;zoom=Math.max(1,Math.min(VW,VH)/520)}
 addEventListener('resize',resize);resize();
@@ -734,7 +735,23 @@ function equip(d,sl,it){
  if(it){G.items.splice(G.items.indexOf(it),1);d.gear[sl]=it}else delete d.gear[sl];
  adjustHp(d,old);save();hud();
 }
+function heroPortrait(w,h,k){const cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;const c=cv.getContext('2d'),old=ctx;ctx=c;c.scale(2,2);try{person(w/2,h*.92,0.5,Object.assign({},heroPal(),{k}),true,false,0)}finally{ctx=old}return cv}
+function openHero(){
+ if(!G||!G.hero)return;const hh=G.hero,bd=hBond(hh),el=$('heroBody'),mh=hs(hh,0),nx=need(hh.lv);
+ const bar=(v,m,c)=>`<div class="bar" style="margin:3px 0"><i style="width:${Math.max(0,Math.min(100,100*v/m))}%;background:${c}"></i></div>`;
+ let h=`<div style="display:flex;gap:12px;align-items:center"><div id="hpic"></div><div style="flex:1;min-width:0"><b style="font-size:18px">${hName()}</b><br><span class="chip" style="background:#ffd166;color:#111">${HCLS[hh.cls].n}</span> Lv ${hh.lv}
+  <div style="margin-top:6px"><small>HP ${hh.hp}/${mh}</small>${bar(hh.hp,mh,'#5ee08a')}<small>MP ${hh.mp}/${mpMax(hh)}</small>${bar(hh.mp,mpMax(hh),'#5aa9ff')}<small>XP ${hh.xp||0}/${nx}</small>${bar(hh.xp||0,nx,'#8fd0ff')}</div></div></div>`;
+ h+=`<div style="margin:8px 0"><small>ATK ${hs(hh,1)} · DEF ${hs(hh,2)} · SPD ${hs(hh,3)}</small></div>`;
+ h+=`<div class="sec">Gear worn</div><small>Matching the type of the dragon at your side (${bd.sp?SPECIES[bd.sp].el:'-'}) gives ×1.5.</small><div class="slots">`+HSLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small>${it?`<small>${itemDesc(it,bd)}</small>`:''}</button>`}).join('')+'</div>';
+ h+=`<div class="sec">Skills</div>`+Object.values(HSK).filter(x=>x.c===hh.cls).map(x=>`<div class="item" style="${x.lv>hh.lv?'opacity:.45':''}"><b>${x.n}</b> <small>${x.lv>hh.lv?'unlocks at Lv '+x.lv:(x.mp?x.mp+' MP':'free')}</small><br><small>${x.d}</small></div>`).join('');
+ el.innerHTML=h;$('hpic').appendChild(heroPortrait(90,110,2.1));
+ el.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{fromHero=true;$('heroModal').classList.add('hidden');openBag({pick:{di:-1,sl:b.dataset.s}})});
+ $('heroModal').classList.remove('hidden');
+}
+$('heroBtn').onclick=()=>{if(mode==='explore')openHero()};$('heroClose').onclick=()=>$('heroModal').classList.add('hidden');
 function equipH(sl,it){const h=G.hero,old=hs(h,0);h.gear=h.gear||{};const prev=h.gear[sl];if(prev)G.items.push(prev);if(it){G.items.splice(G.items.indexOf(it),1);h.gear[sl]=it}else delete h.gear[sl];h.hp=Math.max(1,Math.min(hs(h,0),h.hp+hs(h,0)-old));save();hud()}
+let fromHero=false;
+function backBag(){if(fromHero){fromHero=false;$('bagModal').classList.add('hidden');openHero()}else openBag()}
 function openBag(view){
  const el=$('bagBody');let h='';
  if(view&&view.pick){
@@ -744,9 +761,9 @@ function openBag(view){
   h+=opts.length?opts.map((it,k)=>`<button class="item${it.el===SPECIES[d.sp].el?' match':''}" data-k="${k}">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)}<br><small>${itemDesc(it,d)}</small></button>`).join(''):(cur?'':'<small>No '+SLOTN[sl].toLowerCase()+' in your bag yet.</small>');
   h+='<div class="foot"><button class="btn" id="bagBack">Back</button></div>';
   el.innerHTML=h;
-  $('bagBack').onclick=()=>openBag();
-  if(cur)$('unequip').onclick=()=>{H?equipH(sl,null):equip(d,sl,null);toast('Unequipped');openBag()};
-  el.querySelectorAll('.item[data-k]').forEach(b=>b.onclick=()=>{const it=opts[+b.dataset.k];H?equipH(sl,it):equip(d,sl,it);toast(`${who} equipped ${itemName(it)}`);openBag()});
+  $('bagBack').onclick=()=>backBag();
+  if(cur)$('unequip').onclick=()=>{H?equipH(sl,null):equip(d,sl,null);toast('Unequipped');backBag()};
+  el.querySelectorAll('.item[data-k]').forEach(b=>b.onclick=()=>{const it=opts[+b.dataset.k];H?equipH(sl,it):equip(d,sl,it);toast(`${who} equipped ${itemName(it)}`);backBag()});
  }else{
   const act=Object.keys(QUESTS).filter(id=>G.quests[id]==='active');
   h+=`<div class="sec">Quests</div>`+(act.length?act.map(id=>{const q=QUESTS[id],g=NPCS.find(x=>x.id===q.giver);return`<div class="item"><b>${q.title}</b><br><small>${g.name} wants ${reqText(q.ask)} (${progText(q.ask)})<br>Reward: ${itemName(q.reward)} ${stars(q.reward)}</small></div>`}).join(''):'<small>No active quests. Talk to the villagers!</small>');

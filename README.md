@@ -112,7 +112,7 @@ Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Ligh
 | Attacker | ×2 vs | ×½ vs | ×¼ vs | ×0 vs |
 |---|---|---|---|---|
 | Physical | Dark, Earth | – | – | Ghost |
-| Fire | Forest, Ghost | Water, Earth, Fire | – | – |
+| Fire | Forest, Ghost, Death | Water, Earth, Fire | – | – |
 | Water | Fire, Earth, Poison | Forest, Water | – | – |
 | Forest | Water, Earth | Fire, Forest, Poison | – | – |
 | Thunder | Water, Wind | Thunder, Forest | Earth | – |

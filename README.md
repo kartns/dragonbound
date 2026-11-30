@@ -111,11 +111,11 @@ Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Ligh
 
 | Attacker | Strong vs | Weak vs |
 |---|---|---|
-| Physical | Dark | Earth, Ghost (barely) |
-| Fire | Forest, Poison | Fire, Water, Earth |
-| Water | Fire, Earth | Water, Forest |
+| Physical | Dark | Earth; no effect on Ghost |
+| Fire | Forest | Fire, Water, Earth |
+| Water | Fire, Earth, Poison | Water, Forest |
 | Forest | Water, Earth | Fire, Forest, Poison |
-| Thunder | Water, Ghost | Thunder, Forest, Earth (barely) |
+| Thunder | Water | Thunder, Forest, Earth (barely) |
 | Earth | Fire, Thunder, Poison | Forest |
 | Psychic | Physical, Poison | Psychic, Dark (barely) |
 | Dark | Psychic, Ghost, Light | Dark |

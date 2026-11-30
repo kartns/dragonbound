@@ -25,12 +25,12 @@ Dragons wear three pieces of gear: **Helmet**, **Armour** and a **Trinket** (ope
 ### Gear sets and drops
 
 - **Sets:** wear pieces of the same nature to get a set bonus on moves of that nature. 2 pieces: +10% damage. 3 pieces: +20% damage and +10% DEF. 4+ pieces (hero only): +25% damage. Shown in the Hero tab and the Bag.
-- **Drops:** beaten wild dragons sometimes drop a gear piece of their own nature (about 15%, more far from the shrine). Far from the shrine, drops can be 2 or 3 stars.
+- **Where gear comes from:** only quests, trainer prizes and **chests** on the map. Wooden chests open when you step on them. Iron chests are **locked** and use up one **key** (🗝 at the top). Locked chests hold better gear, and chests far from the shrine are more often locked.
+- **Keys:** Elder Maren gives you one (talk to her a second time). Wild dragons can also **carry items**, shown in battle as "Carrying: ...": a key or a material of their nature. Beat or bind the dragon to take it.
 
 ## The forge (Dorn the Smith)
 
-Dorn's forge is the dark-roofed house in the village. He gives you 3 Ore Chunks the first time you visit, then you can:
-- **Forge** new tier-1 gear from materials of the matching nature (helmet 2, armour 3, trinket 3).
+Dorn's forge is the dark-roofed house in the village. He gives you 3 Ore Chunks the first time you visit, then he can:
 - **Upgrade** gear in your bag: tier 1 to 2 costs 3 materials, tier 2 to 3 costs 6.
 - **Melt** gear back into materials (1, 2 or 4 depending on tier).
 
@@ -45,7 +45,7 @@ Before a duel, the trainer shows their dragon and the **prize** you will win. Pr
 | Selene | south road | Psychic trinket (2 stars) |
 | Morwen | far north | Death helmet (3 stars) |
 
-Villagers also give **quests** (a `!` over their head). Some ask for **materials**, found in the wild (glowing pickups) or dropped by wild dragons (40%, matching the dragon's nature: Moonpetal, Sea Pearl, Ore Chunk, Spirit Wisp...). Some ask you to **hand over a dragon** of a given nature. The reward is shown before you accept.
+Villagers also give **quests** (a `!` over their head). Some ask for **materials**, found in the wild (glowing pickups) or carried by wild dragons (about 1 in 3, matching the dragon's nature: Moonpetal, Sea Pearl, Ore Chunk, Spirit Wisp...). Some ask you to **hand over a dragon** of a given nature. The reward is shown before you accept.
 
 ## The village (Emberhold)
 
@@ -53,11 +53,11 @@ A village sits up-right of the shrine (follow the road east). Tap a villager to 
 
 | Who | Where | What they do |
 |---|---|---|
-| Elder Maren | red-roof house | Gives 5 binding stones (once); quests: Moonpetals, then a Poison dragon |
+| Elder Maren | red-roof house | Gives 5 binding stones, then a chest key (once each); quests: Moonpetals, then a Poison dragon |
 | Healer Nyra | green-roof house | Fully heals your flight, free; quests: Sea Pearls, then Spirit Wisps |
 | Tobin | gold-roof house | Nature tips, stones if you run low; quest: an Earth dragon |
 | Kira | blue-roof house | Friendly duel (no binding or fleeing), see Duels above |
-| Dorn the Smith | dark-roof house | Forge, upgrade and melt gear |
+| Dorn the Smith | dark-roof house | Upgrade and melt gear |
 | Pip | outside by the well | Points you to the nearest gem; quest: Ore Chunks |
 
 ## You, the hero (classes)
@@ -66,7 +66,7 @@ Each turn: choose your dragon's move, then your own action. You have HP and MP (
 
 **Hero tab:** tap **Hero** at the top to see your portrait, class, level, HP/MP/XP, stats, skills and worn gear (tap a slot to change it).
 
-**Hero gear:** you wear a Helmet, Chest, Legs, Gloves and a Trinket (Bag, *Your gear*). Chest, Legs and Gloves are hero-only and are made at Dorn's forge (Legs also add SPD, Gloves add ATK). Helmets and trinkets come from the shared pool that dragons use. Gear matching the nature of the dragon fighting at your side gets x1.5 (trinkets only work on a match).
+**Hero gear:** you wear a Helmet, Chest, Legs, Gloves and a Trinket (Bag, *Your gear*). Chest, Legs and Gloves are hero-only and come from chests and quests (Legs also add SPD, Gloves add ATK). Helmets and trinkets come from the shared pool that dragons use. Gear matching the nature of the dragon fighting at your side gets x1.5 (trinkets only work on a match).
 
 | Class | Skills (unlock level) |
 |---|---|

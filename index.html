@@ -259,7 +259,7 @@ async function initCloud(){
 const TW=64,TH=32,MW=36,MH=36,T={GRASS:0,TALL:1,WATER:2,TREE:3,ROCK:4,PATH:5,SHRINE:6,SAND:7,HOUSE:8,WELL:9};
 const START={x:18,y:20},SHRINE={x:18,y:17};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-let MAP=[],GEMS=[],FIND=[];
+let MAP=[],GEMS=[],FIND=[],BOXES=[];
 function genMap(){
  const r=rng(20261129);MAP=Array.from({length:MH},()=>Array(MW).fill(T.GRASS));
  const blob=(n,a,b,fn)=>{for(let i=0;i<n;i++){const cx=r()*MW,cy=r()*MH,rad=a+r()*(b-a);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)fn(x,y,Math.hypot(x-cx,y-cy)+(r()-.5)*1.3,rad)}};
@@ -284,6 +284,12 @@ function genMap(){
  const spec=[['Forest',t=>t===T.GRASS||t===T.TALL,(x,y)=>near(x,y,T.TREE,2)>=3],['Water',t=>t===T.SAND,(x,y)=>near(x,y,T.WATER,1)>=1],['Earth',t=>t===T.GRASS||t===T.TALL||t===T.SAND,(x,y)=>near(x,y,T.ROCK,1)>=1]];
  for(const[el,okT,okN]of spec){let n=0,k=0;while(n<6&&k++<6000){const x=1+Math.floor(r2()*(MW-2)),y=1+Math.floor(r2()*(MH-2));
   if(okT(MAP[y][x])&&okN(x,y)&&reach.has(y*MW+x)&&!inVillage(x,y)&&!npcAt(x,y)&&!GEMS.some(g=>g.x===x&&g.y===y)&&!FIND.some(g=>g.x===x&&g.y===y)){FIND.push({x,y,el,id:FIND.length});n++}}}
+ BOXES=[];const r3=rng(4242);let k3=0;
+ while(BOXES.length<16&&k3++<20000){const x=1+Math.floor(r3()*(MW-2)),y=1+Math.floor(r3()*(MH-2)),t=MAP[y][x];
+  if(!(t===T.GRASS||t===T.SAND||t===T.TALL)||!reach.has(y*MW+x)||inVillage(x,y)||npcAt(x,y)||GEMS.some(g=>g.x===x&&g.y===y)||FIND.some(g=>g.x===x&&g.y===y))continue;
+  if(BOXES.some(b=>Math.abs(b.x-x)+Math.abs(b.y-y)<5)||Math.abs(x-START.x)+Math.abs(y-START.y)<4)continue;
+  const zone=Math.hypot(x-START.x,y-START.y),lock=r3()<(zone>18?.7:zone>10?.45:.15),tr=r3(),tier=Math.min(3,(lock?1:0)+(zone>22&&tr<.5?2:zone>12&&tr<.6?1:1));
+  BOXES.push({x,y,id:BOXES.length,lock,tier,el:TYPES[Math.floor(r3()*TYPES.length)],k:ALLK[Math.floor(r3()*ALLK.length)]})}
 }
 const HOUSES=[
  {x:22,y:13,wall:'#eadcbc',roof:'#b8442f',door:'#6b4a2f',em:'#e9c46a',icon:'star'},
@@ -405,6 +411,15 @@ function shrine(sx,sy,time){
  const b=Math.sin(time*2)*3,g=ctx.createRadialGradient(sx,sy-46+b,2,sx,sy-46+b,26);g.addColorStop(0,'rgba(140,255,220,.8)');g.addColorStop(1,'rgba(140,255,220,0)');ctx.fillStyle=g;ell(ctx,sx,sy-46+b,26,26);
  ctx.fillStyle='#7ff5d4';poly(ctx,[sx,sy-60+b,sx+7,sy-46+b,sx,sy-34+b,sx-7,sy-46+b]);ctx.fillStyle='#d8fff4';poly(ctx,[sx,sy-60+b,sx+3,sy-46+b,sx,sy-40+b,sx-3,sy-46+b]);
 }
+function boxDraw(sx,sy,b,time){
+ ctx.fillStyle='rgba(0,0,0,.25)';ell(ctx,sx,sy,13,5);
+ const w=11,h=10,top=b.lock?'#5d6b80':'#9a6a3a',side=b.lock?'#45506a':'#7a4f2a',front=b.lock?'#38415a':'#663f20';
+ ctx.fillStyle=side;poly(ctx,[sx-w,sy-3,sx,sy+2,sx,sy-h+2,sx-w,sy-h-3]);ctx.fillStyle=front;poly(ctx,[sx+w,sy-3,sx,sy+2,sx,sy-h+2,sx+w,sy-h-3]);
+ ctx.fillStyle=top;poly(ctx,[sx-w,sy-h-3,sx,sy-h+2,sx+w,sy-h-3,sx,sy-h-8]);
+ ctx.strokeStyle=b.lock?'#c9d2e3':'#e9c46a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx-w,sy-h+1);ctx.lineTo(sx,sy-h+6);ctx.lineTo(sx+w,sy-h+1);ctx.stroke();
+ if(b.lock){ctx.fillStyle='#ffd166';ctx.fillRect(sx-2.5,sy-h+3,5,5);ctx.strokeStyle='#ffd166';ctx.beginPath();ctx.arc(sx,sy-h+3,2.2,Math.PI,0);ctx.stroke()}
+ else{const g=Math.sin(time*3+sx)*.3+.6;ctx.fillStyle=`rgba(255,209,102,${g*.5})`;ell(ctx,sx,sy-h-6,4,2)}
+}
 function findDraw(sx,sy,el,time){
  const b=Math.sin(time*3+sx)*2;ctx.fillStyle='rgba(0,0,0,.2)';ell(ctx,sx,sy,6,3);
  const g=ctx.createRadialGradient(sx,sy-10+b,1,sx,sy-10+b,13);g.addColorStop(0,ELEM[el]+'aa');g.addColorStop(1,ELEM[el]+'00');ctx.fillStyle=g;ell(ctx,sx,sy-10+b,13,13);
@@ -507,6 +522,7 @@ function renderWorld(time){
   if(t===T.TREE)ents.push([s,()=>tree(sx,sy,x,y)]);else if(t===T.ROCK)ents.push([s,()=>rock(sx,sy)]);
   else if(t===T.SHRINE)ents.push([s,()=>shrine(sx,sy,time)]);else if(t===T.WELL)ents.push([s+.3,()=>well(sx,sy)]);else if(t===T.TALL)ents.push([s+.6,()=>blades(sx,sy,x,y,time)])}
  for(const g of GEMS)if(!G.collected.includes(g.id)){const[sx,sy]=iso(g.x,g.y);ents.push([g.x+g.y+.3,()=>gem(sx,sy,time)])}
+ for(const b of BOXES)if(!G.opened.includes(b.id)){const[sx,sy]=iso(b.x,b.y);ents.push([b.x+b.y+.3,()=>boxDraw(sx,sy,b,time)])}
  for(const f of FIND)if(!G.found.includes(f.id)){const[sx,sy]=iso(f.x,f.y);ents.push([f.x+f.y+.3,()=>findDraw(sx,sy,f.el,time)])}
  const fp=Math.min(1,P.prog),ffx=lerp(F.fx,F.tx,fp),ffy=lerp(F.fy,F.ty,fp),[fsx,fsy]=iso(ffx,ffy);
  const fdir=(F.tx-F.fx)-(F.ty-F.fy);if(fdir)F.flip=fdir<0;
@@ -531,6 +547,8 @@ function arrive(){
  const t=MAP[P.y][P.x];G.px=P.x;G.py=P.y;
  const g=GEMS.find(g=>g.x===P.x&&g.y===P.y&&!G.collected.includes(g.id));
  if(g){G.collected.push(g.id);G.stones+=2;toast('Found 2 binding stones!');}
+ const bx=BOXES.find(b=>b.x===P.x&&b.y===P.y&&!G.opened.includes(b.id));
+ if(bx){if(bx.lock&&!(G.keys>0)){toast('Locked chest. You need a key.')}else{if(bx.lock){G.keys--;}G.opened.push(bx.id);const it={k:bx.k,el:bx.el,t:bx.tier};G.items.push(it);hud();save();toast(`${bx.lock?'Unlocked a chest':'Opened a chest'}: ${itemName(it)} ${stars(it)}!`)}}
  const fd=FIND.find(f=>f.x===P.x&&f.y===P.y&&!G.found.includes(f.id));if(fd){G.found.push(fd.id);G.mats[fd.el]=(G.mats[fd.el]||0)+1;toast(`Found ${MATNAME[fd.el]}!`)}
  if(t===T.SHRINE){healAll();if(G.stones<5)G.stones=5;toast('The shrine restores your flight.')}
  save();hud();
@@ -575,7 +593,7 @@ addEventListener('keyup',e=>{const d=KEYS[e.key.length===1?e.key.toLowerCase():e
 // ---------- HUD / UI ----------
 const $=id=>document.getElementById(id);
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
-function hud(){const d=party()[0];if(!d)return;const mx=stat(d,0);$('leadTxt').textContent=`${nm(d)} Lv${d.lv}`;$('leadHp').style.width=(100*d.hp/mx)+'%';$('stonesPill').textContent=`◆ ${G.stones}`}
+function hud(){const d=party()[0];if(!d)return;const mx=stat(d,0);$('leadTxt').textContent=`${nm(d)} Lv${d.lv}`;$('leadHp').style.width=(100*d.hp/mx)+'%';$('stonesPill').textContent=`◆ ${G.stones}  🗝 ${G.keys||0}`}
 const chip=el=>`<span class="chip" style="background:${ELEM[el]}">${el}</span>`;
 const kindOf=sp=>SPECIES[sp].ty||'Dragon';
 const kchip=sp=>`<span class="chip" style="background:#3a4170;color:#e8e4ff">${kindOf(sp)}</span>`;
@@ -608,7 +626,7 @@ function classPicker(sv){
 }
 function begin(state){
  if(!state.hero){classPicker(state);return}
- started=true;G=state;G.flags=G.flags||{};G.items=G.items||[];G.mats=G.mats||{};G.quests=G.quests||{};G.found=G.found||[];if(G.flags.kira&&!G.flags.won_kira){G.flags.won_kira=1;G.items.push(Object.assign({},NPCS.find(x=>x.id==='kira').prize))}if(!walk(G.px,G.py)){G.px=START.x;G.py=START.y}
+ started=true;G=state;G.flags=G.flags||{};G.items=G.items||[];G.mats=G.mats||{};G.quests=G.quests||{};G.found=G.found||[];G.opened=Array.isArray(G.opened)?G.opened.filter(Number.isInteger):[];G.keys=Number.isFinite(G.keys)?Math.max(0,Math.floor(G.keys)):0;if(G.flags.kira&&!G.flags.won_kira){G.flags.won_kira=1;G.items.push(Object.assign({},NPCS.find(x=>x.id==='kira').prize))}if(!walk(G.px,G.py)){G.px=START.x;G.py=START.y}
  P=Object.assign(P,{x:G.px,y:G.py,fx:G.px,fy:G.py,tx:G.px,ty:G.py,prog:1,path:[],want:null});Object.assign(F,{fx:G.px,fy:G.py,tx:G.px,ty:G.py});
  $('startModal').classList.add('hidden');$('hud').classList.remove('hidden');mode='explore';cool=2;hud();save();
  if(!G.flags.intro){G.flags.intro=1;toast('Tip: a village lies up-right of the shrine')}
@@ -673,10 +691,11 @@ function chat(n){
  const f=G.flags,lead=party().find(d=>d.hp>0);
  if(n.id==='elder'){
   if(!f.elder)return{lines:['Welcome to Emberhold, traveller! I am Maren, the village elder.','Wild dragons nest in the tall grass beyond the road. Treat them kindly and they may follow you.','Take these binding stones. Throw one when a wild dragon is weakened.'],fx:()=>{G.stones+=5;f.elder=1;toast('+5 binding stones')}};
+  if(!f.elderkey)return{lines:['One more thing. Old chests lie scattered across the isle, some of them locked.','Take this key. Wild dragons sometimes carry keys too, so watch what they hold.'],fx:()=>{f.elderkey=1;G.keys=(G.keys||0)+1;hud();toast('+1 key')}};
   return{lines:['The Dragon Warden vanished long ago. Perhaps the isles will find a new one in you.',party().length>1?`Your flight of ${party().length} dragons makes me proud.`:'Bind a second dragon, and your flight will grow strong.']};
  }
  if(n.id==='smith'){
-  const l=f.msmith?['Welcome back. The forge is hot.']:['The name is Dorn. I run the forge here.','Bring me materials and I will forge gear for your dragons, upgrade it, or melt down what you do not need.'];
+  const l=f.msmith?['Welcome back. The forge is hot.']:['The name is Dorn. I run the forge here.','Bring me materials and I will upgrade the gear you find, or melt down what you do not need.'];
   const gift=!f.smithgift;if(gift)l.push('Here, some ore to get you started.');
   return{lines:l,fx:()=>{if(gift){f.smithgift=1;G.mats.Earth=have('Earth')+3;toast('+3 Ore Chunk')}},choices:[{t:'Use the forge',fn:openForge},{t:'Leave'}]};
  }
@@ -789,12 +808,12 @@ function openBag(view){
 // ---------- battle ----------
 // ---------- forge ----------
 const FORGE_COST={helmet:2,armor:3,trinket:3,chest:3,legs:2,gloves:2},UP_COST=[3,6],DISM=[1,2,4];
-let forgeTab='make',forgeSlot='helmet',forgeConfirm=null;
-function openForge(){forgeTab='make';forgeConfirm=null;renderForge();$('forgeModal').classList.remove('hidden')}
+let forgeTab='up',forgeSlot='helmet',forgeConfirm=null;
+function openForge(){forgeTab='up';forgeConfirm=null;renderForge();$('forgeModal').classList.remove('hidden')}
 function renderForge(){
  const el=$('forgeBody'),ms=TYPES.filter(t=>have(t)>0);
  let h=`<div style="margin-bottom:8px">${ms.length?ms.map(t=>`<span class="chip" style="background:${ELEM[t]}">${MATNAME[t]} ×${have(t)}</span>`).join(' '):'<small>You have no materials yet. Defeat wild dragons or explore.</small>'}</div>`;
- h+='<div class="tabs">'+[['make','Forge'],['up','Upgrade'],['dis','Melt']].map(([k,n])=>`<button class="btn slot${forgeTab===k?' sel':''}" data-tab="${k}" style="text-align:center">${n}</button>`).join('')+'</div>';
+ h+='<div class="tabs">'+[['up','Upgrade'],['dis','Melt']].map(([k,n])=>`<button class="btn slot${forgeTab===k?' sel':''}" data-tab="${k}" style="text-align:center">${n}</button>`).join('')+'</div>';
  const bag=G.items.map((it,idx)=>({it,idx}));
  if(forgeTab==='make'){
   h+='<div class="tabs" style="flex-wrap:wrap">'+ALLK.map(sl=>`<button class="btn slot${forgeSlot===sl?' sel':''}" data-sl="${sl}" style="text-align:center">${SLOTN[sl]}</button>`).join('')+'</div>';
@@ -825,7 +844,10 @@ function pick(){
  let water=0,trees=0,rocks=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const t=(MAP[P.y+dy]||[])[P.x+dx];if(t===T.WATER)water++;else if(t===T.TREE)trees++;else if(t===T.ROCK)rocks++}
  const boost=el=>({Water:water>=4?3:1,Forest:trees>=4?2.5:1,Poison:trees>=4?2:1,Earth:rocks>=1?2.5:1,Dark:zone>14?3:1,Ghost:zone>14?3:1,Death:zone>14?3:1,Light:zone<10?2.5:1,Physical:zone<10?2:1}[el]||1);
  const ks=Object.keys(SPECIES),wt=ks.map(k=>SPECIES[k].w*boost(SPECIES[k].el)),tot=wt.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
- for(let i=0;i<ks.length;i++){r-=wt[i];if(r<=0)return makeDragon(ks[i],lv)}return makeDragon(ks[0],lv)}
+ const hold=d=>{const r=Math.random();if(r<.45)d.held=r<.11+Math.min(.08,zone/250)?{t:'key'}:{t:'mat',el:SPECIES[d.sp].el};return d};
+ for(let i=0;i<ks.length;i++){r-=wt[i];if(r<=0)return hold(makeDragon(ks[i],lv))}return hold(makeDragon(ks[0],lv))}
+async function takeHeld(en){const h=en.held;if(!h)return;delete en.held;
+ if(h.t==='key'){G.keys=(G.keys||0)+1;hud();log(`It was carrying a key! You take it.`)}else{G.mats[h.el]=(G.mats[h.el]||0)+1;log(`It was carrying a ${MATNAME[h.el]}!`)}await sleep(1300)}
 function startBattle(tr,n){
  const idx=party().findIndex(d=>d.hp>0);if(idx<0)return;
  const cnt=tr?1:(n||(Math.random()<.72?1:Math.random()<.72?2:3));
@@ -928,8 +950,7 @@ async function doTurn(act){
  for(const d of[cur(),en])if(d.psn&&d.hp>0){d.hp=Math.max(0,d.hp-Math.max(1,Math.floor(stat(d,0)/10)));fx(d===en?'en':'me','hit',350);log(`${nm(d)} is hurt by poison!`);await sleep(900)}
  if(en.hp<=0){fx('en','faint',900);log(battle.trainer?`${nm(en)} is down!`:`The wild ${nm(en)} fell!`);await sleep(1100);{const xa=Math.floor(9*en.lv*(battle.trainer?1.6:1));await gainXp(cur(),xa);await gainHeroXp(xa)}
   if(battle.trainer){const tn=battle.npc;if(tn&&tn.prize&&!G.flags['won_'+tn.id]){G.flags['won_'+tn.id]=1;G.items.push(Object.assign({},tn.prize));log(`You beat ${battle.trainer}! You won ${itemName(tn.prize)} ${stars(tn.prize)}!`)}else{G.stones+=1;log(`You beat ${battle.trainer} again! +1 binding stone.`)}await sleep(1800)}
-  else if(Math.random()<.4){const el=SPECIES[en.sp].el;G.mats[el]=(G.mats[el]||0)+1;log(`It dropped a ${MATNAME[el]}!`);await sleep(1300)}
-  if(!battle.trainer){const zone=Math.hypot(P.x-START.x,P.y-START.y);if(Math.random()<.15+Math.min(.1,zone/300)){const r=Math.random(),t=zone>26&&r<.1?3:zone>16&&r<.35?2:1,it={k:ALLK[Math.floor(Math.random()*ALLK.length)],el:SPECIES[en.sp].el,t};G.items.push(it);log(`It dropped gear: ${itemName(it)} ${stars(it)}!`);await sleep(1400)}}
+  else await takeHeld(en);
   if(await nextFoe())return;
   endBattle();return}
  if(cur().hp<=0){fx('me','faint',900);log(`${nm(cur())} is exhausted!`);await sleep(1100);
@@ -948,7 +969,7 @@ async function bind(){
  const en=battle.enemy;G.stones--;log('You hurl a binding stone…');battle.proj={from:'me',col:'#ffd166',t0:performance.now(),dur:450,stone:1};await sleep(500);
  battle.captured=true;const chance=Math.min(.95,(1-.75*en.hp/stat(en,0))*SPECIES[en.sp].catch+.05);
  for(let i=0;i<3;i++){log('…'.repeat(i+1));await sleep(600);if(Math.random()>Math.pow(chance,1/3)){battle.captured=false;fx('en','glow',500);log(`${nm(en)} broke free!`);await sleep(900);return false}}
- log(`Bound! ${nm(en)} joins your flight!`);party().push(en);await sleep(1300);if(await nextFoe())return true;endBattle();return true;
+ log(`Bound! ${nm(en)} joins your flight!`);await takeHeld(en);party().push(en);await sleep(1300);if(await nextFoe())return true;endBattle();return true;
 }
 function infoBox(d,x,y,w,wild,hero){
  const mx=stat(d,0);d.shown=d.shown===undefined?d.hp:d.shown+(d.hp-d.shown)*.15;const r=Math.max(0,d.shown/mx);
@@ -987,7 +1008,7 @@ function renderBattle(time){
  battle.fx=battle.fx.filter(f=>now-f.t0<f.dur+50);
  const pj=battle.proj;if(pj){const p=(now-pj.t0)/pj.dur;if(p>1)battle.proj=null;else if(p>0){const pos={me:M,en:E,hero:H},a=pos[pj.from],b=pos[pj.to||(pj.from==='en'?'me':'en')],x=a.x+(b.x-a.x)*p,y=a.y-60*sc+(b.y-a.y)*p-Math.sin(p*Math.PI)*60*sc;
   const gg=ctx.createRadialGradient(x,y,1,x,y,18*sc);gg.addColorStop(0,'#fff');gg.addColorStop(.35,pj.col);gg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gg;ell(ctx,x,y,18*sc,18*sc)}}
- const bw=Math.min(250,VW*.5);infoBox(en,12,Math.max(14,avail*.08),bw,!battle.trainer);if(battle.queue&&battle.queue.length){ctx.font='800 12px Nunito,sans-serif';ctx.fillStyle='#ffd166';ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(`+${battle.queue.length} more wild dragon${battle.queue.length>1?'s':''} waiting`,18,Math.max(14,avail*.08)+104)}infoBox(me,VW-bw-12,Math.min(avail*.6,avail-154),bw,false,G.hero);
+ const bw=Math.min(250,VW*.5);infoBox(en,12,Math.max(14,avail*.08),bw,!battle.trainer);{let ly=Math.max(14,avail*.08)+104;ctx.font='800 12px Nunito,sans-serif';ctx.textBaseline='top';ctx.textAlign='left';if(en.held){ctx.fillStyle='#ffe9a8';ctx.fillText(en.held.t==='key'?'Carrying: 🗝 a key':`Carrying: ${MATNAME[en.held.el]}`,18,ly);ly+=17}if(battle.queue&&battle.queue.length){ctx.fillStyle='#ffd166';ctx.fillText(`+${battle.queue.length} more wild dragon${battle.queue.length>1?'s':''} waiting`,18,ly)}}infoBox(me,VW-bw-12,Math.min(avail*.6,avail-154),bw,false,G.hero);
  if(fade>0){fade=Math.max(0,fade-.04);ctx.fillStyle=`rgba(255,255,255,${fade})`;ctx.fillRect(0,0,VW,VH)}
 }
 
@@ -998,7 +1019,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),time=now/1000;last=no
  if(mode==='battle'&&battle)renderBattle(time);else if(G)renderWorld(time);else{ctx.fillStyle='#0d1124';ctx.fillRect(0,0,VW,VH)}
  requestAnimationFrame(frame)}
 genMap();
-G={party:[],stones:5,px:START.x,py:START.y,collected:[],flags:{},items:[],mats:{},quests:{},found:[]};
+G={party:[],stones:5,px:START.x,py:START.y,collected:[],flags:{},items:[],mats:{},quests:{},found:[],opened:[],keys:0};
 showStart();initCloud();requestAnimationFrame(frame);
 }
 </script>

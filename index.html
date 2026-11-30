@@ -573,6 +573,8 @@ const $=id=>document.getElementById(id);
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
 function hud(){const d=party()[0];if(!d)return;const mx=stat(d,0);$('leadTxt').textContent=`${nm(d)} Lv${d.lv}`;$('leadHp').style.width=(100*d.hp/mx)+'%';$('stonesPill').textContent=`◆ ${G.stones}`}
 const chip=el=>`<span class="chip" style="background:${ELEM[el]}">${el}</span>`;
+const kindOf=sp=>SPECIES[sp].ty||'Dragon';
+const kchip=sp=>`<span class="chip" style="background:#3a4170;color:#e8e4ff">${kindOf(sp)}</span>`;
 function bestSave(){const a=load(),b=cloudSave;return a&&b?((b.at||0)>(a.at||0)?b:a):(a||b)}
 const when=at=>{if(!at)return'';try{return new Date(at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}catch(e){return''}};
 const freshGame=k=>({party:[makeDragon(k,5)],stones:5,px:START.x,py:START.y,collected:[],flags:{}});
@@ -580,7 +582,7 @@ function showStart(){if(!started)renderStart()}
 function renderStart(){
  const m=$('startModal'),body=$('startBody'),sv=bestSave();m.classList.remove('hidden');
  body.innerHTML=(sv?`<button class="btn" id="cont" style="width:100%;text-align:center;margin-bottom:12px">Continue · ${SPECIES[sv.party[0].sp].n} Lv ${sv.party[0].lv}<small>${sv.at?when(sv.at):'Saved game'}</small></button><p class="sub" style="margin-bottom:8px">or start fresh with a new partner:</p>`:'<p class="sub" style="margin-bottom:8px">Choose your first dragon:</p>')+'<div class="starters" id="st"></div><div class="foot"><button class="btn" id="codeBtn" style="text-align:center">Load backup code</button></div>';
- STARTERS.forEach(k=>{const b=document.createElement('button');b.className='starter';b.appendChild(portrait(k,120,100,.78));b.insertAdjacentHTML('beforeend',`<b>${SPECIES[k].n}</b>${chip(SPECIES[k].el)}`);
+ STARTERS.forEach(k=>{const b=document.createElement('button');b.className='starter';b.appendChild(portrait(k,120,100,.78));b.insertAdjacentHTML('beforeend',`<b>${SPECIES[k].n}</b>${kchip(k)} ${chip(SPECIES[k].el)}`);
   b.onclick=()=>{if(!sv){begin(freshGame(k));return}
    body.innerHTML='<p class="sub">Start a new game? This replaces your saved game.</p><div class="foot"><button class="btn" id="yes" style="text-align:center">Yes, start new</button><button class="btn" id="no" style="text-align:center">Cancel</button></div>';
    $('yes').onclick=()=>begin(freshGame(k));$('no').onclick=renderStart};
@@ -616,7 +618,7 @@ function openParty(kind,pick){
   b.className='prow'+((kind==='explore'&&i===0)||(kind!=='explore'&&kind!=='give'&&battle&&i===battle.idx)?' active':'')+((d.hp<=0&&kind!=='give')||!ok?' down':'');
   b.appendChild(portrait(d.sp,76,56,.36));
   const g=d.gear||{},gl=SLOTS.filter(x=>g[x]).map(x=>itemName(g[x])+' '+stars(g[x])).join(', ');
-  b.insertAdjacentHTML('beforeend',`<div class="info"><b>${nm(d)}</b> · Lv ${d.lv} ${chip(SPECIES[d.sp].el)}<div class="bar" style="margin:4px 0"><i style="width:${100*d.hp/mx}%"></i></div><small>HP ${d.hp}/${mx} · XP ${d.xp}/${need(d.lv)} · ${d.moves.map(m=>MOVES[m].n).join(', ')}</small>${gl?`<br><small>Gear: ${gl}</small>`:''}</div>`);
+  b.insertAdjacentHTML('beforeend',`<div class="info"><b>${nm(d)}</b> · Lv ${d.lv} ${kchip(d.sp)} ${chip(SPECIES[d.sp].el)}<div class="bar" style="margin:4px 0"><i style="width:${100*d.hp/mx}%"></i></div><small>HP ${d.hp}/${mx} · XP ${d.xp}/${need(d.lv)} · ${d.moves.map(m=>MOVES[m].n).join(', ')}</small>${gl?`<br><small>Gear: ${gl}</small>`:''}</div>`);
   b.onclick=()=>{
    if(kind==='give'){if(!ok)return;closeParty();giveConfirm(i);return}
    if(kind==='explore'){if(i>0){party().unshift(party().splice(i,1)[0]);save();hud();toast(`${nm(d)} now leads the flight.`)}closeParty();return}
@@ -702,7 +704,7 @@ function script(n){
 }
 function cardHTML(sc){
  let h='';
- if(sc.foe)h+=`<div>Opponent: <b>${SPECIES[sc.foe.sp].n}</b> ${chip(SPECIES[sc.foe.sp].el)} Lv ${sc.foe.lv}</div>`;
+ if(sc.foe)h+=`<div>Opponent: <b>${SPECIES[sc.foe.sp].n}</b> ${kchip(sc.foe.sp)} ${chip(SPECIES[sc.foe.sp].el)} Lv ${sc.foe.lv}</div>`;
  if(sc.need)h+=`<div>Quest: bring <b>${sc.need}</b></div>`;
  if(sc.prize){const it=sc.prize;h+=`<div>${sc.need?'Reward':'Prize'}: ${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)} <small>(${SLOTN[it.k]})</small><br><small>${itemDesc(it)}</small></div>`}
  return h;
@@ -771,7 +773,7 @@ function openBag(view){
   h+=`<div class="sec">Materials</div>`+(ms.length?ms.map(t=>`<span class="chip" style="background:${ELEM[t]}">${MATNAME[t]} ×${have(t)}</span>`).join(' '):'<small>Nothing yet. Explore, or defeat wild dragons.</small>');
   {const hh=G.hero;h+=`<div class="sec">Your gear</div><div><b>${hName()}</b> ${HCLS[hh.cls].n} Lv ${hh.lv} <small>HP ${hs(hh,0)} · ATK ${hs(hh,1)} · DEF ${hs(hh,2)} · SPD ${hs(hh,3)}</small></div><div class="slots">`+HSLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-d="-1" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'}
   h+=`<div class="sec">Dragon gear</div>`;
-  party().forEach((d,di)=>{h+=`<div><b>${nm(d)}</b> Lv ${d.lv} ${chip(SPECIES[d.sp].el)} <small>HP ${stat(d,0)} · ATK ${stat(d,1)} · DEF ${stat(d,2)} · SPD ${stat(d,3)}</small></div><div class="slots">`+SLOTS.map(sl=>{const it=(d.gear||{})[sl];return`<button class="btn slot" data-d="${di}" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'});
+  party().forEach((d,di)=>{h+=`<div><b>${nm(d)}</b> Lv ${d.lv} ${kchip(d.sp)} ${chip(SPECIES[d.sp].el)} <small>HP ${stat(d,0)} · ATK ${stat(d,1)} · DEF ${stat(d,2)} · SPD ${stat(d,3)}</small></div><div class="slots">`+SLOTS.map(sl=>{const it=(d.gear||{})[sl];return`<button class="btn slot" data-d="${di}" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'});
   h+=`<div class="sec">Gear in bag</div>`+(G.items.length?G.items.map(it=>`<div class="item">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)} <small>(${SLOTN[it.k]})</small><br><small>${itemDesc(it)}</small></div>`).join(''):'<small>Empty. Win duels, finish quests, or craft gear at the village forge.</small>');
   el.innerHTML=h;
   el.querySelectorAll('.slot').forEach(b=>b.onclick=()=>openBag({pick:{di:+b.dataset.d,sl:b.dataset.s}}));
@@ -947,7 +949,7 @@ function infoBox(d,x,y,w,wild,hero){
  ctx.fillStyle='rgba(21,26,51,.9)';ctx.strokeStyle='#36407a';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,w,hero?142:98,12);ctx.fill();ctx.stroke();
  ctx.fillStyle='#f3eefc';ctx.font='800 15px Nunito,sans-serif';ctx.textBaseline='top';ctx.fillText((wild?'Wild ':'')+nm(d),x+12,y+8);
  ctx.textAlign='right';ctx.fillText('Lv '+d.lv,x+w-12,y+8);ctx.textAlign='left';
- const el=SPECIES[d.sp].el;ctx.font='800 11px Nunito,sans-serif';const tw=ctx.measureText(el).width+16;ctx.fillStyle=ELEM[el];ctx.beginPath();ctx.roundRect(x+12,y+28,tw,18,9);ctx.fill();ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.fillText(el,x+20,y+37.5);
+ const el=SPECIES[d.sp].el;ctx.font='800 11px Nunito,sans-serif';const tw=ctx.measureText(el).width+16;ctx.fillStyle=ELEM[el];ctx.beginPath();ctx.roundRect(x+12,y+28,tw,18,9);ctx.fill();ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.fillText(el,x+20,y+37.5);{const ky=kindOf(d.sp),kw=ctx.measureText(ky).width+16,kx=x+12+tw+6;ctx.fillStyle='#3a4170';ctx.beginPath();ctx.roundRect(kx,y+28,kw,18,9);ctx.fill();ctx.fillStyle='#e8e4ff';ctx.fillText(ky,kx+8,y+37.5)}
  let px=x+12;ctx.font='700 10px Nunito,sans-serif';ctx.fillStyle='#9aa0c8';ctx.fillText('Weak to',px,y+86);px+=ctx.measureText('Weak to').width+6;
  for(const a of TYPES.filter(a=>eff(a,el)>1)){const t2=ctx.measureText(a).width+10;if(px+t2>x+w-6)break;ctx.fillStyle=ELEM[a];ctx.beginPath();ctx.roundRect(px,y+78,t2,16,8);ctx.fill();ctx.fillStyle='#111';ctx.fillText(a,px+5,y+86.5);px+=t2+4}
  ctx.textBaseline='top';

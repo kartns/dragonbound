@@ -77,6 +77,10 @@ Each turn: choose your dragon's move, then your own action. You have HP and MP (
 - **Flee:** try to escape
 - **Packs:** wild encounters can bring 2 or 3 dragons (about 72% single, 20% pair, 8% trio). You fight them one after another, with no healing in between; binding or beating one brings in the next. Fleeing leaves the whole pack.
 
+### Type and nature
+
+Every creature has a **Type** (what kind of creature it is) and a **Nature** (its element). All current species are of type **Dragon**; more types can be added later.
+
 ### Natures (12)
 
 Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Light, Poison. The full chart is in the game (Dragons, then Nature chart).

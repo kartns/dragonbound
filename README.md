@@ -9,7 +9,9 @@ Open `index.html` in any modern browser (desktop or phone).
 - **Move:** tap a tile, use the on-screen arrows, or use the arrow keys / WASD
 - **Tall grass:** wild dragons appear here
 - **Gold gems:** +2 binding stones each
-- **Shrine (crystal):** heals your whole flight and refills stones to 5
+- **Shrines (crystals):** four across the isle (start, far north-west, south-west, south-east). Each heals everyone, refills stones to 5 and becomes your return point if your whole flight faints.
+- **Potions (✚):** heal 50%, in battle (Items) or from the Bag. You start with 3; wild dragons sometimes carry them and Nyra tops you up to 2.
+- **Saving:** the game saves after every battle and at shrines; a green "Saved ✓" badge confirms it.
 
 ## Saving
 
@@ -77,10 +79,27 @@ Each turn: choose your dragon's move, then your own action. You have HP and MP (
 ## Battle
 
 - **Fight:** pick one of up to 4 moves
-- **Bind:** throw a binding stone. The weaker the wild dragon, the better your chance
+- **Items:** throw a binding stone (the weaker the wild dragon, the better your chance) or drink a potion
 - **Dragons:** switch your active dragon (this uses your turn)
 - **Flee:** try to escape
 - **Packs:** wild encounters can bring 2 or 3 dragons (about 72% single, 20% pair, 8% trio). You fight them one after another, with no healing in between; binding or beating one brings in the next. Fleeing leaves the whole pack.
+
+### Moves and progression
+
+Every dragon starts with 2 simple moves (Tackle + a weak nature move). Stronger and more complex moves unlock with level:
+
+| Level | Move | What it does |
+|---|---|---|
+| 1 | Tackle, nature move I | Pow 35, no effects |
+| 6 | Claw Swipe | Pow 50 |
+| 10 | Nature move II | Pow 55, 30% chance of an effect |
+| 14 | Roost | Heals 35% |
+| 20 | Nature move III | Pow 80, 50% chance of an effect |
+| 26 | Focus | Raises own Attack |
+
+Effects by nature: Physical raises own ATK, Fire and Dark lower foe DEF, Water and Earth lower foe SPD, Thunder raises own SPD, Psychic and Ghost lower foe ATK, Light raises own DEF, Forest heals 25% of damage. Death always drains and Poison can poison. Stat changes last until the battle ends or you switch.
+
+Near the start, wild dragons are only Lv 3-4 (until your lead dragon reaches Lv 12).
 
 ### Type and nature
 

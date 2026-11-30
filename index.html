@@ -72,6 +72,7 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 .prow.down{opacity:.5}
 .foot{display:flex;gap:8px;margin-top:10px}.foot .btn{flex:1;text-align:center}
 .help{font-size:13px;opacity:.75;margin-top:12px;text-align:center}
+#savedTag{position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);right:12px;background:#1f7a4a;color:#e9fff1;font:800 12px Nunito,sans-serif;padding:4px 10px;border-radius:999px;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:30}#savedTag.on{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -79,7 +80,7 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 
 <div id="hud" class="hidden">
   <div class="pill" id="lead"><span id="leadTxt"></span><div class="bar"><i id="leadHp"></i></div></div>
-  <div id="right"><div class="pill" id="stonesPill"></div><button class="pill" id="saveBtn">Save</button><button class="pill" id="heroBtn">Hero</button><button class="pill" id="bagBtn">Bag</button><button class="pill" id="partyBtn" title="Dragons (P)">Dragons</button></div>
+  <div id="savedTag">Saved ✓</div><div id="right"><div class="pill" id="stonesPill"></div><button class="pill" id="saveBtn">Save</button><button class="pill" id="heroBtn">Hero</button><button class="pill" id="bagBtn">Bag</button><button class="pill" id="partyBtn" title="Dragons (P)">Dragons</button></div>
 </div>
 <div id="dpad">
   <button data-d="0,-1" aria-label="Up-right"><span>↑</span></button>
@@ -139,21 +140,17 @@ const CHART={
  Light:{Dark:2,Death:2,Ghost:2,Light:.5,Earth:.5},
  Poison:{Forest:2,Water:2,Earth:.5,Poison:.5,Ghost:.5,Death:.25}};
 const eff=(m,d)=>(CHART[m]&&CHART[m][d])||1;
+const NFX={Physical:'atk+',Fire:'def-',Water:'spd-',Forest:'drain',Thunder:'spd+',Earth:'spd-',Psychic:'atk-',Dark:'def-',Death:null,Ghost:'atk-',Light:'def+',Poison:null};
+const FXT={'atk+':'raises own ATK','def+':'raises own DEF','spd+':'raises own SPD','atk-':'lowers foe ATK','def-':'lowers foe DEF','spd-':'lowers foe SPD','drain':'heals 25% of damage'};
 const MOVES={
- tackle:{n:'Tackle',el:'Physical',p:40,a:100},claw:{n:'Claw Swipe',el:'Physical',p:55,a:95},
- tailslam:{n:'Tail Slam',el:'Physical',p:75,a:85},roost:{n:'Roost',el:'Physical',heal:.4,a:100},
- b1:{n:'Headbutt',el:'Physical',p:45,a:100},b2:{n:'Horn Charge',el:'Physical',p:70,a:95},b3:{n:'Crushing Slam',el:'Physical',p:95,a:80},
- e1:{n:'Ember Spit',el:'Fire',p:40,a:100},e2:{n:'Flame Fang',el:'Fire',p:65,a:95},e3:{n:'Inferno',el:'Fire',p:95,a:80},
- t1:{n:'Bubble Jet',el:'Water',p:40,a:100},t2:{n:'Riptide',el:'Water',p:65,a:95},t3:{n:'Tsunami',el:'Water',p:95,a:80},
- g1:{n:'Vine Lash',el:'Forest',p:40,a:100},g2:{n:'Thorn Volley',el:'Forest',p:65,a:95},g3:{n:'Wildroot',el:'Forest',p:95,a:80},
- s1:{n:'Spark',el:'Thunder',p:40,a:100},s2:{n:'Arc Bolt',el:'Thunder',p:65,a:95},s3:{n:'Thunderclap',el:'Thunder',p:95,a:80},
- r1:{n:'Pebble Shot',el:'Earth',p:40,a:100},r2:{n:'Rock Crush',el:'Earth',p:65,a:95},r3:{n:'Landslide',el:'Earth',p:95,a:80},
- p1:{n:'Mind Pulse',el:'Psychic',p:40,a:100},p2:{n:'Psy Lance',el:'Psychic',p:65,a:95},p3:{n:'Mindquake',el:'Psychic',p:95,a:80},
- d1:{n:'Shade Bite',el:'Dark',p:40,a:100},d2:{n:'Night Claw',el:'Dark',p:65,a:95},d3:{n:'Eclipse',el:'Dark',p:95,a:80},
- x1:{n:'Grave Touch',el:'Death',p:45,a:90},x2:{n:'Soul Siphon',el:'Death',p:70,a:90},x3:{n:"Reaper's Toll",el:'Death',p:100,a:75},
- h1:{n:'Haunt',el:'Ghost',p:40,a:100},h2:{n:'Spirit Lash',el:'Ghost',p:65,a:95},h3:{n:'Phantom Howl',el:'Ghost',p:95,a:80},
- l1:{n:'Glimmer',el:'Light',p:40,a:100},l2:{n:'Sun Lance',el:'Light',p:65,a:95},l3:{n:'Radiant Burst',el:'Light',p:95,a:80},
- v1:{n:'Venom Spit',el:'Poison',p:35,a:100},v2:{n:'Toxic Fang',el:'Poison',p:60,a:95},v3:{n:'Blight Storm',el:'Poison',p:90,a:80}};
+ tackle:{n:'Tackle',el:'Physical',p:35,a:100},claw:{n:'Claw Swipe',el:'Physical',p:50,a:95},
+ tailslam:{n:'Tail Slam',el:'Physical',p:70,a:85},roost:{n:'Roost',el:'Physical',heal:.35,a:100},
+ focus:{n:'Focus',el:'Physical',buff:'atk+',a:100}};
+{const N={Physical:['Headbutt','Horn Charge','Crushing Slam'],Fire:['Ember Spit','Flame Fang','Inferno'],Water:['Bubble Jet','Riptide','Tsunami'],Forest:['Vine Lash','Thorn Volley','Wildroot'],Thunder:['Spark','Arc Bolt','Thunderclap'],Earth:['Pebble Shot','Rock Crush','Landslide'],Psychic:['Mind Pulse','Psy Lance','Mindquake'],Dark:['Shade Bite','Night Claw','Eclipse'],Death:['Grave Touch','Soul Siphon',"Reaper's Toll"],Ghost:['Haunt','Spirit Lash','Phantom Howl'],Light:['Glimmer','Sun Lance','Radiant Burst'],Poison:['Venom Spit','Toxic Fang','Blight Storm']};
+ const K={Physical:'b',Fire:'e',Water:'t',Forest:'g',Thunder:'s',Earth:'r',Psychic:'p',Dark:'d',Death:'x',Ghost:'h',Light:'l',Poison:'v'};
+ for(const el in N){const f=NFX[el];MOVES[K[el]+'1']={n:N[el][0],el,p:35,a:100};MOVES[K[el]+'2']={n:N[el][1],el,p:55,a:95,fx:f,ch:.3};MOVES[K[el]+'3']={n:N[el][2],el,p:80,a:85,fx:f,ch:.5}}}
+const bm=(d,i)=>(d&&d.bm&&d.bm[i])||1;
+function moveText(M){if(M.heal)return`Heals ${Math.round(M.heal*100)}%`;if(M.buff)return FXT[M.buff].replace('raises own','Raises');let t=`Pow ${M.p} · Acc ${M.a}`;if(M.fx)t+=` · ${Math.round(M.ch*100)}% ${FXT[M.fx]}`;if(M.el==='Death')t+=' · drains';if(M.el==='Poison')t+=' · may poison';return t}
 const EK={Physical:'b',Fire:'e',Water:'t',Forest:'g',Thunder:'s',Earth:'r',Psychic:'p',Dark:'d',Death:'x',Ghost:'h',Light:'l',Poison:'v'};
 const SPECIES={
  cindrake:{n:'Cindrake',el:'Fire',b:[55,62,48,60],col:'#e0532d',dark:'#a8361a',belly:'#ffc887',wing:1,horns:2,w:8,catch:.6},
@@ -172,7 +169,7 @@ const SPECIES={
  venomaw:{n:'Venomaw',el:'Poison',b:[58,64,52,58],col:'#9a4fc7',dark:'#65308a',belly:'#d9f08a',wing:.9,horns:2,spikes:1,w:7,catch:.55},
  brawlhorn:{n:'Brawlhorn',el:'Physical',b:[72,66,62,48],col:'#bdb4a2',dark:'#837b6c',belly:'#efe9da',wing:.7,horns:3,size:1.06,w:9,catch:.6}};
 const STARTERS=['cindrake','mistscale','mossback'];
-function learnset(sp){const k=EK[SPECIES[sp].el];return[[1,'tackle'],[1,k+'1'],[4,'claw'],[7,k+'2'],[11,sp==='cragmaw'?'tailslam':'roost'],[15,k+'3']]}
+function learnset(sp){const k=EK[SPECIES[sp].el];return[[1,'tackle'],[1,k+'1'],[6,'claw'],[10,k+'2'],[14,sp==='cragmaw'?'tailslam':'roost'],[20,k+'3'],[26,'focus']]}
 const SLOTS=['helmet','armor','trinket'],HSLOTS=['helmet','chest','legs','gloves','trinket'],ALLK=['helmet','armor','chest','legs','gloves','trinket'],SLOTN={helmet:'Helmet',armor:'Armour',trinket:'Trinket',chest:'Chest',legs:'Legs',gloves:'Gloves'};
 const ADJ={Physical:'Iron',Fire:'Ember',Water:'Tidal',Forest:'Verdant',Thunder:'Storm',Earth:'Granite',Psychic:'Astral',Dark:'Shadow',Death:'Bone',Ghost:'Spectral',Light:'Radiant',Poison:'Venom'};
 const BASEN={helmet:['Cap','Helm','Crown'],armor:['Hide','Mail','Plate'],trinket:['Charm','Talisman','Relic'],chest:['Tunic','Vest','Cuirass'],legs:['Leggings','Greaves','Cuisses'],gloves:['Gloves','Gauntlets','Grips']};
@@ -226,12 +223,13 @@ const nm=d=>SPECIES[d.sp].n;
 const SAVE='dragonbound-v1';
 let G=null;
 const party=()=>G.party;
-const snapshot=()=>JSON.stringify(G,(k,v)=>k==='shown'||k==='psn'?undefined:v);
+const snapshot=()=>JSON.stringify(G,(k,v)=>k==='shown'||k==='psn'||k==='bm'?undefined:v);
 const validItem=i=>!!(i&&ALLK.includes(i.k)&&ELEM[i.el]&&[1,2,3].includes(i.t));
 const validSave=s=>!!(s&&(!s.hero||(HCLS[s.hero.cls]&&Number.isFinite(s.hero.lv)&&s.hero.lv>=1&&Number.isFinite(s.hero.hp)&&Number.isFinite(s.hero.mp)&&(!s.hero.gear||Object.entries(s.hero.gear).every(([k,v])=>!v||(validItem(v)&&v.k===k)))))&&Array.isArray(s.party)&&s.party.length&&s.party.length<=6&&s.party.every(d=>SPECIES[d.sp]&&Number.isFinite(d.lv)&&Number.isFinite(d.hp)&&Array.isArray(d.moves)&&d.moves.every(m=>MOVES[m])&&(!d.gear||Object.entries(d.gear).every(([k,v])=>!v||(validItem(v)&&v.k===k))))&&Number.isFinite(s.px)&&Number.isFinite(s.py)&&Array.isArray(s.collected)&&(!s.items||(Array.isArray(s.items)&&s.items.length<200&&s.items.every(validItem)))&&(!s.mats||Object.entries(s.mats).every(([k,v])=>ELEM[k]&&Number.isFinite(v)))&&(!s.quests||Object.entries(s.quests).every(([k,v])=>QUESTS[k]&&(v==='active'||v==='done')))&&(!s.found||Array.isArray(s.found)));
 const backupCode=()=>btoa(unescape(encodeURIComponent(snapshot())));
 const readCode=c=>{try{const s=JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s+/g,'')))));return validSave(s)?s:null}catch(e){return null}};
 let CLOUD=null,cloudSave=null,cloudBusy=false,cloudDirty=false,cloudTimer=null,cloudOk=false,started=false;
+function savedFlash(){const e=document.getElementById('savedTag');if(!e)return;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
 function save(){if(!G||!G.party.length)return;G.at=Date.now();try{localStorage.setItem(SAVE,snapshot())}catch(e){}cloudQueue()}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(validSave(s))return s}catch(e){}return null}
 function cloudQueue(){if(!CLOUD)return;cloudDirty=true;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudFlush,5000)}
@@ -257,7 +255,7 @@ async function initCloud(){
 
 // ---------- map ----------
 const TW=64,TH=32,MW=36,MH=36,T={GRASS:0,TALL:1,WATER:2,TREE:3,ROCK:4,PATH:5,SHRINE:6,SAND:7,HOUSE:8,WELL:9};
-const START={x:18,y:20},SHRINE={x:18,y:17};
+const START={x:18,y:20},SHRINE={x:18,y:17};let SHRINES=[];
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let MAP=[],GEMS=[],FIND=[],BOXES=[];
 function genMap(){
@@ -276,6 +274,12 @@ function genMap(){
  for(let y=11;y<=19;y++)for(let x=20;x<=32;x++)if(MAP[y][x]===T.GRASS&&!npcAt(x,y)&&Math.abs((x*73856093)^(y*19349663))%100<14)FLOW.add(y*MW+x);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(x<1||y<1||x>=MW-1||y>=MH-1)MAP[y][x]=T.TREE;
  const reach=bfs(START.x,START.y,-1,-1,true);
+ SHRINES=[{x:SHRINE.x,y:SHRINE.y,rx:START.x,ry:START.y}];
+ for(const[tx,ty]of[[7,6],[6,29],[29,30]]){let best=null,bd=1e9;
+  for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){const t=MAP[y][x];if(![T.GRASS,T.TALL,T.SAND].includes(t)||!reach.has(y*MW+x)||inVillage(x,y)||npcAt(x,y))continue;
+   const nb=[[1,0],[0,1],[-1,0],[0,-1]].map(([a,b])=>[x+a,y+b]).find(([a,b])=>walk(a,b)&&reach.has(b*MW+a)&&MAP[b][a]!==T.SHRINE);if(!nb)continue;
+   const d=Math.hypot(x-tx,y-ty);if(d<bd){bd=d;best={x,y,rx:nb[0],ry:nb[1]}}}
+  if(best){MAP[best.y][best.x]=T.SHRINE;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(MAP[best.y+dy][best.x+dx]===T.TALL)MAP[best.y+dy][best.x+dx]=T.GRASS;SHRINES.push(best)}}
  for(const n of NPCS)if(n.auto){let done=false;for(let rad=0;rad<8&&!done;rad++)for(let dy=-rad;dy<=rad&&!done;dy++)for(let dx=-rad;dx<=rad&&!done;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==rad)continue;const x=n.auto[0]+dx,y=n.auto[1]+dy;if(x<1||y<1||x>=MW-1||y>=MH-1)continue;const t=MAP[y][x];if((t===T.GRASS||t===T.SAND)&&reach.has(y*MW+x)&&!inVillage(x,y)&&!NPCS.some(o=>o.x===x&&o.y===y)){n.x=x;n.y=y;done=true}}}
  GEMS=[];let tries=0;
  while(GEMS.length<12&&tries++<4000){const x=1+Math.floor(r()*(MW-2)),y=1+Math.floor(r()*(MH-2)),t=MAP[y][x];
@@ -550,7 +554,7 @@ function arrive(){
  const bx=BOXES.find(b=>b.x===P.x&&b.y===P.y&&!G.opened.includes(b.id));
  if(bx){if(bx.lock&&!(G.keys>0)){toast('Locked chest. You need a key.')}else{if(bx.lock){G.keys--;}G.opened.push(bx.id);const it={k:bx.k,el:bx.el,t:bx.tier};G.items.push(it);hud();save();toast(`${bx.lock?'Unlocked a chest':'Opened a chest'}: ${itemName(it)} ${stars(it)}!`)}}
  const fd=FIND.find(f=>f.x===P.x&&f.y===P.y&&!G.found.includes(f.id));if(fd){G.found.push(fd.id);G.mats[fd.el]=(G.mats[fd.el]||0)+1;toast(`Found ${MATNAME[fd.el]}!`)}
- if(t===T.SHRINE){healAll();if(G.stones<5)G.stones=5;toast('The shrine restores your flight.')}
+ if(t===T.SHRINE){healAll();if(G.stones<5)G.stones=5;const si=SHRINES.findIndex(q=>q.x===P.x&&q.y===P.y);const nw=si>=0&&G.lastShrine!==si;if(si>=0)G.lastShrine=si;toast(nw?'Shrine restored your flight. You will return here if your flight faints.':'The shrine restores your flight.');savedFlash()}
  save();hud();
  if(cool>0)cool--;
  else if(t===T.TALL&&Math.random()<.13){P.path=[];startBattle();}
@@ -593,13 +597,13 @@ addEventListener('keyup',e=>{const d=KEYS[e.key.length===1?e.key.toLowerCase():e
 // ---------- HUD / UI ----------
 const $=id=>document.getElementById(id);
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
-function hud(){const d=party()[0];if(!d)return;const mx=stat(d,0);$('leadTxt').textContent=`${nm(d)} Lv${d.lv}`;$('leadHp').style.width=(100*d.hp/mx)+'%';$('stonesPill').textContent=`◆ ${G.stones}  🗝 ${G.keys||0}`}
+function hud(){const d=party()[0];if(!d)return;const mx=stat(d,0);$('leadTxt').textContent=`${nm(d)} Lv${d.lv}`;$('leadHp').style.width=(100*d.hp/mx)+'%';$('stonesPill').textContent=`◆ ${G.stones}  ✚ ${G.potions||0}  🗝 ${G.keys||0}`}
 const chip=el=>`<span class="chip" style="background:${ELEM[el]}">${el}</span>`;
 const kindOf=sp=>SPECIES[sp].ty||'Dragon';
 const kchip=sp=>`<span class="chip" style="background:#3a4170;color:#e8e4ff">${kindOf(sp)}</span>`;
 function bestSave(){const a=load(),b=cloudSave;return a&&b?((b.at||0)>(a.at||0)?b:a):(a||b)}
 const when=at=>{if(!at)return'';try{return new Date(at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}catch(e){return''}};
-const freshGame=k=>({party:[makeDragon(k,5)],stones:5,px:START.x,py:START.y,collected:[],flags:{}});
+const freshGame=k=>({party:[makeDragon(k,5)],stones:8,potions:3,px:START.x,py:START.y,collected:[],flags:{}});
 function showStart(){if(!started)renderStart()}
 function renderStart(){
  const m=$('startModal'),body=$('startBody'),sv=bestSave();m.classList.remove('hidden');
@@ -626,7 +630,7 @@ function classPicker(sv){
 }
 function begin(state){
  if(!state.hero){classPicker(state);return}
- started=true;G=state;G.flags=G.flags||{};G.items=G.items||[];G.mats=G.mats||{};G.quests=G.quests||{};G.found=G.found||[];G.opened=Array.isArray(G.opened)?G.opened.filter(Number.isInteger):[];G.keys=Number.isFinite(G.keys)?Math.max(0,Math.floor(G.keys)):0;if(G.flags.kira&&!G.flags.won_kira){G.flags.won_kira=1;G.items.push(Object.assign({},NPCS.find(x=>x.id==='kira').prize))}if(!walk(G.px,G.py)){G.px=START.x;G.py=START.y}
+ started=true;G=state;G.flags=G.flags||{};G.items=G.items||[];G.mats=G.mats||{};G.quests=G.quests||{};G.found=G.found||[];G.opened=Array.isArray(G.opened)?G.opened.filter(Number.isInteger):[];G.keys=Number.isFinite(G.keys)?Math.max(0,Math.floor(G.keys)):0;G.potions=Number.isFinite(G.potions)?Math.max(0,Math.floor(G.potions)):3;G.lastShrine=Number.isInteger(G.lastShrine)&&G.lastShrine>=0&&G.lastShrine<SHRINES.length?G.lastShrine:0;if(G.flags.kira&&!G.flags.won_kira){G.flags.won_kira=1;G.items.push(Object.assign({},NPCS.find(x=>x.id==='kira').prize))}if(!walk(G.px,G.py)){G.px=START.x;G.py=START.y}
  P=Object.assign(P,{x:G.px,y:G.py,fx:G.px,fy:G.py,tx:G.px,ty:G.py,prog:1,path:[],want:null});Object.assign(F,{fx:G.px,fy:G.py,tx:G.px,ty:G.py});
  $('startModal').classList.add('hidden');$('hud').classList.remove('hidden');mode='explore';cool=2;hud();save();
  if(!G.flags.intro){G.flags.intro=1;toast('Tip: a village lies up-right of the shrine')}
@@ -652,7 +656,7 @@ function openParty(kind,pick){
 function closeParty(){$('partyModal').classList.add('hidden')}
 $('partyClose').onclick=closeParty;
 async function saveNow(){
- save();clearTimeout(cloudTimer);$('saveCode').value=backupCode();$('saveStatus').textContent='Saving…';$('saveModal').classList.remove('hidden');
+ save();savedFlash();clearTimeout(cloudTimer);$('saveCode').value=backupCode();$('saveStatus').textContent='Saving…';$('saveModal').classList.remove('hidden');
  if(!CLOUD){$('saveStatus').textContent='Saved on this device. Cloud saving is not available here, so keep the backup code below somewhere safe.';return}
  cloudDirty=true;if(cloudBusy)await sleep(1500);await cloudFlush();
  $('saveStatus').textContent=cloudOk&&!cloudDirty?'Saved to your Claude account at '+when(Date.now())+'.':'Could not reach cloud saving. Saved on this device; keep the backup code below to be safe.';
@@ -699,7 +703,7 @@ function chat(n){
   const gift=!f.smithgift;if(gift)l.push('Here, some ore to get you started.');
   return{lines:l,fx:()=>{if(gift){f.smithgift=1;G.mats.Earth=have('Earth')+3;toast('+3 Ore Chunk')}},choices:[{t:'Use the forge',fn:openForge},{t:'Leave'}]};
  }
- if(n.id==='healer')return{lines:[f.mhealer?'Back again? Let me see to your flight.':'Oh, your dragons look tired. Let me tend to them.','There. Rested and ready!'],fx:()=>{healAll();hud();toast('Your flight is fully rested.')}};
+ if(n.id==='healer'){const low=(G.potions||0)<2;return{lines:[f.mhealer?'Back again? Let me see to your flight.':'Oh, your dragons look tired. Let me tend to them.','There. Rested and ready!'].concat(low?['Take a couple of potions for the road.']:[]),fx:()=>{healAll();if(low)G.potions=2;hud();toast(low?'Fully rested. Potions topped up to 2':'Your flight is fully rested.')}}}
  if(n.id==='shop'){
   const low=G.stones<3,l=[];if(!f.mshop)l.push('Ha! Welcome to my shop. Business is slow, so today I sell advice.');
   if(low)l.push('You are low on stones. Here, a few on the house.');l.push(TIPS[(f.tip||0)%TIPS.length]);
@@ -795,12 +799,15 @@ function openBag(view){
   h+=`<div class="sec">Quests</div>`+(act.length?act.map(id=>{const q=QUESTS[id],g=NPCS.find(x=>x.id===q.giver);return`<div class="item"><b>${q.title}</b><br><small>${g.name} wants ${reqText(q.ask)} (${progText(q.ask)})<br>Reward: ${itemName(q.reward)} ${stars(q.reward)}</small></div>`}).join(''):'<small>No active quests. Talk to the villagers!</small>');
   const ms=TYPES.filter(t=>have(t)>0);
   h+=`<div class="sec">Materials</div>`+(ms.length?ms.map(t=>`<span class="chip" style="background:${ELEM[t]}">${MATNAME[t]} ×${have(t)}</span>`).join(' '):'<small>Nothing yet. Explore, or defeat wild dragons.</small>');
+  {const hurt=party().map((d,i)=>({n:nm(d),i,cur:d.hp,mx:stat(d,0)})).filter(x=>x.cur<x.mx);if(G.hero&&G.hero.hp<hs(G.hero,0))hurt.push({n:hName(),i:-1,cur:G.hero.hp,mx:hs(G.hero,0)});
+   h+=`<div class="sec">Potions ✚ ${G.potions||0}</div>`+(!(G.potions>0)?'<small>No potions. Wild dragons sometimes carry them, and Nyra hands some out.</small>':hurt.length?hurt.map(x=>`<button class="item" data-pot="${x.i}"><b>${x.n}</b> <small>HP ${x.cur}/${x.mx} · tap to heal 50%</small></button>`).join(''):'<small>Everyone is at full health.</small>')}
   {const hh=G.hero;h+=`<div class="sec">Your gear</div><div><b>${hName()}</b> ${HCLS[hh.cls].n} Lv ${hh.lv} <small>HP ${hs(hh,0)} · ATK ${hs(hh,1)} · DEF ${hs(hh,2)} · SPD ${hs(hh,3)}</small></div><div class="slots">`+HSLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-d="-1" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'}
   h+=`<div class="sec">Dragon gear</div>`;
   party().forEach((d,di)=>{h+=`<div><b>${nm(d)}</b> Lv ${d.lv} ${kchip(d.sp)} ${chip(SPECIES[d.sp].el)} <small>HP ${stat(d,0)} · ATK ${stat(d,1)} · DEF ${stat(d,2)} · SPD ${stat(d,3)}</small>${setText(d.gear)?'<br>'+setText(d.gear):''}</div><div class="slots">`+SLOTS.map(sl=>{const it=(d.gear||{})[sl];return`<button class="btn slot" data-d="${di}" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'});
   h+=`<div class="sec">Gear in bag</div>`+(G.items.length?G.items.map(it=>`<div class="item">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)} <small>(${SLOTN[it.k]})</small><br><small>${itemDesc(it)}</small></div>`).join(''):'<small>Empty. Win duels, finish quests, or craft gear at the village forge.</small>');
   el.innerHTML=h;
   el.querySelectorAll('.slot').forEach(b=>b.onclick=()=>openBag({pick:{di:+b.dataset.d,sl:b.dataset.s}}));
+  el.querySelectorAll('[data-pot]').forEach(b=>b.onclick=()=>{if(!(G.potions>0))return;const i=+b.dataset.pot;G.potions--;if(i<0){const h=G.hero;h.hp=Math.min(hs(h,0),h.hp+Math.ceil(hs(h,0)*.5))}else{const d=party()[i];d.hp=Math.min(stat(d,0),d.hp+Math.ceil(stat(d,0)*.5))}hud();save();toast('Healed 50%');openBag()});
  }
  $('bagModal').classList.remove('hidden');
 }
@@ -840,14 +847,14 @@ let battle=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const log=m=>{$('log').textContent=m};
 function pick(){
- const zone=Math.hypot(P.x-START.x,P.y-START.y),lead=party().find(d=>d.hp>0)||party()[0],ll=lead?lead.lv:5,lv=Math.max(3,Math.min(Math.max(5,ll),3+Math.floor(Math.random()*3)+Math.max(0,Math.floor((zone-10)/5))+Math.floor(Math.max(0,ll-5)/3)));
+ const zone=Math.hypot(P.x-START.x,P.y-START.y),lead=party().find(d=>d.hp>0)||party()[0],ll=lead?lead.lv:5,lv=zone<9&&ll<12?3+Math.floor(Math.random()*2):Math.max(3,Math.min(Math.max(5,ll),3+Math.floor(Math.random()*3)+Math.max(0,Math.floor((zone-10)/5))+Math.floor(Math.max(0,ll-5)/3)));
  let water=0,trees=0,rocks=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const t=(MAP[P.y+dy]||[])[P.x+dx];if(t===T.WATER)water++;else if(t===T.TREE)trees++;else if(t===T.ROCK)rocks++}
  const boost=el=>({Water:water>=4?3:1,Forest:trees>=4?2.5:1,Poison:trees>=4?2:1,Earth:rocks>=1?2.5:1,Dark:zone>14?3:1,Ghost:zone>14?3:1,Death:zone>14?3:1,Light:zone<10?2.5:1,Physical:zone<10?2:1}[el]||1);
  const ks=Object.keys(SPECIES),wt=ks.map(k=>SPECIES[k].w*boost(SPECIES[k].el)),tot=wt.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
- const hold=d=>{const r=Math.random();if(r<.45)d.held=r<.11+Math.min(.08,zone/250)?{t:'key'}:{t:'mat',el:SPECIES[d.sp].el};return d};
+ const hold=d=>{const r=Math.random();if(r<.5)d.held=r<.11+Math.min(.08,zone/250)?{t:'key'}:r<.22?{t:'potion'}:{t:'mat',el:SPECIES[d.sp].el};return d};
  for(let i=0;i<ks.length;i++){r-=wt[i];if(r<=0)return hold(makeDragon(ks[i],lv))}return hold(makeDragon(ks[0],lv))}
 async function takeHeld(en){const h=en.held;if(!h)return;delete en.held;
- if(h.t==='key'){G.keys=(G.keys||0)+1;hud();log(`It was carrying a key! You take it.`)}else{G.mats[h.el]=(G.mats[h.el]||0)+1;log(`It was carrying a ${MATNAME[h.el]}!`)}await sleep(1300)}
+ if(h.t==='key'){G.keys=(G.keys||0)+1;hud();log(`It was carrying a key! You take it.`)}else if(h.t==='potion'){G.potions=(G.potions||0)+1;hud();log(`It was carrying a potion!`)}else{G.mats[h.el]=(G.mats[h.el]||0)+1;log(`It was carrying a ${MATNAME[h.el]}!`)}await sleep(1300)}
 function startBattle(tr,n){
  const idx=party().findIndex(d=>d.hp>0);if(idx<0)return;
  const cnt=tr?1:(n||(Math.random()<.72?1:Math.random()<.72?2:3));
@@ -862,16 +869,21 @@ async function nextFoe(){
  battle.cry=Math.max(0,battle.cry-1);battle.barrier=Math.max(0,battle.barrier-1);battle.guard=0;
  battle.busy=false;setMenu('main');log(`What will ${nm(party()[battle.idx])} do?`);return true;
 }
-function endBattle(){for(const d of party())delete d.psn;
+function endBattle(){for(const d of party()){delete d.psn;delete d.bm}
  const h=G.hero;if(h){const mh=hs(h,0);if(h.hp<=0)h.hp=Math.ceil(mh*.25);h.mp=Math.min(mpMax(h),h.mp+Math.ceil(mpMax(h)*.25));
   if(h.cls==='healer')for(const d of party())if(d.hp>0)d.hp=Math.min(stat(d,0),d.hp+Math.ceil(stat(d,0)*.1))}
-battle=null;mode='explore';cool=3;fade=.8;$('battleUI').classList.add('hidden');$('hud').classList.remove('hidden');$('dpad').classList.remove('hidden');hud();save()}
+battle=null;mode='explore';cool=3;fade=.8;$('battleUI').classList.add('hidden');$('hud').classList.remove('hidden');$('dpad').classList.remove('hidden');hud();save();savedFlash()}
 function setMenu(kind){
  const m=$('menu');m.innerHTML='';if(!kind)return;
  const add=(html,fn,dis)=>{const b=document.createElement('button');b.className='btn';b.innerHTML=html;b.disabled=!!dis;b.onclick=fn;m.appendChild(b)};
+ if(kind==='items'){const tr=!!battle.trainer,full=party().length>=6,me=party()[battle.idx],h=G.hero;
+  add(`Bind<small>${tr?'Not in a duel':full?'Flight is full (6)':`◆ ${G.stones} stones left`}</small>`,()=>doTurn({t:'bind'}),tr||G.stones<=0||full);
+  add(`Potion on ${nm(me)}<small>Heal 50% · ✚ ${G.potions||0} left</small>`,()=>doTurn({t:'potion',w:'me'}),!(G.potions>0)||me.hp>=stat(me,0));
+  if(h)add(`Potion on ${hName()}<small>Heal 50% · ✚ ${G.potions||0} left</small>`,()=>doTurn({t:'potion',w:'hero'}),!(G.potions>0)||h.hp<=0||h.hp>=hs(h,0));
+  add('Back',()=>setMenu('main'));return}
  if(kind==='main'){
   add('Fight<small>Choose a move</small>',()=>setMenu('fight'));
-  const tr=!!battle.trainer,full=party().length>=6;add(`Bind<small>${tr?'Not in a duel':full?'Flight is full (6)':`◆ ${G.stones} stones left`}</small>`,()=>doTurn({t:'bind'}),tr||G.stones<=0||full);
+  const tr=!!battle.trainer;add(`Items<small>◆ ${G.stones} stones · ✚ ${G.potions||0} potions</small>`,()=>setMenu('items'));
   add('Dragons<small>Switch fighter</small>',()=>openParty('switch'),party().filter(d=>d.hp>0).length<2);
   add(`Flee<small>${tr?'Not in a duel':'Try to escape'}</small>`,()=>doTurn({t:'run'}),tr);
  }else{
@@ -880,24 +892,29 @@ function setMenu(kind){
    Object.entries(HSK).filter(([k,x])=>x.c===h.cls&&x.lv<=h.lv).forEach(([k,x])=>add(`${x.n}<small>${x.mp?x.mp+' MP · ':'Free · '}${x.d}</small>`,()=>doTurn({t:'move',m:battle.pend,h:k}),h.mp<x.mp));
    add('Rest<small>+6 MP, heal 10% HP</small>',()=>doTurn({t:'move',m:battle.pend,h:'rest'}));add('Back',()=>setMenu('fight'));return}
   me.moves.forEach(k=>{const M=MOVES[k],e=eff(M.el,SPECIES[battle.enemy.sp].el);
-   add(`${M.n}<small>${chip(M.el)}${M.heal?'Heals 40%':`Pow ${M.p} · Acc ${M.a}`}${M.heal?'':e>=2?' · ×2 strong':e<=.25?' · ×¼ barely':e<1?' · ×½ weak':''}</small>`,()=>{if(G.hero.hp>0){battle.pend=k;setMenu('hero');log(`What will ${hName()} do? (MP ${G.hero.mp}/${mpMax(G.hero)})`)}else doTurn({t:'move',m:k})})});
+   add(`${M.n}<small>${chip(M.el)}${moveText(M)}${M.heal||M.buff?'':e>=2?' · ×2 strong':e<=.25?' · ×¼ barely':e<1?' · ×½ weak':''}</small>`,()=>{if(G.hero.hp>0){battle.pend=k;setMenu('hero');log(`What will ${hName()} do? (MP ${G.hero.mp}/${mpMax(G.hero)})`)}else doTurn({t:'move',m:k})})});
   add('Back',()=>setMenu('main'));add('Nature chart',openTypes);
  }
 }
 function ai(en,me){let best=null,bs=-1;for(const k of en.moves){const M=MOVES[k];let s=M.heal?(en.hp/stat(en,0)<.4?120:0):M.p*eff(M.el,SPECIES[me.sp].el)*(SPECIES[en.sp].el===M.el?1.25:1)*M.a/100;s*=.7+Math.random()*.6;if(s>bs){bs=s;best=k}}return best}
 const fx=(who,kind,dur)=>battle.fx.push({who,kind,t0:performance.now(),dur});
+async function applyFx(a,t,f,an){const i={atk:1,def:2,spd:3}[f.slice(0,3)],up=f.endsWith('+');t.bm=t.bm||{};const v=t.bm[i]||1,nv=Math.max(.5,Math.min(2,up?v*1.25:v*.8));
+ const who=t===a?an:((battle.enemy===t&&!battle.trainer?'Wild ':'')+nm(t)),sn=['','Attack','Defense','Speed'][i];
+ if(nv===v){log(`${who}'s ${sn} won't go any ${up?'higher':'lower'}!`)}else{t.bm[i]=nv;log(`${who}'s ${sn} ${up?'rose':'fell'}!`)}await sleep(850)}
 async function useMove(a,d,k,side){
  const M=MOVES[k],other=side==='me'?'en':'me',an=(side==='en'&&!battle.trainer?'Wild ':'')+nm(a);
  log(`${an} used ${M.n}!`);
+ if(M.buff){fx(side,'glow',700);await sleep(700);await applyFx(a,a,M.buff,an);return}
  if(M.heal){fx(side,'glow',700);await sleep(700);const mx=stat(a,0),h=Math.max(1,Math.floor(mx*M.heal));a.hp=Math.min(mx,a.hp+h);log(`${an} recovered health.`);await sleep(800);return}
  fx(side,'lunge',380);battle.proj={from:side,col:ELEM[M.el],t0:performance.now()+120,dur:320};await sleep(470);
  if(Math.random()*100>M.a){log(`${an}'s attack missed!`);await sleep(850);return}
  const e=eff(M.el,SPECIES[d.sp].el),stab=SPECIES[a.sp].el===M.el?1.25:1,crit=Math.random()<.06?1.5:1;
- const dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*M.p*stat(a,1)/stat(d,2)/50+2)*e*stab*crit*(side==='me'?setDmg(a.gear,M.el):1)*(side==='me'&&battle.cry>0?1.3:1)*(side==='en'&&battle.barrier>0?.6:1)*(.85+Math.random()*.15)));
+ const dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*M.p*stat(a,1)*bm(a,1)/(stat(d,2)*bm(d,2))/50+2)*e*stab*crit*(side==='me'?setDmg(a.gear,M.el):1)*(side==='me'&&battle.cry>0?1.3:1)*(side==='en'&&battle.barrier>0?.6:1)*(.85+Math.random()*.15)));
  d.hp=Math.max(0,d.hp-dmg);fx(other,'hit',420);await sleep(550);
  if(crit>1){log('A critical hit!');await sleep(700)}
  if(e>1){log("It's super effective!");await sleep(800)}else if(e<=.25){log('It barely has any effect...');await sleep(800)}else if(e<1){log("It's not very effective…");await sleep(800)}
  if(M.el==='Death'&&dmg>0&&a.hp>0){const h=Math.max(1,Math.floor(dmg*.3));a.hp=Math.min(stat(a,0),a.hp+h);fx(side,'glow',500);log(`${an} drained life!`);await sleep(800)}
+ if(M.fx&&Math.random()<M.ch){if(M.fx==='drain'){if(a.hp>0){a.hp=Math.min(stat(a,0),a.hp+Math.max(1,Math.floor(dmg*.25)));fx(side,'glow',500);log(`${an} absorbed some health!`);await sleep(800)}}else if(M.fx.endsWith('+')){if(a.hp>0)await applyFx(a,a,M.fx,an)}else if(d.hp>0)await applyFx(a,d,M.fx,an)}
  if(M.el==='Poison'&&d.hp>0&&!d.psn&&!['Poison','Death'].includes(SPECIES[d.sp].el)&&Math.random()<.35){d.psn=true;log(`${nm(d)} was poisoned!`);await sleep(850)}
 }
 async function enemyAct(em){
@@ -905,7 +922,7 @@ async function enemyAct(em){
  if(!MOVES[em].heal&&h&&h.hp>0&&(battle.guard>0||Math.random()<.3)){
   const M=MOVES[em];log(`${nm(en)} used ${M.n} on ${hName()}!`);fx('en','lunge',380);battle.proj={from:'en',to:'hero',col:ELEM[M.el],t0:performance.now()+120,dur:320};await sleep(470);
   if(Math.random()*100>M.a){log('It missed!');await sleep(800);return}
-  const dmg=Math.max(1,Math.floor(((2*en.lv/5+2)*M.p*stat(en,1)/hs(h,2)/50+2)*(SPECIES[en.sp].el===M.el?1.25:1)*(battle.guard>0?.5:1)*(battle.barrier>0?.6:1)*(.85+Math.random()*.15)));
+  const dmg=Math.max(1,Math.floor(((2*en.lv/5+2)*M.p*stat(en,1)*bm(en,1)/hs(h,2)/50+2)*(SPECIES[en.sp].el===M.el?1.25:1)*(battle.guard>0?.5:1)*(battle.barrier>0?.6:1)*(.85+Math.random()*.15)));
   h.hp=Math.max(0,h.hp-dmg);fx('hero','hit',420);await sleep(550);
   if(h.hp<=0){fx('hero','faint',900);log(`${hName()} is knocked down!`);await sleep(1000)}
   return}
@@ -919,7 +936,7 @@ async function heroAct(k){
   fx('hero','lunge',380);battle.proj={from:'hero',to:'en',col:ELEM[x.el==='dragon'?SPECIES[cur.sp].el:x.el]||'#ddd',t0:performance.now()+120,dur:320};await sleep(470);
   if(Math.random()>.95){log('It missed!');await sleep(800);return}
   const el=x.el==='dragon'?SPECIES[cur.sp].el:x.el,e=eff(el,SPECIES[en.sp].el);
-  const dmg=Math.max(1,Math.floor(((2*h.lv/5+2)*x.p*hs(h,1)/stat(en,2)/50+2)*e*setDmg(h.gear,el)*(.85+Math.random()*.15)));
+  const dmg=Math.max(1,Math.floor(((2*h.lv/5+2)*x.p*hs(h,1)/(stat(en,2)*bm(en,2))/50+2)*e*setDmg(h.gear,el)*(.85+Math.random()*.15)));
   en.hp=Math.max(0,en.hp-dmg);fx('en','hit',420);await sleep(550);
   if(e>1){log("It's super effective!");await sleep(750)}else if(e<=.25){log('It barely has any effect...');await sleep(750)}else if(e<1){log("It's not very effective…");await sleep(750)}return}
  fx('hero','glow',600);
@@ -942,10 +959,11 @@ async function doTurn(act){
  if(act.t==='move'){
   const hh=G.hero,hk=act.h&&act.h!=='rest'?HSK[act.h]:null;
   if(hk&&(hk.k==='guard'||hk.k==='barrier')){await heroAct(act.h);act.h=null}
-  const ac=[{w:'me',s:stat(cur(),3)+Math.random()},{w:'en',s:stat(en,3)+Math.random()}];if(act.h)ac.push({w:'hero',s:hs(hh,3)+Math.random()});ac.sort((a,b)=>b.s-a.s);
+  const ac=[{w:'me',s:stat(cur(),3)*bm(cur(),3)+Math.random()},{w:'en',s:stat(en,3)*bm(en,3)+Math.random()}];if(act.h)ac.push({w:'hero',s:hs(hh,3)+Math.random()});ac.sort((a,b)=>b.s-a.s);
   for(const{w}of ac){if(en.hp<=0)break;if(w==='me'){if(cur().hp<=0)continue;await useMove(cur(),en,act.m,'me')}else if(w==='hero'){if(hh.hp<=0)continue;await heroAct(act.h)}else{if(cur().hp<=0)continue;await enemyAct(em)}}
  }else if(act.t==='bind'){if(await bind())return;await enemyAct(em)}
- else if(act.t==='switch'){cur().psn=false;battle.idx=act.i;log(`Go, ${nm(cur())}!`);fx('me','glow',600);await sleep(900);await enemyAct(em)}
+ else if(act.t==='potion'){G.potions--;hud();if(act.w==='hero'){const h=G.hero;h.hp=Math.min(hs(h,0),h.hp+Math.ceil(hs(h,0)*.5));fx('hero','glow',600);log(`${hName()} drinks a potion.`)}else{const d=cur();d.hp=Math.min(stat(d,0),d.hp+Math.ceil(stat(d,0)*.5));fx('me','glow',600);log(`${nm(d)} drinks a potion.`)}await sleep(1000);await enemyAct(em)}
+ else if(act.t==='switch'){cur().psn=false;delete cur().bm;battle.idx=act.i;log(`Go, ${nm(cur())}!`);fx('me','glow',600);await sleep(900);await enemyAct(em)}
  else if(act.t==='run'){if(Math.random()<.65+(stat(cur(),3)-stat(en,3))*.02){log('You got away safely.');await sleep(800);endBattle();return}log("Couldn't get away!");await sleep(800);await enemyAct(em)}
  for(const d of[cur(),en])if(d.psn&&d.hp>0){d.hp=Math.max(0,d.hp-Math.max(1,Math.floor(stat(d,0)/10)));fx(d===en?'en':'me','hit',350);log(`${nm(d)} is hurt by poison!`);await sleep(900)}
  if(en.hp<=0){fx('en','faint',900);log(battle.trainer?`${nm(en)} is down!`:`The wild ${nm(en)} fell!`);await sleep(1100);{const xa=Math.floor(9*en.lv*(battle.trainer?1.6:1));await gainXp(cur(),xa);await gainHeroXp(xa)}
@@ -955,8 +973,8 @@ async function doTurn(act){
   endBattle();return}
  if(cur().hp<=0){fx('me','faint',900);log(`${nm(cur())} is exhausted!`);await sleep(1100);
   if(party().some(d=>d.hp>0)){const i=await new Promise(r=>{partyResolve=r;openParty('forced')});battle.idx=i;log(`Go, ${nm(cur())}!`);fx('me','glow',600);await sleep(900)}
-  else{log('Your whole flight is exhausted…');await sleep(1200);log('You hurry back to the shrine.');await sleep(1200);
-   healAll();Object.assign(P,{x:START.x,y:START.y,fx:START.x,fy:START.y,tx:START.x,ty:START.y,prog:1,path:[]});Object.assign(F,{fx:START.x,fy:START.y,tx:START.x,ty:START.y});G.px=START.x;G.py=START.y;endBattle();return}}
+  else{log('Your whole flight is exhausted…');await sleep(1200);log('You hurry back to the last shrine you visited.');await sleep(1200);
+   healAll();const R=SHRINES[G.lastShrine]||SHRINES[0],X=R.rx,Y=R.ry;Object.assign(P,{x:X,y:Y,fx:X,fy:Y,tx:X,ty:Y,prog:1,path:[]});Object.assign(F,{fx:X,fy:Y,tx:X,ty:Y});G.px=X;G.py=Y;endBattle();return}}
  battle.cry=Math.max(0,battle.cry-1);battle.barrier=Math.max(0,battle.barrier-1);battle.guard=0;if(G.hero.hp>0)G.hero.mp=Math.min(mpMax(G.hero),G.hero.mp+2);
  battle.busy=false;setMenu('main');log(`What will ${nm(cur())} do?`);
 }
@@ -1008,7 +1026,7 @@ function renderBattle(time){
  battle.fx=battle.fx.filter(f=>now-f.t0<f.dur+50);
  const pj=battle.proj;if(pj){const p=(now-pj.t0)/pj.dur;if(p>1)battle.proj=null;else if(p>0){const pos={me:M,en:E,hero:H},a=pos[pj.from],b=pos[pj.to||(pj.from==='en'?'me':'en')],x=a.x+(b.x-a.x)*p,y=a.y-60*sc+(b.y-a.y)*p-Math.sin(p*Math.PI)*60*sc;
   const gg=ctx.createRadialGradient(x,y,1,x,y,18*sc);gg.addColorStop(0,'#fff');gg.addColorStop(.35,pj.col);gg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gg;ell(ctx,x,y,18*sc,18*sc)}}
- const bw=Math.min(250,VW*.5);infoBox(en,12,Math.max(14,avail*.08),bw,!battle.trainer);{let ly=Math.max(14,avail*.08)+104;ctx.font='800 12px Nunito,sans-serif';ctx.textBaseline='top';ctx.textAlign='left';if(en.held){ctx.fillStyle='#ffe9a8';ctx.fillText(en.held.t==='key'?'Carrying: 🗝 a key':`Carrying: ${MATNAME[en.held.el]}`,18,ly);ly+=17}if(battle.queue&&battle.queue.length){ctx.fillStyle='#ffd166';ctx.fillText(`+${battle.queue.length} more wild dragon${battle.queue.length>1?'s':''} waiting`,18,ly)}}infoBox(me,VW-bw-12,Math.min(avail*.6,avail-154),bw,false,G.hero);
+ const bw=Math.min(250,VW*.5);infoBox(en,12,Math.max(14,avail*.08),bw,!battle.trainer);{let ly=Math.max(14,avail*.08)+104;ctx.font='800 12px Nunito,sans-serif';ctx.textBaseline='top';ctx.textAlign='left';if(en.held){ctx.fillStyle='#ffe9a8';ctx.fillText(en.held.t==='key'?'Carrying: 🗝 a key':en.held.t==='potion'?'Carrying: ✚ a potion':`Carrying: ${MATNAME[en.held.el]}`,18,ly);ly+=17}if(battle.queue&&battle.queue.length){ctx.fillStyle='#ffd166';ctx.fillText(`+${battle.queue.length} more wild dragon${battle.queue.length>1?'s':''} waiting`,18,ly)}}infoBox(me,VW-bw-12,Math.min(avail*.6,avail-154),bw,false,G.hero);
  if(fade>0){fade=Math.max(0,fade-.04);ctx.fillStyle=`rgba(255,255,255,${fade})`;ctx.fillRect(0,0,VW,VH)}
 }
 
@@ -1019,7 +1037,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),time=now/1000;last=no
  if(mode==='battle'&&battle)renderBattle(time);else if(G)renderWorld(time);else{ctx.fillStyle='#0d1124';ctx.fillRect(0,0,VW,VH)}
  requestAnimationFrame(frame)}
 genMap();
-G={party:[],stones:5,px:START.x,py:START.y,collected:[],flags:{},items:[],mats:{},quests:{},found:[],opened:[],keys:0};
+G={party:[],stones:5,px:START.x,py:START.y,collected:[],flags:{},items:[],mats:{},quests:{},found:[],opened:[],keys:0,potions:3};
 showStart();initCloud();requestAnimationFrame(frame);
 }
 </script>

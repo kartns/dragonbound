@@ -49,9 +49,9 @@ Before a duel, the trainer shows their dragon and the **prize** you will win. Pr
 
 Villagers also give **quests** (a `!` over their head). Some ask for **materials**, found in the wild (glowing pickups) or carried by wild dragons (about 1 in 3, matching the dragon's nature: Moonpetal, Sea Pearl, Ore Chunk, Spirit Wisp...). Some ask you to **hand over a dragon** of a given nature. The reward is shown before you accept.
 
-## The village (Emberhold)
+## The town (Emberhold)
 
-A village sits up-right of the shrine (follow the road east). Tap a villager to walk over and talk, or walk into them.
+The town of Emberhold sits up-right of the shrine (follow the road east). It is walled in stone with two gates (west, on the main road, and south) and paved streets: no grass and no wild dragons inside. Tall grass and wild dragons start right outside the walls. Tap a villager to walk over and talk, or walk into them.
 
 | Who | Where | What they do |
 |---|---|---|

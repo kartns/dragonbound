@@ -116,7 +116,7 @@ Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Ligh
 | Water | Fire, Earth, Poison | Water, Forest |
 | Forest | Water, Earth | Fire, Forest, Poison |
 | Thunder | Water | Thunder, Forest, Earth (barely) |
-| Earth | Fire, Thunder, Poison | Forest |
+| Earth | Fire, Thunder, Poison | Forest, Earth |
 | Psychic | Physical, Poison | Psychic, Dark (barely) |
 | Dark | Psychic, Ghost, Light | Dark |
 | Death | Physical, Forest, Psychic | Death, Dark, Light |

@@ -18,14 +18,14 @@ The game autosaves on this device. The **Save** button also saves to your Claude
 ## Gear
 
 Dragons wear three pieces of gear: **Helmet**, **Armour** and a **Trinket** (open **Bag**, tap a slot).
-- Helmets and armour add HP and DEF. If the gear's type matches the dragon's type, the bonus is **x1.5**.
-- A trinket boosts ALL stats (+8% / +14% / +20% by tier) but **only for a dragon of its own type**.
+- Helmets and armour add HP and DEF. If the gear's nature matches the dragon's nature, the bonus is **x1.5**.
+- A trinket boosts ALL stats (+8% / +14% / +20% by tier) but **only for a dragon of its own nature**.
 - Gear has 3 tiers (one to three stars).
 
 ## The forge (Dorn the Smith)
 
 Dorn's forge is the dark-roofed house in the village. He gives you 3 Ore Chunks the first time you visit, then you can:
-- **Forge** new tier-1 gear from materials of the matching type (helmet 2, armour 3, trinket 3).
+- **Forge** new tier-1 gear from materials of the matching nature (helmet 2, armour 3, trinket 3).
 - **Upgrade** gear in your bag: tier 1 to 2 costs 3 materials, tier 2 to 3 costs 6.
 - **Melt** gear back into materials (1, 2 or 4 depending on tier).
 
@@ -40,7 +40,7 @@ Before a duel, the trainer shows their dragon and the **prize** you will win. Pr
 | Selene | south road | Psychic trinket (2 stars) |
 | Morwen | far north | Death helmet (3 stars) |
 
-Villagers also give **quests** (a `!` over their head). Some ask for **materials**, found in the wild (glowing pickups) or dropped by wild dragons (40%, matching the dragon's type: Moonpetal, Sea Pearl, Ore Chunk, Spirit Wisp...). Some ask you to **hand over a dragon** of a given type. The reward is shown before you accept.
+Villagers also give **quests** (a `!` over their head). Some ask for **materials**, found in the wild (glowing pickups) or dropped by wild dragons (40%, matching the dragon's nature: Moonpetal, Sea Pearl, Ore Chunk, Spirit Wisp...). Some ask you to **hand over a dragon** of a given nature. The reward is shown before you accept.
 
 ## The village (Emberhold)
 
@@ -50,7 +50,7 @@ A village sits up-right of the shrine (follow the road east). Tap a villager to 
 |---|---|---|
 | Elder Maren | red-roof house | Gives 5 binding stones (once); quests: Moonpetals, then a Poison dragon |
 | Healer Nyra | green-roof house | Fully heals your flight, free; quests: Sea Pearls, then Spirit Wisps |
-| Tobin | gold-roof house | Element tips, stones if you run low; quest: an Earth dragon |
+| Tobin | gold-roof house | Nature tips, stones if you run low; quest: an Earth dragon |
 | Kira | blue-roof house | Friendly duel (no binding or fleeing), see Duels above |
 | Dorn the Smith | dark-roof house | Forge, upgrade and melt gear |
 | Pip | outside by the well | Points you to the nearest gem; quest: Ore Chunks |
@@ -61,12 +61,12 @@ Each turn: choose your dragon's move, then your own action. You have HP and MP (
 
 **Hero tab:** tap **Hero** at the top to see your portrait, class, level, HP/MP/XP, stats, skills and worn gear (tap a slot to change it).
 
-**Hero gear:** you wear a Helmet, Chest, Legs, Gloves and a Trinket (Bag, *Your gear*). Chest, Legs and Gloves are hero-only and are made at Dorn's forge (Legs also add SPD, Gloves add ATK). Helmets and trinkets come from the shared pool that dragons use. Gear matching the type of the dragon fighting at your side gets x1.5 (trinkets only work on a match).
+**Hero gear:** you wear a Helmet, Chest, Legs, Gloves and a Trinket (Bag, *Your gear*). Chest, Legs and Gloves are hero-only and are made at Dorn's forge (Legs also add SPD, Gloves add ATK). Helmets and trinkets come from the shared pool that dragons use. Gear matching the nature of the dragon fighting at your side gets x1.5 (trinkets only work on a match).
 
 | Class | Skills (unlock level) |
 |---|---|
 | Warrior | Slash (5, free), Guard (5), Power Strike (7), Battle Cry (9) |
-| Mage | Arcane Bolt (5, free), Barrier (5), Elemental Surge (7, your dragon's type), Meteor Storm (10) |
+| Mage | Arcane Bolt (5, free), Barrier (5), Elemental Surge (7, your dragon's nature), Meteor Storm (10) |
 | Healer | Smite (5, free), Mend (5), Cleanse (7), Radiant Prayer (9); party regains 10% HP after each fight |
 
 ## Battle
@@ -77,9 +77,9 @@ Each turn: choose your dragon's move, then your own action. You have HP and MP (
 - **Flee:** try to escape
 - **Packs:** wild encounters can bring 2 or 3 dragons (about 72% single, 20% pair, 8% trio). You fight them one after another, with no healing in between; binding or beating one brings in the next. Fleeing leaves the whole pack.
 
-### Types (12)
+### Natures (12)
 
-Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Light, Poison. The full chart is in the game (Dragons, then Type chart).
+Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Light, Poison. The full chart is in the game (Dragons, then Nature chart).
 
 | Attacker | Strong vs | Weak vs |
 |---|---|---|

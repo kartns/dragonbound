@@ -102,10 +102,10 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 <div id="partyModal" class="modal hidden"><div class="card">
   <h2 id="partyTitle">Your flight</h2>
   <div id="partyList"></div>
-  <div class="foot"><button class="btn" id="typesOpen">Type chart</button><button class="btn" id="partyClose">Close</button></div>
+  <div class="foot"><button class="btn" id="typesOpen">Nature chart</button><button class="btn" id="partyClose">Close</button></div>
 </div></div>
 
-<div id="typeModal" class="modal hidden"><div class="card"><h2>Type chart</h2><div id="typeList"></div><p class="help" style="text-align:left">Death moves drain life. Poison moves can poison (Poison and Death dragons resist it). Ghosts barely feel Physical hits. Dark is nearly immune to Psychic, and Earth to Thunder.</p><div class="foot"><button class="btn" id="typeClose">Close</button></div></div></div>
+<div id="typeModal" class="modal hidden"><div class="card"><h2>Nature chart</h2><div id="typeList"></div><p class="help" style="text-align:left">Death moves drain life. Poison moves can poison (Poison and Death dragons resist it). Ghosts barely feel Physical hits. Dark is nearly immune to Psychic, and Earth to Thunder.</p><div class="foot"><button class="btn" id="typeClose">Close</button></div></div></div>
 
 <div id="saveModal" class="modal hidden"><div class="card">
   <h2>Save game</h2>
@@ -191,7 +191,7 @@ function itemDesc(it,d){
  const m=d?it.el===SPECIES[d.sp].el:false;
  if(it.k==='trinket')return`+${Math.round(GPCT[it.t-1]*100)}% to all stats, only for ${it.el} dragons`+(d?(m?' (match!)':' (no effect on this dragon)'):'');
  const k=d&&m?1.5:1;
- return Object.entries(GST[it.k]).map(([i,v])=>`+${Math.floor(v[it.t-1]*k)} ${STN[i]}`).join(', ')+(HONLY.includes(it.k)?' (hero)':'')+(d?(m?' (type match ×1.5)':''):` (×1.5 for ${it.el} dragons)`);
+ return Object.entries(GST[it.k]).map(([i,v])=>`+${Math.floor(v[it.t-1]*k)} ${STN[i]}`).join(', ')+(HONLY.includes(it.k)?' (hero)':'')+(d?(m?' (nature match ×1.5)':''):` (×1.5 for ${it.el} dragons)`);
 }
 const stat=(d,i)=>{const b=SPECIES[d.sp].b[i],base=i===0?Math.floor(b*2*d.lv/100)+d.lv+10:Math.floor(b*2*d.lv/100)+5,[f,pc]=gearMods(d,i);return Math.floor((base+f)*(1+pc))};
 const need=lv=>lv*lv+15;
@@ -203,7 +203,7 @@ const HSK={
  cry:{n:'Battle Cry',c:'warrior',lv:9,mp:4,k:'cry',d:'Dragon deals +30% damage for 3 turns'},
  bolt:{n:'Arcane Bolt',c:'mage',lv:5,mp:0,k:'atk',p:55,el:'Psychic',d:'Free psychic bolt'},
  barrier:{n:'Barrier',c:'mage',lv:5,mp:4,k:'barrier',d:'Enemy damage -40% for 3 turns'},
- surge:{n:'Elemental Surge',c:'mage',lv:7,mp:6,k:'atk',p:90,el:'dragon',d:'Blast in your dragon\'s type'},
+ surge:{n:'Elemental Surge',c:'mage',lv:7,mp:6,k:'atk',p:90,el:'dragon',d:'Blast in your dragon\'s nature'},
  meteor:{n:'Meteor Storm',c:'mage',lv:10,mp:12,k:'atk',p:140,el:'Fire',d:'Massive fire damage'},
  smite:{n:'Smite',c:'healer',lv:5,mp:0,k:'atk',p:50,el:'Light',d:'Free light strike'},
  mend:{n:'Mend',c:'healer',lv:5,mp:4,k:'mend',d:'Heal your dragon 35% and yourself 20%'},
@@ -647,14 +647,14 @@ $('typesOpen').onclick=openTypes;$('typeClose').onclick=()=>$('typeModal').class
 $('partyBtn').onclick=()=>{if(mode==='explore')openParty('explore')};
 
 // ---------- NPC dialogue, quests, duels ----------
-const TIPS=['Fire burns Forest and Poison. Water douses Fire and Earth. Forest drinks Water.','Thunder zaps Water and Ghosts, but Earth swallows lightning whole.','Earth shatters Thunder, Fire and Poison, but Water and Forest crush it back.','Light beats Dark, Death and Ghost. But Dark can snuff out Light too!','Death drains life with every hit, but its dragons are fragile.','Poison can hurt a dragon every turn. Poison and Death dragons shrug it off.','Ghosts barely feel Physical hits. Try a spirit move, or Light!','Psychic outsmarts Poison and Physical dragons, but Dark minds are immune.','Gear that matches your dragon\'s type is worth 50% more. A trinket only works for its own type!','Dorn at the forge crafts and upgrades gear from materials. Dragons drop them in the wild.','A weakened dragon is much easier to bind. Chip it down first!','Dragons favor home turf: Water by the lakes, Earth by the rocks, spooky ones far from the shrine.'];
+const TIPS=['Fire burns Forest and Poison. Water douses Fire and Earth. Forest drinks Water.','Thunder zaps Water and Ghosts, but Earth swallows lightning whole.','Earth shatters Thunder, Fire and Poison, but Water and Forest crush it back.','Light beats Dark, Death and Ghost. But Dark can snuff out Light too!','Death drains life with every hit, but its dragons are fragile.','Poison can hurt a dragon every turn. Poison and Death dragons shrug it off.','Ghosts barely feel Physical hits. Try a spirit move, or Light!','Psychic outsmarts Poison and Physical dragons, but Dark minds are immune.','Gear that matches your dragon\'s nature is worth 50% more. A trinket only works for its own nature!','Dorn at the forge crafts and upgrades gear from materials. Dragons drop them in the wild.','A weakened dragon is much easier to bind. Chip it down first!','Dragons favor home turf: Water by the lakes, Earth by the rocks, spooky ones far from the shrine.'];
 const DUEL_INTRO={kira:['Hey there! I am Kira, the village duelist.','Fancy a friendly match? No binding, no running. Just skill!'],brann:['Hmph. A new face on the old road. I am Brannoch.','Earth dragons never yield. Beat mine and the armour is yours.'],selene:['Oh, a visitor! I am Selene. I read minds, but not yours yet.','Win a duel and I will gift you something I made.'],morwen:['...You walk the shadowed road alone. I am Morwen.','Beat my spirit, and take what the dead no longer need.']};
 const DUEL_AGAIN={kira:'Back for more? My Voltwing has been training!',brann:'Again? My dragons are stone, and so am I.',selene:'Another match? I knew you would ask.',morwen:'The spirits grow restless. Again?'};
 const have=el=>G.mats[el]||0;
 function questFor(n){for(const id in QUESTS){const q=QUESTS[id];if(q.giver!==n.id)continue;const st=G.quests[id];if(st==='done')continue;if(q.requires&&G.quests[q.requires]!=='done')continue;return{id,def:q,state:st==='active'?'active':'none'}}return null}
 const eligible=el=>party().some(d=>SPECIES[d.sp].el===el);
 const questReady=q=>q.def.ask.type==='mat'?have(q.def.ask.el)>=q.def.ask.n:(party().length>1&&eligible(q.def.ask.el));
-const reqText=a=>a.type==='mat'?`${a.n} ${MATNAME[a.el]}`:`a ${a.el}-type dragon`;
+const reqText=a=>a.type==='mat'?`${a.n} ${MATNAME[a.el]}`:`a ${a.el}-nature dragon`;
 const progText=a=>a.type==='mat'?`${Math.min(have(a.el),a.n)}/${a.n}`:(eligible(a.el)?'you have one':'none yet');
 function acceptQuest(q){G.quests[q.id]='active';toast('Quest accepted: '+q.def.title);save()}
 function finishQuest(n,q){G.quests[q.id]='done';G.items.push(Object.assign({},q.def.reward));save();hud();talk(n,{lines:[q.def.done,`You received ${itemName(q.def.reward)} ${stars(q.def.reward)}!`]})}
@@ -742,7 +742,7 @@ function openHero(){
  let h=`<div style="display:flex;gap:12px;align-items:center"><div id="hpic"></div><div style="flex:1;min-width:0"><b style="font-size:18px">${hName()}</b><br><span class="chip" style="background:#ffd166;color:#111">${HCLS[hh.cls].n}</span> Lv ${hh.lv}
   <div style="margin-top:6px"><small>HP ${hh.hp}/${mh}</small>${bar(hh.hp,mh,'#5ee08a')}<small>MP ${hh.mp}/${mpMax(hh)}</small>${bar(hh.mp,mpMax(hh),'#5aa9ff')}<small>XP ${hh.xp||0}/${nx}</small>${bar(hh.xp||0,nx,'#8fd0ff')}</div></div></div>`;
  h+=`<div style="margin:8px 0"><small>ATK ${hs(hh,1)} · DEF ${hs(hh,2)} · SPD ${hs(hh,3)}</small></div>`;
- h+=`<div class="sec">Gear worn</div><small>Matching the type of the dragon at your side (${bd.sp?SPECIES[bd.sp].el:'-'}) gives ×1.5.</small><div class="slots">`+HSLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small>${it?`<small>${itemDesc(it,bd)}</small>`:''}</button>`}).join('')+'</div>';
+ h+=`<div class="sec">Gear worn</div><small>Matching the nature of the dragon at your side (${bd.sp?SPECIES[bd.sp].el:'-'}) gives ×1.5.</small><div class="slots">`+HSLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small>${it?`<small>${itemDesc(it,bd)}</small>`:''}</button>`}).join('')+'</div>';
  h+=`<div class="sec">Skills</div>`+Object.values(HSK).filter(x=>x.c===hh.cls).map(x=>`<div class="item" style="${x.lv>hh.lv?'opacity:.45':''}"><b>${x.n}</b> <small>${x.lv>hh.lv?'unlocks at Lv '+x.lv:(x.mp?x.mp+' MP':'free')}</small><br><small>${x.d}</small></div>`).join('');
  el.innerHTML=h;$('hpic').appendChild(heroPortrait(90,110,2.1));
  el.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{fromHero=true;$('heroModal').classList.add('hidden');openBag({pick:{di:-1,sl:b.dataset.s}})});
@@ -756,7 +756,7 @@ function openBag(view){
  const el=$('bagBody');let h='';
  if(view&&view.pick){
   const{di,sl}=view.pick,H=di<0,d=H?hBond(G.hero):party()[di],cur=(d.gear||{})[sl],opts=G.items.filter(i=>i.k===sl),who=H?hName():nm(d);
-  h+=`<div class="sec">${SLOTN[sl]} for ${who}</div>`+(H?`<small>Gear matching the type of the dragon at your side gets the bonus (${SPECIES[d.sp].el}).</small>`:'');
+  h+=`<div class="sec">${SLOTN[sl]} for ${who}</div>`+(H?`<small>Gear matching the nature of the dragon at your side gets the bonus (${SPECIES[d.sp].el}).</small>`:'');
   if(cur)h+=`<button class="item" id="unequip"><b>Unequip ${itemName(cur)} ${stars(cur)}</b><br><small>${itemDesc(cur,d)}</small></button>`;
   h+=opts.length?opts.map((it,k)=>`<button class="item${it.el===SPECIES[d.sp].el?' match':''}" data-k="${k}">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)}<br><small>${itemDesc(it,d)}</small></button>`).join(''):(cur?'':'<small>No '+SLOTN[sl].toLowerCase()+' in your bag yet.</small>');
   h+='<div class="foot"><button class="btn" id="bagBack">Back</button></div>';
@@ -852,7 +852,7 @@ function setMenu(kind){
    add('Rest<small>+6 MP, heal 10% HP</small>',()=>doTurn({t:'move',m:battle.pend,h:'rest'}));add('Back',()=>setMenu('fight'));return}
   me.moves.forEach(k=>{const M=MOVES[k],e=eff(M.el,SPECIES[battle.enemy.sp].el);
    add(`${M.n}<small>${chip(M.el)}${M.heal?'Heals 40%':`Pow ${M.p} · Acc ${M.a}`}${M.heal?'':e>=2?' · ×2 strong':e<=.25?' · ×¼ barely':e<1?' · ×½ weak':''}</small>`,()=>{if(G.hero.hp>0){battle.pend=k;setMenu('hero');log(`What will ${hName()} do? (MP ${G.hero.mp}/${mpMax(G.hero)})`)}else doTurn({t:'move',m:k})})});
-  add('Back',()=>setMenu('main'));add('Type chart',openTypes);
+  add('Back',()=>setMenu('main'));add('Nature chart',openTypes);
  }
 }
 function ai(en,me){let best=null,bs=-1;for(const k of en.moves){const M=MOVES[k];let s=M.heal?(en.hp/stat(en,0)<.4?120:0):M.p*eff(M.el,SPECIES[me.sp].el)*(SPECIES[en.sp].el===M.el?1.25:1)*M.a/100;s*=.7+Math.random()*.6;if(s>bs){bs=s;best=k}}return best}

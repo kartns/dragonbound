@@ -124,34 +124,35 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 <script>
 {
 // ---------- data ----------
-const ELEM={Physical:'#d7dbe6',Fire:'#ff7a45',Water:'#45a8ff',Forest:'#5ed07a',Thunder:'#ffd23f',Earth:'#d2ac6e',Psychic:'#ff7fc1',Dark:'#8a8099',Death:'#c9d1a3',Ghost:'#7f8cff',Light:'#fff3b8',Poison:'#c067e8'};
+const ELEM={Physical:'#d7dbe6',Fire:'#ff7a45',Water:'#45a8ff',Forest:'#5ed07a',Thunder:'#ffd23f',Earth:'#d2ac6e',Psychic:'#ff7fc1',Dark:'#8a8099',Death:'#c9d1a3',Ghost:'#7f8cff',Light:'#fff3b8',Poison:'#c067e8',Wind:'#9be8d8'};
 const TYPES=Object.keys(ELEM);
 const CHART={
  Physical:{Dark:2,Earth:2,Ghost:0},
  Fire:{Forest:2,Ghost:2,Water:.5,Earth:.5,Fire:.5},
  Water:{Fire:2,Earth:2,Poison:2,Forest:.5,Water:.5},
  Forest:{Water:2,Earth:2,Fire:.5,Forest:.5,Poison:.5},
- Thunder:{Water:2,Earth:.25,Thunder:.5,Forest:.5},
- Earth:{Thunder:2,Fire:2,Poison:2,Forest:.5,Earth:.5,Ghost:.5},
+ Thunder:{Water:2,Wind:2,Earth:.25,Thunder:.5,Forest:.5},
+ Earth:{Thunder:2,Fire:2,Poison:2,Forest:.5,Earth:.5,Ghost:.5,Wind:0},
  Psychic:{Poison:2,Physical:2,Dark:.25,Psychic:.5},
  Dark:{Psychic:2,Ghost:2,Light:2,Dark:.5,Physical:.5},
  Death:{Forest:2,Physical:2,Psychic:2,Light:.5,Dark:.5,Death:.5},
  Ghost:{Psychic:2,Death:2,Dark:.5},
  Light:{Dark:2,Death:2,Ghost:2,Light:.5,Earth:.5,Poison:.5},
- Poison:{Forest:2,Water:2,Light:2,Earth:.5,Poison:.5,Death:.25}};
+ Poison:{Forest:2,Water:2,Light:2,Earth:.5,Poison:.5,Death:.25},
+ Wind:{Forest:2,Physical:2,Earth:.5,Thunder:.5}};
 const eff=(m,d)=>{const v=CHART[m]&&CHART[m][d];return typeof v==='number'?v:1};
-const NFX={Physical:'atk+',Fire:'def-',Water:'spd-',Forest:'drain',Thunder:'spd+',Earth:'spd-',Psychic:'atk-',Dark:'def-',Death:null,Ghost:'atk-',Light:'def+',Poison:null};
+const NFX={Physical:'atk+',Fire:'def-',Water:'spd-',Forest:'drain',Thunder:'spd+',Earth:'spd-',Psychic:'atk-',Dark:'def-',Death:null,Ghost:'atk-',Light:'def+',Poison:null,Wind:'spd+'};
 const FXT={'atk+':'raises own ATK','def+':'raises own DEF','spd+':'raises own SPD','atk-':'lowers foe ATK','def-':'lowers foe DEF','spd-':'lowers foe SPD','drain':'heals 25% of damage'};
 const MOVES={
  tackle:{n:'Tackle',el:'Physical',p:35,a:100},claw:{n:'Claw Swipe',el:'Physical',p:50,a:95},
  tailslam:{n:'Tail Slam',el:'Physical',p:70,a:85},roost:{n:'Roost',el:'Physical',heal:.35,a:100},
  focus:{n:'Focus',el:'Physical',buff:'atk+',a:100}};
-{const N={Physical:['Headbutt','Horn Charge','Crushing Slam'],Fire:['Ember Spit','Flame Fang','Inferno'],Water:['Bubble Jet','Riptide','Tsunami'],Forest:['Vine Lash','Thorn Volley','Wildroot'],Thunder:['Spark','Arc Bolt','Thunderclap'],Earth:['Pebble Shot','Rock Crush','Landslide'],Psychic:['Mind Pulse','Psy Lance','Mindquake'],Dark:['Shade Bite','Night Claw','Eclipse'],Death:['Grave Touch','Soul Siphon',"Reaper's Toll"],Ghost:['Haunt','Spirit Lash','Phantom Howl'],Light:['Glimmer','Sun Lance','Radiant Burst'],Poison:['Venom Spit','Toxic Fang','Blight Storm']};
- const K={Physical:'b',Fire:'e',Water:'t',Forest:'g',Thunder:'s',Earth:'r',Psychic:'p',Dark:'d',Death:'x',Ghost:'h',Light:'l',Poison:'v'};
+{const N={Physical:['Headbutt','Horn Charge','Crushing Slam'],Fire:['Ember Spit','Flame Fang','Inferno'],Water:['Bubble Jet','Riptide','Tsunami'],Forest:['Vine Lash','Thorn Volley','Wildroot'],Thunder:['Spark','Arc Bolt','Thunderclap'],Earth:['Pebble Shot','Rock Crush','Landslide'],Psychic:['Mind Pulse','Psy Lance','Mindquake'],Dark:['Shade Bite','Night Claw','Eclipse'],Death:['Grave Touch','Soul Siphon',"Reaper's Toll"],Ghost:['Haunt','Spirit Lash','Phantom Howl'],Light:['Glimmer','Sun Lance','Radiant Burst'],Poison:['Venom Spit','Toxic Fang','Blight Storm'],Wind:['Gust','Air Slash','Hurricane']};
+ const K={Physical:'b',Fire:'e',Water:'t',Forest:'g',Thunder:'s',Earth:'r',Psychic:'p',Dark:'d',Death:'x',Ghost:'h',Light:'l',Poison:'v',Wind:'w'};
  for(const el in N){const f=NFX[el];MOVES[K[el]+'1']={n:N[el][0],el,p:35,a:100};MOVES[K[el]+'2']={n:N[el][1],el,p:55,a:95,fx:f,ch:.3};MOVES[K[el]+'3']={n:N[el][2],el,p:80,a:85,fx:f,ch:.5}}}
 const bm=(d,i)=>(d&&d.bm&&d.bm[i])||1;
 function moveText(M){if(M.heal)return`Heals ${Math.round(M.heal*100)}%`;if(M.buff)return FXT[M.buff].replace('raises own','Raises');let t=`Pow ${M.p} · Acc ${M.a}`;if(M.fx)t+=` · ${Math.round(M.ch*100)}% ${FXT[M.fx]}`;if(M.el==='Death')t+=' · drains';if(M.el==='Poison')t+=' · may poison';return t}
-const EK={Physical:'b',Fire:'e',Water:'t',Forest:'g',Thunder:'s',Earth:'r',Psychic:'p',Dark:'d',Death:'x',Ghost:'h',Light:'l',Poison:'v'};
+const EK={Physical:'b',Fire:'e',Water:'t',Forest:'g',Thunder:'s',Earth:'r',Psychic:'p',Dark:'d',Death:'x',Ghost:'h',Light:'l',Poison:'v',Wind:'w'};
 const SPECIES={
  cindrake:{n:'Cindrake',el:'Fire',b:[55,62,48,60],col:'#e0532d',dark:'#a8361a',belly:'#ffc887',wing:1,horns:2,w:8,catch:.6},
  mistscale:{n:'Mistscale',el:'Water',b:[62,52,58,52],col:'#2f86d6',dark:'#1d5a99',belly:'#bfe6ff',wing:.9,horns:1,fins:1,w:8,catch:.6},
@@ -167,14 +168,15 @@ const SPECIES={
  wisprake:{n:'Wisprake',el:'Ghost',b:[50,60,45,72],col:'#8f9cff',dark:'#5963c4',belly:'#e6e9ff',wing:1.25,horns:1,ghost:1,eye:'#2a2f80',w:4,catch:.4},
  lumidrake:{n:'Lumidrake',el:'Light',b:[66,60,60,56],col:'#ffe08a',dark:'#d8a845',belly:'#fffbe8',wing:1.3,horns:2,glow:1,eye:'#8a5a00',w:3,catch:.35},
  venomaw:{n:'Venomaw',el:'Poison',b:[58,64,52,58],col:'#9a4fc7',dark:'#65308a',belly:'#d9f08a',wing:.9,horns:2,spikes:1,w:7,catch:.55},
- brawlhorn:{n:'Brawlhorn',el:'Physical',b:[72,66,62,48],col:'#bdb4a2',dark:'#837b6c',belly:'#efe9da',wing:.7,horns:3,size:1.06,w:9,catch:.6}};
+ brawlhorn:{n:'Brawlhorn',el:'Physical',b:[72,66,62,48],col:'#bdb4a2',dark:'#837b6c',belly:'#efe9da',wing:.7,horns:3,size:1.06,w:9,catch:.6},
+ galewing:{n:'Galewing',el:'Wind',b:[52,62,46,78],col:'#7fd8c4',dark:'#3f9c8a',belly:'#effff9',wing:1.45,horns:1,w:4,catch:.55}};
 const STARTERS=['cindrake','mistscale','mossback'];
 function learnset(sp){const k=EK[SPECIES[sp].el];return[[1,'tackle'],[1,k+'1'],[6,'claw'],[10,k+'2'],[14,sp==='cragmaw'?'tailslam':'roost'],[20,k+'3'],[26,'focus']]}
 const SLOTS=['helmet','armor','trinket'],HSLOTS=['helmet','chest','legs','gloves','trinket'],ALLK=['helmet','armor','chest','legs','gloves','trinket'],SLOTN={helmet:'Helmet',armor:'Armour',trinket:'Trinket',chest:'Chest',legs:'Legs',gloves:'Gloves'};
-const ADJ={Physical:'Iron',Fire:'Ember',Water:'Tidal',Forest:'Verdant',Thunder:'Storm',Earth:'Granite',Psychic:'Astral',Dark:'Shadow',Death:'Bone',Ghost:'Spectral',Light:'Radiant',Poison:'Venom'};
+const ADJ={Physical:'Iron',Fire:'Ember',Water:'Tidal',Forest:'Verdant',Thunder:'Storm',Earth:'Granite',Psychic:'Astral',Dark:'Shadow',Death:'Bone',Ghost:'Spectral',Light:'Radiant',Poison:'Venom',Wind:'Zephyr'};
 const BASEN={helmet:['Cap','Helm','Crown'],armor:['Hide','Mail','Plate'],trinket:['Charm','Talisman','Relic'],chest:['Tunic','Vest','Cuirass'],legs:['Leggings','Greaves','Cuisses'],gloves:['Gloves','Gauntlets','Grips']};
 const GST={helmet:{0:[4,8,12],2:[2,4,6]},armor:{0:[8,14,20],2:[4,7,10]},chest:{0:[8,14,20],2:[4,7,10]},legs:{0:[5,9,13],2:[3,5,8],3:[1,2,3]},gloves:{1:[3,5,8],2:[1,2,3]}},GPCT=[.08,.14,.2],STN=['HP','ATK','DEF','SPD'];
-const MATNAME={Physical:'Tough Hide',Fire:'Ember Seed',Water:'Sea Pearl',Forest:'Moonpetal',Thunder:'Storm Feather',Earth:'Ore Chunk',Psychic:'Mind Crystal',Dark:'Shadow Shard',Death:'Grave Dust',Ghost:'Spirit Wisp',Light:'Sun Mote',Poison:'Venom Gland'};
+const MATNAME={Physical:'Tough Hide',Fire:'Ember Seed',Water:'Sea Pearl',Forest:'Moonpetal',Thunder:'Storm Feather',Earth:'Ore Chunk',Psychic:'Mind Crystal',Dark:'Shadow Shard',Death:'Grave Dust',Ghost:'Spirit Wisp',Light:'Sun Mote',Poison:'Venom Gland',Wind:'Gale Plume'};
 const HONLY=['chest','legs','gloves'];
 const itemName=it=>`${ADJ[it.el]} ${BASEN[it.k][it.t-1]}`,stars=it=>'★'.repeat(it.t);
 function setCounts(g){const c={};for(const sl of ALLK){const it=(g||{})[sl];if(it)c[it.el]=(c[it.el]||0)+1}return c}
@@ -675,7 +677,7 @@ $('typesOpen').onclick=openTypes;$('typeClose').onclick=()=>$('typeModal').class
 $('partyBtn').onclick=()=>{if(mode==='explore')openParty('explore')};
 
 // ---------- NPC dialogue, quests, duels ----------
-const TIPS=['Fire burns Forest and Poison. Water douses Fire and Earth. Forest drinks Water.','Thunder zaps Water and Ghosts, but Earth swallows lightning whole.','Earth shatters Thunder, Fire and Poison, but Water and Forest crush it back.','Light beats Dark, Death and Ghost. But Dark can snuff out Light too!','Death drains life with every hit, but its dragons are fragile.','Poison can hurt a dragon every turn. Poison and Death dragons shrug it off.','Ghosts barely feel Physical hits. Try a spirit move, or Light!','Psychic outsmarts Poison and Physical dragons, but Dark minds are immune.','Gear that matches your dragon\'s nature is worth 50% more. A trinket only works for its own nature!','Dorn at the forge crafts and upgrades gear from materials. Dragons drop them in the wild.','A weakened dragon is much easier to bind. Chip it down first!','Dragons favor home turf: Water by the lakes, Earth by the rocks, spooky ones far from the shrine.'];
+const TIPS=['Fire burns Forest and Ghosts. Water douses Fire and Earth, and washes out Poison. Forest drinks Water.','Thunder zaps Water and Wind, but Earth swallows lightning almost whole.','Earth shatters Thunder, Fire and Poison, but it cannot reach Wind at all.','Wind blows down Forest and Physical dragons, but mountains and storms stand firm.','Light beats Dark, Death and Ghost. But Dark can snuff out Light too!','Death drains life with every hit, but its dragons are fragile.','Poison can hurt a dragon every turn, and it rots Light away. Poison and Death dragons shrug it off.','Ghosts cannot be touched by Physical hits at all. Try Fire, Light or a spirit move!','Psychic outsmarts Poison and Physical dragons, but Dark minds barely notice it.','Gear that matches your dragon\'s nature is worth 50% more. A trinket only works for its own nature!','Dorn at the forge upgrades gear with materials. Wild dragons often carry them.','A weakened dragon is much easier to bind. Chip it down first!','Dragons favor home turf: Water by the lakes, Earth by the rocks, spooky ones far from the shrine.'];
 const DUEL_INTRO={kira:['Hey there! I am Kira, the village duelist.','Fancy a friendly match? No binding, no running. Just skill!'],brann:['Hmph. A new face on the old road. I am Brannoch.','Earth dragons never yield. Beat mine and the armour is yours.'],selene:['Oh, a visitor! I am Selene. I read minds, but not yours yet.','Win a duel and I will gift you something I made.'],morwen:['...You walk the shadowed road alone. I am Morwen.','Beat my spirit, and take what the dead no longer need.']};
 const DUEL_AGAIN={kira:'Back for more? My Voltwing has been training!',brann:'Again? My dragons are stone, and so am I.',selene:'Another match? I knew you would ask.',morwen:'The spirits grow restless. Again?'};
 const have=el=>G.mats[el]||0;
@@ -849,7 +851,7 @@ const log=m=>{$('log').textContent=m};
 function pick(){
  const zone=Math.hypot(P.x-START.x,P.y-START.y),lead=party().find(d=>d.hp>0)||party()[0],ll=lead?lead.lv:5,lv=zone<9&&ll<12?3+Math.floor(Math.random()*2):Math.max(3,Math.min(Math.max(5,ll),3+Math.floor(Math.random()*3)+Math.max(0,Math.floor((zone-10)/5))+Math.floor(Math.max(0,ll-5)/3)));
  let water=0,trees=0,rocks=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const t=(MAP[P.y+dy]||[])[P.x+dx];if(t===T.WATER)water++;else if(t===T.TREE)trees++;else if(t===T.ROCK)rocks++}
- const boost=el=>({Water:water>=4?3:1,Forest:trees>=4?2.5:1,Poison:trees>=4?2:1,Earth:rocks>=1?2.5:1,Dark:zone>14?3:1,Ghost:zone>14?3:1,Death:zone>14?3:1,Light:zone<10?2.5:1,Physical:zone<10?2:1}[el]||1);
+ const boost=el=>({Water:water>=4?3:1,Forest:trees>=4?2.5:1,Poison:trees>=4?2:1,Earth:rocks>=1?2.5:1,Dark:zone>14?3:1,Ghost:zone>14?3:1,Death:zone>14?3:1,Light:zone<10?2.5:1,Physical:zone<10?2:1,Wind:trees<=1&&water<=1?2.5:1}[el]||1);
  const ks=Object.keys(SPECIES),wt=ks.map(k=>SPECIES[k].w*boost(SPECIES[k].el)),tot=wt.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
  const hold=d=>{const r=Math.random();if(r<.5)d.held=r<.11+Math.min(.08,zone/250)?{t:'key'}:r<.22?{t:'potion'}:{t:'mat',el:SPECIES[d.sp].el};return d};
  for(let i=0;i<ks.length;i++){r-=wt[i];if(r<=0)return hold(makeDragon(ks[i],lv))}return hold(makeDragon(ks[0],lv))}

@@ -97,7 +97,7 @@ Every dragon starts with 2 simple moves (Tackle + a weak nature move). Stronger 
 | 20 | Nature move III | Pow 80, 50% chance of an effect |
 | 26 | Focus | Raises own Attack |
 
-Effects by nature: Physical raises own ATK, Fire and Dark lower foe DEF, Water and Earth lower foe SPD, Thunder raises own SPD, Psychic and Ghost lower foe ATK, Light raises own DEF, Forest heals 25% of damage. Death always drains and Poison can poison. Stat changes last until the battle ends or you switch.
+Effects by nature: Physical raises own ATK, Fire and Dark lower foe DEF, Water and Earth lower foe SPD, Thunder raises own SPD, Psychic and Ghost lower foe ATK, Light raises own DEF, Wind raises own SPD, Forest heals 25% of damage. Death always drains and Poison can poison. Stat changes last until the battle ends or you switch.
 
 Near the start, wild dragons are only Lv 3-4 (until your lead dragon reaches Lv 12).
 
@@ -105,9 +105,9 @@ Near the start, wild dragons are only Lv 3-4 (until your lead dragon reaches Lv 
 
 Every creature has a **Type** (what kind of creature it is) and a **Nature** (its element). All current species are of type **Dragon**; more types can be added later.
 
-### Natures (12)
+### Natures (13)
 
-Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Light, Poison. The full chart is in the game (Dragons, then Nature chart).
+Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Light, Poison, Wind. The full chart is in the game (Dragons, then Nature chart).
 
 | Attacker | ×2 vs | ×½ vs | ×¼ vs | ×0 vs |
 |---|---|---|---|---|
@@ -115,22 +115,23 @@ Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Ligh
 | Fire | Forest, Ghost | Water, Earth, Fire | – | – |
 | Water | Fire, Earth, Poison | Forest, Water | – | – |
 | Forest | Water, Earth | Fire, Forest, Poison | – | – |
-| Thunder | Water | Thunder, Forest | Earth | – |
-| Earth | Thunder, Fire, Poison | Forest, Earth, Ghost | – | – |
+| Thunder | Water, Wind | Thunder, Forest | Earth | – |
+| Earth | Thunder, Fire, Poison | Forest, Earth, Ghost | – | Wind |
 | Psychic | Poison, Physical | Psychic | Dark | – |
 | Dark | Psychic, Ghost, Light | Dark, Physical | – | – |
 | Death | Forest, Physical, Psychic | Light, Dark, Death | – | – |
 | Ghost | Psychic, Death | Dark | – | – |
 | Light | Dark, Death, Ghost | Light, Earth, Poison | – | – |
 | Poison | Forest, Water, Light | Earth, Poison | Death | – |
+| Wind | Forest, Physical | Earth, Thunder | – | – |
 
 Wild dragon levels: Lv 3-5 near the start, rising only slowly with distance and your lead dragon's level, and never above your lead dragon (minimum Lv 5 cap).
 
 Special rules: Death moves drain life; Poison moves can poison (Poison and Death dragons resist it); wild spawns depend on terrain (Water near lakes, Earth near rocks, Dark/Ghost/Death far from the shrine, Light and Physical near the village).
 
-## Dragons (15 species)
+## Dragons (16 species)
 
-Starters: Cindrake (Fire), Mistscale (Water), Mossback (Forest). Wild: Voltwing (Thunder), Cragmaw (Earth), Thornwyrm (Forest), Pyrewing (Fire), Abyssal Wyrm (Water), Mindscale (Psychic), Duskfang (Dark), Gravewyrm (Death), Wisprake (Ghost), Lumidrake (Light), Venomaw (Poison), Brawlhorn (Physical).
+Starters: Cindrake (Fire), Mistscale (Water), Mossback (Forest). Wild: Voltwing (Thunder), Cragmaw (Earth), Thornwyrm (Forest), Pyrewing (Fire), Abyssal Wyrm (Water), Mindscale (Psychic), Duskfang (Dark), Gravewyrm (Death), Wisprake (Ghost), Lumidrake (Light), Venomaw (Poison), Brawlhorn (Physical), Galewing (Wind, open meadows).
 
 ## Code layout (`index.html`)
 

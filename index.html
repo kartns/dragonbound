@@ -127,18 +127,18 @@ h2{font:700 22px/1.1 Cinzel,serif;margin:0 0 10px}
 const ELEM={Physical:'#d7dbe6',Fire:'#ff7a45',Water:'#45a8ff',Forest:'#5ed07a',Thunder:'#ffd23f',Earth:'#d2ac6e',Psychic:'#ff7fc1',Dark:'#8a8099',Death:'#c9d1a3',Ghost:'#7f8cff',Light:'#fff3b8',Poison:'#c067e8'};
 const TYPES=Object.keys(ELEM);
 const CHART={
- Physical:{Dark:2,Earth:.5,Ghost:0},
+ Physical:{Dark:2,Earth:2,Ghost:0},
  Fire:{Forest:2,Water:.5,Earth:.5,Fire:.5},
  Water:{Fire:2,Earth:2,Poison:2,Forest:.5,Water:.5},
  Forest:{Water:2,Earth:2,Fire:.5,Forest:.5,Poison:.5},
  Thunder:{Water:2,Earth:.25,Thunder:.5,Forest:.5},
- Earth:{Thunder:2,Fire:2,Poison:2,Forest:.5,Earth:.5},
+ Earth:{Thunder:2,Fire:2,Poison:2,Forest:.5,Earth:.5,Ghost:.5},
  Psychic:{Poison:2,Physical:2,Dark:.25,Psychic:.5},
- Dark:{Psychic:2,Ghost:2,Light:2,Dark:.5},
+ Dark:{Psychic:2,Ghost:2,Light:2,Dark:.5,Physical:.5},
  Death:{Forest:2,Physical:2,Psychic:2,Light:.5,Dark:.5,Death:.5},
  Ghost:{Psychic:2,Death:2,Dark:.5},
- Light:{Dark:2,Death:2,Ghost:2,Light:.5,Earth:.5},
- Poison:{Forest:2,Water:2,Earth:.5,Poison:.5,Ghost:.5,Death:.25}};
+ Light:{Dark:2,Death:2,Ghost:2,Light:.5,Earth:.5,Poison:.5},
+ Poison:{Forest:2,Water:2,Light:2,Earth:.5,Poison:.5,Death:.25}};
 const eff=(m,d)=>{const v=CHART[m]&&CHART[m][d];return typeof v==='number'?v:1};
 const NFX={Physical:'atk+',Fire:'def-',Water:'spd-',Forest:'drain',Thunder:'spd+',Earth:'spd-',Psychic:'atk-',Dark:'def-',Death:null,Ghost:'atk-',Light:'def+',Poison:null};
 const FXT={'atk+':'raises own ATK','def+':'raises own DEF','spd+':'raises own SPD','atk-':'lowers foe ATK','def-':'lowers foe DEF','spd-':'lowers foe SPD','drain':'heals 25% of damage'};

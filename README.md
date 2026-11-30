@@ -109,20 +109,20 @@ Every creature has a **Type** (what kind of creature it is) and a **Nature** (it
 
 Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Light, Poison. The full chart is in the game (Dragons, then Nature chart).
 
-| Attacker | Strong vs | Weak vs |
-|---|---|---|
-| Physical | Dark | Earth; no effect on Ghost |
-| Fire | Forest | Fire, Water, Earth |
-| Water | Fire, Earth, Poison | Water, Forest |
-| Forest | Water, Earth | Fire, Forest, Poison |
-| Thunder | Water | Thunder, Forest, Earth (barely) |
-| Earth | Fire, Thunder, Poison | Forest, Earth |
-| Psychic | Physical, Poison | Psychic, Dark (barely) |
-| Dark | Psychic, Ghost, Light | Dark |
-| Death | Physical, Forest, Psychic | Death, Dark, Light |
-| Ghost | Psychic, Death | Dark |
-| Light | Dark, Death, Ghost | Light, Earth |
-| Poison | Forest, Water | Earth, Poison, Ghost, Death (barely) |
+| Attacker | ×2 vs | ×½ vs | ×¼ vs | ×0 vs |
+|---|---|---|---|---|
+| Physical | Dark, Earth | – | – | Ghost |
+| Fire | Forest | Water, Earth, Fire | – | – |
+| Water | Fire, Earth, Poison | Forest, Water | – | – |
+| Forest | Water, Earth | Fire, Forest, Poison | – | – |
+| Thunder | Water | Thunder, Forest | Earth | – |
+| Earth | Thunder, Fire, Poison | Forest, Earth, Ghost | – | – |
+| Psychic | Poison, Physical | Psychic | Dark | – |
+| Dark | Psychic, Ghost, Light | Dark, Physical | – | – |
+| Death | Forest, Physical, Psychic | Light, Dark, Death | – | – |
+| Ghost | Psychic, Death | Dark | – | – |
+| Light | Dark, Death, Ghost | Light, Earth, Poison | – | – |
+| Poison | Forest, Water, Light | Earth, Poison | Death | – |
 
 Wild dragon levels: Lv 3-5 near the start, rising only slowly with distance and your lead dragon's level, and never above your lead dragon (minimum Lv 5 cap).
 

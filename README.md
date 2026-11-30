@@ -75,6 +75,7 @@ Each turn: choose your dragon's move, then your own action. You have HP and MP (
 - **Bind:** throw a binding stone. The weaker the wild dragon, the better your chance
 - **Dragons:** switch your active dragon (this uses your turn)
 - **Flee:** try to escape
+- **Packs:** wild encounters can bring 2 or 3 dragons (about 72% single, 20% pair, 8% trio). You fight them one after another, with no healing in between; binding or beating one brings in the next. Fleeing leaves the whole pack.
 
 ### Types (12)
 

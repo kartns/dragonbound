@@ -819,12 +819,19 @@ function pick(){
  const boost=el=>({Water:water>=4?3:1,Forest:trees>=4?2.5:1,Poison:trees>=4?2:1,Earth:rocks>=1?2.5:1,Dark:zone>14?3:1,Ghost:zone>14?3:1,Death:zone>14?3:1,Light:zone<10?2.5:1,Physical:zone<10?2:1}[el]||1);
  const ks=Object.keys(SPECIES),wt=ks.map(k=>SPECIES[k].w*boost(SPECIES[k].el)),tot=wt.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
  for(let i=0;i<ks.length;i++){r-=wt[i];if(r<=0)return makeDragon(ks[i],lv)}return makeDragon(ks[0],lv)}
-function startBattle(tr){
+function startBattle(tr,n){
  const idx=party().findIndex(d=>d.hp>0);if(idx<0)return;
- battle={enemy:tr?tr.enemy:pick(),trainer:tr?tr.name:null,npc:tr?tr.npc:null,idx,busy:true,fx:[],proj:null,cry:0,barrier:0,guard:0};mode='battle';fade=1;held=null;
+ const cnt=tr?1:(n||(Math.random()<.72?1:Math.random()<.72?2:3));
+ battle={enemy:tr?tr.enemy:pick(),queue:Array.from({length:cnt-1},()=>pick()),trainer:tr?tr.name:null,npc:tr?tr.npc:null,idx,busy:true,fx:[],proj:null,cry:0,barrier:0,guard:0};mode='battle';fade=1;held=null;
  $('hud').classList.add('hidden');$('dpad').classList.add('hidden');$('battleUI').classList.remove('hidden');
- setMenu(null);log(battle.trainer?`${battle.trainer} challenges you to a duel!`:`A wild ${nm(battle.enemy)} swoops down!`);
+ setMenu(null);log(battle.trainer?`${battle.trainer} challenges you to a duel!`:cnt>1?`A pack of ${cnt} wild dragons appears! ${nm(battle.enemy)} leads the way!`:`A wild ${nm(battle.enemy)} swoops down!`);
  setTimeout(()=>{if(!battle)return;battle.busy=false;setMenu('main');log(`What will ${nm(party()[battle.idx])} do?`)},1300);
+}
+async function nextFoe(){
+ if(!battle||!battle.queue||!battle.queue.length)return false;
+ battle.enemy=battle.queue.shift();battle.proj=null;fx('en','glow',600);log(`Another wild ${nm(battle.enemy)} steps forward!`);await sleep(1300);
+ battle.cry=Math.max(0,battle.cry-1);battle.barrier=Math.max(0,battle.barrier-1);battle.guard=0;
+ battle.busy=false;setMenu('main');log(`What will ${nm(party()[battle.idx])} do?`);return true;
 }
 function endBattle(){for(const d of party())delete d.psn;
  const h=G.hero;if(h){const mh=hs(h,0);if(h.hp<=0)h.hp=Math.ceil(mh*.25);h.mp=Math.min(mpMax(h),h.mp+Math.ceil(mpMax(h)*.25));
@@ -915,6 +922,7 @@ async function doTurn(act){
  if(en.hp<=0){fx('en','faint',900);log(battle.trainer?`${nm(en)} is down!`:`The wild ${nm(en)} fell!`);await sleep(1100);{const xa=Math.floor(9*en.lv*(battle.trainer?1.6:1));await gainXp(cur(),xa);await gainHeroXp(xa)}
   if(battle.trainer){const tn=battle.npc;if(tn&&tn.prize&&!G.flags['won_'+tn.id]){G.flags['won_'+tn.id]=1;G.items.push(Object.assign({},tn.prize));log(`You beat ${battle.trainer}! You won ${itemName(tn.prize)} ${stars(tn.prize)}!`)}else{G.stones+=1;log(`You beat ${battle.trainer} again! +1 binding stone.`)}await sleep(1800)}
   else if(Math.random()<.4){const el=SPECIES[en.sp].el;G.mats[el]=(G.mats[el]||0)+1;log(`It dropped a ${MATNAME[el]}!`);await sleep(1300)}
+  if(await nextFoe())return;
   endBattle();return}
  if(cur().hp<=0){fx('me','faint',900);log(`${nm(cur())} is exhausted!`);await sleep(1100);
   if(party().some(d=>d.hp>0)){const i=await new Promise(r=>{partyResolve=r;openParty('forced')});battle.idx=i;log(`Go, ${nm(cur())}!`);fx('me','glow',600);await sleep(900)}
@@ -932,7 +940,7 @@ async function bind(){
  const en=battle.enemy;G.stones--;log('You hurl a binding stone…');battle.proj={from:'me',col:'#ffd166',t0:performance.now(),dur:450,stone:1};await sleep(500);
  battle.captured=true;const chance=Math.min(.95,(1-.75*en.hp/stat(en,0))*SPECIES[en.sp].catch+.05);
  for(let i=0;i<3;i++){log('…'.repeat(i+1));await sleep(600);if(Math.random()>Math.pow(chance,1/3)){battle.captured=false;fx('en','glow',500);log(`${nm(en)} broke free!`);await sleep(900);return false}}
- log(`Bound! ${nm(en)} joins your flight!`);party().push(en);await sleep(1300);endBattle();return true;
+ log(`Bound! ${nm(en)} joins your flight!`);party().push(en);await sleep(1300);if(await nextFoe())return true;endBattle();return true;
 }
 function infoBox(d,x,y,w,wild,hero){
  const mx=stat(d,0);d.shown=d.shown===undefined?d.hp:d.shown+(d.hp-d.shown)*.15;const r=Math.max(0,d.shown/mx);
@@ -971,7 +979,7 @@ function renderBattle(time){
  battle.fx=battle.fx.filter(f=>now-f.t0<f.dur+50);
  const pj=battle.proj;if(pj){const p=(now-pj.t0)/pj.dur;if(p>1)battle.proj=null;else if(p>0){const pos={me:M,en:E,hero:H},a=pos[pj.from],b=pos[pj.to||(pj.from==='en'?'me':'en')],x=a.x+(b.x-a.x)*p,y=a.y-60*sc+(b.y-a.y)*p-Math.sin(p*Math.PI)*60*sc;
   const gg=ctx.createRadialGradient(x,y,1,x,y,18*sc);gg.addColorStop(0,'#fff');gg.addColorStop(.35,pj.col);gg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gg;ell(ctx,x,y,18*sc,18*sc)}}
- const bw=Math.min(250,VW*.5);infoBox(en,12,Math.max(14,avail*.08),bw,!battle.trainer);infoBox(me,VW-bw-12,Math.min(avail*.6,avail-154),bw,false,G.hero);
+ const bw=Math.min(250,VW*.5);infoBox(en,12,Math.max(14,avail*.08),bw,!battle.trainer);if(battle.queue&&battle.queue.length){ctx.font='800 12px Nunito,sans-serif';ctx.fillStyle='#ffd166';ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(`+${battle.queue.length} more wild dragon${battle.queue.length>1?'s':''} waiting`,18,Math.max(14,avail*.08)+104)}infoBox(me,VW-bw-12,Math.min(avail*.6,avail-154),bw,false,G.hero);
  if(fade>0){fade=Math.max(0,fade-.04);ctx.fillStyle=`rgba(255,255,255,${fade})`;ctx.fillRect(0,0,VW,VH)}
 }
 

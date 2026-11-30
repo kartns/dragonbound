@@ -118,8 +118,8 @@ Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Ligh
 | Thunder | Water, Wind | Thunder, Forest | Earth | – |
 | Earth | Thunder, Fire, Poison | Forest, Earth, Ghost, Psychic | – | Wind |
 | Psychic | Poison, Physical | Psychic | Dark | – |
-| Dark | Psychic, Ghost, Light | Dark, Physical | – | – |
-| Death | Forest, Physical, Psychic | Light, Dark, Death | – | – |
+| Dark | Psychic, Ghost | Dark, Physical, Light | – | – |
+| Death | Forest, Physical, Psychic | Dark, Death | – | – |
 | Ghost | Psychic, Death | Dark | – | – |
 | Light | Dark, Death, Ghost | Light, Earth, Poison | – | – |
 | Poison | Forest, Water, Light | Earth, Poison | Death | – |

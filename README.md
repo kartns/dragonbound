@@ -22,6 +22,11 @@ Dragons wear three pieces of gear: **Helmet**, **Armour** and a **Trinket** (ope
 - A trinket boosts ALL stats (+8% / +14% / +20% by tier) but **only for a dragon of its own nature**.
 - Gear has 3 tiers (one to three stars).
 
+### Gear sets and drops
+
+- **Sets:** wear pieces of the same nature to get a set bonus on moves of that nature. 2 pieces: +10% damage. 3 pieces: +20% damage and +10% DEF. 4+ pieces (hero only): +25% damage. Shown in the Hero tab and the Bag.
+- **Drops:** beaten wild dragons sometimes drop a gear piece of their own nature (about 15%, more far from the shrine). Far from the shrine, drops can be 2 or 3 stars.
+
 ## The forge (Dorn the Smith)
 
 Dorn's forge is the dark-roofed house in the village. He gives you 3 Ore Chunks the first time you visit, then you can:

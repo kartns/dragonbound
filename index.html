@@ -180,8 +180,12 @@ const GST={helmet:{0:[4,8,12],2:[2,4,6]},armor:{0:[8,14,20],2:[4,7,10]},chest:{0
 const MATNAME={Physical:'Tough Hide',Fire:'Ember Seed',Water:'Sea Pearl',Forest:'Moonpetal',Thunder:'Storm Feather',Earth:'Ore Chunk',Psychic:'Mind Crystal',Dark:'Shadow Shard',Death:'Grave Dust',Ghost:'Spirit Wisp',Light:'Sun Mote',Poison:'Venom Gland'};
 const HONLY=['chest','legs','gloves'];
 const itemName=it=>`${ADJ[it.el]} ${BASEN[it.k][it.t-1]}`,stars=it=>'★'.repeat(it.t);
+function setCounts(g){const c={};for(const sl of ALLK){const it=(g||{})[sl];if(it)c[it.el]=(c[it.el]||0)+1}return c}
+const setDmg=(g,el)=>{const n=setCounts(g)[el]||0;return n>=4?1.25:n>=3?1.2:n>=2?1.1:1};
+function setText(g){const c=setCounts(g);return Object.entries(c).filter(([e,n])=>n>=2).map(([e,n])=>`<span class="chip" style="background:${ELEM[e]}">${e} set ${n}</span> <small>+${n>=4?25:n>=3?20:10}% ${e} damage${n>=3?', +10% DEF':''}</small>`).join('<br>')}
 function gearMods(d,i){
  const el=SPECIES[d.sp].el,g=d.gear||{};let flat=0,pct=0;
+ if(i===2&&Object.values(setCounts(g)).some(n=>n>=3))pct+=.1;
  for(const sl of ALLK){const it=g[sl];if(!it)continue;const m=it.el===el;
   if(sl==='trinket'){if(m)pct+=GPCT[it.t-1]}
   else{const v=GST[sl][i];if(v)flat+=Math.floor(v[it.t-1]*(m?1.5:1))}}
@@ -744,6 +748,7 @@ function openHero(){
  let h=`<div style="display:flex;gap:12px;align-items:center"><div id="hpic"></div><div style="flex:1;min-width:0"><b style="font-size:18px">${hName()}</b><br><span class="chip" style="background:#ffd166;color:#111">${HCLS[hh.cls].n}</span> Lv ${hh.lv}
   <div style="margin-top:6px"><small>HP ${hh.hp}/${mh}</small>${bar(hh.hp,mh,'#5ee08a')}<small>MP ${hh.mp}/${mpMax(hh)}</small>${bar(hh.mp,mpMax(hh),'#5aa9ff')}<small>XP ${hh.xp||0}/${nx}</small>${bar(hh.xp||0,nx,'#8fd0ff')}</div></div></div>`;
  h+=`<div style="margin:8px 0"><small>ATK ${hs(hh,1)} · DEF ${hs(hh,2)} · SPD ${hs(hh,3)}</small></div>`;
+ {const st=setText(hh.gear);if(st)h+=`<div style="margin-bottom:8px">${st}</div>`}
  h+=`<div class="sec">Gear worn</div><small>Matching the nature of the dragon at your side (${bd.sp?SPECIES[bd.sp].el:'-'}) gives ×1.5.</small><div class="slots">`+HSLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small>${it?`<small>${itemDesc(it,bd)}</small>`:''}</button>`}).join('')+'</div>';
  h+=`<div class="sec">Skills</div>`+Object.values(HSK).filter(x=>x.c===hh.cls).map(x=>`<div class="item" style="${x.lv>hh.lv?'opacity:.45':''}"><b>${x.n}</b> <small>${x.lv>hh.lv?'unlocks at Lv '+x.lv:(x.mp?x.mp+' MP':'free')}</small><br><small>${x.d}</small></div>`).join('');
  el.innerHTML=h;$('hpic').appendChild(heroPortrait(90,110,2.1));
@@ -773,7 +778,7 @@ function openBag(view){
   h+=`<div class="sec">Materials</div>`+(ms.length?ms.map(t=>`<span class="chip" style="background:${ELEM[t]}">${MATNAME[t]} ×${have(t)}</span>`).join(' '):'<small>Nothing yet. Explore, or defeat wild dragons.</small>');
   {const hh=G.hero;h+=`<div class="sec">Your gear</div><div><b>${hName()}</b> ${HCLS[hh.cls].n} Lv ${hh.lv} <small>HP ${hs(hh,0)} · ATK ${hs(hh,1)} · DEF ${hs(hh,2)} · SPD ${hs(hh,3)}</small></div><div class="slots">`+HSLOTS.map(sl=>{const it=(hh.gear||{})[sl];return`<button class="btn slot" data-d="-1" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'}
   h+=`<div class="sec">Dragon gear</div>`;
-  party().forEach((d,di)=>{h+=`<div><b>${nm(d)}</b> Lv ${d.lv} ${kchip(d.sp)} ${chip(SPECIES[d.sp].el)} <small>HP ${stat(d,0)} · ATK ${stat(d,1)} · DEF ${stat(d,2)} · SPD ${stat(d,3)}</small></div><div class="slots">`+SLOTS.map(sl=>{const it=(d.gear||{})[sl];return`<button class="btn slot" data-d="${di}" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'});
+  party().forEach((d,di)=>{h+=`<div><b>${nm(d)}</b> Lv ${d.lv} ${kchip(d.sp)} ${chip(SPECIES[d.sp].el)} <small>HP ${stat(d,0)} · ATK ${stat(d,1)} · DEF ${stat(d,2)} · SPD ${stat(d,3)}</small>${setText(d.gear)?'<br>'+setText(d.gear):''}</div><div class="slots">`+SLOTS.map(sl=>{const it=(d.gear||{})[sl];return`<button class="btn slot" data-d="${di}" data-s="${sl}">${SLOTN[sl]}<small>${it?itemName(it)+' '+stars(it):'empty'}</small></button>`}).join('')+'</div>'});
   h+=`<div class="sec">Gear in bag</div>`+(G.items.length?G.items.map(it=>`<div class="item">${chip(it.el)} <b>${itemName(it)}</b> ${stars(it)} <small>(${SLOTN[it.k]})</small><br><small>${itemDesc(it)}</small></div>`).join(''):'<small>Empty. Win duels, finish quests, or craft gear at the village forge.</small>');
   el.innerHTML=h;
   el.querySelectorAll('.slot').forEach(b=>b.onclick=()=>openBag({pick:{di:+b.dataset.d,sl:b.dataset.s}}));
@@ -866,7 +871,7 @@ async function useMove(a,d,k,side){
  fx(side,'lunge',380);battle.proj={from:side,col:ELEM[M.el],t0:performance.now()+120,dur:320};await sleep(470);
  if(Math.random()*100>M.a){log(`${an}'s attack missed!`);await sleep(850);return}
  const e=eff(M.el,SPECIES[d.sp].el),stab=SPECIES[a.sp].el===M.el?1.25:1,crit=Math.random()<.06?1.5:1;
- const dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*M.p*stat(a,1)/stat(d,2)/50+2)*e*stab*crit*(side==='me'&&battle.cry>0?1.3:1)*(side==='en'&&battle.barrier>0?.6:1)*(.85+Math.random()*.15)));
+ const dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*M.p*stat(a,1)/stat(d,2)/50+2)*e*stab*crit*(side==='me'?setDmg(a.gear,M.el):1)*(side==='me'&&battle.cry>0?1.3:1)*(side==='en'&&battle.barrier>0?.6:1)*(.85+Math.random()*.15)));
  d.hp=Math.max(0,d.hp-dmg);fx(other,'hit',420);await sleep(550);
  if(crit>1){log('A critical hit!');await sleep(700)}
  if(e>1){log("It's super effective!");await sleep(800)}else if(e<=.25){log('It barely has any effect...');await sleep(800)}else if(e<1){log("It's not very effective…");await sleep(800)}
@@ -892,7 +897,7 @@ async function heroAct(k){
   fx('hero','lunge',380);battle.proj={from:'hero',to:'en',col:ELEM[x.el==='dragon'?SPECIES[cur.sp].el:x.el]||'#ddd',t0:performance.now()+120,dur:320};await sleep(470);
   if(Math.random()>.95){log('It missed!');await sleep(800);return}
   const el=x.el==='dragon'?SPECIES[cur.sp].el:x.el,e=eff(el,SPECIES[en.sp].el);
-  const dmg=Math.max(1,Math.floor(((2*h.lv/5+2)*x.p*hs(h,1)/stat(en,2)/50+2)*e*(.85+Math.random()*.15)));
+  const dmg=Math.max(1,Math.floor(((2*h.lv/5+2)*x.p*hs(h,1)/stat(en,2)/50+2)*e*setDmg(h.gear,el)*(.85+Math.random()*.15)));
   en.hp=Math.max(0,en.hp-dmg);fx('en','hit',420);await sleep(550);
   if(e>1){log("It's super effective!");await sleep(750)}else if(e<=.25){log('It barely has any effect...');await sleep(750)}else if(e<1){log("It's not very effective…");await sleep(750)}return}
  fx('hero','glow',600);
@@ -924,6 +929,7 @@ async function doTurn(act){
  if(en.hp<=0){fx('en','faint',900);log(battle.trainer?`${nm(en)} is down!`:`The wild ${nm(en)} fell!`);await sleep(1100);{const xa=Math.floor(9*en.lv*(battle.trainer?1.6:1));await gainXp(cur(),xa);await gainHeroXp(xa)}
   if(battle.trainer){const tn=battle.npc;if(tn&&tn.prize&&!G.flags['won_'+tn.id]){G.flags['won_'+tn.id]=1;G.items.push(Object.assign({},tn.prize));log(`You beat ${battle.trainer}! You won ${itemName(tn.prize)} ${stars(tn.prize)}!`)}else{G.stones+=1;log(`You beat ${battle.trainer} again! +1 binding stone.`)}await sleep(1800)}
   else if(Math.random()<.4){const el=SPECIES[en.sp].el;G.mats[el]=(G.mats[el]||0)+1;log(`It dropped a ${MATNAME[el]}!`);await sleep(1300)}
+  if(!battle.trainer){const zone=Math.hypot(P.x-START.x,P.y-START.y);if(Math.random()<.15+Math.min(.1,zone/300)){const r=Math.random(),t=zone>26&&r<.1?3:zone>16&&r<.35?2:1,it={k:ALLK[Math.floor(Math.random()*ALLK.length)],el:SPECIES[en.sp].el,t};G.items.push(it);log(`It dropped gear: ${itemName(it)} ${stars(it)}!`);await sleep(1400)}}
   if(await nextFoe())return;
   endBattle();return}
  if(cur().hp<=0){fx('me','faint',900);log(`${nm(cur())} is exhausted!`);await sleep(1100);

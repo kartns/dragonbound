@@ -117,7 +117,7 @@ Physical, Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Ligh
 | Forest | Water, Earth | Fire, Forest, Poison | – | – |
 | Thunder | Water, Wind | Thunder, Forest | Earth | – |
 | Earth | Thunder, Fire, Poison | Forest, Earth, Ghost, Psychic | – | Wind |
-| Psychic | Poison, Physical | Psychic | Dark | – |
+| Psychic | Poison, Physical, Light | Psychic | Dark | – |
 | Dark | Psychic, Ghost | Dark, Physical, Light | – | – |
 | Death | Forest, Physical, Psychic | Dark, Death | – | – |
 | Ghost | Psychic, Death | Dark | – | – |

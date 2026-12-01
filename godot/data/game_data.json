@@ -1,0 +1,946 @@
+{
+ "natures": {
+  "Physical": "#d7dbe6",
+  "Fire": "#ff7a45",
+  "Water": "#45a8ff",
+  "Forest": "#5ed07a",
+  "Thunder": "#ffd23f",
+  "Earth": "#d2ac6e",
+  "Psychic": "#ff7fc1",
+  "Dark": "#8a8099",
+  "Death": "#c9d1a3",
+  "Ghost": "#7f8cff",
+  "Light": "#fff3b8",
+  "Poison": "#c067e8",
+  "Wind": "#9be8d8"
+ },
+ "chart": {
+  "Physical": {
+   "Dark": 2,
+   "Earth": 2,
+   "Ghost": 0
+  },
+  "Fire": {
+   "Forest": 2,
+   "Ghost": 2,
+   "Death": 2,
+   "Water": 0.5,
+   "Earth": 0.5,
+   "Fire": 0.5
+  },
+  "Water": {
+   "Fire": 2,
+   "Earth": 2,
+   "Poison": 2,
+   "Forest": 0.5,
+   "Water": 0.5
+  },
+  "Forest": {
+   "Water": 2,
+   "Earth": 2,
+   "Fire": 0.5,
+   "Forest": 0.5,
+   "Poison": 0.5
+  },
+  "Thunder": {
+   "Water": 2,
+   "Wind": 2,
+   "Earth": 0.25,
+   "Thunder": 0.5,
+   "Forest": 0.5
+  },
+  "Earth": {
+   "Thunder": 2,
+   "Fire": 2,
+   "Poison": 2,
+   "Forest": 0.5,
+   "Earth": 0.5,
+   "Ghost": 0.5,
+   "Psychic": 0.5,
+   "Wind": 0
+  },
+  "Psychic": {
+   "Poison": 2,
+   "Physical": 2,
+   "Light": 2,
+   "Dark": 0.25,
+   "Psychic": 0.5
+  },
+  "Dark": {
+   "Psychic": 2,
+   "Ghost": 2,
+   "Dark": 0.5,
+   "Physical": 0.5,
+   "Light": 0.5
+  },
+  "Death": {
+   "Forest": 2,
+   "Physical": 2,
+   "Psychic": 2,
+   "Dark": 0.5,
+   "Death": 0.5
+  },
+  "Ghost": {
+   "Psychic": 2,
+   "Death": 2,
+   "Dark": 0.5
+  },
+  "Light": {
+   "Dark": 2,
+   "Death": 2,
+   "Ghost": 2,
+   "Light": 0.5,
+   "Earth": 0.5,
+   "Poison": 0.5
+  },
+  "Poison": {
+   "Forest": 2,
+   "Water": 2,
+   "Light": 2,
+   "Earth": 0.5,
+   "Poison": 0.5,
+   "Death": 0.25
+  },
+  "Wind": {
+   "Forest": 2,
+   "Physical": 2,
+   "Earth": 0.5,
+   "Thunder": 0.5
+  }
+ },
+ "moves": {
+  "tackle": {
+   "n": "Tackle",
+   "el": "Physical",
+   "p": 35,
+   "a": 100
+  },
+  "claw": {
+   "n": "Claw Swipe",
+   "el": "Physical",
+   "p": 50,
+   "a": 95
+  },
+  "tailslam": {
+   "n": "Tail Slam",
+   "el": "Physical",
+   "p": 70,
+   "a": 85
+  },
+  "roost": {
+   "n": "Roost",
+   "el": "Physical",
+   "heal": 0.35,
+   "a": 100
+  },
+  "focus": {
+   "n": "Focus",
+   "el": "Physical",
+   "buff": "atk+",
+   "a": 100
+  },
+  "b1": {
+   "n": "Headbutt",
+   "el": "Physical",
+   "p": 35,
+   "a": 100
+  },
+  "b2": {
+   "n": "Horn Charge",
+   "el": "Physical",
+   "p": 55,
+   "a": 95,
+   "fx": "atk+",
+   "ch": 0.3
+  },
+  "b3": {
+   "n": "Crushing Slam",
+   "el": "Physical",
+   "p": 80,
+   "a": 85,
+   "fx": "atk+",
+   "ch": 0.5
+  },
+  "e1": {
+   "n": "Ember Spit",
+   "el": "Fire",
+   "p": 35,
+   "a": 100
+  },
+  "e2": {
+   "n": "Flame Fang",
+   "el": "Fire",
+   "p": 55,
+   "a": 95,
+   "fx": "def-",
+   "ch": 0.3
+  },
+  "e3": {
+   "n": "Inferno",
+   "el": "Fire",
+   "p": 80,
+   "a": 85,
+   "fx": "def-",
+   "ch": 0.5
+  },
+  "t1": {
+   "n": "Bubble Jet",
+   "el": "Water",
+   "p": 35,
+   "a": 100
+  },
+  "t2": {
+   "n": "Riptide",
+   "el": "Water",
+   "p": 55,
+   "a": 95,
+   "fx": "spd-",
+   "ch": 0.3
+  },
+  "t3": {
+   "n": "Tsunami",
+   "el": "Water",
+   "p": 80,
+   "a": 85,
+   "fx": "spd-",
+   "ch": 0.5
+  },
+  "g1": {
+   "n": "Vine Lash",
+   "el": "Forest",
+   "p": 35,
+   "a": 100
+  },
+  "g2": {
+   "n": "Thorn Volley",
+   "el": "Forest",
+   "p": 55,
+   "a": 95,
+   "fx": "drain",
+   "ch": 0.3
+  },
+  "g3": {
+   "n": "Wildroot",
+   "el": "Forest",
+   "p": 80,
+   "a": 85,
+   "fx": "drain",
+   "ch": 0.5
+  },
+  "s1": {
+   "n": "Spark",
+   "el": "Thunder",
+   "p": 35,
+   "a": 100
+  },
+  "s2": {
+   "n": "Arc Bolt",
+   "el": "Thunder",
+   "p": 55,
+   "a": 95,
+   "fx": "spd+",
+   "ch": 0.3
+  },
+  "s3": {
+   "n": "Thunderclap",
+   "el": "Thunder",
+   "p": 80,
+   "a": 85,
+   "fx": "spd+",
+   "ch": 0.5
+  },
+  "r1": {
+   "n": "Pebble Shot",
+   "el": "Earth",
+   "p": 35,
+   "a": 100
+  },
+  "r2": {
+   "n": "Rock Crush",
+   "el": "Earth",
+   "p": 55,
+   "a": 95,
+   "fx": "spd-",
+   "ch": 0.3
+  },
+  "r3": {
+   "n": "Landslide",
+   "el": "Earth",
+   "p": 80,
+   "a": 85,
+   "fx": "spd-",
+   "ch": 0.5
+  },
+  "p1": {
+   "n": "Mind Pulse",
+   "el": "Psychic",
+   "p": 35,
+   "a": 100
+  },
+  "p2": {
+   "n": "Psy Lance",
+   "el": "Psychic",
+   "p": 55,
+   "a": 95,
+   "fx": "atk-",
+   "ch": 0.3
+  },
+  "p3": {
+   "n": "Mindquake",
+   "el": "Psychic",
+   "p": 80,
+   "a": 85,
+   "fx": "atk-",
+   "ch": 0.5
+  },
+  "d1": {
+   "n": "Shade Bite",
+   "el": "Dark",
+   "p": 35,
+   "a": 100
+  },
+  "d2": {
+   "n": "Night Claw",
+   "el": "Dark",
+   "p": 55,
+   "a": 95,
+   "fx": "def-",
+   "ch": 0.3
+  },
+  "d3": {
+   "n": "Eclipse",
+   "el": "Dark",
+   "p": 80,
+   "a": 85,
+   "fx": "def-",
+   "ch": 0.5
+  },
+  "x1": {
+   "n": "Grave Touch",
+   "el": "Death",
+   "p": 35,
+   "a": 100
+  },
+  "x2": {
+   "n": "Soul Siphon",
+   "el": "Death",
+   "p": 55,
+   "a": 95,
+   "fx": null,
+   "ch": 0.3
+  },
+  "x3": {
+   "n": "Reaper's Toll",
+   "el": "Death",
+   "p": 80,
+   "a": 85,
+   "fx": null,
+   "ch": 0.5
+  },
+  "h1": {
+   "n": "Haunt",
+   "el": "Ghost",
+   "p": 35,
+   "a": 100
+  },
+  "h2": {
+   "n": "Spirit Lash",
+   "el": "Ghost",
+   "p": 55,
+   "a": 95,
+   "fx": "atk-",
+   "ch": 0.3
+  },
+  "h3": {
+   "n": "Phantom Howl",
+   "el": "Ghost",
+   "p": 80,
+   "a": 85,
+   "fx": "atk-",
+   "ch": 0.5
+  },
+  "l1": {
+   "n": "Glimmer",
+   "el": "Light",
+   "p": 35,
+   "a": 100
+  },
+  "l2": {
+   "n": "Sun Lance",
+   "el": "Light",
+   "p": 55,
+   "a": 95,
+   "fx": "def+",
+   "ch": 0.3
+  },
+  "l3": {
+   "n": "Radiant Burst",
+   "el": "Light",
+   "p": 80,
+   "a": 85,
+   "fx": "def+",
+   "ch": 0.5
+  },
+  "v1": {
+   "n": "Venom Spit",
+   "el": "Poison",
+   "p": 35,
+   "a": 100
+  },
+  "v2": {
+   "n": "Toxic Fang",
+   "el": "Poison",
+   "p": 55,
+   "a": 95,
+   "fx": null,
+   "ch": 0.3
+  },
+  "v3": {
+   "n": "Blight Storm",
+   "el": "Poison",
+   "p": 80,
+   "a": 85,
+   "fx": null,
+   "ch": 0.5
+  },
+  "w1": {
+   "n": "Gust",
+   "el": "Wind",
+   "p": 35,
+   "a": 100
+  },
+  "w2": {
+   "n": "Air Slash",
+   "el": "Wind",
+   "p": 55,
+   "a": 95,
+   "fx": "spd+",
+   "ch": 0.3
+  },
+  "w3": {
+   "n": "Hurricane",
+   "el": "Wind",
+   "p": 80,
+   "a": 85,
+   "fx": "spd+",
+   "ch": 0.5
+  }
+ },
+ "species": {
+  "cindrake": {
+   "n": "Cindrake",
+   "el": "Fire",
+   "b": [
+    55,
+    62,
+    48,
+    60
+   ],
+   "col": "#e0532d",
+   "dark": "#a8361a",
+   "belly": "#ffc887",
+   "wing": 1,
+   "horns": 2,
+   "w": 8,
+   "catch": 0.6
+  },
+  "mistscale": {
+   "n": "Mistscale",
+   "el": "Water",
+   "b": [
+    62,
+    52,
+    58,
+    52
+   ],
+   "col": "#2f86d6",
+   "dark": "#1d5a99",
+   "belly": "#bfe6ff",
+   "wing": 0.9,
+   "horns": 1,
+   "fins": 1,
+   "w": 8,
+   "catch": 0.6
+  },
+  "mossback": {
+   "n": "Mossback",
+   "el": "Forest",
+   "b": [
+    68,
+    55,
+    62,
+    42
+   ],
+   "col": "#3f9a52",
+   "dark": "#2a6b38",
+   "belly": "#d9efb0",
+   "wing": 0.75,
+   "horns": 2,
+   "spikes": 1,
+   "w": 8,
+   "catch": 0.6
+  },
+  "voltwing": {
+   "n": "Voltwing",
+   "el": "Thunder",
+   "b": [
+    48,
+    65,
+    42,
+    75
+   ],
+   "col": "#e0b21c",
+   "dark": "#a37a12",
+   "belly": "#fff4b0",
+   "wing": 1.35,
+   "horns": 1,
+   "w": 12,
+   "catch": 0.65
+  },
+  "cragmaw": {
+   "n": "Cragmaw",
+   "el": "Earth",
+   "b": [
+    72,
+    66,
+    74,
+    30
+   ],
+   "col": "#8a7350",
+   "dark": "#5c4b33",
+   "belly": "#d9c39b",
+   "wing": 0.6,
+   "horns": 3,
+   "spikes": 1,
+   "size": 1.12,
+   "w": 12,
+   "catch": 0.6
+  },
+  "thornwyrm": {
+   "n": "Thornwyrm",
+   "el": "Forest",
+   "b": [
+    60,
+    70,
+    55,
+    58
+   ],
+   "col": "#6c8f2a",
+   "dark": "#47611a",
+   "belly": "#f1e59b",
+   "wing": 1.05,
+   "horns": 2,
+   "spikes": 1,
+   "w": 7,
+   "catch": 0.45
+  },
+  "pyrewing": {
+   "n": "Pyrewing",
+   "el": "Fire",
+   "b": [
+    58,
+    74,
+    50,
+    68
+   ],
+   "col": "#d8a12a",
+   "dark": "#a5551a",
+   "belly": "#fff0a8",
+   "wing": 1.3,
+   "horns": 2,
+   "w": 4,
+   "catch": 0.35
+  },
+  "abyssal": {
+   "n": "Abyssal Wyrm",
+   "el": "Water",
+   "b": [
+    78,
+    72,
+    62,
+    50
+   ],
+   "col": "#1f3f8c",
+   "dark": "#122659",
+   "belly": "#7fd6e8",
+   "wing": 1.1,
+   "horns": 3,
+   "fins": 1,
+   "size": 1.15,
+   "w": 3,
+   "catch": 0.3
+  },
+  "mindscale": {
+   "n": "Mindscale",
+   "el": "Psychic",
+   "b": [
+    58,
+    68,
+    48,
+    66
+   ],
+   "col": "#e85fa8",
+   "dark": "#a63478",
+   "belly": "#ffd6ec",
+   "wing": 1.1,
+   "horns": 2,
+   "eye": "#7a1fa8",
+   "w": 6,
+   "catch": 0.5
+  },
+  "duskfang": {
+   "n": "Duskfang",
+   "el": "Dark",
+   "b": [
+    60,
+    72,
+    52,
+    64
+   ],
+   "col": "#4a3f66",
+   "dark": "#2b2340",
+   "belly": "#8f7fb8",
+   "wing": 1.15,
+   "horns": 3,
+   "spikes": 1,
+   "eye": "#d83cff",
+   "w": 5,
+   "catch": 0.45
+  },
+  "gravewyrm": {
+   "n": "Gravewyrm",
+   "el": "Death",
+   "b": [
+    45,
+    82,
+    35,
+    62
+   ],
+   "col": "#c9d1b0",
+   "dark": "#7e866a",
+   "belly": "#eef2dc",
+   "wing": 1,
+   "horns": 3,
+   "spikes": 1,
+   "ribs": 1,
+   "eye": "#ff3b3b",
+   "w": 2,
+   "catch": 0.3
+  },
+  "wisprake": {
+   "n": "Wisprake",
+   "el": "Ghost",
+   "b": [
+    50,
+    60,
+    45,
+    72
+   ],
+   "col": "#8f9cff",
+   "dark": "#5963c4",
+   "belly": "#e6e9ff",
+   "wing": 1.25,
+   "horns": 1,
+   "ghost": 1,
+   "eye": "#2a2f80",
+   "w": 4,
+   "catch": 0.4
+  },
+  "lumidrake": {
+   "n": "Lumidrake",
+   "el": "Light",
+   "b": [
+    66,
+    60,
+    60,
+    56
+   ],
+   "col": "#ffe08a",
+   "dark": "#d8a845",
+   "belly": "#fffbe8",
+   "wing": 1.3,
+   "horns": 2,
+   "glow": 1,
+   "eye": "#8a5a00",
+   "w": 3,
+   "catch": 0.35
+  },
+  "venomaw": {
+   "n": "Venomaw",
+   "el": "Poison",
+   "b": [
+    58,
+    64,
+    52,
+    58
+   ],
+   "col": "#9a4fc7",
+   "dark": "#65308a",
+   "belly": "#d9f08a",
+   "wing": 0.9,
+   "horns": 2,
+   "spikes": 1,
+   "w": 7,
+   "catch": 0.55
+  },
+  "brawlhorn": {
+   "n": "Brawlhorn",
+   "el": "Physical",
+   "b": [
+    72,
+    66,
+    62,
+    48
+   ],
+   "col": "#bdb4a2",
+   "dark": "#837b6c",
+   "belly": "#efe9da",
+   "wing": 0.7,
+   "horns": 3,
+   "size": 1.06,
+   "w": 9,
+   "catch": 0.6
+  },
+  "galewing": {
+   "n": "Galewing",
+   "el": "Wind",
+   "b": [
+    52,
+    62,
+    46,
+    78
+   ],
+   "col": "#7fd8c4",
+   "dark": "#3f9c8a",
+   "belly": "#effff9",
+   "wing": 1.45,
+   "horns": 1,
+   "w": 4,
+   "catch": 0.55
+  }
+ },
+ "mat_names": {
+  "Physical": "Tough Hide",
+  "Fire": "Ember Seed",
+  "Water": "Sea Pearl",
+  "Forest": "Moonpetal",
+  "Thunder": "Storm Feather",
+  "Earth": "Ore Chunk",
+  "Psychic": "Mind Crystal",
+  "Dark": "Shadow Shard",
+  "Death": "Grave Dust",
+  "Ghost": "Spirit Wisp",
+  "Light": "Sun Mote",
+  "Poison": "Venom Gland",
+  "Wind": "Gale Plume"
+ },
+ "classes": {
+  "warrior": {
+   "n": "Warrior",
+   "b": [
+    72,
+    62,
+    64,
+    48
+   ],
+   "d": "Tough front-liner. Strong hits, Guard to shield the party."
+  },
+  "mage": {
+   "n": "Mage",
+   "b": [
+    46,
+    76,
+    34,
+    55
+   ],
+   "d": "Fragile but deadly spells. Uses lots of MP."
+  },
+  "healer": {
+   "n": "Healer",
+   "b": [
+    58,
+    40,
+    44,
+    50
+   ],
+   "d": "Heals and cleanses. Party regains HP after every fight."
+  }
+ },
+ "hero_skills": {
+  "slash": {
+   "n": "Slash",
+   "c": "warrior",
+   "lv": 5,
+   "mp": 0,
+   "k": "atk",
+   "p": 50,
+   "el": "Physical",
+   "d": "Free sword strike"
+  },
+  "guard": {
+   "n": "Guard",
+   "c": "warrior",
+   "lv": 5,
+   "mp": 2,
+   "k": "guard",
+   "d": "Take enemy hits for the party (half damage)"
+  },
+  "power": {
+   "n": "Power Strike",
+   "c": "warrior",
+   "lv": 7,
+   "mp": 5,
+   "k": "atk",
+   "p": 95,
+   "el": "Physical",
+   "d": "Heavy blow"
+  },
+  "cry": {
+   "n": "Battle Cry",
+   "c": "warrior",
+   "lv": 9,
+   "mp": 4,
+   "k": "cry",
+   "d": "Dragon deals +30% damage for 3 turns"
+  },
+  "bolt": {
+   "n": "Arcane Bolt",
+   "c": "mage",
+   "lv": 5,
+   "mp": 0,
+   "k": "atk",
+   "p": 55,
+   "el": "Psychic",
+   "d": "Free psychic bolt"
+  },
+  "barrier": {
+   "n": "Barrier",
+   "c": "mage",
+   "lv": 5,
+   "mp": 4,
+   "k": "barrier",
+   "d": "Enemy damage -40% for 3 turns"
+  },
+  "surge": {
+   "n": "Elemental Surge",
+   "c": "mage",
+   "lv": 7,
+   "mp": 6,
+   "k": "atk",
+   "p": 90,
+   "el": "dragon",
+   "d": "Blast in your dragon's nature"
+  },
+  "meteor": {
+   "n": "Meteor Storm",
+   "c": "mage",
+   "lv": 10,
+   "mp": 12,
+   "k": "atk",
+   "p": 140,
+   "el": "Fire",
+   "d": "Massive fire damage"
+  },
+  "smite": {
+   "n": "Smite",
+   "c": "healer",
+   "lv": 5,
+   "mp": 0,
+   "k": "atk",
+   "p": 50,
+   "el": "Light",
+   "d": "Free light strike"
+  },
+  "mend": {
+   "n": "Mend",
+   "c": "healer",
+   "lv": 5,
+   "mp": 4,
+   "k": "mend",
+   "d": "Heal your dragon 35% and yourself 20%"
+  },
+  "cleanse": {
+   "n": "Cleanse",
+   "c": "healer",
+   "lv": 7,
+   "mp": 3,
+   "k": "cleanse",
+   "d": "Cure poison and heal dragon 15%"
+  },
+  "prayer": {
+   "n": "Radiant Prayer",
+   "c": "healer",
+   "lv": 9,
+   "mp": 8,
+   "k": "prayer",
+   "d": "Heal everyone 25%"
+  }
+ },
+ "slots": [
+  "helmet",
+  "armor",
+  "trinket"
+ ],
+ "hero_slots": [
+  "helmet",
+  "chest",
+  "legs",
+  "gloves",
+  "trinket"
+ ],
+ "slot_names": {
+  "helmet": "Helmet",
+  "armor": "Armour",
+  "trinket": "Trinket",
+  "chest": "Chest",
+  "legs": "Legs",
+  "gloves": "Gloves"
+ },
+ "item_base": {
+  "helmet": [
+   "Cap",
+   "Helm",
+   "Crown"
+  ],
+  "armor": [
+   "Hide",
+   "Mail",
+   "Plate"
+  ],
+  "trinket": [
+   "Charm",
+   "Talisman",
+   "Relic"
+  ],
+  "chest": [
+   "Tunic",
+   "Vest",
+   "Cuirass"
+  ],
+  "legs": [
+   "Leggings",
+   "Greaves",
+   "Cuisses"
+  ],
+  "gloves": [
+   "Gloves",
+   "Gauntlets",
+   "Grips"
+  ]
+ },
+ "item_adj": {
+  "Physical": "Iron",
+  "Fire": "Ember",
+  "Water": "Tidal",
+  "Forest": "Verdant",
+  "Thunder": "Storm",
+  "Earth": "Granite",
+  "Psychic": "Astral",
+  "Dark": "Shadow",
+  "Death": "Bone",
+  "Ghost": "Spectral",
+  "Light": "Radiant",
+  "Poison": "Venom",
+  "Wind": "Zephyr"
+ }
+}

@@ -70,12 +70,11 @@ func _begin(intro: String) -> void:
 func pick_wild(px: int, py: int) -> Dictionary:
 	var start: Dictionary = Data.world.start
 	var zone := Vector2(px - int(start.x), py - int(start.y)).length()
-	var ll := int(Game.lead().lv)
-	var lv: int
-	if zone < 9 and ll < 12:
-		lv = 3 + rng.randi_range(0, 1)
-	else:
-		lv = maxi(3, mini(maxi(5, ll), 3 + rng.randi_range(0, 2) + maxi(0, floori((zone - 10) / 5.0)) + floori(maxi(0, ll - 5) / 3.0)))
+	# The area decides which species live here and at what levels (world.json "wild");
+	# levels are fixed and do not follow your lead beast.
+	var wild: Dictionary = Data.world.get("wild", {})
+	var lv_range: Array = wild.get("lv", [3, 5])
+	var lv := rng.randi_range(int(lv_range[0]), int(lv_range[1]))
 	var water := 0
 	var trees := 0
 	var rocks := 0
@@ -94,11 +93,13 @@ func pick_wild(px: int, py: int) -> Dictionary:
 		"Death": 3.0 if zone > 14 else 1.0, "Light": 2.5 if zone < 10 else 1.0, "Physical": 2.0 if zone < 10 else 1.0,
 		"Wind": 2.5 if trees <= 1 and water <= 1 else 1.0,
 	}
-	var ids: Array = Data.game.species.keys()
+	var table: Dictionary = wild.get("species", {})
+	var ids: Array = table.keys() if not table.is_empty() else Data.game.species.keys()
 	var weights: Array = []
 	var total := 0.0
 	for id in ids:
-		var w := float(Data.game.species[id].w) * float(boost.get(Data.game.species[id].el, 1.0))
+		var base_w: float = float(table[id]) if not table.is_empty() else float(Data.game.species[id].w)
+		var w := base_w * float(boost.get(Data.game.species[id].el, 1.0))
 		weights.append(w)
 		total += w
 	var r := rng.randf() * total

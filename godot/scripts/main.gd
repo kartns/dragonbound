@@ -345,7 +345,8 @@ func _on_npc(n: Dictionary) -> void:
 	if n.has("trainer") and n.trainer is Dictionary:
 		var lead := Game.lead()
 		var won: bool = Game.state.flags.has("won_" + String(n.id))
-		var lv := clampi(int(lead.lv) + int(n.trainer.dl), 4, 30)
+		# Trainers have a fixed level (world.json); "dl" (lead level + dl) is the old scaling rule.
+		var lv: int = int(n.trainer.lv) if n.trainer.has("lv") else clampi(int(lead.lv) + int(n.trainer.get("dl", 0)), 4, 30)
 		var vb := _open_card(n.name)
 		world.active = false
 		var lines: Array = [Data.game.duel_again[n.id]] if won else Data.game.duel_intro[n.id]

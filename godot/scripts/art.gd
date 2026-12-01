@@ -98,6 +98,12 @@ func creature(sp_id: String, x: float, y: float, s: float, flip: bool, t: float,
 			_feline(S, t, ph, lift)
 		"Flying":
 			_bird(S, t, ph, lift)
+		"Plant":
+			_plant(S, t, ph, lift)
+		"Rodent":
+			_rodent(S, t, ph, lift)
+		"Bug":
+			_bug(S, t, ph, lift)
 		_:
 			_dragon(S, t, ph, lift)
 	xf = Transform2D.IDENTITY
@@ -294,6 +300,132 @@ func _bird(S: Dictionary, t: float, ph: float, lift: float) -> void:
 	ell(22, -54, 3, 3.2, Color.html(S.get("eye", "#14121c")))
 	ell(23, -55.2, 1, 1, Color.WHITE)
 	_feather_wing(4, -42, body, wsz, flap, false)
+
+
+# ---------- plants ----------
+
+## A walking seed sprout: round bulb body, root feet, two leaves on top that sway.
+func _plant(S: Dictionary, t: float, ph: float, lift: float) -> void:
+	var nat := Color.html(Data.game.natures[S.el])
+	var body := Color.html(S.col)
+	var dark := Color.html(S.dark)
+	var belly := Color.html(S.belly)
+	ell(0, 0, 26, 6, Color(0, 0, 0, 0.28))
+	_glow(S, -30, 50)
+	var hop := absf(sin(t * 3 + ph)) * 3
+	xf = xf.translated_local(Vector2(0, -hop - lift))
+	# root feet
+	for fx in [-8.0, 8.0]:
+		ell(fx, -3, 7, 3.5, dark)
+		line(Vector2(fx - 4, -1), Vector2(fx - 9, 2), 1.5, dark)
+		line(Vector2(fx + 3, -1), Vector2(fx + 7, 2), 1.5, dark)
+	# bulb body
+	ell(0, -22, 18, 20, body)
+	ell(3, -17, 11, 12, belly)
+	# stubby leaf arm, low on the side
+	poly([12, -12, 24, -8, 17, -4], nat.darkened(0.15))
+	# stem and swaying leaves
+	rect(-1.5, -50, 3, 10, dark)
+	var saved := xf
+	xf = xf.translated_local(Vector2(0, -50)).rotated_local(sin(t * 2 + ph) * 0.18)
+	poly([0, 0, -10, -10, -24, -10, -16, -2], nat.darkened(0.1))
+	line(Vector2(0, 0), Vector2(-20, -8), 1, dark)
+	poly([0, 0, 8, -14, 22, -18, 16, -5], nat)
+	line(Vector2(0, 0), Vector2(18, -15), 1, dark)
+	xf = saved
+	# face
+	ell(6, -27, 2.6, 3.2, Color.html(S.get("eye", "#14121c")))
+	ell(13, -27, 2.2, 3, Color.html(S.get("eye", "#14121c")))
+	ell(6.8, -28.2, 0.9, 0.9, Color.WHITE)
+	ell(13.6, -28.2, 0.8, 0.8, Color.WHITE)
+	ell(10, -20, 2.5, 1.2, dark)
+
+
+# ---------- rodents ----------
+
+## A stocky mouse standing on its hind legs: round ears, long tail, bandaged fists, a headband.
+## Species fields: "band" (headband colour).
+func _rodent(S: Dictionary, t: float, ph: float, lift: float) -> void:
+	var body := Color.html(S.col)
+	var dark := Color.html(S.dark)
+	var belly := Color.html(S.belly)
+	var pink := Color.html("#ef9aa8")
+	var wrap := Color.html("#f4efe4")
+	ell(0, 0, 26, 6, Color(0, 0, 0, 0.28))
+	_glow(S, -32, 52)
+	var bob := sin(t * 4 + ph) * 1.5
+	xf = xf.translated_local(Vector2(0, -absf(bob) - lift))
+	# long thin tail
+	var sway := sin(t * 2.5 + ph) * 5
+	stroke_quad(Vector2(-10, -10), Vector2(-30, -4), Vector2(-36 + sway, -24), 3, pink)
+	# feet
+	ell(-6, -2, 7, 3, dark)
+	ell(9, -2, 7, 3, dark)
+	# back fist (guard up)
+	ell(-9, -32, 5, 5, wrap.darkened(0.2))
+	# body
+	ell(0, -22, 15, 19, body)
+	ell(3, -19, 9, 13, belly)
+	# head and ears
+	ell(-4, -61, 7, 7, body)
+	ell(-4, -61, 4.5, 4.5, pink)
+	ell(10, -62, 7, 7, body)
+	ell(10, -62, 4.5, 4.5, pink)
+	ell(5, -48, 12, 11, body)
+	if S.has("band"):
+		poly([-6, -55, 16, -56, 16, -52, -6, -51], Color.html(S.band))
+		poly([-6, -54, -14, -50, -12, -47, -6, -51], Color.html(S.band))
+	ell(15, -45, 6, 4.5, belly)
+	ell(20.5, -46, 2.2, 2, Color.html("#ff7b9c"))
+	ell(10, -49, 2.4, 2.8, Color.html(S.get("eye", "#14121c")))
+	ell(10.8, -50.2, 0.9, 0.9, Color.WHITE)
+	var wc := Color(1, 1, 1, 0.5)
+	line(Vector2(17, -44), Vector2(26, -46), 0.8, wc)
+	line(Vector2(17, -43), Vector2(26, -41), 0.8, wc)
+	# front fist jabs
+	var jab := absf(sin(t * 4 + ph)) * 4
+	ell(16 + jab, -28, 5.5, 5.5, wrap)
+	line(Vector2(13 + jab, -30), Vector2(19 + jab, -30), 1, wrap.darkened(0.25))
+
+
+# ---------- bugs ----------
+
+## A round beetle with a spotted shell, six little legs, antennae and small wings buzzing behind the shell.
+func _bug(S: Dictionary, t: float, ph: float, lift: float) -> void:
+	var nat := Color.html(Data.game.natures[S.el])
+	var body := Color.html(S.col)
+	var dark := Color.html(S.dark)
+	ell(0, 0, 30, 6, Color(0, 0, 0, 0.28))
+	_glow(S, -26, 50)
+	var bob := sin(t * 3 + ph) * 1.2
+	xf = xf.translated_local(Vector2(0, -bob - lift))
+	# far legs
+	for lx in [-10.0, 2.0, 14.0]:
+		line(Vector2(lx, -10), Vector2(lx - 3, -1), 2, dark.darkened(0.3))
+	# buzzing wings behind the shell
+	var buzz := 0.55 + 0.45 * absf(sin(t * 26 + ph))
+	ell(-10, -36, 16, 7 * buzz, Color(nat, 0.45), -0.5)
+	ell(-2, -38, 14, 6 * buzz, Color(1, 1, 1, 0.35), -0.8)
+	# underside and head
+	ell(0, -13, 22, 9, dark)
+	ell(20, -15, 8, 7, dark)
+	# shell (top half dome), highlight and spots
+	ell(-3, -14, 24, 20, body, 0, PI, TAU)
+	line(Vector2(-3, -34), Vector2(-3, -14), 1.2, dark)
+	ell(-11, -26, 7, 3.5, Color(1, 1, 1, 0.3))
+	for sp in [Vector2(-13, -19), Vector2(4, -25), Vector2(9, -18)]:
+		ell(sp.x, sp.y, 3, 3, nat)
+	# near legs
+	for lx in [-6.0, 6.0, 18.0]:
+		line(Vector2(lx, -9), Vector2(lx + 2, 0), 2, dark)
+	# face and antennae
+	ell(23, -17, 2.8, 3, Color.html("#f4efe4"))
+	ell(24, -17, 1.4, 1.8, Color.html(S.get("eye", "#14121c")))
+	var wig := sin(t * 3 + ph) * 2
+	line(Vector2(22, -21), Vector2(30 + wig, -34), 1.2, dark)
+	line(Vector2(19, -21), Vector2(23 + wig, -37), 1.2, dark)
+	ell(30 + wig, -34, 2, 2, nat)
+	ell(23 + wig, -37, 2, 2, nat)
 
 
 # ---------- people ----------

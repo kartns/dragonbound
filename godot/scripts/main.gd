@@ -49,6 +49,8 @@ func _ready() -> void:
 	world.moved.connect(refresh_hud)
 	world.encounter.connect(_on_encounter)
 	world.npc_talk.connect(_on_npc)
+	world.say.connect(func(who: String, lines: Array): open_dialogue({"name": who, "id": ""}, lines))
+	world.travel.connect(_travel)
 	camera.position = world.player_screen_pos()
 	camera.reset_smoothing()
 	show_title()
@@ -476,6 +478,7 @@ func open_dialogue(n: Dictionary, lines: Array) -> void:
 
 func _show_dialogue_line() -> void:
 	dlg_name.text = dlg_npc.name
+	dlg_name.visible = dlg_npc.name != ""
 	dlg_text.text = dlg_lines[dlg_i]
 	dlg_hint.text = "▸ next" if dlg_i < dlg_lines.size() - 1 else "▸ done"
 
@@ -515,6 +518,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+# ---------- going through doors ----------
+
+var fade_rect: ColorRect
+
+
+## Fade to black, switch area, fade back in.
+func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
+	if not is_instance_valid(fade_rect):
+		fade_rect = ColorRect.new()
+		fade_rect.color = Color(0.02, 0.02, 0.05)
+		fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui.add_child(fade_rect)
+	ui.move_child(fade_rect, -1)
+	world.active = false
+	fade_rect.modulate.a = 0.0
+	fade_rect.visible = true
+	var tw := create_tween()
+	tw.tween_property(fade_rect, "modulate:a", 1.0, 0.22)
+	await tw.finished
+	world.enter_area(area, spawn, face)
+	camera.position = world.player_screen_pos()
+	camera.reset_smoothing()
+	refresh_hud()
+	var tw2 := create_tween()
+	tw2.tween_property(fade_rect, "modulate:a", 0.0, 0.22)
+	await tw2.finished
+	fade_rect.visible = false
+	if not is_instance_valid(overlay) and not dialogue_open() and not is_instance_valid(battle):
+		world.active = true
+
+
 # ---------- battles ----------
 
 func _on_encounter() -> void:
@@ -540,6 +575,7 @@ func _open_battle() -> void:
 func _on_battle_end(result: String) -> void:
 	if result == "lose":
 		Game.heal_all()
+		Game.state.area = Data.OUTDOOR  # shrines are outdoors
 		var sh: Dictionary = Data.world.shrines[clampi(int(Game.state.last_shrine), 0, Data.world.shrines.size() - 1)]
 		world.teleport(int(sh.rx), int(sh.ry))
 		camera.position = world.player_screen_pos()

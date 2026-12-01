@@ -1,0 +1,11 @@
+; Elder Maren's cottage. Same format as first_area.txt; inside rooms:
+;   _  floor   r  rug (walkable)   X  wall (back walls are drawn tall, front walls low)   D  doorway out
+;   b  bed   t  table   h  stool   k  bookshelf   q  potion shelf   f  fireplace   u  barrel
+;   x  crate   p  plant   n  counter      (furniture is solid; notes for it live in interiors.json)
+XXXXXXXX
+Xkk_f_pX
+X______X
+X_rrr_tX
+Xbrrr_hX
+X______X
+XXXXDXXX

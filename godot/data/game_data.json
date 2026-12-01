@@ -1357,6 +1357,44 @@
     "...",
     "The shadows whisper."
    ]
+  },
+  "sprout": {
+   "first": [
+    "The little Budling opens one eye, yawns, and wiggles its leaves at you.",
+    "It seems to like you."
+   ],
+   "chat": [
+    [
+     "Zzz..."
+    ],
+    [
+     "Sprout rolls over and shows you its round belly."
+    ],
+    [
+     "The Budling sniffs your hand and sneezes a tiny leaf."
+    ]
+   ],
+   "barks": [
+    "Zzz...",
+    "*yawn*"
+   ]
+  },
+  "patch": {
+   "first": [
+    "A Brawlmouse with a bandaged paw. It holds the paw up proudly so you can admire it."
+   ],
+   "chat": [
+    [
+     "Patch shadow-boxes with its good paw. It's getting better!"
+    ],
+    [
+     "Patch squeaks. You think it's asking for cheese."
+    ]
+   ],
+   "barks": [
+    "Squeak!",
+    "*hop hop*"
+   ]
   }
  }
 }

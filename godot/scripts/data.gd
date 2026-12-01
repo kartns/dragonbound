@@ -1,19 +1,32 @@
 extends Node
 ## Static game data.
 ## data/game_data.json: natures, nature chart, moves, species, classes, gear names.
-## data/world.json: houses, NPCs, shrines, chests, gems, pickups, wild beasts, and "map": the text map file.
+## data/world.json: the outdoor area: houses, NPCs, shrines, chests, gems, pickups, wild beasts, and "map".
+## data/interiors.json: rooms you can walk into (each with its own map, furniture notes, villagers or pets).
 ## data/maps/*.txt: the tiles, one character each (legend in LEGEND and at the top of each map file).
+## `world` always holds the area the hero is in now; load_area() switches it.
 
-const TILE_NAMES := ["GRASS", "TALL", "WATER", "TREE", "ROCK", "PATH", "SHRINE", "SAND", "HOUSE", "WELL", "TOWN", "WALL", "CASTLE"]
-enum T { GRASS, TALL, WATER, TREE, ROCK, PATH, SHRINE, SAND, HOUSE, WELL, TOWN, WALL, CASTLE }
+enum T {
+	GRASS, TALL, WATER, TREE, ROCK, PATH, SHRINE, SAND, HOUSE, WELL, TOWN, WALL, CASTLE,
+	# inside buildings
+	FLOOR, IWALL, EXIT, RUG, BED, TABLE, CHAIR, SHELF, POTIONS, FIREPLACE, BARREL, CRATE, PLANT, COUNTER,
+}
+## Tiles drawn as furniture inside rooms (solid; can have a "note" to look at).
+const FURNITURE := [T.BED, T.TABLE, T.CHAIR, T.SHELF, T.POTIONS, T.FIREPLACE, T.BARREL, T.CRATE, T.PLANT, T.COUNTER]
+const OUTDOOR := "first_area"
 ## Characters used in the text maps (data/maps/*.txt).
 const LEGEND := {
 	".": T.GRASS, ",": T.TALL, "~": T.WATER, "T": T.TREE, "R": T.ROCK, "=": T.PATH,
 	"S": T.SHRINE, ":": T.SAND, "H": T.HOUSE, "O": T.WELL, "+": T.TOWN, "#": T.WALL, "C": T.CASTLE,
+	"_": T.FLOOR, "X": T.IWALL, "D": T.EXIT, "r": T.RUG, "b": T.BED, "t": T.TABLE, "h": T.CHAIR,
+	"k": T.SHELF, "q": T.POTIONS, "f": T.FIREPLACE, "u": T.BARREL, "x": T.CRATE, "p": T.PLANT, "n": T.COUNTER,
 }
 
 var game: Dictionary = {}
-var world: Dictionary = {}
+var world: Dictionary = {}  # the current area (outdoors or a room)
+var area := ""  # its id: OUTDOOR or a key of interiors
+var outdoor: Dictionary = {}
+var interiors: Dictionary = {}
 var map_w := 0
 var map_h := 0
 var tiles := PackedInt32Array()
@@ -21,8 +34,28 @@ var tiles := PackedInt32Array()
 
 func _ready() -> void:
 	game = _load_json("res://data/game_data.json")
-	world = _load_json("res://data/world.json")
+	outdoor = _load_json("res://data/world.json")
+	interiors = _load_json("res://data/interiors.json")
+	load_area(OUTDOOR)
+
+
+## Make `world` and the tiles those of area `id` (OUTDOOR, or a room from interiors.json).
+func load_area(id: String) -> void:
+	if id != OUTDOOR and interiors.has(id):
+		world = interiors[id]
+		for k in ["npcs", "boxes", "gems", "finds", "shrines", "houses"]:
+			if not world.has(k):
+				world[k] = []
+		world.start = {"x": world.spawn[0], "y": world.spawn[1]}
+		area = id
+	else:
+		world = outdoor
+		area = OUTDOOR
 	_load_map(world.map)
+
+
+func is_indoors() -> bool:
+	return area != OUTDOOR
 
 
 ## Read a text map (see data/maps/first_area.txt for the legend). Lines starting with ';' are comments.
@@ -63,6 +96,8 @@ func tile(x: int, y: int) -> int:
 
 
 func in_town(x: int, y: int) -> bool:
+	if not world.has("town"):
+		return false
 	var t: Dictionary = world.town
 	return x >= int(t.x0) and x <= int(t.x1) and y >= int(t.y0) and y <= int(t.y1)
 

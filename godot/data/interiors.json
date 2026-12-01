@@ -1,0 +1,127 @@
+{
+ "elder_house": {
+  "name": "Elder Maren's cottage",
+  "map": "res://data/maps/elder_house.txt",
+  "spawn": [
+   4,
+   5
+  ],
+  "back": [
+   39,
+   18
+  ],
+  "floor": "#a97c50",
+  "wall": "#eadcbc",
+  "trim": "#7a4a2e",
+  "notes": {
+   "k": [
+    "Rows of old books: 'A Field Guide to Beasts', 'Shrines and Their Keepers', 'Knitting for Beginners'."
+   ],
+   "f": [
+    "A warm fire crackles. A kettle hums beside it, ready for tea."
+   ],
+   "p": [
+    "A potted Moonpetal. It glows faintly in the firelight."
+   ],
+   "t": [
+    "A cup of cold tea and a tidy pile of town records."
+   ],
+   "h": [
+    "A sturdy wooden stool, worn smooth by years of use."
+   ],
+   "b": [
+    "Neatly made, with a patchwork quilt. Someone stitched a little Budling into one corner."
+   ]
+  },
+  "npcs": [
+   {
+    "id": "sprout",
+    "name": "Sprout",
+    "x": 3,
+    "y": 3,
+    "beast": "budling",
+    "scale": 0.42,
+    "wander": 1,
+    "step": 0.9
+   }
+  ]
+ },
+ "clinic": {
+  "name": "Healer Nyra's clinic",
+  "map": "res://data/maps/clinic.txt",
+  "spawn": [
+   4,
+   5
+  ],
+  "back": [
+   39,
+   22
+  ],
+  "floor": "#c9b48e",
+  "wall": "#e1ecd6",
+  "trim": "#3f8a6c",
+  "notes": {
+   "q": [
+    "Rows of little bottles: 'Potion', 'Stronger Potion', 'Even Stronger Potion' and 'Do NOT drink - Nyra'."
+   ],
+   "n": [
+    "Nyra's logbook. The latest entries: 'Pip, scraped knee (again)', 'Pip, scraped other knee', 'Pip, ...'"
+   ],
+   "b": [
+    "A clean bed with crisp white sheets, ready for anyone who needs rest."
+   ],
+   "p": [
+    "A healing herb in a pot. It smells of mint and honey."
+   ]
+  },
+  "npcs": [
+   {
+    "id": "patch",
+    "name": "Patch",
+    "x": 5,
+    "y": 2,
+    "beast": "brawlmouse",
+    "scale": 0.4,
+    "wander": 1,
+    "step": 0.7
+   }
+  ]
+ },
+ "fen_house": {
+  "name": "Old Fen's house",
+  "map": "res://data/maps/fen_house.txt",
+  "spawn": [
+   3,
+   5
+  ],
+  "back": [
+   52,
+   32
+  ],
+  "floor": "#8a6a4a",
+  "wall": "#d8cbb2",
+  "trim": "#5a4a3a",
+  "notes": {
+   "k": [
+    "Dusty jars on a sagging shelf, labelled in shaky handwriting: 'Buttons', 'More buttons', 'Mystery'."
+   ],
+   "f": [
+    "The fire has gone out. Only warm ashes and a forgotten sock remain."
+   ],
+   "u": [
+    "The barrel smells strongly of pickles. Very strongly."
+   ],
+   "x": [
+    "A crate full of old binding stones. Every single one is cracked."
+   ],
+   "t": [
+    "A chessboard mid-game. Fen seems to be playing against himself, and losing."
+   ],
+   "h": [
+    "A wobbly stool. It creaks just from being looked at."
+   ]
+  },
+  "npcs": [],
+  "fire": false
+ }
+}

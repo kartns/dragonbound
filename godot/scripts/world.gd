@@ -12,6 +12,8 @@ signal message(text: String)
 signal moved
 signal encounter
 signal npc_talk(npc: Dictionary)  # the action button was pressed facing a villager
+signal say(who: String, lines: Array)  # show these lines in the dialogue box (doors, notes, the castle gate)
+signal travel(area: String, spawn: Vector2i, face: Vector2i)  # go through a door; main.gd fades and calls enter_area()
 
 const D := preload("res://scripts/data.gd")
 const Art := preload("res://scripts/art.gd")
@@ -23,7 +25,11 @@ const TW := 64.0
 const TH := 32.0
 const STEP_TIME := 0.16
 const ENCOUNTER_CHANCE := 0.13
-const BLOCKING := [D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE, D.T.SHRINE]
+const BLOCKING := [
+	D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE, D.T.SHRINE,
+	D.T.IWALL, D.T.EXIT, D.T.BED, D.T.TABLE, D.T.CHAIR, D.T.SHELF, D.T.POTIONS, D.T.FIREPLACE,
+	D.T.BARREL, D.T.CRATE, D.T.PLANT, D.T.COUNTER,
+]
 # Animation ids for world_anim.gdshader, stored in UV.x.
 const A_WATER := 2.0
 const A_WAVE := 3.0
@@ -61,6 +67,14 @@ var bubble_layer: Node2D  # speech bubbles, drawn above everything
 var npcs := {}
 var occupied := {}  # tile -> npc id: the tile a walking villager is just leaving
 var talking_id := ""  # the villager in a conversation with the hero (stands still, faces the hero)
+var knocks := {}  # door or gate key -> how many times it was knocked on (cycles their answers)
+var door_fronts := {}  # tiles right in front of a house door: wandering villagers never stop there
+
+# Before a wild encounter the grass rustles: first on a tile next to the hero (something is
+# coming), then under the hero, with leaves flying and a "!" over the hero's head.
+const RUSTLE_TIME := 1.2
+var rustle := {}  # while playing: {t, near: Vector2i (or -1, -1), here: Vector2i}
+var rustle_layers: Array = []  # two layers, placed at the rustling tiles' depth
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
@@ -73,6 +87,11 @@ func _ready() -> void:
 
 
 func sync_from_state() -> void:
+	# The save says which area the hero is in (outdoors or a room); load it if it changed.
+	var want: String = Game.state.get("area", D.OUTDOOR)
+	if want != Data.area:
+		Data.load_area(want)
+		_rebuild_layers()
 	_reset_npcs()
 	refresh_things()
 	var s0: Dictionary = Data.world.start
@@ -96,6 +115,27 @@ func teleport(x: int, y: int) -> void:
 	Game.state.px = x
 	Game.state.py = y
 	sync_from_state()
+
+
+## Go to another area (a room, or back outdoors), standing on `spawn` and facing `face`.
+func enter_area(area_id: String, spawn: Vector2i, face: Vector2i) -> void:
+	Game.state.area = area_id
+	Game.state.px = spawn.x
+	Game.state.py = spawn.y
+	sync_from_state()
+	facing = face
+	Game.save_game()
+
+
+func _rebuild_layers() -> void:
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	rows.clear()
+	row_paint.clear()
+	npc_layers.clear()
+	_reset_npcs()
+	_build_layers()
 
 
 # ---------- coordinates ----------
@@ -149,6 +189,41 @@ func refresh_things() -> void:
 	for i in Data.world.shrines.size():
 		var sh: Dictionary = Data.world.shrines[i]
 		things[Vector2i(int(sh.x), int(sh.y))] = {"kind": "shrine", "index": i}
+	# House doors: one tile of the front row (door_tile()); stand right in front of it to use it.
+	door_fronts.clear()
+	for h in Data.world.houses:
+		var dt := door_tile(h)
+		door_fronts[dt + Vector2i(0, 1)] = true
+		if h.has("entry"):
+			things[dt] = {"kind": "door", "house": h}
+	if Data.world.has("castle") and Data.world.castle.has("gate"):
+		var cs: Dictionary = Data.world.castle
+		things[Vector2i(int(cs.x) + int(cs.w) / 2, int(cs.y) + int(cs.d) - 1)] = {"kind": "gate", "gate": cs.gate}
+	# Inside rooms: the doorway out, and furniture that has a note to look at.
+	if Data.is_indoors():
+		var notes: Dictionary = Data.world.get("notes", {})
+		for y in Data.map_h:
+			for x in Data.map_w:
+				var tl := Data.tile(x, y)
+				if tl == D.T.EXIT:
+					things[Vector2i(x, y)] = {"kind": "exit"}
+				elif tl in D.FURNITURE:
+					var ch := _char_of(tl)
+					if notes.has(ch):
+						things[Vector2i(x, y)] = {"kind": "note", "lines": notes[ch]}
+
+
+## The house tile with the door: front row (y + 1), column x + 1 (the right one of a 2-wide house,
+## the middle of a 3-wide one), unless the house sets "door_dx".
+func door_tile(h: Dictionary) -> Vector2i:
+	return Vector2i(int(h.x) + int(h.get("door_dx", 1)), int(h.y) + 1)
+
+
+func _char_of(tl: int) -> String:
+	for ch in D.LEGEND:
+		if D.LEGEND[ch] == tl:
+			return ch
+	return ""
 
 
 ## The thing on the tile the hero faces, or {}.
@@ -160,9 +235,18 @@ func front_thing() -> Dictionary:
 
 ## What the action button would do right now ("Talk", "Open"...), or "" if nothing is in front.
 func action_label() -> String:
-	match front_thing().get("kind", ""):
+	var th := front_thing()
+	match th.get("kind", ""):
 		"npc":
-			return "Talk"
+			return "Pet" if th.npc.has("beast") else "Talk"
+		"door":
+			return "Enter" if th.house.entry.type == "enter" else "Knock"
+		"gate":
+			return "Knock"
+		"note":
+			return "Look"
+		"exit":
+			return "Leave"
 		"chest":
 			return "Open"
 		"gem", "find":
@@ -182,6 +266,26 @@ func interact() -> void:
 	match th.kind:
 		"npc":
 			npc_talk.emit(th.npc)
+			return
+		"door":
+			var dr: Dictionary = th.house.entry
+			if dr.type == "enter":
+				if dr.has("greet"):
+					message.emit("%s: %s" % [dr.get("who", ""), dr.greet[0]])
+				var room: Dictionary = Data.interiors[dr.to]
+				travel.emit(dr.to, Vector2i(int(room.spawn[0]), int(room.spawn[1])), Vector2i(0, -1))
+			else:
+				say.emit(dr.get("who", "Someone inside"), ["*knock knock*"] + _next_answer("h%d_%d" % [int(th.house.x), int(th.house.y)], dr.lines))
+			return
+		"gate":
+			say.emit(th.gate.get("who", ""), ["*knock knock*"] + _next_answer("gate", th.gate.lines))
+			return
+		"note":
+			say.emit("", th.lines)
+			return
+		"exit":
+			var back: Array = Data.world.back
+			travel.emit(D.OUTDOOR, Vector2i(int(back[0]), int(back[1])), Vector2i(0, 1))
 			return
 		"chest":
 			var b: Dictionary = th.box
@@ -217,6 +321,13 @@ func interact() -> void:
 	refresh_things()
 	Game.save_game()
 	moved.emit()  # refreshes the HUD counters
+
+
+## Doors answer in turn: the first knock gets the first answer, then the next, and so on.
+func _next_answer(key: String, answers: Array) -> Array:
+	var n: int = knocks.get(key, 0)
+	knocks[key] = n + 1
+	return answers[n % answers.size()]
 
 
 func _redraw_pickup_row(o: Dictionary) -> void:
@@ -322,6 +433,8 @@ func _npc_can_step(s: Dictionary, n: Vector2i) -> bool:
 		return false
 	if n == Vector2i(px, py) or n == from or (not path.is_empty() and path[0] == n):
 		return false
+	if door_fronts.has(n):  # never stand in a doorway
+		return false
 	return true
 
 
@@ -329,6 +442,8 @@ var _bubble_sb := StyleBoxFlat.new()
 
 
 func _paint_bubbles(ci: CanvasItem) -> void:
+	if not rustle.is_empty() and rustle.t > 0.55:
+		_paint_alert(ci)
 	if not active:
 		return
 	var font := ThemeDB.fallback_font
@@ -337,7 +452,7 @@ func _paint_bubbles(ci: CanvasItem) -> void:
 		if s.bark_left <= 0.0:
 			continue
 		var p := _npc_tile_f(s)
-		var k := float(s.npc.pal.get("k", 1.0))
+		var k := float(s.npc.get("pal", {}).get("k", 0.75 if s.npc.has("beast") else 1.0))
 		var head := iso(p.x, p.y) + Vector2(0, -50.0 * k - 14.0)
 		var text: String = s.bark
 		var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
@@ -443,6 +558,8 @@ func _process(delta: float) -> void:
 			_try_step(path.pop_front())
 		elif pending_face.x >= 0:
 			_face_pending()
+	if not rustle.is_empty():
+		_update_rustle(delta)
 	if visible:
 		if Game.state.has("hero"):
 			_update_npcs(delta)
@@ -483,7 +600,91 @@ func _arrive() -> void:
 		cooldown -= 1
 	elif tl == D.T.TALL and not Data.in_town(px, py) and rng.randf() < ENCOUNTER_CHANCE:
 		path.clear()
+		_start_rustle()
+
+
+# ---------- the grass rustles before a wild encounter ----------
+
+func _start_rustle() -> void:
+	active = false
+	var here := Vector2i(px, py)
+	var near := Vector2i(-1, -1)
+	var opts: Array = []
+	for d in DIRS:
+		var n: Vector2i = here + d
+		if Data.tile(n.x, n.y) == D.T.TALL and not things.has(n):
+			opts.append(n)
+	if not opts.is_empty():
+		near = opts[rng.randi() % opts.size()]
+	rustle = {"t": 0.0, "near": near, "here": here}
+	var tiles := [near, here]
+	for i in 2:
+		var tl: Vector2i = tiles[i]
+		rustle_layers[i].position = _depth_pos(tl.x + tl.y + 0.65)  # just in front of the tile's own grass
+
+
+func _update_rustle(delta: float) -> void:
+	rustle.t += delta
+	var near: Vector2i = rustle.near
+	if rustle.t > 0.3 and near.x >= 0:
+		facing = near - Vector2i(px, py)  # the hero turns toward the noise
+	for l in rustle_layers:
+		l.queue_redraw()
+	if rustle.t >= RUSTLE_TIME:
+		rustle = {}
+		for l in rustle_layers:
+			l.queue_redraw()
 		encounter.emit()
+
+
+## How hard tile i (0 = the neighbour, 1 = the hero's tile) shakes at time t: 0 to 1.
+func _rustle_strength(i: int, tt: float) -> float:
+	if i == 0:
+		return clampf(tt / 0.15, 0.0, 1.0) * clampf((0.75 - tt) / 0.2, 0.0, 1.0)
+	return clampf((tt - 0.45) / 0.12, 0.0, 1.0)
+
+
+func _paint_rustle(ci: CanvasItem, i: int) -> void:
+	if rustle.is_empty():
+		return
+	var tile: Vector2i = rustle.near if i == 0 else rustle.here
+	if tile.x < 0:
+		return
+	var tt: float = rustle.t
+	var k := _rustle_strength(i, tt)
+	if k <= 0.0:
+		return
+	ci.draw_set_transform(-ci.position)
+	var c := iso(tile.x, tile.y)
+	# thrashing blades, taller and brighter than the still grass
+	for b in 7:
+		var bx := c.x - 22 + b * 7.5 + ((tile.x * 7 + tile.y * 3 + b * 5) % 4)
+		var by := c.y + 1 + ((b * 7 + tile.x) % 5)
+		var sway := sin(tt * 38.0 + b * 1.7) * 7.0 * k
+		var h := 15.0 + 4.0 * k + (b % 3) * 2.0
+		var col := hsl(104 + b * 3, 0.55, 0.34 + 0.03 * (b % 3))
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(bx - 2.5, by), Vector2(bx + sway, by - h), Vector2(bx + 2.5, by)]), col)
+	# leaves bursting out of the hero's tile
+	if i == 1:
+		var u := clampf((tt - 0.5) / 0.6, 0.0, 1.0)
+		if u > 0.0:
+			for l in 6:
+				var a := -PI / 2 + (l - 2.5) * 0.45
+				var lp := c + Vector2(cos(a) * 34.0 * u, -8.0 + sin(a) * 30.0 * u + 26.0 * u * u)
+				ci.draw_colored_polygon(PackedVector2Array([lp + Vector2(-3, 0), lp + Vector2(0, -2.5), lp + Vector2(3, 0), lp + Vector2(0, 2.5)]), Color(0.36, 0.7, 0.3, 1.0 - u))
+
+
+## The "!" that pops up over the hero's head.
+func _paint_alert(ci: CanvasItem) -> void:
+	var tt: float = rustle.t
+	var pop := clampf((tt - 0.55) / 0.12, 0.0, 1.0)
+	var sc := 0.6 + 0.6 * pop - 0.2 * clampf((tt - 0.67) / 0.1, 0.0, 1.0)  # overshoot, then settle
+	var head := player_screen_pos() + Vector2(0, -62)
+	var font := ThemeDB.fallback_font
+	ci.draw_circle(head, 13.0 * sc, Color(0.12, 0.1, 0.16))
+	ci.draw_circle(head, 11.0 * sc, Color(1, 0.84, 0.3))
+	var size := int(22 * sc)
+	ci.draw_string(font, head + Vector2(-3.2 * sc, 8.0 * sc), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.55, 0.12, 0.08))
 
 
 # ---------- building the cached layers ----------
@@ -545,6 +746,11 @@ func _build_layers() -> void:
 					_add_prop(s + 0.3, paint_well.bind(c))
 				D.T.TALL:
 					_add_prop(s + 0.6, paint_blades.bind(c, x, y))
+				D.T.IWALL:
+					_add_prop(s, paint_iwall.bind(c, x, y))
+				_:
+					if tl in D.FURNITURE:
+						_add_prop(s + 0.2, paint_furniture.bind(c, x, y, tl))
 	_new_layer(self, 0.0, _batched(ground))
 	props = Node2D.new()
 	props.y_sort_enabled = true
@@ -571,6 +777,7 @@ func _build_layers() -> void:
 	hero_layer = _new_layer(props, 0.0, _paint_hero, false)
 	bubble_layer = _new_layer(self, 0.0, _paint_bubbles, false)
 	bubble_layer.z_index = 10
+	rustle_layers = [_new_layer(props, 0.0, _paint_rustle.bind(0), false), _new_layer(props, 0.0, _paint_rustle.bind(1), false)]
 
 
 # ---------- painters for the cached layers (they add triangles to a Geo) ----------
@@ -614,6 +821,9 @@ func diamond(c: Vector2, hw: float, hh: float) -> Array:
 
 
 func paint_ground(g: Geo, x: int, y: int, tl: int) -> void:
+	if tl >= D.T.FLOOR:
+		paint_floor(g, x, y, tl)
+		return
 	var c := iso(x, y)
 	var water := tl == D.T.WATER
 	if water:
@@ -689,7 +899,7 @@ func paint_house(g: Geo, h: Dictionary) -> void:
 	var hw := float(h.get("w", 2))
 	var x := float(h.x) - 0.5
 	var y := float(h.y) - 0.5
-	var wh := 34.0
+	var wh := 50.0  # tall enough for a person-sized door
 	var a := iso(x, y)
 	var b := iso(x + hw, y)
 	var c := iso(x + hw, y + 2)
@@ -700,13 +910,26 @@ func paint_house(g: Geo, h: Dictionary) -> void:
 	g.poly([d, c, c + up, d + up], wall.darkened(0.12))
 	g.poly([b, c, c + up, b + up], wall.darkened(0.25))
 	# door and windows on the front-left face
-	var door_base := d.lerp(c, 0.5)
-	g.poly([door_base + Vector2(-7, -3), door_base + Vector2(7, 3), door_base + Vector2(7, -19), door_base + Vector2(-7, -25)], Color.html(h.door))
-	for f in [0.18, 0.82]:
-		var wp := d.lerp(c, f) + Vector2(0, -20)
-		g.poly([wp + Vector2(-5, -2), wp + Vector2(5, 3), wp + Vector2(5, -7), wp + Vector2(-5, -12)], Color.html("#ffe9a8"))
+	# The door sits in the middle of its tile's front edge, so it is straight ahead of
+	# someone standing on the tile in front of it.
+	var dt := door_tile(h)
+	var door_base := iso(dt.x, dt.y + 0.5)
+	# The face runs down-right at half a pixel per pixel, so offsets along it are (dx, dx / 2).
+	# The door is a little taller than a villager (about 40 px), with a frame and a knob.
+	var door := Color.html(h.door)
+	g.poly([door_base + Vector2(-11, -5.5), door_base + Vector2(11, 5.5), door_base + Vector2(11, -37.5), door_base + Vector2(-11, -48.5)], wall.darkened(0.4))
+	g.poly([door_base + Vector2(-9, -4.5), door_base + Vector2(9, 4.5), door_base + Vector2(9, -35.5), door_base + Vector2(-9, -44.5)], door)
+	g.line(door_base + Vector2(0, 0), door_base + Vector2(0, -40), door.darkened(0.3), 1.0)
+	g.ell(door_base + Vector2(5, -15), 1.6, 1.6, Color.html("#e9c46a"), Geo.STILL, 8)
+	for i in int(hw):
+		if int(h.x) + i == dt.x:
+			continue
+		var wp := iso(float(h.x) + i, dt.y + 0.5) + Vector2(0, -26)  # one window per other tile
+		g.poly([wp + Vector2(-6, -3), wp + Vector2(6, 3), wp + Vector2(6, -9), wp + Vector2(-6, -15)], Color.html("#ffe9a8"))
+		g.line(wp + Vector2(0, 0), wp + Vector2(0, -12), wall.darkened(0.3), 1.0)
+		g.line(wp + Vector2(-6, -9), wp + Vector2(6, -3), wall.darkened(0.3), 1.0)
 	# roof: ridge runs along the x axis
-	var ridge_up := Vector2(0, -wh - 26)
+	var ridge_up := Vector2(0, -wh - 30)
 	var r1 := iso(x, y + 1) + ridge_up
 	var r2 := iso(x + hw, y + 1) + ridge_up
 	var roof := Color.html(h.roof)
@@ -714,7 +937,195 @@ func paint_house(g: Geo, h: Dictionary) -> void:
 	g.poly([d + up + Vector2(0, 3), c + up + Vector2(0, 3), r2, r1], roof)
 	g.poly([b + up, c + up + Vector2(0, 3), r2], roof.darkened(0.3))
 	if h.has("icon"):
-		paint_sign(g, door_base + Vector2(14, -27), String(h.icon), Color.html(h.get("em", "#ffd166")))
+		# on the side of the door with more wall
+		var right := dt.x < int(h.x) + int(hw) - 1
+		paint_sign(g, door_base + (Vector2(21, -40) if right else Vector2(-21, -50)), String(h.icon), Color.html(h.get("em", "#ffd166")))
+
+
+# ---------- inside rooms: floor, walls, furniture ----------
+# Back walls (row 0 and column 0) are tall panels with windows and pictures; the front walls
+# are low ledges so you can see into the room. Colours come from interiors.json.
+
+const WOOD := Color("#8a5a33")
+const ROOM_WALL_H := 84.0
+
+
+func _room_color(key: String, fallback: String) -> Color:
+	return Color.html(String(Data.world.get(key, fallback)))
+
+
+func paint_floor(g: Geo, x: int, y: int, tl: int) -> void:
+	var c := iso(x, y)
+	var ex := Vector2(16, 8)
+	var ey := Vector2(-16, 8)
+	var fl := _room_color("floor", "#a97c50")
+	var col := fl.lightened(float((x * 7 + y * 13) % 3) * 0.03)
+	if tl == D.T.IWALL:
+		col = fl.darkened(0.45)
+	var d := Vector2(0, 8)
+	g.poly([c - ex + ey, c + ex + ey, c + ex + ey + d, c - ex + ey + d], col.darkened(0.5))
+	g.poly([c + ex - ey, c + ex + ey, c + ex + ey + d, c + ex - ey + d], col.darkened(0.35))
+	g.poly(diamond(c, 32, 16), col)
+	if tl != D.T.IWALL:
+		for k in [-0.34, 0.34]:  # planks
+			g.line(c - ex + ey * k * 2.0, c + ex + ey * k * 2.0, col.darkened(0.18), 1.0)
+	if tl == D.T.RUG:
+		var rug := _room_color("rug", "#b8442f")
+		g.poly(diamond(c, 30, 15), rug)
+		g.poly(diamond(c, 17, 8.5), rug.lightened(0.25))
+		g.poly(diamond(c, 8, 4), rug.darkened(0.2))
+	elif tl == D.T.EXIT:
+		g.poly(diamond(c, 30, 15), Color(1, 0.95, 0.7, 0.35))  # daylight through the doorway
+		g.poly(diamond(c + Vector2(0, -2), 16, 8), Color.html("#6b4a2f"))  # door mat
+
+
+func paint_iwall(g: Geo, c: Vector2, x: int, y: int) -> void:
+	var wall := _room_color("wall", "#eadcbc")
+	var trim := _room_color("trim", "#7a4a2e")
+	var ex := Vector2(16, 8)
+	var ey := Vector2(-16, 8)
+	var up := Vector2(0, -ROOM_WALL_H)
+	var a: Vector2
+	var b: Vector2
+	var shade := 0.0
+	if y == 0 and x > 0 and x < Data.map_w - 1:
+		a = c - ex + ey  # the edge facing the room (+y)
+		b = c + ex + ey
+		shade = 0.05
+	elif x == 0 and y > 0 and y < Data.map_h - 1:
+		a = c + ex - ey  # the edge facing the room (+x)
+		b = c + ex + ey
+		shade = 0.2
+	else:
+		if y == 0 or x == 0:
+			return  # back corner
+		# front walls: a low ledge, so the room stays visible
+		var lo := Vector2(0, -10)
+		g.poly([c - ex + ey, c + ex + ey, c + ex + ey + lo, c - ex + ey + lo], wall.darkened(0.15))
+		g.poly([c + ex + ey, c + ex - ey, c + ex - ey + lo, c + ex + ey + lo], wall.darkened(0.3))
+		g.poly([c - ex - ey + lo, c + ex - ey + lo, c + ex + ey + lo, c - ex + ey + lo], trim)
+		return
+	var face := wall.darkened(shade)
+	g.poly([a, b, b + up, a + up], face)
+	g.poly([a, b, b + Vector2(0, -7), a + Vector2(0, -7)], trim)  # skirting board
+	g.poly([a + up, b + up, b + up + Vector2(0, 6), a + up + Vector2(0, 6)], trim.lightened(0.1))
+	var m := (a + b) / 2.0
+	match (x + y) % 3:
+		1:  # window with daylight
+			var w0 := a.lerp(b, 0.25)
+			var w1 := a.lerp(b, 0.75)
+			g.poly([w0 + Vector2(0, -60), w1 + Vector2(0, -60), w1 + Vector2(0, -32), w0 + Vector2(0, -32)], trim)
+			g.poly([w0 + Vector2(1.5, -58), w1 + Vector2(-1.5, -58), w1 + Vector2(-1.5, -34), w0 + Vector2(1.5, -34)], Color.html("#bfe6ff"))
+			g.line(m + Vector2(0, -58), m + Vector2(0, -34), trim, 1.5)
+		2:  # a small framed picture
+			var p0 := a.lerp(b, 0.36)
+			var p1 := a.lerp(b, 0.64)
+			g.poly([p0 + Vector2(0, -56), p1 + Vector2(0, -56), p1 + Vector2(0, -40), p0 + Vector2(0, -40)], trim)
+			var pic := Color.from_hsv(float((x * 37 + y * 11) % 10) / 10.0, 0.35, 0.8)
+			g.poly([p0 + Vector2(1.5, -54.5), p1 + Vector2(-1.5, -54.5), p1 + Vector2(-1.5, -41.5), p0 + Vector2(1.5, -41.5)], pic)
+
+
+## An upright box standing on the floor: half-extents ax, ay in tiles, from height h0 to h1.
+## `off` moves it (in tiles) from the tile centre, e.g. toward the back wall.
+func _box(g: Geo, c: Vector2, ax: float, ay: float, h0: float, h1: float, top: Color, left: Color, right: Color, off := Vector2.ZERO) -> void:
+	var o := c + Vector2(32, 16) * off.x + Vector2(-32, 16) * off.y
+	var ex := Vector2(32, 16) * ax
+	var ey := Vector2(-32, 16) * ay
+	var lo := Vector2(0, -h0)
+	var hi := Vector2(0, -h1)
+	var T := o - ex - ey
+	var R := o + ex - ey
+	var B := o + ex + ey
+	var L := o - ex + ey
+	g.poly([L + lo, B + lo, B + hi, L + hi], left)
+	g.poly([B + lo, R + lo, R + hi, B + hi], right)
+	g.poly([T + hi, R + hi, B + hi, L + hi], top)
+
+
+func _wood_box(g: Geo, c: Vector2, ax: float, ay: float, h0: float, h1: float, col: Color, off := Vector2.ZERO) -> void:
+	_box(g, c, ax, ay, h0, h1, col.lightened(0.12), col.darkened(0.1), col.darkened(0.3), off)
+
+
+func paint_furniture(g: Geo, c: Vector2, x: int, y: int, tl: int) -> void:
+	var trim := _room_color("trim", "#7a4a2e")
+	g.ell(c + Vector2(0, 3), 22, 9, Color(0, 0, 0, 0.18))
+	match tl:
+		D.T.TABLE:
+			for o in [Vector2(-0.3, -0.3), Vector2(0.3, -0.3), Vector2(-0.3, 0.3), Vector2(0.3, 0.3)]:
+				_wood_box(g, c, 0.04, 0.04, 0, 17, WOOD.darkened(0.2), o)
+			_wood_box(g, c, 0.4, 0.4, 17, 21, WOOD)
+			g.ell(c + Vector2(4, -24), 4, 2.5, Color.html("#f4efe4"), Geo.STILL, 10)  # a cup
+		D.T.CHAIR:
+			for o in [Vector2(-0.12, -0.12), Vector2(0.12, -0.12), Vector2(-0.12, 0.12), Vector2(0.12, 0.12)]:
+				_wood_box(g, c, 0.03, 0.03, 0, 11, WOOD.darkened(0.25), o)
+			_wood_box(g, c, 0.17, 0.17, 11, 14, WOOD.lightened(0.05))
+		D.T.BED:
+			_wood_box(g, c, 0.42, 0.44, 0, 12, WOOD)
+			_box(g, c, 0.4, 0.3, 12, 17, trim.lightened(0.25), trim, trim.darkened(0.25), Vector2(0, 0.12))
+			_box(g, c, 0.3, 0.1, 12, 19, Color.html("#f8f4ea"), Color.html("#e2dccd"), Color.html("#cfc7b4"), Vector2(0, -0.3))
+		D.T.SHELF, D.T.POTIONS:
+			var wood := WOOD.darkened(0.15) if tl == D.T.SHELF else WOOD.lightened(0.1)
+			var off := Vector2(0, -0.28)
+			_wood_box(g, c, 0.44, 0.18, 0, 58, wood, off)
+			var o := c + Vector2(-32, 16) * (-0.28 + 0.18)  # front face line of the shelf
+			var fa := o + Vector2(-32, 16) * 0.0 + Vector2(-14, -7)
+			var fb := o + Vector2(14, 7)
+			for row in 3:
+				var h := 12.0 + row * 16.0
+				g.line(fa + Vector2(0, -h + 2), fb + Vector2(0, -h + 2), wood.darkened(0.35), 1.5)
+				for i in 5:
+					var bp := fa.lerp(fb, (i + 0.5) / 5.0)
+					if tl == D.T.SHELF:
+						var bc := Color.from_hsv(float((x * 3 + y * 5 + i * 7 + row) % 9) / 9.0, 0.5, 0.65)
+						g.poly([bp + Vector2(-2, -h - 10), bp + Vector2(2, -h - 8), bp + Vector2(2, -h + 1), bp + Vector2(-2, -h - 1)], bc)
+					else:
+						var pc: Color = [Color.html("#ff5d5d"), Color.html("#5aa9ff"), Color.html("#5ee08a"), Color.html("#ffd166")][(i + row + x) % 4]
+						g.ell(bp + Vector2(0, -h - 3), 2.6, 3.4, pc, Geo.STILL, 10)
+						g.rect(Rect2(bp.x - 0.8, bp.y - h - 9, 1.6, 3), pc.darkened(0.3))
+		D.T.FIREPLACE:
+			var stone := Color.html("#9a958c")
+			var off := Vector2(0, -0.25)
+			_box(g, c, 0.42, 0.22, 0, 46, stone.lightened(0.1), stone, stone.darkened(0.25), off)
+			_box(g, c, 0.46, 0.25, 46, 50, trim.lightened(0.1), trim, trim.darkened(0.25), off)
+			_box(g, c, 0.18, 0.14, 50, ROOM_WALL_H, stone.lightened(0.05), stone.darkened(0.05), stone.darkened(0.3), Vector2(0, -0.32))
+			var front := c + Vector2(-32, 16) * (-0.25 + 0.22)
+			var f0 := front + Vector2(-9, -4.5)
+			var f1 := front + Vector2(9, 4.5)
+			g.poly([f0, f1, f1 + Vector2(0, -24), f0 + Vector2(0, -24)], Color.html("#2b2118"))
+			var fire_mid := (f0 + f1) / 2.0
+			if Data.world.get("fire", true):
+				g.ell(fire_mid + Vector2(0, -6), 14, 10, Color(1, 0.6, 0.2, 0.3), Vector2(A_GLOW, 0))
+				g.poly([fire_mid + Vector2(-7, 0), fire_mid + Vector2(0, -16), fire_mid + Vector2(7, 0)], Color.html("#ff7a45"), Vector2(A_BOB, 1.0))
+				g.poly([fire_mid + Vector2(-4, 0), fire_mid + Vector2(0, -10), fire_mid + Vector2(4, 0)], Color.html("#ffd166"), Vector2(A_BOB, 2.5))
+		D.T.BARREL:
+			var bw := Color.html("#7a4a2a")
+			g.ell(c, 12, 6, bw.darkened(0.3), Geo.STILL, 14)
+			g.rect(Rect2(c.x - 12, c.y - 26, 12, 26), bw.darkened(0.05))
+			g.rect(Rect2(c.x, c.y - 26, 12, 26), bw.darkened(0.3))
+			g.ell(c + Vector2(0, -26), 12, 6, bw.lightened(0.15), Geo.STILL, 14)
+			for h in [6.0, 20.0]:
+				g.line(c + Vector2(-12, -h), c + Vector2(12, -h), Color.html("#3a2a1c"), 1.5)
+		D.T.CRATE:
+			var cw := Color.html("#b88a55")
+			_wood_box(g, c, 0.3, 0.3, 0, 24, cw)
+			var l0 := c + Vector2(-19, 0)
+			var l1 := c + Vector2(0, 9.5)
+			g.line(l0 + Vector2(0, -2), l1 + Vector2(0, -22), cw.darkened(0.35), 1.2)
+			g.line(l0 + Vector2(0, -22), l1 + Vector2(0, -2), cw.darkened(0.35), 1.2)
+		D.T.PLANT:
+			var pot := Color.html("#b8613a")
+			_box(g, c, 0.14, 0.14, 0, 12, pot.lightened(0.1), pot, pot.darkened(0.25))
+			var leaf := Color.html("#4f9a4c")
+			for i in 5:
+				var a := -PI / 2 + (i - 2) * 0.55
+				g.ell(c + Vector2(cos(a) * 9, -22 + sin(a) * 8), 6, 4, leaf.lightened(i * 0.04), Geo.STILL, 10)
+			if String(Data.world.get("name", "")).contains("Maren"):
+				g.ell(c + Vector2(0, -30), 4, 4, Color.html("#e8f4ff"), Vector2(A_GLOW, 0))
+		D.T.COUNTER:
+			_wood_box(g, c, 0.45, 0.32, 0, 26, WOOD)
+			_wood_box(g, c, 0.47, 0.34, 26, 29, WOOD.lightened(0.2))
+			g.ell(c + Vector2(-6, -33), 3.5, 4, Color.html("#5ee08a"), Geo.STILL, 10)  # a jar
+			g.rect(Rect2(c.x + 2, c.y - 33, 9, 4), Color.html("#f4efe4"))  # a book
 
 
 # ---------- the castle ----------
@@ -724,8 +1135,8 @@ func paint_house(g: Geo, h: Dictionary) -> void:
 #  - everything above head height (roof platform, battlements, keep, tower tops) is one layer
 #    sorted just after the tiles behind the castle, since nobody walking by reaches that high.
 
-const CASTLE_WALL_H := 64.0
-const CASTLE_TOWER_H := 100.0
+const CASTLE_WALL_H := 84.0
+const CASTLE_TOWER_H := 124.0
 const CASTLE_TOWER_R := 17.0
 
 
@@ -767,8 +1178,8 @@ func _castle_front_seg(g: Geo, cs: Dictionary, x: int) -> void:
 	var up := Vector2(0, -CASTLE_WALL_H)
 	var wall := Color.html(cs.wall)
 	g.poly([p0, p1, p1 + up, p0 + up], wall.darkened(0.12))
-	g.line(p0 + Vector2(0, -22), p1 + Vector2(0, -22), wall.darkened(0.2), 1.0)
-	g.line(p0 + Vector2(0, -44), p1 + Vector2(0, -44), wall.darkened(0.2), 1.0)
+	g.line(p0 + Vector2(0, -28), p1 + Vector2(0, -28), wall.darkened(0.2), 1.0)
+	g.line(p0 + Vector2(0, -56), p1 + Vector2(0, -56), wall.darkened(0.2), 1.0)
 	var mid := (p0 + p1) / 2.0
 	var center := int(cs.x) + int(cs.w) / 2
 	if x == center:
@@ -776,20 +1187,21 @@ func _castle_front_seg(g: Geo, cs: Dictionary, x: int) -> void:
 		var g0 := p0.lerp(p1, 0.12)
 		var g1 := p0.lerp(p1, 0.88)
 		var stone := wall.darkened(0.35)
-		g.poly([g0 + Vector2(-3, 1), g1 + Vector2(3, 3), g1 + Vector2(3, -30), mid + Vector2(0, -42), g0 + Vector2(-3, -32)], stone)
-		g.poly([g0, g1, g1 + Vector2(0, -27), mid + Vector2(0, -38), g0 + Vector2(0, -29)], Color.html("#2b2118"))
+		g.poly([g0 + Vector2(-3, 1), g1 + Vector2(3, 3), g1 + Vector2(3, -46), mid + Vector2(0, -62), g0 + Vector2(-3, -48)], stone)
+		g.poly([g0, g1, g1 + Vector2(0, -43), mid + Vector2(0, -58), g0 + Vector2(0, -45)], Color.html("#2b2118"))
 		for f in [0.25, 0.5, 0.75]:
 			var gp := g0.lerp(g1, f)
-			var top := -27.0 - (1.0 - absf(f - 0.5) * 2.0) * 9.0
+			var top := -43.0 - (1.0 - absf(f - 0.5) * 2.0) * 13.0
 			g.line(gp, gp + Vector2(0, top), Color.html("#6b5a48"), 1.5)
-		g.line(g0.lerp(g1, 0.0) + Vector2(0, -14), g1 + Vector2(0, -12), Color.html("#6b5a48"), 1.5)
+		g.line(g0 + Vector2(0, -16), g1 + Vector2(0, -14), Color.html("#6b5a48"), 1.5)
+		g.line(g0 + Vector2(0, -32), g1 + Vector2(0, -30), Color.html("#6b5a48"), 1.5)
 	elif absi(x - center) == 2:
 		# hanging banner
 		var ban := Color.html(cs.banner)
-		g.poly([mid + Vector2(-6, -55), mid + Vector2(6, -49), mid + Vector2(6, -22), mid + Vector2(0, -15), mid + Vector2(-6, -26)], ban)
-		g.ell(mid + Vector2(0, -36), 3.2, 3.2, Color.html(cs.trim), Geo.STILL, 10)
+		g.poly([mid + Vector2(-7, -74), mid + Vector2(7, -67), mid + Vector2(7, -32), mid + Vector2(0, -24), mid + Vector2(-7, -38)], ban)
+		g.ell(mid + Vector2(0, -50), 3.8, 3.8, Color.html(cs.trim), Geo.STILL, 10)
 	elif (x - int(cs.x)) % 2 == 1:
-		g.poly([mid + Vector2(-1.5, -40), mid + Vector2(1.5, -38.5), mid + Vector2(1.5, -26.5), mid + Vector2(-1.5, -28)], Color.html("#2b2118"))
+		g.poly([mid + Vector2(-1.5, -56), mid + Vector2(1.5, -54.5), mid + Vector2(1.5, -38.5), mid + Vector2(-1.5, -40)], Color.html("#2b2118"))
 
 
 ## The right (+x) wall beside tile row y.
@@ -800,11 +1212,11 @@ func _castle_right_seg(g: Geo, cs: Dictionary, y: int) -> void:
 	var up := Vector2(0, -CASTLE_WALL_H)
 	var wall := Color.html(cs.wall)
 	g.poly([p0, p1, p1 + up, p0 + up], wall.darkened(0.28))
-	g.line(p0 + Vector2(0, -22), p1 + Vector2(0, -22), wall.darkened(0.36), 1.0)
-	g.line(p0 + Vector2(0, -44), p1 + Vector2(0, -44), wall.darkened(0.36), 1.0)
+	g.line(p0 + Vector2(0, -28), p1 + Vector2(0, -28), wall.darkened(0.36), 1.0)
+	g.line(p0 + Vector2(0, -56), p1 + Vector2(0, -56), wall.darkened(0.36), 1.0)
 	if (y - int(cs.y)) % 2 == 1:
 		var mid := (p0 + p1) / 2.0
-		g.poly([mid + Vector2(-1.5, -38.5), mid + Vector2(1.5, -40), mid + Vector2(1.5, -28), mid + Vector2(-1.5, -26.5)], Color.html("#2b2118"))
+		g.poly([mid + Vector2(-1.5, -54.5), mid + Vector2(1.5, -56), mid + Vector2(1.5, -40), mid + Vector2(-1.5, -38.5)], Color.html("#2b2118"))
 
 
 ## A round tower standing on `base`, drawn from height h0 to h1. The top part (h1 = tower height) adds
@@ -825,7 +1237,7 @@ func _castle_tower(g: Geo, cs: Dictionary, base: Vector2, h0: float, h1: float) 
 	g.poly(left, wall.darkened(0.08))
 	g.poly(right, wall.darkened(0.3))
 	if h0 < 1.0:
-		g.poly([base + Vector2(-1.5, -40), base + Vector2(1.5, -40), base + Vector2(1.5, -28), base + Vector2(-1.5, -28)], Color.html("#2b2118"))
+		g.poly([base + Vector2(-1.5, -56), base + Vector2(1.5, -56), base + Vector2(1.5, -40), base + Vector2(-1.5, -40)], Color.html("#2b2118"))
 	if h1 >= CASTLE_TOWER_H - 0.5:
 		var roof := Color.html(cs.roof)
 		g.ell(hi, r, r * 0.5, wall.lightened(0.05), Geo.STILL, 16)
@@ -865,7 +1277,7 @@ func _castle_top(g: Geo, cs: Dictionary) -> void:
 	var ky := float(cs.y) - 0.5 + 1.8
 	var kw := float(w) - 5.0
 	var kd := float(dd) - 3.6
-	var kh := Vector2(0, -50)
+	var kh := Vector2(0, -56)
 	var A := iso(kx, ky) + up
 	var B := iso(kx + kw, ky) + up
 	var C := iso(kx + kw, ky + kd) + up
@@ -873,7 +1285,7 @@ func _castle_top(g: Geo, cs: Dictionary) -> void:
 	g.poly([D, C, C + kh, D + kh], wall.darkened(0.1))
 	g.poly([B, C, C + kh, B + kh], wall.darkened(0.27))
 	for f in [0.3, 0.7]:
-		var wp := D.lerp(C, f) + Vector2(0, -30)
+		var wp := D.lerp(C, f) + Vector2(0, -34)
 		g.poly([wp + Vector2(-2, -1), wp + Vector2(2, 1), wp + Vector2(2, -9), wp + Vector2(-2, -11)], Color.html("#2b2118"))
 	var apex := (A + C) / 2.0 + kh + Vector2(0, -46)
 	g.poly([A + kh, B + kh, apex], roof.darkened(0.1))
@@ -980,6 +1392,9 @@ func _paint_npc(ci: CanvasItem, n: Dictionary) -> void:
 	var p := _npc_tile_f(s)
 	var sp := iso(p.x, p.y)
 	var f: Vector2i = s.facing
+	if n.has("beast"):  # a pet: drawn as a small beast, facing left or right on screen
+		Art.new(ci).creature(n.beast, sp.x, sp.y, float(n.get("scale", 0.4)), f.x < 0 or f.y > 0, t, {"phase": float(s.home.x)})
+		return
 	Art.new(ci).person(sp.x, sp.y, t, n.pal, f.x + f.y > 0, s.prog < 1.0, float(s.home.x), float(n.pal.get("k", 1.0)))
 
 

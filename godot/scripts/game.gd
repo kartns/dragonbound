@@ -16,10 +16,10 @@ func has_save() -> bool:
 
 
 func new_game(starter: String, cls: String, hero_name: String) -> void:
-	var start: Dictionary = Data.world.start
+	var start: Dictionary = Data.outdoor.start  # new games always begin outdoors
 	var d := Rules.make_dragon(starter, 5)
 	state = {
-		"px": int(start.x), "py": int(start.y),
+		"area": Data.OUTDOOR, "px": int(start.x), "py": int(start.y),
 		"stones": 8, "potions": 3, "keys": 0,
 		"party": [d],
 		"hero": Rules.new_hero(cls, hero_name, 5, starter),
@@ -135,6 +135,8 @@ func _replace_removed(d: Dictionary) -> Dictionary:
 func _normalize() -> void:
 	for k in ["px", "py", "stones", "potions", "keys", "last_shrine"]:
 		state[k] = int(state.get(k, 0))
+	if not (state.get("area") is String) or (state.area != Data.OUTDOOR and not Data.interiors.has(state.area)):
+		state.area = Data.OUTDOOR
 	for k in ["mats", "flags", "quests"]:
 		if not state.get(k) is Dictionary:
 			state[k] = {}

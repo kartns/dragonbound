@@ -805,7 +805,8 @@ func _info_box(d: Dictionary, key: String, pos: Vector2, w: float, wild: bool, w
 	var mx := Rules.stat(d, 0)
 	shown[key] = lerpf(float(shown.get(key, d.hp)), float(d.hp), 0.15)
 	var ratio := float(shown[key]) / mx
-	var h_box := 142.0 if with_hero else 98.0
+	var dy := 9.0 if with_hero else 0.0  # your own beast's box has an XP bar under the HP bar
+	var h_box := 157.0 if with_hero else 98.0
 	_rrect(Rect2(pos, Vector2(w, h_box)), Color(0.08, 0.1, 0.2, 0.92), 12, Color(0.21, 0.25, 0.48))
 	_text(pos + Vector2(12, 22), ("Wild " if wild else "") + Rules.dname(d), 15, Color("#f3eefc"))
 	_text(pos + Vector2(12, 22), "Lv %d" % int(d.lv), 15, Color("#f3eefc"), HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
@@ -814,28 +815,43 @@ func _info_box(d: Dictionary, key: String, pos: Vector2, w: float, wild: bool, w
 	_pill(pos.x + 18 + pw, pos.y + 30, Rules.type_of(d), Color("#3a4170"), Color("#e8e4ff"))
 	var hp_col := Color("#5ee08a") if ratio > 0.5 else (Color("#ffd166") if ratio > 0.2 else Color("#ff5d5d"))
 	_bar(Rect2(pos.x + 12, pos.y + 54, w - 24, 8), ratio, hp_col)
+	if with_hero:
+		_bar(Rect2(pos.x + 12, pos.y + 66, w - 24, 5), _xp_shown("xp_" + key, int(d.xp), Rules.need(int(d.lv))), Color("#5aa9ff"))
 	if not wild:
-		_text(pos + Vector2(12, 76), "%d/%d" % [int(d.hp), mx], 11, Color("#c9c3e0"))
-		_text(pos + Vector2(12, 76), "XP %d/%d" % [int(d.xp), Rules.need(int(d.lv))], 11, Color("#8fd0ff"), HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
+		_text(pos + Vector2(12, 76 + dy), "%d/%d" % [int(d.hp), mx], 11, Color("#c9c3e0"))
+		_text(pos + Vector2(12, 76 + dy), "XP %d/%d" % [int(d.xp), Rules.need(int(d.lv))], 11, Color("#8fd0ff"), HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
 	var px := pos.x + 12
-	_text(Vector2(px, pos.y + 92), "Weak to", 10, Color("#9aa0c8"))
+	_text(Vector2(px, pos.y + 92 + dy), "Weak to", 10, Color("#9aa0c8"))
 	px += 46
 	for a in Data.game.natures:
 		if Data.eff(a, el) > 1.0:
 			var tw := ThemeDB.fallback_font.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 10
 			if px + tw > pos.x + w - 6:
 				break
-			_rrect(Rect2(px, pos.y + 80, tw, 16), Data.nature_color(a), 8)
-			_text(Vector2(px + 5, pos.y + 92), a, 10, Color(0.07, 0.07, 0.07))
+			_rrect(Rect2(px, pos.y + 80 + dy, tw, 16), Data.nature_color(a), 8)
+			_text(Vector2(px + 5, pos.y + 92 + dy), a, 10, Color(0.07, 0.07, 0.07))
 			px += tw + 4
 	if with_hero:
 		var h := hero()
-		var yy := pos.y + 102
+		var yy := pos.y + 102 + dy
 		draw_line(Vector2(pos.x + 10, yy), Vector2(pos.x + w - 10, yy), Color(0.21, 0.25, 0.48))
 		_text(Vector2(pos.x + 12, yy + 16), "%s · %s Lv %d" % [hname(), Data.game.classes[h.cls].n, int(h.lv)], 11, Color("#ffd166"))
 		_text(Vector2(pos.x + 12, yy + 16), "MP %d/%d" % [int(h.mp), Rules.mp_max(h)], 10, Color("#8fd0ff"), HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
 		_bar(Rect2(pos.x + 12, yy + 22, w - 24, 6), float(h.hp) / hs(0), Color("#5ee08a"))
-		_bar(Rect2(pos.x + 12, yy + 31, w - 24, 5), float(h.mp) / Rules.mp_max(h), Color("#5aa9ff"))
+		_bar(Rect2(pos.x + 12, yy + 31, w - 24, 3), _xp_shown("xp_hero", int(h.xp), Rules.need(int(h.lv))), Color("#c9a4ff"))  # hero XP
+		_bar(Rect2(pos.x + 12, yy + 37, w - 24, 5), float(h.mp) / Rules.mp_max(h), Color("#5aa9ff"))
+
+
+## XP bar fill (0..1), eased toward the real value. On a level-up the XP drops, so the bar
+## empties and fills again instead of sliding backwards.
+func _xp_shown(key: String, xp: int, need: int) -> float:
+	var target := clampf(float(xp) / maxf(1.0, float(need)), 0.0, 1.0)
+	var cur: float = shown.get(key, target)
+	if target < cur - 0.001:
+		cur = 0.0
+	cur = lerpf(cur, target, 0.12)
+	shown[key] = cur
+	return cur
 
 
 func _fx_offsets(who: String, flip: bool) -> Dictionary:
@@ -922,6 +938,6 @@ func _draw() -> void:
 		ly += 17
 	if not queue.is_empty():
 		_text(Vector2(18, ly), "+%d more wild beast%s waiting" % [queue.size(), "s" if queue.size() > 1 else ""], 12, Color("#ffd166"))
-	_info_box(cur(), "me", Vector2(vw - bw - 12, minf(avail * 0.6, avail - 154)), bw, false, true)
+	_info_box(cur(), "me", Vector2(vw - bw - 12, minf(avail * 0.6, avail - 169)), bw, false, true)
 	if fade > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, fade))

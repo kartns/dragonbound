@@ -64,6 +64,15 @@ Only three weak common beasts live here (owner's choice: one Forest, one Physica
 - The dialogue box (`main.gd`, `open_dialogue`) shows the speaker's name and one line at a time; Space / E / Enter, a tap, or the action button (which says Next) moves on. The hero cannot move while it is open.
 - Walking villagers: an NPC in `world.json` with `"wander": radius` (tiles from home, Manhattan) and `"step": seconds per step` strolls around its home tile; they never step onto roads (`=`), the hero or the hero's next tile, and stand still facing the hero while the hero is next to them. Runtime positions are in `world.gd` `npcs` and are not saved (villagers start at home on load). If one steps into the hero's path, the hero walks around. Current walkers: Pip, Mira, Bryn, Old Fen, Tam and Lia (children, `pal.k` 0.72 draws them smaller), Farmer Hob outside the west gate. The Elder, Nyra, Tobin, Dorn, Kira, the guards and the road trainers stay put.
 
+## Bag
+
+- The **Bag** button (HUD, between Beasts and Hero; also "Change gear in the Bag" in the Hero tab) shows stones, potions, keys, materials, potions to use outside battle (heal 50% on a hurt beast or the hero), the hero's gear slots (Helmet, Chest, Legs, Gloves, Trinket), each beast's slots (Helmet, Armour, Trinket), set bonuses, and the loose gear. Tapping a slot opens a picker: take off what is worn, or choose a fitting item; each item says what it does and whether its nature matches (x1.5). Rules are the original game's: `Rules.item_desc`, `Rules.set_text`, `Game.equip` (what was worn goes back into the bag; HP keeps its gap to the maximum).
+
+## Trainers who ambush
+
+- Trainers with `"sight"` (tiles) and `"face"` ([dx, dy]) in `world.json` watch one fixed direction. If the hero steps into that line (clear tiles, not blocked) and has not beaten them (`won_<id>` flag, set when their prize is won), a "!" pops over them, the hero stops, they walk up, say their `duel_ambush` lines (game_data.json, falls back to `duel_intro`) and the duel starts with no way to decline. After the duel they go back to their spot. Once beaten, they can be talked to normally (duel card with "Not now").
+- Now: Old Brannoch (9, 17) watches the west road south of him, Selene (21, 27) and Morwen (21, 7) watch the north-south road west of them, all with sight 4, each standing 3 tiles from the road so they visibly walk over. Kira in town still asks politely.
+
 ## Doors and rooms
 
 - Every house has an `"entry"` in `world.json` (its `"door"` field is the door's colour): `{"type": "enter", "to": <room id>}` opens into a room (optional `greet` + `who`: a line shown as you go in), or `{"type": "voice", "who": ..., "lines": [[...], ...]}` answers a knock; each knock gives the next answer in turn. The door is on one tile of the house's front row: column x + 1 (the right tile of a 2-wide house, the middle of a 3-wide one; `door_dx` overrides), drawn in the middle of that tile's front edge so it is straight ahead of whoever stands in front of it. Only that tile is the door; the button says Enter or Knock. Owners stand beside their door, and wandering villagers never stop on a door front. The castle gate answers like a door (`castle.gate`).
@@ -75,7 +84,8 @@ Only three weak common beasts live here (owner's choice: one Forest, one Physica
 
 1. Done: the map is an editable text file.
 2. Done: Emberhold is bigger, moved to the bottom corner, with a castle (see Maps).
-3. Next: make the town's places work: a **shop with coins** (Tobin sells potions and binding stones; coins earned from trainers and wild beasts) and **Dorn's forge with the Bag** (equip gear on beasts and hero; upgrade and melt). The owner did not pick a stable for extra beasts or quest givers for now.
+3. Done: the **Bag** (equip gear on beasts and hero, potions outside battle).
+4. Next: make the town's places work: a **shop with coins** (Tobin sells potions and binding stones; coins earned from trainers and wild beasts) and **Dorn's forge** (upgrade and melt gear). The owner did not pick a stable for extra beasts or quest givers for now.
 
 ## The nature chart (balanced together with the owner; keep it unless asked)
 
@@ -108,8 +118,8 @@ Wild levels are set per area (see "The first area"); the early game should stay 
 ## Two versions in this repo
 
 1. **`godot/`**: the Godot 4.7 version, **the main version** from now on (GDScript, GL Compatibility renderer so it can export to the web). See `godot/README.md` for the file layout. Its data in `godot/data/game_data.json` and `godot/data/world.json` was first exported from the HTML game and is now edited directly; it is the reference for rules and numbers.
-   - Done: title / new game (starter, name, class), the full map and pickups, shrines, the complete battle system with hero and classes, trainers and prizes, packs, carried items, XP and levels, Beasts and Hero menus, saving to `user://save.json`.
-   - **Not yet ported**: the Bag (equipping gear on beasts and hero, potions out of battle), Dorn's forge (upgrade / melt), quests and the full dialogue system (Elder Maren, Nyra, Tobin, Pip, Dorn), the Nature chart screen.
+   - Done: title / new game (starter, name, class), the full map and pickups, shrines, the complete battle system with hero and classes, trainers and prizes, packs, carried items, XP and levels, Beasts, Bag and Hero menus, saving to `user://save.json`.
+   - **Not yet ported**: Dorn's forge (upgrade / melt), quests, the Nature chart screen.
 2. **`index.html`**: the original single-file HTML5 canvas game, **frozen** as the old prototype (decided 2026-12-01). It is not kept in sync: it still has dragon starters and says "dragon" everywhere. It is still useful as a reference for the features not yet ported (Bag, forge, quests, dialogue).
 
 ## Conventions
@@ -118,9 +128,10 @@ Wild levels are set per area (see "The first area"); the early game should stay 
 - Use GDScript, not C# (C# Godot 4 games cannot export to the web).
 - **Do not rely on editing `godot/project.godot` from outside while the owner has the Godot editor open:** the editor rewrites the file from its own copy when it saves, silently dropping outside changes (this removed the `interact` key binding once). New key bindings are registered in code (`main.gd` `_ensure_input_actions()`); other project setting changes should be made in the editor, or the owner should close the editor first.
 - The owner plays mostly on a phone: keep touch controls (tap to walk, big buttons) working.
+- **Gems and materials are hidden** (owner's choice): they are not drawn; when the hero is within 4 tiles (`world.gd` `SHINE_RANGE`) their spot shines with a twinkling star and glow (gold for gems, the nature colour for materials), brighter the closer you are. You still face the spot and press the action button to pick it up. Chests stay visible.
 - **Nothing in the world happens just by walking onto it** (owner's choice). Villagers, chests, gems, materials and shrines are solid "things" (`world.gd` `things`, rebuilt by `refresh_things()`). You face one and press the action button: Space, E or Enter (input action `interact`), or the round on-screen button at the bottom right, which appears only when something is in front of you and says Talk, Open, Pick up or Pray. Tapping a thing walks you next to it and turns you to face it; walking into it with the arrow keys only turns you. Wild encounters in tall grass still start on their own, but first the grass rustles (about 1.2 s, `world.gd` `_start_rustle`): a neighbouring tall-grass tile shakes, the hero turns toward it, then the hero's own tile thrashes with leaves flying and a "!" pops up over the hero, then the battle opens. The hero cannot move meanwhile.
 - The owner considers the mechanics done; the next focus is **building the world**. The story comes later.
-- **Performance in Godot:** never redraw the whole map every frame, and never draw it as many small `draw_*` calls. The island is built once into cached layers (`world.gd`, `geo.gd`, `layer.gd`): one triangle batch per layer, props grouped by depth under a Y-sorted node, and animation done in `shaders/world_anim.gdshader` (UV.x = animation id, UV.y = phase). Only people are redrawn per frame. Redraw a layer only when it changes (for example a picked-up gem). Do not write the save file on every step (use `Game.save_soon()`). This took the overworld from about 10 FPS to about 280 FPS.
+- **Performance in Godot:** never redraw the whole map every frame, and never draw it as many small `draw_*` calls. The island is built once into cached layers (`world.gd`, `geo.gd`, `layer.gd`): one triangle batch per layer, props grouped by depth under a Y-sorted node, and animation done in `shaders/world_anim.gdshader` (water, grass, shrines) (UV.x = animation id, UV.y = phase). Only people are redrawn per frame. Redraw a layer only when it changes (for example a picked-up gem). Do not write the save file on every step (use `Game.save_soon()`). This took the overworld from about 10 FPS to about 280 FPS.
 - After every change, update both CLAUDE.md files (kept identical) and the READMEs to match.
 
 ## Ideas discussed but not built yet

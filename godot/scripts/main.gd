@@ -23,6 +23,7 @@ var dlg_npc: Dictionary = {}
 var dlg_lines: Array = []
 var dlg_i := 0
 var last_chat := {}  # npc id -> index of the chat shown last time
+var dlg_after := Callable()  # runs when the current conversation ends (e.g. an ambush duel)
 var msg_timer := 0.0
 var overlay: Control  # title, pickers and menus live here
 var battle_layer: CanvasLayer
@@ -51,6 +52,7 @@ func _ready() -> void:
 	world.npc_talk.connect(_on_npc)
 	world.say.connect(func(who: String, lines: Array): open_dialogue({"name": who, "id": ""}, lines))
 	world.travel.connect(_travel)
+	world.ambushed.connect(_on_ambush)
 	camera.position = world.player_screen_pos()
 	camera.reset_smoothing()
 	show_title()
@@ -267,6 +269,7 @@ func _build_hud() -> void:
 	btns.add_theme_constant_override("separation", 6)
 	hud.add_child(btns)
 	btns.add_child(_btn("Beasts", open_party))
+	btns.add_child(_btn("Bag", open_bag))
 	btns.add_child(_btn("Hero", open_hero))
 	btns.add_child(_btn("Save", func(): Game.save_game(); show_message("Saved ✓")))
 	for b in btns.get_children():
@@ -387,8 +390,149 @@ func open_hero() -> void:
 		var locked := int(x.lv) > int(h.lv)
 		var cost := "%d MP" % int(x.mp) if int(x.mp) > 0 else "free"
 		vb.add_child(_label("%s  (%s)  -  %s" % [x.n, "unlocks at Lv %d" % int(x.lv) if locked else cost, x.d], 13, Color("#6b7096") if locked else Color("#f3eefc")))
-	var items: Array = Game.state.items
-	vb.add_child(_label("Gear in your bag: %d piece%s (equipping comes with the Bag in the next step)" % [items.size(), "" if items.size() == 1 else "s"], 13, Color("#9aa0c8")))
+	vb.add_child(_label("Gear worn", 16, Color("#ffd166")))
+	var worn: Array = []
+	for sl in Data.game.hero_slots:
+		var it: Dictionary = h.get("gear", {}).get(sl, {})
+		if not it.is_empty():
+			worn.append("%s: %s %s" % [Data.game.slot_names[sl], Rules.item_name(it), Rules.stars(it)])
+	vb.add_child(_label("
+".join(worn) if not worn.is_empty() else "Nothing yet.", 13, Color("#c9c3e0")))
+	vb.add_child(_btn("Change gear in the Bag", open_bag))
+
+
+# ---------- the Bag ----------
+
+const SLOT_W := 150
+
+
+func open_bag() -> void:
+	if is_instance_valid(battle):
+		return
+	var vb := _open_card("Bag")
+	world.active = false
+	var st: Dictionary = Game.state
+	vb.add_child(_label("Binding stones %d     Potions %d     Keys %d" % [int(st.stones), int(st.potions), int(st.keys)], 15))
+
+	# potions
+	vb.add_child(_section("Potions"))
+	var hurt: Array = []
+	for i in Game.party().size():
+		var d: Dictionary = Game.party()[i]
+		if int(d.hp) < Rules.stat(d, 0):
+			hurt.append([Rules.dname(d), d, false])
+	var h := Game.hero()
+	if int(h.hp) < Rules.hero_stat(h, 0, Game.bond_sp()):
+		hurt.append([h.name, h, true])
+	if int(st.potions) <= 0:
+		vb.add_child(_label("No potions. Wild beasts sometimes carry them, and Nyra hands some out.", 13, Color("#9aa0c8")))
+	elif hurt.is_empty():
+		vb.add_child(_label("Everyone is at full health.", 13, Color("#9aa0c8")))
+	else:
+		for x in hurt:
+			var who: Dictionary = x[1]
+			var mx: int = Rules.hero_stat(who, 0, Game.bond_sp()) if x[2] else Rules.stat(who, 0)
+			vb.add_child(_btn("Use a potion on %s   (HP %d/%d, heals 50%%)" % [x[0], int(who.hp), mx], _use_potion.bind(who, x[2])))
+
+	# materials
+	vb.add_child(_section("Materials"))
+	var mats: Array = []
+	for el in st.mats:
+		if int(st.mats[el]) > 0:
+			mats.append("%s x%d" % [Data.game.mat_names[el], int(st.mats[el])])
+	vb.add_child(_label(", ".join(mats) if not mats.is_empty() else "Nothing yet. Explore, or beat wild beasts that carry something.", 13, Color("#c9c3e0") if not mats.is_empty() else Color("#9aa0c8")))
+
+	# the hero's gear
+	vb.add_child(_section("Your gear"))
+	var bond := Game.bond_sp()
+	vb.add_child(_label("%s  ·  %s Lv %d   HP %d  ATK %d  DEF %d  SPD %d" % [h.name, Data.game.classes[h.cls].n, int(h.lv), Rules.hero_stat(h, 0, bond), Rules.hero_stat(h, 1, bond), Rules.hero_stat(h, 2, bond), Rules.hero_stat(h, 3, bond)], 13, Color("#c9c3e0")))
+	if bond != "":
+		vb.add_child(_label("Gear matching the nature of the beast at your side (%s) counts x1.5." % Data.game.species[bond].el, 12, Color("#9aa0c8")))
+	for line in Rules.set_text(h.get("gear", {})):
+		vb.add_child(_label(line, 12, Color("#5ee08a")))
+	vb.add_child(_slot_grid(h, Data.game.hero_slots, true))
+
+	# each beast's gear
+	vb.add_child(_section("Beast gear"))
+	for d in Game.party():
+		vb.add_child(_label("%s  Lv %d  ·  %s %s   HP %d  ATK %d  DEF %d  SPD %d" % [Rules.dname(d), int(d.lv), Rules.nature_of(d), Rules.type_of(d), Rules.stat(d, 0), Rules.stat(d, 1), Rules.stat(d, 2), Rules.stat(d, 3)], 13, Color("#c9c3e0")))
+		for line in Rules.set_text(d.get("gear", {})):
+			vb.add_child(_label(line, 12, Color("#5ee08a")))
+		vb.add_child(_slot_grid(d, Data.game.slots, false))
+
+	# loose gear
+	vb.add_child(_section("Gear in the bag"))
+	if st.items.is_empty():
+		vb.add_child(_label("Empty. Open chests and win duels to find gear.", 13, Color("#9aa0c8")))
+	for it in st.items:
+		vb.add_child(_label("%s %s  (%s)\n%s" % [Rules.item_name(it), Rules.stars(it), Data.game.slot_names[it.k], Rules.item_desc(it)], 13, Data.nature_color(it.el).lightened(0.3)))
+
+
+func _section(title: String) -> Label:
+	var l := _label(title, 16, Color("#ffd166"))
+	return l
+
+
+## A row of slot buttons for a beast or the hero; each shows what is worn and opens the picker.
+func _slot_grid(who: Dictionary, slots: Array, is_hero: bool) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	for sl in slots:
+		var it: Dictionary = who.get("gear", {}).get(sl, {})
+		var text := "%s\n%s" % [Data.game.slot_names[sl], "%s %s" % [Rules.item_name(it), Rules.stars(it)] if not it.is_empty() else "empty"]
+		var tint := Data.nature_color(it.el).darkened(0.6) if not it.is_empty() else Color(0.13, 0.16, 0.3)
+		var b := _btn(text, _pick_gear.bind(who, sl, is_hero), tint, 52)
+		b.custom_minimum_size.x = SLOT_W
+		b.add_theme_font_size_override("font_size", 13)
+		b.clip_text = true
+		grid.add_child(b)
+	return grid
+
+
+## Choose what goes in one slot: take off what is worn, or pick a fitting item from the bag.
+func _pick_gear(who: Dictionary, sl: String, is_hero: bool) -> void:
+	var name: String = who.name if is_hero else Rules.dname(who)
+	var sp: String = Game.bond_sp() if is_hero else String(who.sp)
+	var vb := _open_card("%s for %s" % [Data.game.slot_names[sl], name])
+	world.active = false
+	if is_hero and sp != "":
+		vb.add_child(_label("Gear matching the nature of the beast at your side (%s) counts x1.5." % Data.game.species[sp].el, 12, Color("#9aa0c8")))
+	var cur: Dictionary = who.get("gear", {}).get(sl, {})
+	if not cur.is_empty():
+		vb.add_child(_btn("Take off %s %s\n%s" % [Rules.item_name(cur), Rules.stars(cur), Rules.item_desc(cur, sp)], func():
+			Game.equip(who, sl, {}, is_hero)
+			show_message("Took off %s." % Rules.item_name(cur))
+			open_bag(), Color(0.3, 0.14, 0.14), 56))
+	var found := false
+	for it in Game.state.items:
+		if it.k != sl:
+			continue
+		found = true
+		var matches: bool = sp != "" and it.el == Data.game.species[sp].el
+		var tint := Data.nature_color(it.el).darkened(0.45 if matches else 0.65)
+		var b := _btn("%s %s%s\n%s" % [Rules.item_name(it), Rules.stars(it), "   nature match!" if matches else "", Rules.item_desc(it, sp)], func():
+			Game.equip(who, sl, it, is_hero)
+			show_message("%s now wears %s." % [name, Rules.item_name(it)])
+			open_bag(), tint, 56)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		vb.add_child(b)
+	if not found and cur.is_empty():
+		vb.add_child(_label("No %s in your bag yet." % String(Data.game.slot_names[sl]).to_lower(), 13, Color("#9aa0c8")))
+	vb.add_child(_btn("Back", open_bag))
+
+
+func _use_potion(who: Dictionary, is_hero: bool) -> void:
+	if int(Game.state.potions) <= 0:
+		return
+	var mx: int = Rules.hero_stat(who, 0, Game.bond_sp()) if is_hero else Rules.stat(who, 0)
+	who.hp = mini(mx, int(who.hp) + ceili(mx * 0.5))
+	Game.state.potions = int(Game.state.potions) - 1
+	Game.save_game()
+	refresh_hud()
+	show_message("Healed %s." % (who.name if is_hero else Rules.dname(who)))
+	open_bag()
 
 
 # ---------- NPCs ----------
@@ -491,6 +635,11 @@ func _dialogue_next() -> void:
 		return
 	dlg_panel.visible = false
 	world.end_talk()
+	if dlg_after.is_valid():
+		var after := dlg_after
+		dlg_after = Callable()
+		after.call()
+		return
 	if not is_instance_valid(overlay) and not is_instance_valid(battle):
 		world.active = true
 	if dlg_npc.get("id", "") == "healer":
@@ -558,6 +707,15 @@ func _on_encounter() -> void:
 	battle.setup_wild(world.px, world.py)
 
 
+## A trainer spotted the hero and walked up: their challenge, then the duel, no way out.
+func _on_ambush(n: Dictionary) -> void:
+	var lv: int = int(n.trainer.lv) if n.trainer.has("lv") else clampi(int(Game.lead().lv) + int(n.trainer.get("dl", 0)), 4, 30)
+	var lines: Array = Data.game.get("duel_ambush", {}).get(n.id, Data.game.duel_intro[n.id]).duplicate()
+	lines.append("(%s sends out %s, Lv %d!)" % [n.name, Data.game.species[n.trainer.sp].n, lv])
+	dlg_after = func(): _start_battle_trainer(n, Rules.make_dragon(n.trainer.sp, lv))
+	open_dialogue(n, lines)
+
+
 func _start_battle_trainer(n: Dictionary, foe: Dictionary) -> void:
 	_open_battle()
 	battle.setup_trainer(n, foe)
@@ -581,6 +739,8 @@ func _on_battle_end(result: String) -> void:
 		world.teleport(int(sh.rx), int(sh.ry))
 		camera.position = world.player_screen_pos()
 		camera.reset_smoothing()
+	if battle.trainer != "" and battle.npc.has("id"):
+		world.npc_go_home(battle.npc.id)
 	battle.queue_free()
 	battle = null
 	world.cooldown = 3

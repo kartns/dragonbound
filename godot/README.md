@@ -17,13 +17,15 @@ Controls: tap or click a tile to walk there, or use the arrow keys / WASD. To ta
 - **World:** the first area, 56 x 36 tiles. The walled town of Emberhold sits in the bottom corner, with a castle at its top end (towers, battlements, keep, banners, guards at the gate), 10 houses, gardens, two gates, streets, a plaza with a well and a town shrine; Tobin's shop and Dorn's forge are the wide buildings with signs. Around it: meadows, lakes, shrines, chests, gems, material pickups and the villagers. A road from the north gate leads to the east edge of the map, for the next area later.
 - **Wild encounters:** before a wild beast jumps out, the tall grass next to you rustles, you turn toward it, the grass under you shakes with leaves flying and a "!" appears over your head.
 - **Battles:** the full system from the HTML game. Your beast's box shows an XP bar under its HP bar, and your hero has a thin XP bar between their HP and MP bars; both fill up smoothly and start over on a level-up. Your beast picks a move, then your hero picks a skill or Rest. Turn order by speed, the 13-nature chart, same-nature bonus, crits, gear set bonuses, stat raises and drops, poison, Death drain, Forest absorb, hero targeting, Guard / Barrier / Battle Cry, items (bind with stones, potions on dragon or hero), switching, fleeing, packs of 2-3 wild dragons, carried items (keys, potions, materials), XP and level-ups for dragons and hero, new moves and skills, losing (wake up at the last shrine), Healer after-battle heal.
-- **Trainers:** Kira (Brawlmouse Lv 5), Old Brannoch (Budling Lv 6), Selene (Brawlmouse Lv 7) and Morwen (Breezebeetle Lv 8) show their beast and prize, then duel. Prizes go to your bag once; rematches give a binding stone.
+- **Trainers:** Kira in town (Brawlmouse Lv 5) shows her beast and prize and asks for a duel. Out in the wild, Old Brannoch (Budling Lv 6), Selene (Brawlmouse Lv 7) and Morwen (Breezebeetle Lv 8) watch the roads: walk into their line of sight and they shout, walk up to you and start a duel straight away. Once beaten they leave you alone. Prizes go to your bag once; rematches give a binding stone.
+- **Bag:** stones, potions, keys and materials; use potions outside battle; equip gear on your hero and each beast (tap a slot, pick an item; matching natures count x1.5, sets give bonuses).
 - **Menus:** Beasts (stats, moves, make lead) and Hero (stats and skills).
+- **Hidden treasure:** gems and materials lying around are invisible until you are within 4 tiles; then their spot starts to shine, brighter as you get closer. Face the shining spot and press the action button to pick it up.
 - **Doors:** face a house door and press the action button. Some houses open into rooms you can walk around: Elder Maren's cottage (with her pet Budling, Sprout), Healer Nyra's clinic (with Patch, a bandaged Brawlmouse) and Old Fen's cluttered house. Look at furniture, pet the pets, and face the doorway to leave. Other doors answer from inside, each in its own way, and the castle guards answer the castle gate.
 - **Villagers:** talking opens a dialogue box (Space / E / Enter, a tap or the Next button for the next line). Everyone has first-meeting lines, then rotating chats; Nyra heals your team after talking. Pip, Mira, Bryn, Old Fen, the children Tam and Lia, and Farmer Hob (outside the west gate) stroll around their homes, keep off the roads and stop to face you when you stand next to them. Villagers near you sometimes say a short line in a speech bubble.
 - **Saving** to `user://save.json` (browser storage on the web build): right away after battles, pickups, shrines and the Save button; plain steps are saved within 2 seconds, and when the window closes or the app goes to the background.
 
-Not yet ported: the Bag (equipping gear on beasts and hero), Dorn's forge, quests and full dialogue, the nature chart screen.
+Not yet ported: Dorn's forge, quests, the nature chart screen.
 
 ## Layout
 
@@ -39,7 +41,7 @@ Not yet ported: the Bag (equipping gear on beasts and hero), Dorn's forge, quest
 | `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement, encounters |
 | `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call |
 | `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |
-| `shaders/world_anim.gdshader` | Animates water, grass, gems and shrines on the GPU |
+| `shaders/world_anim.gdshader` | Animates water, grass and shrines on the GPU |
 | `scripts/data.gd` | Autoload `Data`: loads the JSON data, nature chart helper |
 | `scripts/game.gd` | Autoload `Game`: player progress and saving |
 | `data/maps/first_area.txt` | The island's tiles as text, one character per tile (legend at the top of the file) |

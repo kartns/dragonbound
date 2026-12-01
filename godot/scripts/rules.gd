@@ -82,6 +82,43 @@ static func stars(it: Dictionary) -> String:
 	return "★".repeat(int(it.t))
 
 
+## What an item does, as text. With `sp_id` (the beast wearing it, or the one beside the hero),
+## it says whether the nature matches.
+static func item_desc(it: Dictionary, sp_id := "") -> String:
+	var el: String = species(sp_id).get("el", "") if sp_id != "" else ""
+	var match_nature: bool = el != "" and it.el == el
+	var tier := int(it.t)
+	if it.k == "trinket":
+		var t := "+%d%% to all stats, only for %s beasts" % [roundi(float(Data.game.trinket_pct[tier - 1]) * 100), it.el]
+		if el != "":
+			t += " (match!)" if match_nature else " (no effect here)"
+		return t
+	var parts: Array = []
+	var row: Dictionary = Data.game.gear_stats.get(it.k, {})
+	for i in row:
+		parts.append("+%d %s" % [floori(float(row[i][tier - 1]) * (1.5 if match_nature else 1.0)), Data.game.stat_names[int(i)]])
+	var t := ", ".join(parts)
+	if it.k in Data.game.hero_only:
+		t += " (hero)"
+	if el != "":
+		if match_nature:
+			t += " (nature match x1.5)"
+	else:
+		t += " (x1.5 for %s beasts)" % it.el
+	return t
+
+
+## Set bonuses from wearing 2+ pieces of one nature, as text lines.
+static func set_text(g: Dictionary) -> Array:
+	var out: Array = []
+	var counts := set_counts(g)
+	for el in counts:
+		var n: int = counts[el]
+		if n >= 2:
+			out.append("%s set (%d): +%d%% %s damage%s" % [el, n, 25 if n >= 4 else (20 if n >= 3 else 10), el, ", +10% DEF" if n >= 3 else ""])
+	return out
+
+
 # ---------- dragons ----------
 
 static func stat(d: Dictionary, i: int) -> int:

@@ -1396,5 +1396,19 @@
     "*hop hop*"
    ]
   }
+ },
+ "duel_ambush": {
+  "brann": [
+   "Hold it! Nobody walks my road without a duel.",
+   "My Budling has deep roots. Let's see if you can shake them."
+  ],
+  "selene": [
+   "I knew you'd come this way. I saw it in your thoughts.",
+   "Don't bother running. A duel, now!"
+  ],
+  "morwen": [
+   "You walk the shadowed road alone...",
+   "Then you will face my beetle. Now."
+  ]
  }
 }

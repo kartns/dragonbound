@@ -5,15 +5,16 @@ extends Node2D
 ## Drawing is cached: the ground is one layer and the props are grouped by depth
 ## (one layer per diagonal row), each built once and sent to the GPU as a single
 ## triangle batch (see geo.gd). Only the people are redrawn every frame. A Y-sorted
-## parent keeps the hero behind trees and walls and inside tall grass. Water, grass,
-## gems and shrines animate in shaders/world_anim.gdshader.
+## parent keeps the hero behind trees and walls and inside tall grass. Water, grass
+## and shrines animate in shaders/world_anim.gdshader.
 
 signal message(text: String)
 signal moved
 signal encounter
 signal npc_talk(npc: Dictionary)  # the action button was pressed facing a villager
 signal say(who: String, lines: Array)  # show these lines in the dialogue box (doors, notes, the castle gate)
-signal travel(area: String, spawn: Vector2i, face: Vector2i)  # go through a door; main.gd fades and calls enter_area()
+signal travel(area: String, spawn: Vector2i, face: Vector2i)
+signal ambushed(npc: Dictionary)  # a trainer saw the hero, walked up and wants to fight now  # go through a door; main.gd fades and calls enter_area()
 
 const D := preload("res://scripts/data.gd")
 const Art := preload("res://scripts/art.gd")
@@ -75,6 +76,17 @@ var door_fronts := {}  # tiles right in front of a house door: wandering village
 const RUSTLE_TIME := 1.2
 var rustle := {}  # while playing: {t, near: Vector2i (or -1, -1), here: Vector2i}
 var rustle_layers: Array = []  # two layers, placed at the rustling tiles' depth
+
+# Hidden pickups (gems, materials): invisible until the hero is this close, then their spot shines.
+const SHINE_RANGE := 4.0
+var shine_layers: Array = []  # [layer, pickup] pairs
+
+# Trainers with "sight" in world.json watch the direction in "face". If the hero steps into their
+# line of sight (clear tiles, up to "sight" away) and has not beaten them yet, they shout "!",
+# walk up to the hero and start a duel without asking.
+const AMBUSH_ALERT := 0.7
+const AMBUSH_STEP := 0.22
+var ambush := {}  # while it plays: {id, t, steps}
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
@@ -134,6 +146,7 @@ func _rebuild_layers() -> void:
 	rows.clear()
 	row_paint.clear()
 	npc_layers.clear()
+	shine_layers.clear()
 	_reset_npcs()
 	_build_layers()
 
@@ -303,13 +316,11 @@ func interact() -> void:
 			st.collected.append(int(th.gem.id))
 			st.stones = int(st.stones) + 2
 			message.emit("Found 2 binding stones!")
-			_redraw_pickup_row(th.gem)
 		"find":
 			var f: Dictionary = th.find
 			st.found.append(int(f.id))
 			st.mats[f.el] = int(st.mats.get(f.el, 0)) + 1
 			message.emit("Found %s!" % Data.game.mat_names[f.el])
-			_redraw_pickup_row(f)
 		"shrine":
 			var si: int = th.index
 			Game.heal_all()
@@ -348,7 +359,8 @@ func _reset_npcs() -> void:
 		var home := Vector2i(int(n.x), int(n.y))
 		var step := float(n.get("step", 0.5))
 		npcs[n.id] = {
-			"npc": n, "pos": home, "from": home, "prog": 1.0, "facing": Vector2i(0, 1), "home": home,
+			"npc": n, "pos": home, "from": home, "prog": 1.0, "home": home,
+			"facing": Vector2i(int(n.face[0]), int(n.face[1])) if n.has("face") else Vector2i(0, 1),
 			"radius": int(n.get("wander", 0)), "step": step, "wait": rng.randf_range(0.5, 3.0),
 			"bark_t": rng.randf_range(3.0, 12.0), "bark": "", "bark_left": 0.0,
 		}
@@ -408,6 +420,8 @@ func _update_npcs(delta: float) -> void:
 			s.wait = maxf(s.wait, 1.0)
 			continue
 		if s.radius <= 0:
+			if s.npc.has("face") and ambush.get("id", "") != id:
+				s.facing = _watch_dir(s)  # look back at the road once the hero has gone
 			continue
 		s.wait -= delta
 		if s.wait > 0.0:
@@ -443,7 +457,10 @@ var _bubble_sb := StyleBoxFlat.new()
 
 func _paint_bubbles(ci: CanvasItem) -> void:
 	if not rustle.is_empty() and rustle.t > 0.55:
-		_paint_alert(ci)
+		_paint_alert(ci, player_screen_pos() + Vector2(0, -62), rustle.t - 0.55)
+	if not ambush.is_empty() and npcs.has(ambush.id):
+		var tp := _npc_tile_f(npcs[ambush.id])
+		_paint_alert(ci, iso(tp.x, tp.y) + Vector2(0, -62), ambush.t)
 	if not active:
 		return
 	var font := ThemeDB.fallback_font
@@ -560,6 +577,8 @@ func _process(delta: float) -> void:
 			_face_pending()
 	if not rustle.is_empty():
 		_update_rustle(delta)
+	if not ambush.is_empty():
+		_update_ambush(delta)
 	if visible:
 		if Game.state.has("hero"):
 			_update_npcs(delta)
@@ -571,6 +590,7 @@ func _process(delta: float) -> void:
 			pair[0].position = _depth_pos(p.x + p.y + 0.5)
 			pair[0].queue_redraw()
 		bubble_layer.queue_redraw()
+		_update_shines()
 
 
 func _try_step(n: Vector2i) -> void:
@@ -595,12 +615,142 @@ func _arrive() -> void:
 	st.py = py
 	Game.save_soon()
 	moved.emit()
+	if _check_ambush():
+		return
 	var tl := Data.tile(px, py)
 	if cooldown > 0:
 		cooldown -= 1
 	elif tl == D.T.TALL and not Data.in_town(px, py) and rng.randf() < ENCOUNTER_CHANCE:
 		path.clear()
 		_start_rustle()
+
+
+# ---------- hidden pickups that shine when you come close ----------
+
+func _shine_strength(o: Dictionary) -> float:
+	var d := player_tile_f().distance_to(Vector2(float(o.x), float(o.y)))
+	return clampf((SHINE_RANGE + 0.5 - d) / 2.0, 0.0, 1.0)
+
+
+func _update_shines() -> void:
+	for pair in shine_layers:
+		var o: Dictionary = pair[1]
+		var here: bool = things.has(Vector2i(int(o.x), int(o.y)))  # not picked up yet
+		var on := here and _shine_strength(o) > 0.0
+		pair[0].visible = on
+		if on:
+			pair[0].queue_redraw()
+
+
+## A twinkling star with a soft glow on the spot; brighter the closer the hero is.
+func _paint_shine(ci: CanvasItem, o: Dictionary, col: Color) -> void:
+	var k := _shine_strength(o)
+	if k <= 0.0:
+		return
+	ci.draw_set_transform(-ci.position)
+	var c := iso(float(o.x), float(o.y)) + Vector2(0, -6)
+	var ph := float(o.x) * 1.3 + float(o.y) * 0.7
+	var pulse := 0.65 + 0.35 * sin(t * 4.0 + ph)
+	var a := k * pulse
+	ci.draw_colored_polygon(_ellipse(c + Vector2(0, 6), 15, 7), Color(col, 0.28 * a))
+	ci.draw_colored_polygon(_ellipse(c, 6, 6), Color(col, 0.35 * a))
+	var sz := (0.7 + 0.5 * pulse) * (0.6 + 0.4 * k)
+	var white := Color(1, 1, 1, a)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -12 * sz), c + Vector2(2 * sz, 0), c + Vector2(0, 12 * sz), c + Vector2(-2 * sz, 0)]), white)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-9 * sz, 0), c + Vector2(0, -1.8 * sz), c + Vector2(9 * sz, 0), c + Vector2(0, 1.8 * sz)]), white)
+	ci.draw_colored_polygon(_ellipse(c, 2.2, 2.2), Color(col.lightened(0.4), a))
+	# two tiny twinkles circling the spot
+	for i in 2:
+		var ang := t * 2.2 + ph + i * PI
+		var tp := c + Vector2(cos(ang) * 11, sin(ang) * 5 - 4)
+		var tw := 0.5 + 0.5 * sin(t * 7.0 + i * 2.0 + ph)
+		ci.draw_colored_polygon(PackedVector2Array([tp + Vector2(0, -3), tp + Vector2(1, 0), tp + Vector2(0, 3), tp + Vector2(-1, 0)]), Color(1, 1, 1, a * tw))
+
+
+func _ellipse(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 16:
+		var ang := TAU * i / 16.0
+		pts.append(c + Vector2(cos(ang) * rx, sin(ang) * ry))
+	return pts
+
+
+# ---------- trainers who ambush the hero ----------
+
+## Is the hero in the line of sight of a trainer who has not been beaten? Then start the ambush.
+func _check_ambush() -> bool:
+	if not ambush.is_empty():
+		return true
+	var hero := Vector2i(px, py)
+	for id in npcs:
+		var s: Dictionary = npcs[id]
+		var n: Dictionary = s.npc
+		if int(n.get("sight", 0)) <= 0 or Game.state.flags.has("won_" + String(id)):
+			continue
+		var f := _watch_dir(s)  # always their own direction, even if they turned to greet the hero
+		var p: Vector2i = s.pos
+		for k in int(n.sight):
+			p += f
+			if p == hero:
+				_start_ambush(id, k, f)  # k tiles between them
+				return true
+			if Data.tile(p.x, p.y) in BLOCKING or things.has(p):
+				break
+	return false
+
+
+func _watch_dir(s: Dictionary) -> Vector2i:
+	var n: Dictionary = s.npc
+	return Vector2i(int(n.face[0]), int(n.face[1])) if n.has("face") else s.facing
+
+
+func _start_ambush(id: String, steps: int, dir: Vector2i) -> void:
+	active = false
+	path.clear()
+	pending_face = Vector2i(-1, -1)
+	ambush = {"id": id, "t": 0.0, "steps": steps}
+	npcs[id].facing = dir
+	npcs[id].bark_left = 0.0
+
+
+func _update_ambush(delta: float) -> void:
+	ambush.t += delta
+	var s: Dictionary = npcs[ambush.id]
+	if ambush.t < AMBUSH_ALERT or s.prog < 1.0:
+		return
+	if ambush.steps > 0:
+		# walk one more tile toward the hero
+		var n: Vector2i = s.pos + _watch_dir(s)
+		things.erase(s.pos)
+		occupied[s.pos] = ambush.id
+		s.from = s.pos
+		s.pos = n
+		s.prog = 0.0
+		s.step = AMBUSH_STEP
+		things[n] = {"kind": "npc", "npc": s.npc}
+		ambush.steps -= 1
+		return
+	# face each other, then the duel
+	facing = s.pos - Vector2i(px, py)
+	var n2: Dictionary = s.npc
+	ambush = {}
+	ambushed.emit(n2)
+
+
+## After a duel the trainer walks back to where they stand (snaps there, out of sight).
+func npc_go_home(id: String) -> void:
+	if not npcs.has(id):
+		return
+	var s: Dictionary = npcs[id]
+	things.erase(s.pos)
+	occupied.erase(s.from)
+	s.pos = s.home
+	s.from = s.home
+	s.prog = 1.0
+	s.step = float(s.npc.get("step", 0.5))
+	if s.npc.has("face"):
+		s.facing = Vector2i(int(s.npc.face[0]), int(s.npc.face[1]))
+	things[s.home] = {"kind": "npc", "npc": s.npc}
 
 
 # ---------- the grass rustles before a wild encounter ----------
@@ -674,12 +824,10 @@ func _paint_rustle(ci: CanvasItem, i: int) -> void:
 				ci.draw_colored_polygon(PackedVector2Array([lp + Vector2(-3, 0), lp + Vector2(0, -2.5), lp + Vector2(3, 0), lp + Vector2(0, 2.5)]), Color(0.36, 0.7, 0.3, 1.0 - u))
 
 
-## The "!" that pops up over the hero's head.
-func _paint_alert(ci: CanvasItem) -> void:
-	var tt: float = rustle.t
-	var pop := clampf((tt - 0.55) / 0.12, 0.0, 1.0)
-	var sc := 0.6 + 0.6 * pop - 0.2 * clampf((tt - 0.67) / 0.1, 0.0, 1.0)  # overshoot, then settle
-	var head := player_screen_pos() + Vector2(0, -62)
+## A "!" that pops up at `head`; `tt` is the time since it appeared.
+func _paint_alert(ci: CanvasItem, head: Vector2, tt: float) -> void:
+	var pop := clampf(tt / 0.12, 0.0, 1.0)
+	var sc := 0.6 + 0.6 * pop - 0.2 * clampf((tt - 0.12) / 0.1, 0.0, 1.0)  # overshoot, then settle
 	var font := ThemeDB.fallback_font
 	ci.draw_circle(head, 13.0 * sc, Color(0.12, 0.1, 0.16))
 	ci.draw_circle(head, 11.0 * sc, Color(1, 0.84, 0.3))
@@ -759,10 +907,12 @@ func _build_layers() -> void:
 	# redrawn when something on it is picked up.
 	for b in Data.world.boxes:
 		_add_prop(float(b.x) + float(b.y) + 0.3, paint_chest.bind(b))
+	# Gems and materials are hidden: each gets a small layer that only shows a shine
+	# when the hero is within SHINE_RANGE tiles (see _update_shines).
 	for f in Data.world.finds:
-		_add_prop(float(f.x) + float(f.y) + 0.3, paint_find.bind(f))
+		shine_layers.append([_new_layer(props, float(f.x) + float(f.y) + 0.3, _paint_shine.bind(f, Data.nature_color(f.el)), false), f])
 	for gm in Data.world.gems:
-		_add_prop(float(gm.x) + float(gm.y) + 0.3, paint_gem.bind(gm))
+		shine_layers.append([_new_layer(props, float(gm.x) + float(gm.y) + 0.3, _paint_shine.bind(gm, Color("#ffd166")), false), gm])
 	for key in row_paint:
 		rows[key] = _new_layer(props, key / 10.0, _batched(row_paint[key]))
 	for h in Data.world.houses:
@@ -1365,21 +1515,8 @@ func paint_chest(g: Geo, b: Dictionary) -> void:
 		g.rect(Rect2(c.x - 2.5, c.y - h + 3, 5, 5), Color.html("#ffd166"))
 
 
-func paint_gem(g: Geo, gm: Dictionary) -> void:
-	if int(gm.id) in Game.state.get("collected", []):
-		return
-	var c := iso(gm.x, gm.y)
-	g.poly([c + Vector2(0, -20), c + Vector2(6, -12), c + Vector2(0, -4), c + Vector2(-6, -12)], Color.html("#ffd166"), Vector2(A_BOB, c.x))
 
 
-func paint_find(g: Geo, f: Dictionary) -> void:
-	if int(f.id) in Game.state.get("found", []):
-		return
-	var c := iso(f.x, f.y)
-	var col := Data.nature_color(f.el)
-	var bob := Vector2(A_BOB, c.x)
-	g.ell(c + Vector2(0, -12), 8, 8, Color(col, 0.3), bob, 14)
-	g.ell(c + Vector2(0, -12), 4, 4, col, bob, 10)
 
 
 # ---------- people (redrawn every frame) ----------

@@ -56,6 +56,24 @@ func lead() -> Dictionary:
 	return party()[0]
 
 
+## Put `it` (an item from the bag, or {} to take off) in slot `sl` of `who` (a beast, or the
+## hero when `is_hero`). Whatever was there goes back into the bag. HP keeps its gap to the maximum.
+func equip(who: Dictionary, sl: String, it: Dictionary, is_hero: bool) -> void:
+	var old := Rules.hero_stat(who, 0, bond_sp()) if is_hero else Rules.stat(who, 0)
+	if not who.get("gear") is Dictionary:
+		who.gear = {}
+	if who.gear.has(sl):
+		state.items.append(who.gear[sl])
+		who.gear.erase(sl)
+	if not it.is_empty():
+		state.items.erase(it)
+		who.gear[sl] = it
+	var now := Rules.hero_stat(who, 0, bond_sp()) if is_hero else Rules.stat(who, 0)
+	if int(who.hp) > 0 or is_hero:
+		who.hp = clampi(int(who.hp) + now - old, 1, now)
+	save_game()
+
+
 func heal_all() -> void:
 	for d in party():
 		d.hp = Rules.stat(d, 0)

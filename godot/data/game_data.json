@@ -431,6 +431,7 @@
    "n": "Emberpup",
    "el": "Fire",
    "type": "Hound",
+   "model": "res://models/emberpup.glb",
    "b": [
     60,
     62,

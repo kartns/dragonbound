@@ -7,6 +7,11 @@ signal finished(result: String)  # "win", "run", "lose"
 const Rules := preload("res://scripts/rules.gd")
 const Art := preload("res://scripts/art.gd")
 const D := preload("res://scripts/data.gd")
+const Beast3D := preload("res://scripts/beast3d.gd")
+
+## Pixels per metre for 3D beast models at scale 1 (sized to match the drawn beasts).
+const MODEL_PX_PER_M := 80.0
+var models := {}  # "me" / "en" -> Beast3D view, for species that have a 3D model
 
 var enemy: Dictionary
 var queue: Array = []
@@ -877,6 +882,27 @@ func _fx_offsets(who: String, flip: bool) -> Dictionary:
 	return o
 
 
+## Draws a beast's 3D model (species "model" in game_data.json) with its feet at `at`.
+## Returns false when the species has no model, so the caller draws it in code instead.
+func _draw_model(who: String, d: Dictionary, at: Vector2, sz: float, flip: bool, phase: float, flash: float, alpha: float) -> bool:
+	var path: String = Rules.species(d.sp).get("model", "")
+	if path == "" or not ResourceLoader.exists(path):
+		return false
+	var v = models.get(who)
+	if v == null or v.sp != d.sp:
+		if v != null:
+			v.queue_free()
+		v = Beast3D.new()
+		add_child(v)
+		v.setup(d.sp, path, flip)
+		models[who] = v
+	v.animate(t, phase, flash)
+	var k: float = MODEL_PX_PER_M * sz / v.px_per_m()
+	var r := Rect2(at - v.feet_px() * k, Vector2(v.size) * k)
+	draw_texture_rect(v.get_texture(), r, false, Color(1, 1, 1, alpha))
+	return true
+
+
 func _draw() -> void:
 	if not is_instance_valid(panel):
 		return
@@ -906,7 +932,10 @@ func _draw() -> void:
 		var a: float = o.alpha
 		if who == "en" and captured:
 			a = 0.25
-		art.creature(d.sp, pair[2].x + o.ox, pair[2].y + o.oy, pair[4] * sc, pair[3], t, {"flash": o.flash, "alpha": a, "phase": 2.0 if who == "en" else 0.0})
+		var phase := 2.0 if who == "en" else 0.0
+		var at := Vector2(pair[2].x + o.ox, pair[2].y + o.oy)
+		if not _draw_model(who, d, at, pair[4] * sc, pair[3], phase, o.flash, a):
+			art.creature(d.sp, at.x, at.y, pair[4] * sc, pair[3], t, {"flash": o.flash, "alpha": a, "phase": phase})
 	var h := hero()
 	if not h.is_empty():
 		var ho := _fx_offsets("hero", false)

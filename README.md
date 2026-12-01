@@ -6,6 +6,8 @@ An isometric, turn-based dragon-taming game for the browser. Built with plain HT
 
 The game now lives in the `godot/` folder (Godot 4.7, see `godot/README.md`), which is the main version. It has new starters (Emberpup the Fire hound, Shadepaw the Dark cat, Galefinch the Wind bird) and calls its creatures *beasts*.
 
+3D models of the beasts are being made in Blender: concept art in `concept/`, Blender files in `models/`, exported to `godot/models/`. Emberpup already appears as a 3D model in battles: a baby hellhound (the one-headed first form of a Cerberus line) with a natural chunky puppy body, a dark coat with rust marks, glowing half-lidded eyes, a studded collar and an animated fire on its tail tip.
+
 The HTML game described below is **frozen** as the original prototype and is no longer kept in sync with the Godot version.
 
 ## Play

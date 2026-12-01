@@ -1,0 +1,149 @@
+extends SubViewport
+## A beast's 3D model (a .glb made in Blender, see species "model" in game_data.json) rendered
+## into a small transparent texture, so the 2D battle can draw it with draw_texture_rect in the
+## same place and order as the drawn beasts. The model's feet are at its origin; it faces +Z
+## (Blender's -Y). Optional child nodes "TailPivot" and "HeadPivot" are animated here, and every
+## node whose name ends in "Fire" (an empty in Blender) gets an animated flame with embers.
+## Use with: const Beast3D := preload("res://scripts/beast3d.gd")
+
+const PX := 320  # texture size in pixels (square)
+const VIEW_M := 1.7  # metres the camera shows from top to bottom
+const FIRE_SHADER := preload("res://shaders/beast_fire.gdshader")
+const FIRE_W := 0.3  # flame size in metres
+const FIRE_H := 0.44
+
+var sp := ""
+var model: Node3D
+var cam: Camera3D
+var light: DirectionalLight3D
+var env: Environment
+var tail: Node3D
+var head: Node3D
+var fires: Array[ShaderMaterial] = []
+
+
+## `flip` = faces left (the enemy side); otherwise faces right.
+func setup(species_id: String, path: String, flip: bool) -> void:
+	sp = species_id
+	size = Vector2i(PX, PX)
+	transparent_bg = true
+	own_world_3d = true
+	msaa_3d = Viewport.MSAA_4X
+	render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	env = Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color.WHITE
+	env.ambient_light_energy = 0.4
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	light = DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-45, -30, 0)  # from the upper left, in front
+	light.light_energy = 0.9
+	add_child(light)
+	cam = Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = VIEW_M
+	cam.position = Vector3(0, 1.2, 3.2)
+	add_child(cam)
+	cam.look_at(Vector3(0, 0.45, 0))
+	model = (load(path) as PackedScene).instantiate()
+	model.rotation_degrees.y = -60.0 if flip else 60.0  # three-quarter view toward the foe
+	add_child(model)
+	_toon(model)
+	tail = model.find_child("TailPivot", true, false)
+	head = model.find_child("HeadPivot", true, false)
+	for n in model.find_children("*Fire", "Node3D", true, false):
+		_add_fire(n)
+
+
+## A camera-facing flame quad whose bottom sits just below the node, and a few rising embers.
+func _add_fire(at: Node3D) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = FIRE_SHADER
+	mat.set_shader_parameter("seed", randf() * 10.0)
+	var q := QuadMesh.new()
+	q.size = Vector2(FIRE_W, FIRE_H)
+	q.center_offset = Vector3(0, FIRE_H * 0.5 - 0.08, 0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	at.add_child(mi)
+	fires.append(mat)
+	var em := CPUParticles3D.new()
+	em.amount = 6
+	em.lifetime = 0.7
+	em.local_coords = false
+	em.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	em.emission_sphere_radius = 0.04
+	em.direction = Vector3.UP
+	em.spread = 25.0
+	em.gravity = Vector3(0, 0.5, 0)
+	em.initial_velocity_min = 0.25
+	em.initial_velocity_max = 0.45
+	em.scale_amount_min = 0.6
+	em.scale_amount_max = 1.0
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 1))
+	curve.add_point(Vector2(1, 0))
+	em.scale_amount_curve = curve
+	var dot := QuadMesh.new()
+	dot.size = Vector2(0.035, 0.035)
+	var dm := StandardMaterial3D.new()
+	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	dm.albedo_color = Color.WHITE
+	dm.vertex_color_use_as_albedo = true
+	dot.material = dm
+	em.mesh = dot
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.9, 0.4))
+	ramp.set_color(1, Color(0.9, 0.25, 0.05))
+	em.color_ramp = ramp
+	em.position = Vector3(0, 0.12, 0)
+	at.add_child(em)
+
+
+## Cartoon look: toon (banded) light on every material; the outline shell (a material whose
+## name ends in "Outline", made in Blender with a flipped Solidify) is unshaded.
+func _toon(n: Node) -> void:
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			if m == null:
+				continue
+			m = m.duplicate()
+			if m.resource_name.ends_with("Outline"):
+				m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			else:
+				m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+				m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+				m.roughness = 1.0
+			mi.set_surface_override_material(i, m)
+	for c in n.get_children():
+		_toon(c)
+
+
+## Idle motion and the white hit flash; call every frame while it is shown.
+func animate(t: float, phase: float, flash: float) -> void:
+	# the body stands still (owner's choice: no hopping up and down); only the tail and head move
+	if tail:
+		tail.rotation.z = sin(t * 9.0 + phase) * 0.35
+	if head:
+		head.rotation.z = sin(t * 1.3 + phase) * 0.05
+	light.light_energy = 0.9 + flash * 3.0
+	env.ambient_light_energy = 0.4 + flash * 2.0
+	for m in fires:
+		m.set_shader_parameter("flash", flash)
+
+
+func px_per_m() -> float:
+	return PX / VIEW_M
+
+
+## Where the model's feet (its origin) land in the texture, in pixels.
+func feet_px() -> Vector2:
+	return cam.unproject_position(Vector3.ZERO)

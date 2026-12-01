@@ -37,11 +37,14 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `scripts/battle.gd` | The battle scene: turn logic and drawing |
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |
 | `scripts/art.gd` | Procedural beasts (one body per type: hound, feline, bird, plant, rodent, bug; plus the unused dragon body) and people |
+| `scripts/beast3d.gd` | Renders a beast's 3D model into a small transparent texture that the battle draws (toon shading and outlines, tail wag, head tilt, hit flash, animated fire with embers) |
+| `models/*.glb` | 3D beast models exported from Blender (named in a species' `model` in `game_data.json`) |
 | `scripts/portrait.gd` | Small animated beast or person for menus |
 | `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement, encounters |
 | `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call |
 | `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |
 | `shaders/world_anim.gdshader` | Animates water, grass and shrines on the GPU |
+| `shaders/beast_fire.gdshader` | The animated cartoon flame on a 3D beast (Emberpup's tail tip), added by `beast3d.gd` on nodes named `...Fire` |
 | `scripts/data.gd` | Autoload `Data`: loads the JSON data, nature chart helper |
 | `scripts/game.gd` | Autoload `Game`: player progress and saving |
 | `data/maps/first_area.txt` | The island's tiles as text, one character per tile (legend at the top of the file) |
@@ -50,4 +53,4 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `data/world.json` | Which map file to load (`map`), placed objects (houses, NPCs, chests, gems, materials, shrines, start), trainers' beasts and levels, and the wild table (`wild`: species and level range) |
 | `data/game_data.json` | Natures, chart, moves, species (with nature and type), starters, classes, gear names |
 
-Everything is still drawn in code (no image assets), like the HTML version.
+Everything is still drawn in code (no image assets), like the HTML version, except beasts with a 3D model: in battle, Emberpup is shown as a 3D model made in Blender (source `../models/emberpup.blend`, concept art in `../concept/`).

@@ -8,7 +8,9 @@ extends SubViewport
 
 const PX := 320  # texture size in pixels (square)
 const VIEW_M := 1.7  # metres the camera shows from top to bottom
+const Rules := preload("res://scripts/rules.gd")
 const FIRE_SHADER := preload("res://shaders/beast_fire.gdshader")
+const PORTRAIT_TURN := 35.0  # degrees, menus show the beast turned a little toward the viewer
 const FIRE_W := 0.3  # flame size in metres
 const FIRE_H := 0.44
 
@@ -20,10 +22,18 @@ var env: Environment
 var tail: Node3D
 var head: Node3D
 var fires: Array[ShaderMaterial] = []
+var wag_speed := 9.0  # species "tail_wag": [speed, amount in radians]; a dog wags fast, a cat sways its tail tip
+var wag_amount := 0.35
+var wings: Array[Node3D] = []  # "WingPivotL" / "WingPivotR" flutter around the body's long axis
+var wing_base: Array[float] = []
+var flap_speed := 5.0  # species "wing_flap": [speed, amount in radians]
+var flap_amount := 0.12
+var look_up := 0.0  # species "model_look_up" (degrees): the head tilts up toward the foe, who stands further back
 
 
-## `flip` = faces left (the enemy side); otherwise faces right.
-func setup(species_id: String, path: String, flip: bool) -> void:
+## `flip` = faces left (the enemy side); otherwise faces right. `portrait` = for menus: a
+## three-quarter view toward the viewer (PORTRAIT_TURN) instead of the battle turn, no head tilt.
+func setup(species_id: String, path: String, flip: bool, portrait := false) -> void:
 	sp = species_id
 	size = Vector2i(PX, PX)
 	transparent_bg = true
@@ -49,11 +59,27 @@ func setup(species_id: String, path: String, flip: bool) -> void:
 	add_child(cam)
 	cam.look_at(Vector3(0, 0.45, 0))
 	model = (load(path) as PackedScene).instantiate()
-	model.rotation_degrees.y = -60.0 if flip else 60.0  # three-quarter view toward the foe
+	# turned toward the foe; species "model_turn" (degrees, default 60) shows more of the face when smaller
+	var turn: float = PORTRAIT_TURN if portrait else float(Rules.species(species_id).get("model_turn", 60.0))
+	model.rotation_degrees.y = -turn if flip else turn
 	add_child(model)
 	_toon(model)
 	tail = model.find_child("TailPivot", true, false)
+	look_up = 0.0 if portrait else deg_to_rad(float(Rules.species(species_id).get("model_look_up", 0.0)))
+	var wag: Array = Rules.species(species_id).get("tail_wag", [])
+	if wag.size() == 2:
+		wag_speed = float(wag[0])
+		wag_amount = float(wag[1])
 	head = model.find_child("HeadPivot", true, false)
+	for wn in ["WingPivotL", "WingPivotR"]:
+		var w := model.find_child(wn, true, false) as Node3D
+		if w:
+			wings.append(w)
+			wing_base.append(w.rotation.z)
+	var flap: Array = Rules.species(species_id).get("wing_flap", [])
+	if flap.size() == 2:
+		flap_speed = float(flap[0])
+		flap_amount = float(flap[1])
 	for n in model.find_children("*Fire", "Node3D", true, false):
 		_add_fire(n)
 
@@ -131,9 +157,14 @@ func _toon(n: Node) -> void:
 func animate(t: float, phase: float, flash: float) -> void:
 	# the body stands still (owner's choice: no hopping up and down); only the tail and head move
 	if tail:
-		tail.rotation.z = sin(t * 9.0 + phase) * 0.35
+		tail.rotation.z = sin(t * wag_speed + phase) * wag_amount
 	if head:
 		head.rotation.z = sin(t * 1.3 + phase) * 0.05
+		head.rotation.x = -look_up
+	for i in wings.size():
+		# both wings lift together: the left one turns the other way round the body's axis
+		var sgn := -1.0 if wings[i].name.ends_with("L") else 1.0
+		wings[i].rotation.z = wing_base[i] + sgn * (0.5 + 0.5 * sin(t * flap_speed + phase)) * flap_amount
 	light.light_energy = 0.9 + flash * 3.0
 	env.ambient_light_energy = 0.4 + flash * 2.0
 	for m in fires:

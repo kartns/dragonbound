@@ -449,6 +449,13 @@
    "n": "Shadepaw",
    "el": "Dark",
    "type": "Feline",
+   "model": "res://models/shadepaw.glb",
+   "model_turn": 105,
+   "model_look_up": 15,
+   "tail_wag": [
+    2.2,
+    0.3
+   ],
    "b": [
     50,
     64,
@@ -467,6 +474,17 @@
    "n": "Galefinch",
    "el": "Wind",
    "type": "Flying",
+   "model": "res://models/galefinch.glb",
+   "model_turn": 105,
+   "model_look_up": 10,
+   "tail_wag": [
+    3.0,
+    0.15
+   ],
+   "wing_flap": [
+    5.0,
+    0.12
+   ],
    "b": [
     56,
     58,

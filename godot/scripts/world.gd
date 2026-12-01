@@ -266,7 +266,7 @@ func _arrive() -> void:
 		if si >= 0:
 			st.last_shrine = si
 		changed = true
-		message.emit("Shrine restored your flight. You will return here if your flight faints." if fresh else "The shrine restores your flight.")
+		message.emit("Shrine restored your beasts. You will return here if all your beasts faint." if fresh else "The shrine restores your beasts.")
 	if changed:
 		Game.save_game()
 	else:

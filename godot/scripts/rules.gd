@@ -11,6 +11,11 @@ static func nature_of(d: Dictionary) -> String:
 	return species(d.sp).get("el", "Physical")
 
 
+## The kind of creature: Dragon, Hound, Feline, Flying...
+static func type_of(d: Dictionary) -> String:
+	return species(d.sp).get("type", "Dragon")
+
+
 static func dname(d: Dictionary) -> String:
 	return species(d.sp).get("n", "?")
 

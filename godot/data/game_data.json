@@ -427,9 +427,63 @@
   }
  },
  "species": {
+  "emberpup": {
+   "n": "Emberpup",
+   "el": "Fire",
+   "type": "Hound",
+   "b": [
+    60,
+    62,
+    50,
+    54
+   ],
+   "col": "#d9822b",
+   "dark": "#9c5418",
+   "belly": "#ffe0b0",
+   "mane": 1,
+   "w": 5,
+   "catch": 0.6
+  },
+  "shadepaw": {
+   "n": "Shadepaw",
+   "el": "Dark",
+   "type": "Feline",
+   "b": [
+    54,
+    66,
+    46,
+    60
+   ],
+   "col": "#3d3550",
+   "dark": "#251f33",
+   "belly": "#7b6f99",
+   "eye": "#ffd84a",
+   "stripes": 1,
+   "w": 5,
+   "catch": 0.6
+  },
+  "galefinch": {
+   "n": "Galefinch",
+   "el": "Wind",
+   "type": "Flying",
+   "b": [
+    52,
+    56,
+    44,
+    74
+   ],
+   "col": "#5fb8d6",
+   "dark": "#2f7f9e",
+   "belly": "#f4fbff",
+   "wing": 1,
+   "crest": 1,
+   "w": 5,
+   "catch": 0.6
+  },
   "cindrake": {
    "n": "Cindrake",
    "el": "Fire",
+   "type": "Dragon",
    "b": [
     55,
     62,
@@ -447,6 +501,7 @@
   "mistscale": {
    "n": "Mistscale",
    "el": "Water",
+   "type": "Dragon",
    "b": [
     62,
     52,
@@ -465,6 +520,7 @@
   "mossback": {
    "n": "Mossback",
    "el": "Forest",
+   "type": "Dragon",
    "b": [
     68,
     55,
@@ -483,6 +539,7 @@
   "voltwing": {
    "n": "Voltwing",
    "el": "Thunder",
+   "type": "Dragon",
    "b": [
     48,
     65,
@@ -500,6 +557,7 @@
   "cragmaw": {
    "n": "Cragmaw",
    "el": "Earth",
+   "type": "Dragon",
    "b": [
     72,
     66,
@@ -519,6 +577,7 @@
   "thornwyrm": {
    "n": "Thornwyrm",
    "el": "Forest",
+   "type": "Dragon",
    "b": [
     60,
     70,
@@ -537,6 +596,7 @@
   "pyrewing": {
    "n": "Pyrewing",
    "el": "Fire",
+   "type": "Dragon",
    "b": [
     58,
     74,
@@ -554,6 +614,7 @@
   "abyssal": {
    "n": "Abyssal Wyrm",
    "el": "Water",
+   "type": "Dragon",
    "b": [
     78,
     72,
@@ -573,6 +634,7 @@
   "mindscale": {
    "n": "Mindscale",
    "el": "Psychic",
+   "type": "Dragon",
    "b": [
     58,
     68,
@@ -591,6 +653,7 @@
   "duskfang": {
    "n": "Duskfang",
    "el": "Dark",
+   "type": "Dragon",
    "b": [
     60,
     72,
@@ -610,6 +673,7 @@
   "gravewyrm": {
    "n": "Gravewyrm",
    "el": "Death",
+   "type": "Dragon",
    "b": [
     45,
     82,
@@ -630,6 +694,7 @@
   "wisprake": {
    "n": "Wisprake",
    "el": "Ghost",
+   "type": "Dragon",
    "b": [
     50,
     60,
@@ -649,6 +714,7 @@
   "lumidrake": {
    "n": "Lumidrake",
    "el": "Light",
+   "type": "Dragon",
    "b": [
     66,
     60,
@@ -668,6 +734,7 @@
   "venomaw": {
    "n": "Venomaw",
    "el": "Poison",
+   "type": "Dragon",
    "b": [
     58,
     64,
@@ -686,6 +753,7 @@
   "brawlhorn": {
    "n": "Brawlhorn",
    "el": "Physical",
+   "type": "Dragon",
    "b": [
     72,
     66,
@@ -704,6 +772,7 @@
   "galewing": {
    "n": "Galewing",
    "el": "Wind",
+   "type": "Dragon",
    "b": [
     52,
     62,
@@ -801,7 +870,7 @@
    "lv": 9,
    "mp": 4,
    "k": "cry",
-   "d": "Dragon deals +30% damage for 3 turns"
+   "d": "Your beast deals +30% damage for 3 turns"
   },
   "bolt": {
    "n": "Arcane Bolt",
@@ -829,7 +898,7 @@
    "k": "atk",
    "p": 90,
    "el": "dragon",
-   "d": "Blast in your dragon's nature"
+   "d": "Blast in your beast's nature"
   },
   "meteor": {
    "n": "Meteor Storm",
@@ -857,7 +926,7 @@
    "lv": 5,
    "mp": 4,
    "k": "mend",
-   "d": "Heal your dragon 35% and yourself 20%"
+   "d": "Heal your beast 35% and yourself 20%"
   },
   "cleanse": {
    "n": "Cleanse",
@@ -865,7 +934,7 @@
    "lv": 7,
    "mp": 3,
    "k": "cleanse",
-   "d": "Cure poison and heal dragon 15%"
+   "d": "Cure poison and heal your beast 15%"
   },
   "prayer": {
    "n": "Radiant Prayer",
@@ -1035,9 +1104,9 @@
   "SPD"
  ],
  "starters": [
-  "cindrake",
-  "mistscale",
-  "mossback"
+  "emberpup",
+  "shadepaw",
+  "galefinch"
  ],
  "move_keys": {
   "Physical": "b",
@@ -1104,15 +1173,15 @@
     "t": 1
    },
    "offer": [
-    "The shrine garden needs Moonpetals, and they grow where Forest dragons roam.",
-    "Bring me 3 Moonpetals, found in the woods or dropped by Forest dragons."
+    "The shrine garden needs Moonpetals, and they grow where Forest beasts roam.",
+    "Bring me 3 Moonpetals, found in the woods or dropped by Forest beasts."
    ],
    "done": "Wonderful! The garden will bloom again. This armour is yours."
   },
   "q_venom": {
    "giver": "elder",
    "requires": "q_moon",
-   "title": "A Poison dragon",
+   "title": "A Poison beast",
    "ask": {
     "type": "dragon",
     "el": "Poison"
@@ -1124,7 +1193,7 @@
    },
    "offer": [
     "A harder task now. I study poisons, and I need a living specimen.",
-    "Bring me a Poison dragon. Choose well, for it will stay with me."
+    "Bring me a Poison beast. Choose well, for it will stay with me."
    ],
    "done": "Remarkable creature! I will care for it. Take this mail."
   },
@@ -1143,7 +1212,7 @@
    },
    "offer": [
     "I brew my best potions with Sea Pearls, but I am out.",
-    "Could you find 2? Look on the beaches or ask Water dragons."
+    "Could you find 2? Look on the beaches or ask Water beasts."
    ],
    "done": "Perfect, thank you! A little charm for you."
   },
@@ -1163,13 +1232,13 @@
    },
    "offer": [
     "Restless spirits trouble the shrine at night.",
-    "Bring me 2 Spirit Wisps from Ghost dragons and I can calm them."
+    "Bring me 2 Spirit Wisps from Ghost beasts and I can calm them."
    ],
    "done": "Their whispers fade. Take this helm, you earned it."
   },
   "q_cart": {
    "giver": "shop",
-   "title": "A dragon for my cart",
+   "title": "A beast for my cart",
    "ask": {
     "type": "dragon",
     "el": "Earth"
@@ -1180,8 +1249,8 @@
     "t": 2
    },
    "offer": [
-    "My cart ox ran off! A sturdy Earth dragon could haul it instead.",
-    "Bring me an Earth dragon, and I will part with something special."
+    "My cart ox ran off! A sturdy Earth beast could haul it instead.",
+    "Bring me an Earth beast, and I will part with something special."
    ],
    "done": "What a strong fellow! This helm is for you, friend."
   },
@@ -1200,7 +1269,7 @@
    },
    "offer": [
     "I collect shiny rocks! Ore Chunks are the best.",
-    "Find me 2, from rocks lying around or Earth dragons?"
+    "Find me 2, from rocks lying around or Earth beasts?"
    ],
    "done": "Wow, so shiny! Here, you can have my lucky charm."
   }
@@ -1209,16 +1278,16 @@
   "Fire burns Forest, Ghosts and the undead. Water douses Fire and Earth, and washes out Poison. Forest drinks Water.",
   "Thunder zaps Water and Wind, but Earth swallows lightning almost whole.",
   "Earth shatters Thunder, Fire and Poison, but it cannot reach Wind at all.",
-  "Wind blows down Forest and Physical dragons, but mountains and storms stand firm.",
+  "Wind blows down Forest and Physical beasts, but mountains and storms stand firm.",
   "Light beats Dark, Death and Ghost, and Dark can barely dim it.",
-  "Death drains life with every hit, but its dragons are fragile.",
-  "Poison can hurt a dragon every turn, and it rots Light away. Poison and Death dragons shrug it off.",
+  "Death drains life with every hit, but its beasts are fragile.",
+  "Poison can hurt a beast every turn, and it rots Light away. Poison and Death beasts shrug it off.",
   "Ghosts cannot be touched by Physical hits at all. Try Fire, Light or a spirit move!",
-  "Psychic outsmarts Poison and Physical dragons, but Dark minds barely notice it.",
-  "Gear that matches your dragon's nature is worth 50% more. A trinket only works for its own nature!",
-  "Dorn at the forge upgrades gear with materials. Wild dragons often carry them.",
-  "A weakened dragon is much easier to bind. Chip it down first!",
-  "Dragons favor home turf: Water by the lakes, Earth by the rocks, spooky ones far from the shrine."
+  "Psychic outsmarts Poison and Physical beasts, but Dark minds barely notice it.",
+  "Gear that matches your beast's nature is worth 50% more. A trinket only works for its own nature!",
+  "Dorn at the forge upgrades gear with materials. Wild beasts often carry them.",
+  "A weakened beast is much easier to bind. Chip it down first!",
+  "Beasts favor home turf: Water by the lakes, Earth by the rocks, spooky ones far from the shrine."
  ],
  "duel_intro": {
   "kira": [
@@ -1227,7 +1296,7 @@
   ],
   "brann": [
    "Hmph. A new face on the old road. I am Brannoch.",
-   "Earth dragons never yield. Beat mine and the armour is yours."
+   "Earth beasts never yield. Beat mine and the armour is yours."
   ],
   "selene": [
    "Oh, a visitor! I am Selene. I read minds, but not yours yet.",
@@ -1240,7 +1309,7 @@
  },
  "duel_again": {
   "kira": "Back for more? My Voltwing has been training!",
-  "brann": "Again? My dragons are stone, and so am I.",
+  "brann": "Again? My beasts are stone, and so am I.",
   "selene": "Another match? I knew you would ask.",
   "morwen": "The spirits grow restless. Again?"
  },

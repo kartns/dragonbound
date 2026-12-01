@@ -1,5 +1,5 @@
 extends Control
-## Small animated picture of a dragon species or a person, for menus.
+## Small animated picture of a beast species or a person, for menus.
 
 const Art := preload("res://scripts/art.gd")
 
@@ -17,6 +17,6 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var art := Art.new(self)
 	if sp != "":
-		art.dragon(sp, size.x * 0.45, size.y * 0.92, draw_scale, false, t)
+		art.creature(sp, size.x * 0.45, size.y * 0.92, draw_scale, false, t)
 	elif not pal.is_empty():
 		art.person(size.x * 0.5, size.y * 0.92, t, pal, true, false, 0.0, draw_scale)

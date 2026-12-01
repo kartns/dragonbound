@@ -1,6 +1,6 @@
 # Dragonbound: Godot version
 
-The Godot 4 port of Dragonbound. The original HTML game (`../index.html`) stays in the repo as the working reference until the port catches up.
+The Godot 4 version of Dragonbound, now the main version. The original HTML game (`../index.html`) is frozen as the old prototype: it is not kept in sync, but it still shows the features not yet ported here.
 
 ## Open it
 
@@ -12,11 +12,12 @@ Controls: tap or click a tile to walk there, or use the arrow keys / WASD.
 
 ## What is ported so far
 
-- **Start:** title screen with Continue / New game, starter pick (Cindrake, Mistscale, Mossback), then your name and class (Warrior, Mage, Healer).
+- **Start:** title screen with Continue / New game, starter pick, then your name and class (Warrior, Mage, Healer).
+- **Beasts:** every creature has a nature (its element) and a type (its kind of body). Starters: **Emberpup** (Fire, Hound), **Shadepaw** (Dark, Feline), **Galefinch** (Wind, Flying). The wild roster is the 16 dragons of the original game (Cindrake, Mistscale and Mossback included) plus the three starters.
 - **World:** the full island (terrain, walled town, houses, well, gates, four shrines, chests, gems, material pickups, every NPC). Tap-to-walk or arrow keys / WASD. Gems give stones, chests give gear (locked ones use a key), pickups give materials. Shrines heal and become your return point.
 - **Battles:** the full system from the HTML game. Your dragon picks a move, then your hero picks a skill or Rest. Turn order by speed, the 13-nature chart, same-nature bonus, crits, gear set bonuses, stat raises and drops, poison, Death drain, Forest absorb, hero targeting, Guard / Barrier / Battle Cry, items (bind with stones, potions on dragon or hero), switching, fleeing, packs of 2-3 wild dragons, carried items (keys, potions, materials), XP and level-ups for dragons and hero, new moves and skills, losing (wake up at the last shrine), Healer after-battle heal.
 - **Trainers:** Kira, Old Brannoch, Selene and Morwen show their dragon and prize, then duel. Prizes go to your bag once; rematches give a binding stone.
-- **Menus:** Dragons (stats, moves, make lead) and Hero (stats and skills). Nyra heals and tops up potions; other villagers share tips.
+- **Menus:** Beasts (stats, moves, make lead) and Hero (stats and skills). Nyra heals and tops up potions; other villagers share tips.
 - **Saving** to `user://save.json` (browser storage on the web build): right away after battles, pickups, shrines and the Save button; plain steps are saved within 2 seconds, and when the window closes or the app goes to the background.
 
 Not yet ported: the Bag (equipping gear on dragons and hero), Dorn's forge, quests and full dialogue, the nature chart screen.
@@ -30,8 +31,8 @@ Not yet ported: the Bag (equipping gear on dragons and hero), Dorn's forge, ques
 | `scripts/main.gd` | Title and new-game picks, HUD, menus, NPCs, starting and ending battles |
 | `scripts/battle.gd` | The battle scene: turn logic and drawing |
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |
-| `scripts/art.gd` | Procedural dragons and people (same look as the HTML game) |
-| `scripts/portrait.gd` | Small animated dragon or person for menus |
+| `scripts/art.gd` | Procedural beasts (one body per type: dragon, hound, feline, bird) and people |
+| `scripts/portrait.gd` | Small animated beast or person for menus |
 | `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement, encounters |
 | `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call |
 | `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |
@@ -39,6 +40,6 @@ Not yet ported: the Bag (equipping gear on dragons and hero), Dorn's forge, ques
 | `scripts/data.gd` | Autoload `Data`: loads the JSON data, nature chart helper |
 | `scripts/game.gd` | Autoload `Game`: player progress and saving |
 | `data/world.json` | The island map and placed objects, exported from the HTML game |
-| `data/game_data.json` | Natures, chart, moves, species, classes, gear names |
+| `data/game_data.json` | Natures, chart, moves, species (with nature and type), starters, classes, gear names |
 
 Everything is still drawn in code (no image assets), like the HTML version.

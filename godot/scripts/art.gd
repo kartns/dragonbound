@@ -1,6 +1,6 @@
 extends RefCounted
-## Procedural art, ported from the HTML version: dragons and people drawn with shapes.
-## Usage inside a CanvasItem's _draw():  var art := Art.new(self); art.dragon(...)
+## Procedural art: beasts (dragons, hounds, felines, birds) and people drawn with shapes.
+## Usage inside a CanvasItem's _draw():  var art := Art.new(self); art.creature(...)
 
 var ci: CanvasItem
 var xf := Transform2D.IDENTITY
@@ -77,9 +77,10 @@ func _wing(x: float, y: float, c: Color, sz: float, flap: float, back: bool) -> 
 	xf = saved
 
 
-## Draw species `sp_id` with its feet at (x, y).
+## Draw a beast of species `sp_id` with its feet at (x, y), facing right (or left if `flip`).
+## The body shape follows the species' type: Dragon, Hound, Feline or Flying.
 ## opts: phase, alpha, flash (0..1), lift
-func dragon(sp_id: String, x: float, y: float, s: float, flip: bool, t: float, opts := {}) -> void:
+func creature(sp_id: String, x: float, y: float, s: float, flip: bool, t: float, opts := {}) -> void:
 	var S: Dictionary = Data.game.species[sp_id]
 	var sz := float(S.get("size", 1.0))
 	var ph := float(opts.get("phase", 0.0))
@@ -89,16 +90,36 @@ func dragon(sp_id: String, x: float, y: float, s: float, flip: bool, t: float, o
 	alpha = float(opts.get("alpha", 1.0)) * (0.72 if ghost else 1.0)
 	flash = float(opts.get("flash", 0.0))
 	xf = Transform2D(0.0, Vector2((-1.0 if flip else 1.0) * s * sz, s * sz), 0.0, Vector2(x, y))
+	var lift := float(opts.get("lift", 0.0)) + (10.0 if ghost else 0.0)
+	match S.get("type", "Dragon"):
+		"Hound":
+			_hound(S, t, ph, lift)
+		"Feline":
+			_feline(S, t, ph, lift)
+		"Flying":
+			_bird(S, t, ph, lift)
+		_:
+			_dragon(S, t, ph, lift)
+	xf = Transform2D.IDENTITY
+	alpha = saved_alpha
+	flash = saved_flash
+
+
+func _glow(S: Dictionary, y: float, r: float) -> void:
+	if S.get("glow", false):
+		for i in 4:
+			ell(0, y, r - i * r / 5.0, r - i * r / 5.0, Color(1, 0.94, 0.67, 0.1))
+
+
+func _dragon(S: Dictionary, t: float, ph: float, lift: float) -> void:
 	var nat := Color.html(Data.game.natures[S.el])
 	var body := Color.html(S.col)
 	var dark := Color.html(S.dark)
 	ell(0, 0, 46, 9, Color(0, 0, 0, 0.28))
-	if S.get("glow", false):
-		for i in 4:
-			ell(0, -40, 78 - i * 16, 78 - i * 16, Color(1, 0.94, 0.67, 0.1))
+	_glow(S, -40, 78)
 	var bob := sin(t * 3 + ph) * 3
 	var flap := sin(t * 5 + ph)
-	xf = xf.translated_local(Vector2(0, -bob - float(opts.get("lift", 0.0)) - (10.0 if ghost else 0.0)))
+	xf = xf.translated_local(Vector2(0, -bob - lift))
 	var tip := -46 + sin(t * 2 + ph) * 5
 	stroke_quad(Vector2(-18, -28), Vector2(-56, -18), Vector2(-70, tip), 12, body)
 	poly([-70, tip - 10, -80, tip + 2, -66, tip + 6], nat)
@@ -131,9 +152,148 @@ func dragon(sp_id: String, x: float, y: float, s: float, flip: bool, t: float, o
 	ell(46.5, -77, 2.2, 2.6, Color.html(S.get("eye", "#14121c")))
 	ell(61, -71, 1.6, 1.2, dark)
 	_wing(4, -48, body, float(S.wing), flap, false)
-	xf = Transform2D.IDENTITY
-	alpha = saved_alpha
-	flash = saved_flash
+
+
+# ---------- hounds ----------
+
+## A sturdy pup: big head, floppy ear, wagging tail with a tuft in its nature's colour.
+## Species flags: "mane" (tufts along the neck in the nature colour).
+func _hound(S: Dictionary, t: float, ph: float, lift: float) -> void:
+	var nat := Color.html(Data.game.natures[S.el])
+	var body := Color.html(S.col)
+	var dark := Color.html(S.dark)
+	var belly := Color.html(S.belly)
+	ell(0, 0, 40, 8, Color(0, 0, 0, 0.28))
+	_glow(S, -36, 66)
+	var bob := absf(sin(t * 3 + ph)) * 2.5
+	xf = xf.translated_local(Vector2(0, -bob - lift))
+	# tail wags quickly
+	var wag := sin(t * 9 + ph) * 7
+	var tail_tip := Vector2(-36 + wag * 0.4, -58 + absf(wag) * 0.3)
+	stroke_quad(Vector2(-22, -30), Vector2(-36, -36), tail_tip, 8, body)
+	poly([tail_tip.x - 7, tail_tip.y + 3, tail_tip.x - 1, tail_tip.y - 12, tail_tip.x + 6, tail_tip.y + 2], nat)
+	poly([tail_tip.x - 3, tail_tip.y + 1, tail_tip.x + 1, tail_tip.y - 6, tail_tip.x + 4, tail_tip.y + 1], Color.html("#ffe08a"))
+	# far legs
+	rect(-20, -18, 9, 18, dark)
+	rect(15, -18, 9, 18, dark)
+	# body
+	ell(0, -26, 28, 15, body)
+	ell(4, -19, 18, 7, belly)
+	# near legs and paws
+	rect(-14, -18, 9, 18, body)
+	rect(20, -18, 9, 18, body)
+	for fx in [-14, 20]:
+		ell(fx + 5, -1, 6, 3, belly)
+	# neck and head
+	ell(19, -36, 13, 13, body)
+	if S.get("mane", false):
+		for i in 3:
+			var mx := 8.0 + i * 7
+			poly([mx - 5, -42 + i * 2, mx, -56 + i * 3, mx + 5, -42 + i * 2], nat)
+	ell(30, -50, 17, 15, body)
+	ell(43, -43, 11, 7.5, belly)
+	ell(53, -46, 3.8, 3, Color.html("#2a1a14"))
+	ell(46, -37, 2.6, 3.2, Color.html("#ff7b8a"))  # tongue
+	# eye with a sparkle
+	ell(37, -53, 3.4, 3.8, Color.html(S.get("eye", "#2a1a14")))
+	ell(38.2, -54.6, 1.2, 1.2, Color.WHITE)
+	# floppy ear, drawn over the head
+	poly([28, -63, 17, -62, 12, -46, 17, -38, 25, -45], dark)
+
+
+# ---------- felines ----------
+
+## A slender cat: pointed ears, almond eyes, whiskers and a long swishing tail.
+## Species flags: "stripes" (marks on the back in the nature colour).
+func _feline(S: Dictionary, t: float, ph: float, lift: float) -> void:
+	var nat := Color.html(Data.game.natures[S.el])
+	var body := Color.html(S.col)
+	var dark := Color.html(S.dark)
+	var belly := Color.html(S.belly)
+	ell(0, 0, 38, 7, Color(0, 0, 0, 0.28))
+	_glow(S, -36, 62)
+	var bob := sin(t * 2.4 + ph) * 1.5
+	xf = xf.translated_local(Vector2(0, -bob - lift))
+	# long tail curling up behind
+	var sway := sin(t * 2 + ph) * 8
+	var tail_tip := Vector2(-38 + sway, -72)
+	stroke_quad(Vector2(-20, -30), Vector2(-50, -30), tail_tip, 6, body)
+	ell(tail_tip.x, tail_tip.y, 3.5, 3.5, nat)
+	# far legs
+	rect(-19, -21, 6, 21, dark)
+	rect(15, -21, 6, 21, dark)
+	# body
+	ell(0, -30, 26, 11, body)
+	ell(3, -24, 16, 5, belly)
+	if S.get("stripes", false):
+		for i in 3:
+			var sx := -12.0 + i * 9
+			poly([sx, -40, sx + 4, -40, sx + 2, -31], nat)
+	# near legs and paws
+	rect(-14, -21, 6, 21, body)
+	rect(20, -21, 6, 21, body)
+	for fx in [-14, 20]:
+		ell(fx + 3, -1, 4.5, 2.5, belly)
+	# neck and head
+	ell(20, -39, 8, 10, body)
+	ell(29, -50, 13, 11, body)
+	# ears
+	poly([19, -55, 20, -72, 29, -59], body)
+	poly([21, -58, 22, -67, 26, -59], Color.html("#ff9fb8"))
+	poly([29, -59, 36, -73, 39, -56], body)
+	poly([31, -59, 35, -68, 37, -57], Color.html("#ff9fb8"))
+	# muzzle, nose, eye, whiskers
+	ell(38, -46, 6.5, 4.5, belly)
+	poly([42, -50, 45.5, -50, 43.7, -47.5], Color.html("#ff7b9c"))
+	ell(34, -53, 3.4, 2.5, Color.html(S.get("eye", "#ffd84a")))
+	ell(34.6, -53, 0.9, 2.3, Color.html("#141018"))
+	var wc := Color(1, 1, 1, 0.55)
+	line(Vector2(41, -46), Vector2(53, -49), 0.8, wc)
+	line(Vector2(41, -45), Vector2(53, -44), 0.8, wc)
+
+
+# ---------- birds ----------
+
+func _feather_wing(x: float, y: float, c: Color, sz: float, flap: float, back: bool) -> void:
+	var saved := xf
+	xf = xf.translated_local(Vector2(x, y)).scaled_local(Vector2(sz * (0.85 if back else 1.0), sz * (0.45 + 0.55 * flap) * (0.9 if back else 1.0)))
+	poly([0, 0, -4, -26, -14, -40, -28, -42, -40, -34, -36, -22, -24, -8], c)
+	line(Vector2(-6, -6), Vector2(-26, -36), 1.5, Color(1, 1, 1, 0.3))
+	line(Vector2(-10, -4), Vector2(-36, -28), 1.5, Color(1, 1, 1, 0.3))
+	xf = saved
+
+
+## A small round bird hovering above the ground, flapping hard.
+## Species flags: "wing" (wing size), "crest" (head feathers in the nature colour).
+func _bird(S: Dictionary, t: float, ph: float, lift: float) -> void:
+	var nat := Color.html(Data.game.natures[S.el])
+	var body := Color.html(S.col)
+	var dark := Color.html(S.dark)
+	var belly := Color.html(S.belly)
+	ell(0, 0, 26, 5, Color(0, 0, 0, 0.22))
+	_glow(S, -44, 60)
+	var hover := 14.0 + sin(t * 3 + ph) * 4
+	var flap := (sin(t * 9 + ph) + 1.0) / 2.0
+	var wsz := float(S.get("wing", 1.0))
+	xf = xf.translated_local(Vector2(0, -hover - lift))
+	# tucked legs
+	line(Vector2(-3, -24), Vector2(-6, -15), 2, Color.html("#e09a2b"))
+	line(Vector2(5, -24), Vector2(3, -15), 2, Color.html("#e09a2b"))
+	# tail feathers
+	poly([-16, -36, -42, -48, -46, -40, -42, -30, -16, -28], dark)
+	poly([-36, -45, -46, -40, -40, -38], nat)
+	_feather_wing(-2, -44, dark, wsz, flap, true)
+	# body and head
+	ell(0, -36, 20, 16, body)
+	ell(6, -31, 13, 10, belly)
+	ell(18, -52, 12, 11, body)
+	if S.get("crest", false):
+		poly([10, -59, 2, -74, 15, -62], nat)
+		poly([14, -61, 12, -77, 20, -62], nat)
+	poly([28, -55, 39, -51, 28, -47], Color.html("#f2b134"))
+	ell(22, -54, 3, 3.2, Color.html(S.get("eye", "#14121c")))
+	ell(23, -55.2, 1, 1, Color.WHITE)
+	_feather_wing(4, -42, body, wsz, flap, false)
 
 
 # ---------- people ----------

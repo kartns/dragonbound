@@ -41,7 +41,7 @@ func setup_wild(px: int, py: int, count := 0) -> void:
 	enemy = pick_wild(px, py)
 	for i in n - 1:
 		queue.append(pick_wild(px, py))
-	_begin("A pack of %d wild dragons appears! %s leads the way!" % [n, Rules.dname(enemy)] if n > 1 else "A wild %s swoops down!" % Rules.dname(enemy))
+	_begin("A pack of %d wild beasts appears! %s leads the way!" % [n, Rules.dname(enemy)] if n > 1 else "A wild %s appears!" % Rules.dname(enemy))
 
 
 func setup_trainer(npc_data: Dictionary, foe: Dictionary) -> void:
@@ -223,11 +223,11 @@ func set_menu(kind: String) -> void:
 			_button("Fight", "Choose a move", set_menu.bind("fight"))
 			_button("Items", "Stones %d · Potions %d" % [Game.state.stones, Game.state.potions], set_menu.bind("items"))
 			var alive := Game.party().filter(func(d): return int(d.hp) > 0).size()
-			_button("Dragons", "Switch fighter", set_menu.bind("switch"), alive < 2)
+			_button("Beasts", "Switch fighter", set_menu.bind("switch"), alive < 2)
 			_button("Flee", "Not in a duel" if trainer != "" else "Try to escape", do_turn.bind({"t": "run"}), trainer != "")
 		"items":
 			var full := Game.party().size() >= 6
-			var bind_sub := "Not in a duel" if trainer != "" else ("Flight is full (6)" if full else "%d stones left" % Game.state.stones)
+			var bind_sub := "Not in a duel" if trainer != "" else ("You have 6 beasts" if full else "%d stones left" % Game.state.stones)
 			_button("Bind", bind_sub, do_turn.bind({"t": "bind"}), trainer != "" or int(Game.state.stones) <= 0 or full)
 			_button("Potion on %s" % Rules.dname(me), "Heal 50%% · %d left" % Game.state.potions, do_turn.bind({"t": "potion", "w": "me"}), int(Game.state.potions) <= 0 or int(me.hp) >= Rules.stat(me, 0))
 			_button("Potion on %s" % hname(), "Heal 50%% · %d left" % Game.state.potions, do_turn.bind({"t": "potion", "w": "hero"}), int(Game.state.potions) <= 0 or int(h.hp) <= 0 or int(h.hp) >= hs(0))
@@ -604,7 +604,7 @@ func do_turn(act: Dictionary) -> void:
 			if int(d.hp) > 0:
 				any_alive = true
 		if any_alive:
-			log_msg("Choose your next dragon.")
+			log_msg("Choose your next beast.")
 			set_menu("forced")
 			idx = await forced_pick
 			set_menu("")
@@ -612,7 +612,7 @@ func do_turn(act: Dictionary) -> void:
 			fx("me", "glow", 0.6)
 			await sleep(0.9)
 		else:
-			log_msg("Your whole flight is exhausted...")
+			log_msg("All your beasts are exhausted...")
 			await sleep(1.2)
 			log_msg("You hurry back to the last shrine you visited.")
 			await sleep(1.2)
@@ -721,7 +721,7 @@ func bind() -> bool:
 			log_msg("%s broke free!" % Rules.dname(enemy))
 			await sleep(0.9)
 			return false
-	log_msg("Bound! %s joins your flight!" % Rules.dname(enemy))
+	log_msg("Bound! %s joins your beasts!" % Rules.dname(enemy))
 	await take_held(enemy)
 	enemy.erase("bm")
 	enemy.erase("psn")
@@ -810,7 +810,7 @@ func _info_box(d: Dictionary, key: String, pos: Vector2, w: float, wild: bool, w
 	_text(pos + Vector2(12, 22), "Lv %d" % int(d.lv), 15, Color("#f3eefc"), HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
 	var el := Rules.nature_of(d)
 	var pw := _pill(pos.x + 12, pos.y + 30, el, Data.nature_color(el))
-	_pill(pos.x + 18 + pw, pos.y + 30, "Dragon", Color("#3a4170"), Color("#e8e4ff"))
+	_pill(pos.x + 18 + pw, pos.y + 30, Rules.type_of(d), Color("#3a4170"), Color("#e8e4ff"))
 	var hp_col := Color("#5ee08a") if ratio > 0.5 else (Color("#ffd166") if ratio > 0.2 else Color("#ff5d5d"))
 	_bar(Rect2(pos.x + 12, pos.y + 54, w - 24, 8), ratio, hp_col)
 	if not wild:
@@ -889,7 +889,7 @@ func _draw() -> void:
 		var a: float = o.alpha
 		if who == "en" and captured:
 			a = 0.25
-		art.dragon(d.sp, pair[2].x + o.ox, pair[2].y + o.oy, pair[4] * sc, pair[3], t, {"flash": o.flash, "alpha": a, "phase": 2.0 if who == "en" else 0.0})
+		art.creature(d.sp, pair[2].x + o.ox, pair[2].y + o.oy, pair[4] * sc, pair[3], t, {"flash": o.flash, "alpha": a, "phase": 2.0 if who == "en" else 0.0})
 	var h := hero()
 	if not h.is_empty():
 		var ho := _fx_offsets("hero", false)
@@ -920,7 +920,7 @@ func _draw() -> void:
 		_text(Vector2(18, ly), txt, 12, Color("#ffe9a8"))
 		ly += 17
 	if not queue.is_empty():
-		_text(Vector2(18, ly), "+%d more wild dragon%s waiting" % [queue.size(), "s" if queue.size() > 1 else ""], 12, Color("#ffd166"))
+		_text(Vector2(18, ly), "+%d more wild beast%s waiting" % [queue.size(), "s" if queue.size() > 1 else ""], 12, Color("#ffd166"))
 	_info_box(cur(), "me", Vector2(vw - bw - 12, minf(avail * 0.6, avail - 154)), bw, false, true)
 	if fade > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, fade))

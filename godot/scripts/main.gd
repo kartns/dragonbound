@@ -136,7 +136,7 @@ func show_title() -> void:
 	hud.visible = false
 	var vb := _open_card("Dragonbound", false)
 	world.active = false
-	vb.add_child(_label("An isometric dragon-taming adventure. Bind wild dragons, fight beside them, and explore the isle.", 15, Color("#c9c3e0")))
+	vb.add_child(_label("An isometric beast-taming adventure. Bind wild beasts, fight beside them, and explore the isle.", 15, Color("#c9c3e0")))
 	if Game.load_game():
 		var lead: Dictionary = Game.lead()
 		vb.add_child(_btn("Continue  (%s, %s Lv %d)" % [Game.hero().name, Rules.dname(lead), int(lead.lv)], _continue))
@@ -149,7 +149,7 @@ func _continue() -> void:
 
 
 func _pick_starter() -> void:
-	var vb := _open_card("Choose your first dragon", false)
+	var vb := _open_card("Choose your first beast", false)
 	world.active = false
 	for sp in Data.game.starters:
 		var row := HBoxContainer.new()
@@ -160,7 +160,7 @@ func _pick_starter() -> void:
 		pic.custom_minimum_size = Vector2(120, 86)
 		row.add_child(pic)
 		var info: Dictionary = Data.game.species[sp]
-		var b := _btn("%s\n%s nature" % [info.n, info.el], _pick_class.bind(sp), Data.nature_color(info.el).darkened(0.62), 72)
+		var b := _btn("%s\n%s nature · %s" % [info.n, info.el, info.get("type", "Dragon")], _pick_class.bind(sp), Data.nature_color(info.el).darkened(0.62), 72)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.add_child(b)
@@ -170,7 +170,7 @@ func _pick_starter() -> void:
 func _pick_class(starter: String) -> void:
 	var vb := _open_card("Who are you?", false)
 	world.active = false
-	vb.add_child(_label("You fight beside your dragons. Choose your name and class:", 15, Color("#c9c3e0")))
+	vb.add_child(_label("You fight beside your beasts. Choose your name and class:", 15, Color("#c9c3e0")))
 	var name_edit := LineEdit.new()
 	name_edit.placeholder_text = "Your name"
 	name_edit.max_length = 12
@@ -235,7 +235,7 @@ func _build_hud() -> void:
 	btns.offset_top = 10
 	btns.add_theme_constant_override("separation", 6)
 	hud.add_child(btns)
-	btns.add_child(_btn("Dragons", open_party))
+	btns.add_child(_btn("Beasts", open_party))
 	btns.add_child(_btn("Hero", open_hero))
 	btns.add_child(_btn("Save", func(): Game.save_game(); show_message("Saved ✓")))
 	var panel := PanelContainer.new()
@@ -272,7 +272,7 @@ func refresh_hud() -> void:
 func open_party() -> void:
 	if is_instance_valid(battle):
 		return
-	var vb := _open_card("Your flight")
+	var vb := _open_card("Your beasts")
 	world.active = false
 	var p := Game.party()
 	for i in p.size():
@@ -286,7 +286,7 @@ func open_party() -> void:
 		row.add_child(pic)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_child(_label("%s  Lv %d  ·  %s%s" % [Rules.dname(d), int(d.lv), Rules.nature_of(d), "  ·  lead" if i == 0 else ""], 16))
+		info.add_child(_label("%s  Lv %d  ·  %s %s%s" % [Rules.dname(d), int(d.lv), Rules.nature_of(d), Rules.type_of(d), "  ·  lead" if i == 0 else ""], 16))
 		info.add_child(_label("HP %d/%d   XP %d/%d   ATK %d  DEF %d  SPD %d" % [int(d.hp), Rules.stat(d, 0), int(d.xp), Rules.need(int(d.lv)), Rules.stat(d, 1), Rules.stat(d, 2), Rules.stat(d, 3)], 13, Color("#c9c3e0")))
 		var mv: Array = []
 		for k in d.moves:
@@ -351,7 +351,7 @@ func _on_npc(n: Dictionary) -> void:
 		var lines: Array = [Data.game.duel_again[n.id]] if won else Data.game.duel_intro[n.id]
 		for l in lines:
 			vb.add_child(_label(l, 15))
-		vb.add_child(_label("Their dragon: %s Lv %d (%s)" % [Data.game.species[n.trainer.sp].n, lv, Data.game.species[n.trainer.sp].el], 14, Color("#ffd166")))
+		vb.add_child(_label("Their beast: %s Lv %d (%s %s)" % [Data.game.species[n.trainer.sp].n, lv, Data.game.species[n.trainer.sp].el, Data.game.species[n.trainer.sp].get("type", "Dragon")], 14, Color("#ffd166")))
 		if not won and n.has("prize"):
 			var prize: Dictionary = n.prize
 			vb.add_child(_label("Prize: %s %s" % [Rules.item_name(prize), Rules.stars(prize)], 14, Color("#5ee08a")))

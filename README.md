@@ -4,7 +4,9 @@ An isometric, turn-based dragon-taming game for the browser. Built with plain HT
 
 ## Godot version
 
-A Godot 4.7 port is in progress in the `godot/` folder (see `godot/README.md`). The HTML game below stays the reference until the port catches up.
+The game now lives in the `godot/` folder (Godot 4.7, see `godot/README.md`), which is the main version. It has new starters (Emberpup the Fire hound, Shadepaw the Dark cat, Galefinch the Wind bird) and calls its creatures *beasts*.
+
+The HTML game described below is **frozen** as the original prototype and is no longer kept in sync with the Godot version.
 
 ## Play
 

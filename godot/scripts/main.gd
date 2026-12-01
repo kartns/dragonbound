@@ -14,6 +14,15 @@ var hud: Control
 var hud_top: Label
 var hud_counts: Label
 var hud_msg: Label
+var action_btn: Button  # the on-screen action button (Talk / Open / Pick up / Pray / Next)
+var dlg_panel: PanelContainer  # the dialogue box
+var dlg_name: Label
+var dlg_text: Label
+var dlg_hint: Label
+var dlg_npc: Dictionary = {}
+var dlg_lines: Array = []
+var dlg_i := 0
+var last_chat := {}  # npc id -> index of the chat shown last time
 var msg_timer := 0.0
 var overlay: Control  # title, pickers and menus live here
 var battle_layer: CanvasLayer
@@ -21,6 +30,7 @@ var battle: Control
 
 
 func _ready() -> void:
+	_ensure_input_actions()
 	world = World.new()
 	add_child(world)
 	camera = Camera2D.new()
@@ -34,10 +44,11 @@ func _ready() -> void:
 	battle_layer.layer = 5
 	add_child(battle_layer)
 	_build_hud()
+	_build_dialogue()
 	world.message.connect(show_message)
 	world.moved.connect(refresh_hud)
 	world.encounter.connect(_on_encounter)
-	world.npc_tapped.connect(_on_npc)
+	world.npc_talk.connect(_on_npc)
 	camera.position = world.player_screen_pos()
 	camera.reset_smoothing()
 	show_title()
@@ -45,10 +56,28 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	camera.position = world.player_screen_pos()
+	# The action button shows only when something usable is right in front of the hero.
+	var label: String = "Next" if dialogue_open() else (world.action_label() if world.active and not is_instance_valid(overlay) else "")
+	action_btn.visible = label != ""
+	if label != "" and action_btn.text != label:
+		action_btn.text = label
 	if msg_timer > 0.0:
 		msg_timer -= delta
 		if msg_timer <= 0.0:
 			hud_msg.get_parent().visible = false
+
+
+## The action button's keys (Space, E, Enter) are added here in code rather than only in
+## project.godot: the Godot editor rewrites project.godot from its own copy when it saves,
+## which can silently drop an action added to the file from outside.
+func _ensure_input_actions() -> void:
+	if not InputMap.has_action("interact"):
+		InputMap.add_action("interact")
+	for k in [KEY_SPACE, KEY_E, KEY_ENTER, KEY_KP_ENTER]:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = k
+		if not InputMap.action_has_event("interact", ev):
+			InputMap.action_add_event("interact", ev)
 
 
 # ---------- shared UI helpers ----------
@@ -196,7 +225,7 @@ func _new_game(starter: String, cls: String, hero_name: String) -> void:
 	Game.new_game(starter, cls, hero_name)
 	close_overlay()
 	_start_play()
-	show_message("Welcome, %s! Tap a tile or use the arrow keys / WASD. The town of Emberhold and its castle are down-right of the shrine." % Game.hero().name)
+	show_message("Welcome, %s! Tap a tile or use the arrow keys / WASD to walk. Face a villager, chest, shrine or pickup and press the action button (or Space / E). Emberhold and its castle are down-right of here." % Game.hero().name)
 
 
 func _start_play() -> void:
@@ -238,11 +267,31 @@ func _build_hud() -> void:
 	btns.add_child(_btn("Beasts", open_party))
 	btns.add_child(_btn("Hero", open_hero))
 	btns.add_child(_btn("Save", func(): Game.save_game(); show_message("Saved ✓")))
+	for b in btns.get_children():
+		b.focus_mode = Control.FOCUS_NONE  # so Space / Enter never press them by accident
+	# Big round action button, bottom right (the keyboard uses Space / E / Enter).
+	action_btn = _btn("Talk", _on_action, Color(0.55, 0.36, 0.08), 76)
+	action_btn.focus_mode = Control.FOCUS_NONE
+	action_btn.custom_minimum_size = Vector2(104, 76)
+	action_btn.add_theme_font_size_override("font_size", 19)
+	for st in ["normal", "hover", "pressed"]:
+		var sb: StyleBoxFlat = action_btn.get_theme_stylebox(st).duplicate()
+		sb.set_corner_radius_all(38)
+		sb.border_color = Color(1, 0.82, 0.4)
+		sb.set_border_width_all(3)
+		action_btn.add_theme_stylebox_override(st, sb)
+	action_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	action_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	action_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	action_btn.offset_right = -16
+	action_btn.offset_bottom = -16
+	action_btn.visible = false
+	hud.add_child(action_btn)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	panel.offset_left = 12
-	panel.offset_right = -12
+	panel.offset_right = -136  # leave room for the action button
 	panel.offset_bottom = -12
 	panel.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.2, 0.92)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -359,16 +408,111 @@ func _on_npc(n: Dictionary) -> void:
 		vb.add_child(_btn("Duel!", func(): _start_battle_trainer(n, Rules.make_dragon(n.trainer.sp, lv))))
 		vb.add_child(_btn("Not now", close_overlay))
 		return
-	if n.id == "healer":
+	open_dialogue(n, _lines_for(n))
+
+
+## What a villager says this time: their first-meeting lines once, then one of their chats
+## (never the same one twice in a row). Lines live in game_data.json "dialogue".
+func _lines_for(n: Dictionary) -> Array:
+	var d: Dictionary = Data.game.get("dialogue", {}).get(n.id, {})
+	var flags: Dictionary = Game.state.flags
+	if d.has("first") and not flags.has("met_" + String(n.id)):
+		flags["met_" + String(n.id)] = true
+		Game.save_soon()
+		return d.first
+	var pool: Array = d.get("chat", []).duplicate()
+	if d.get("tips", false) or pool.is_empty():
+		for tip in Data.game.tips:
+			pool.append([tip])
+	var last: int = last_chat.get(n.id, -1)
+	var i := randi() % pool.size()
+	if pool.size() > 1 and i == last:
+		i = (i + 1) % pool.size()
+	last_chat[n.id] = i
+	return pool[i]
+
+
+# ---------- dialogue box ----------
+
+func _build_dialogue() -> void:
+	dlg_panel = PanelContainer.new()
+	dlg_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	dlg_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	dlg_panel.offset_left = 12
+	dlg_panel.offset_right = -136
+	dlg_panel.offset_bottom = -12
+	dlg_panel.custom_minimum_size = Vector2(0, 112)
+	dlg_panel.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.2, 0.96), Color(1, 0.82, 0.4), 14))
+	dlg_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(dlg_panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	dlg_panel.add_child(vb)
+	dlg_name = _label("", 16, Color("#ffd166"))
+	vb.add_child(dlg_name)
+	dlg_text = _label("", 17)
+	dlg_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(dlg_text)
+	dlg_hint = _label("", 12, Color("#9aa0c8"))
+	dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	vb.add_child(dlg_hint)
+	dlg_panel.visible = false
+
+
+func dialogue_open() -> bool:
+	return dlg_panel.visible
+
+
+func open_dialogue(n: Dictionary, lines: Array) -> void:
+	dlg_npc = n
+	dlg_lines = lines
+	dlg_i = 0
+	world.active = false
+	world.begin_talk(n.id)
+	hud_msg.get_parent().visible = false
+	dlg_panel.visible = true
+	_show_dialogue_line()
+
+
+func _show_dialogue_line() -> void:
+	dlg_name.text = dlg_npc.name
+	dlg_text.text = dlg_lines[dlg_i]
+	dlg_hint.text = "▸ next" if dlg_i < dlg_lines.size() - 1 else "▸ done"
+
+
+func _dialogue_next() -> void:
+	dlg_i += 1
+	if dlg_i < dlg_lines.size():
+		_show_dialogue_line()
+		return
+	dlg_panel.visible = false
+	world.end_talk()
+	if not is_instance_valid(overlay) and not is_instance_valid(battle):
+		world.active = true
+	if dlg_npc.get("id", "") == "healer":
 		Game.heal_all()
 		if int(Game.state.potions) < 2:
 			Game.state.potions = 2
 		Game.save_game()
 		refresh_hud()
-		show_message("%s: There. Rested and ready! (potions topped up to 2)" % n.name)
+		show_message("%s: There. Rested and ready! (potions topped up to 2)" % dlg_npc.name)
+
+
+## The on-screen action button: next line in a conversation, otherwise use what is in front.
+func _on_action() -> void:
+	if dialogue_open():
+		_dialogue_next()
+	else:
+		world.interact()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not dialogue_open():
 		return
-	var tips: Array = Data.game.tips
-	show_message("%s: %s" % [n.name, tips[randi() % tips.size()]])
+	var tap: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	if event.is_action_pressed("interact") or tap:
+		_dialogue_next()
+		get_viewport().set_input_as_handled()
 
 
 # ---------- battles ----------

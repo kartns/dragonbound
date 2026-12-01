@@ -57,6 +57,12 @@ Only three weak common beasts live here (owner's choice: one Forest, one Physica
 - **Draw order of big buildings:** the Y-sort uses one depth per layer. A house uses x + y + (w + 1) / 2, which is right for 2x2 and 3x2 houses. Anything bigger must be split into layers like the castle: one per tile of each visible wall, the lower part of each corner tower, and one layer for everything above head height.
 - The road from the north gate runs north, then east to the east edge at (54, 8), meant as the future exit to the next area.
 
+## Villagers and dialogue
+
+- Dialogue lives in `godot/data/game_data.json` `"dialogue"`, per NPC id: `first` (lines for the first meeting, remembered with the flag `met_<id>`), `chat` (a list of conversations; one is picked each later visit, never the same twice in a row), `tips: true` (also use the general tips as chats), and `barks` (short lines shown in a speech bubble when the hero is within 8 tiles; at most 2 bubbles at once). NPCs with no dialogue entry fall back to the general tips. Trainers keep their duel card (`duel_intro` / `duel_again`) and have barks only. Nyra heals after her conversation.
+- The dialogue box (`main.gd`, `open_dialogue`) shows the speaker's name and one line at a time; Space / E / Enter, a tap, or the action button (which says Next) moves on. The hero cannot move while it is open.
+- Walking villagers: an NPC in `world.json` with `"wander": radius` (tiles from home, Manhattan) and `"step": seconds per step` strolls around its home tile; they never step onto roads (`=`), the hero or the hero's next tile, and stand still facing the hero while the hero is next to them. Runtime positions are in `world.gd` `npcs` and are not saved (villagers start at home on load). If one steps into the hero's path, the hero walks around. Current walkers: Pip, Mira, Bryn, Old Fen, Tam and Lia (children, `pal.k` 0.72 draws them smaller), Farmer Hob outside the west gate. The Elder, Nyra, Tobin, Dorn, Kira, the guards and the road trainers stay put.
+
 ## Next steps (decided 2026-12-01)
 
 1. Done: the map is an editable text file.
@@ -102,7 +108,9 @@ Wild levels are set per area (see "The first area"); the early game should stay 
 
 - Keep the procedural art style (shapes drawn in code). New creature types get their own body function in `godot/scripts/art.gd`, with feet at (0, 0), facing right, about the same size as the others.
 - Use GDScript, not C# (C# Godot 4 games cannot export to the web).
+- **Do not rely on editing `godot/project.godot` from outside while the owner has the Godot editor open:** the editor rewrites the file from its own copy when it saves, silently dropping outside changes (this removed the `interact` key binding once). New key bindings are registered in code (`main.gd` `_ensure_input_actions()`); other project setting changes should be made in the editor, or the owner should close the editor first.
 - The owner plays mostly on a phone: keep touch controls (tap to walk, big buttons) working.
+- **Nothing in the world happens just by walking onto it** (owner's choice). Villagers, chests, gems, materials and shrines are solid "things" (`world.gd` `things`, rebuilt by `refresh_things()`). You face one and press the action button: Space, E or Enter (input action `interact`), or the round on-screen button at the bottom right, which appears only when something is in front of you and says Talk, Open, Pick up or Pray. Tapping a thing walks you next to it and turns you to face it; walking into it with the arrow keys only turns you. Wild encounters in tall grass still start on their own.
 - The owner considers the mechanics done; the next focus is **building the world**. The story comes later.
 - **Performance in Godot:** never redraw the whole map every frame, and never draw it as many small `draw_*` calls. The island is built once into cached layers (`world.gd`, `geo.gd`, `layer.gd`): one triangle batch per layer, props grouped by depth under a Y-sorted node, and animation done in `shaders/world_anim.gdshader` (UV.x = animation id, UV.y = phase). Only people are redrawn per frame. Redraw a layer only when it changes (for example a picked-up gem). Do not write the save file on every step (use `Game.save_soon()`). This took the overworld from about 10 FPS to about 280 FPS.
 - After every change, update both CLAUDE.md files (kept identical) and the READMEs to match.

@@ -8,7 +8,7 @@ The Godot 4 version of Dragonbound, now the main version. The original HTML game
 2. In the Godot Project Manager choose **Import**, pick this `godot/project.godot` file, then **Import & Edit**.
 3. Press **F5** (or the ▶ button) to play.
 
-Controls: tap or click a tile to walk there, or use the arrow keys / WASD.
+Controls: tap or click a tile to walk there, or use the arrow keys / WASD. To talk to a villager, open a chest, pick something up or pray at a shrine, face it and press the action button: **Space**, **E** or **Enter**, or the round button at the bottom right of the screen (it appears when something is in front of you). Tapping a villager or object walks you up to it.
 
 ## What is ported so far
 
@@ -17,7 +17,8 @@ Controls: tap or click a tile to walk there, or use the arrow keys / WASD.
 - **World:** the first area, 56 x 36 tiles. The walled town of Emberhold sits in the bottom corner, with a castle at its top end (towers, battlements, keep, banners, guards at the gate), 16 houses, two gates, streets, a plaza with a well and a town shrine; Tobin's shop and Dorn's forge are the wide buildings with signs. Around it: meadows, lakes, shrines, chests, gems, material pickups and the villagers. A road from the north gate leads to the east edge of the map, for the next area later.
 - **Battles:** the full system from the HTML game. Your beast picks a move, then your hero picks a skill or Rest. Turn order by speed, the 13-nature chart, same-nature bonus, crits, gear set bonuses, stat raises and drops, poison, Death drain, Forest absorb, hero targeting, Guard / Barrier / Battle Cry, items (bind with stones, potions on dragon or hero), switching, fleeing, packs of 2-3 wild dragons, carried items (keys, potions, materials), XP and level-ups for dragons and hero, new moves and skills, losing (wake up at the last shrine), Healer after-battle heal.
 - **Trainers:** Kira (Brawlmouse Lv 5), Old Brannoch (Budling Lv 6), Selene (Brawlmouse Lv 7) and Morwen (Breezebeetle Lv 8) show their beast and prize, then duel. Prizes go to your bag once; rematches give a binding stone.
-- **Menus:** Beasts (stats, moves, make lead) and Hero (stats and skills). Nyra heals and tops up potions; other villagers share tips.
+- **Menus:** Beasts (stats, moves, make lead) and Hero (stats and skills).
+- **Villagers:** talking opens a dialogue box (Space / E / Enter, a tap or the Next button for the next line). Everyone has first-meeting lines, then rotating chats; Nyra heals your team after talking. Pip, Mira, Bryn, Old Fen, the children Tam and Lia, and Farmer Hob (outside the west gate) stroll around their homes, keep off the roads and stop to face you when you stand next to them. Villagers near you sometimes say a short line in a speech bubble.
 - **Saving** to `user://save.json` (browser storage on the web build): right away after battles, pickups, shrines and the Save button; plain steps are saved within 2 seconds, and when the window closes or the app goes to the background.
 
 Not yet ported: the Bag (equipping gear on beasts and hero), Dorn's forge, quests and full dialogue, the nature chart screen.

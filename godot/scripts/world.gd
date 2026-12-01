@@ -11,7 +11,7 @@ extends Node2D
 signal message(text: String)
 signal moved
 signal encounter
-signal npc_tapped(npc: Dictionary)
+signal npc_talk(npc: Dictionary)  # the action button was pressed facing a villager
 
 const D := preload("res://scripts/data.gd")
 const Art := preload("res://scripts/art.gd")
@@ -23,7 +23,7 @@ const TW := 64.0
 const TH := 32.0
 const STEP_TIME := 0.16
 const ENCOUNTER_CHANCE := 0.13
-const BLOCKING := [D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE]
+const BLOCKING := [D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE, D.T.SHRINE]
 # Animation ids for world_anim.gdshader, stored in UV.x.
 const A_WATER := 2.0
 const A_WAVE := 3.0
@@ -42,7 +42,8 @@ var to := Vector2i.ZERO
 var prog := 1.0
 var path: Array[Vector2i] = []
 var active := false
-var pending_npc: Dictionary = {}
+var pending_face := Vector2i(-1, -1)  # after a tap on a thing: turn to face it on arrival
+var things := {}  # Vector2i -> {kind: npc / chest / gem / find / shrine, ...}; see refresh_things()
 var cooldown := 0
 var facing := Vector2i(0, 1)
 
@@ -51,18 +52,29 @@ var anim_mat := ShaderMaterial.new()
 var props: Node2D  # Y-sorted: prop rows, houses, villagers, hero
 var rows := {}  # depth key (depth * 10, rounded) -> Layer
 var row_paint := {}  # depth key -> Array of Callable(g: Geo)
-var npc_layers: Array = []
+var npc_layers: Array = []  # [layer, npc] pairs
 var hero_layer: Node2D
+var bubble_layer: Node2D  # speech bubbles, drawn above everything
+
+# Villagers at runtime: npc id -> {npc, pos, from, prog, facing, home, radius, step, wait,
+# bark_t, bark, bark_left}. Villagers with "wander" in world.json stroll around their home tile.
+var npcs := {}
+var occupied := {}  # tile -> npc id: the tile a walking villager is just leaving
+var talking_id := ""  # the villager in a conversation with the hero (stands still, faces the hero)
+const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
 func _ready() -> void:
 	rng.randomize()
 	anim_mat.shader = ANIM_SHADER
+	_reset_npcs()
 	_build_layers()
 	sync_from_state()
 
 
 func sync_from_state() -> void:
+	_reset_npcs()
+	refresh_things()
 	var s0: Dictionary = Data.world.start
 	px = int(Game.state.get("px", s0.x))
 	py = int(Game.state.get("py", s0.y))
@@ -74,6 +86,7 @@ func sync_from_state() -> void:
 	to = from
 	prog = 1.0
 	path.clear()
+	pending_face = Vector2i(-1, -1)
 	# A loaded or new game has its own opened chests and collected pickups.
 	for layer in rows.values():
 		layer.queue_redraw()
@@ -111,7 +124,231 @@ func walkable(x: int, y: int) -> bool:
 		return false
 	if Data.tile(x, y) in BLOCKING:
 		return false
-	return Data.npc_at(x, y).is_empty()
+	return not things.has(Vector2i(x, y)) and not occupied.has(Vector2i(x, y))
+
+
+# ---------- things you can use (villagers, chests, gems, materials, shrines) ----------
+# Nothing happens by walking onto them: they are solid, and you face one and press the
+# action button (Space / E / Enter, or the on-screen button).
+
+## Rebuild the map of usable things from the world data and what the save has already taken.
+func refresh_things() -> void:
+	things.clear()
+	var st := Game.state
+	for id in npcs:
+		things[npcs[id].pos] = {"kind": "npc", "npc": npcs[id].npc}
+	for b in Data.world.boxes:
+		if not (int(b.id) in st.get("opened", [])):
+			things[Vector2i(int(b.x), int(b.y))] = {"kind": "chest", "box": b}
+	for g in Data.world.gems:
+		if not (int(g.id) in st.get("collected", [])):
+			things[Vector2i(int(g.x), int(g.y))] = {"kind": "gem", "gem": g}
+	for f in Data.world.finds:
+		if not (int(f.id) in st.get("found", [])):
+			things[Vector2i(int(f.x), int(f.y))] = {"kind": "find", "find": f}
+	for i in Data.world.shrines.size():
+		var sh: Dictionary = Data.world.shrines[i]
+		things[Vector2i(int(sh.x), int(sh.y))] = {"kind": "shrine", "index": i}
+
+
+## The thing on the tile the hero faces, or {}.
+func front_thing() -> Dictionary:
+	if prog < 1.0:
+		return {}
+	return things.get(Vector2i(px, py) + facing, {})
+
+
+## What the action button would do right now ("Talk", "Open"...), or "" if nothing is in front.
+func action_label() -> String:
+	match front_thing().get("kind", ""):
+		"npc":
+			return "Talk"
+		"chest":
+			return "Open"
+		"gem", "find":
+			return "Pick up"
+		"shrine":
+			return "Pray"
+	return ""
+
+
+func interact() -> void:
+	if not active:
+		return
+	var th := front_thing()
+	if th.is_empty():
+		return
+	var st := Game.state
+	match th.kind:
+		"npc":
+			npc_talk.emit(th.npc)
+			return
+		"chest":
+			var b: Dictionary = th.box
+			if b.lock and int(st.keys) <= 0:
+				message.emit("A locked chest. You need a key.")
+				return
+			if b.lock:
+				st.keys = int(st.keys) - 1
+			st.opened.append(int(b.id))
+			var it := {"k": b.k, "el": b.el, "t": int(b.tier)}
+			st.items.append(it)
+			message.emit("%s: %s %s!" % ["Unlocked the chest" if b.lock else "Opened the chest", Rules.item_name(it), Rules.stars(it)])
+			_redraw_pickup_row(b)
+		"gem":
+			st.collected.append(int(th.gem.id))
+			st.stones = int(st.stones) + 2
+			message.emit("Found 2 binding stones!")
+			_redraw_pickup_row(th.gem)
+		"find":
+			var f: Dictionary = th.find
+			st.found.append(int(f.id))
+			st.mats[f.el] = int(st.mats.get(f.el, 0)) + 1
+			message.emit("Found %s!" % Data.game.mat_names[f.el])
+			_redraw_pickup_row(f)
+		"shrine":
+			var si: int = th.index
+			Game.heal_all()
+			if int(st.stones) < 5:
+				st.stones = 5
+			var fresh := int(st.last_shrine) != si
+			st.last_shrine = si
+			message.emit("The shrine restores your beasts. You will return here if all of them faint." if fresh else "The shrine restores your beasts.")
+	refresh_things()
+	Game.save_game()
+	moved.emit()  # refreshes the HUD counters
+
+
+func _redraw_pickup_row(o: Dictionary) -> void:
+	var key := _key(float(o.x) + float(o.y) + 0.3)
+	if rows.has(key):
+		rows[key].queue_redraw()
+
+
+# ---------- villagers: walking, turning to the hero, speech bubbles ----------
+
+func _reset_npcs() -> void:
+	npcs.clear()
+	occupied.clear()
+	talking_id = ""
+	for n in Data.world.npcs:
+		if int(n.x) < 0:
+			continue
+		var home := Vector2i(int(n.x), int(n.y))
+		var step := float(n.get("step", 0.5))
+		npcs[n.id] = {
+			"npc": n, "pos": home, "from": home, "prog": 1.0, "facing": Vector2i(0, 1), "home": home,
+			"radius": int(n.get("wander", 0)), "step": step, "wait": rng.randf_range(0.5, 3.0),
+			"bark_t": rng.randf_range(3.0, 12.0), "bark": "", "bark_left": 0.0,
+		}
+
+
+func _npc_tile_f(s: Dictionary) -> Vector2:
+	if s.is_empty():
+		return Vector2.ZERO
+	return Vector2(s.from).lerp(Vector2(s.pos), s.prog)
+
+
+## Called by main.gd when a conversation starts and ends.
+func begin_talk(id: String) -> void:
+	talking_id = id
+	if npcs.has(id):
+		npcs[id].bark_left = 0.0
+
+
+func end_talk() -> void:
+	talking_id = ""
+
+
+func _update_npcs(delta: float) -> void:
+	var hero := Vector2i(px, py)
+	var showing := 0
+	for id in npcs:
+		if npcs[id].bark_left > 0.0:
+			showing += 1
+	for id in npcs:
+		var s: Dictionary = npcs[id]
+		# speech bubbles: now and then, when the hero is close by
+		if s.bark_left > 0.0:
+			s.bark_left -= delta
+		else:
+			s.bark_t -= delta
+			if s.bark_t <= 0.0:
+				s.bark_t = rng.randf_range(8.0, 18.0)
+				var barks: Array = Data.game.get("dialogue", {}).get(id, {}).get("barks", [])
+				var dist: int = absi(s.pos.x - hero.x) + absi(s.pos.y - hero.y)
+				if active and not barks.is_empty() and dist <= 8 and showing < 2 and id != talking_id:
+					s.bark = barks[rng.randi() % barks.size()]
+					s.bark_left = 2.8
+					showing += 1
+		# walking
+		if s.prog < 1.0:
+			s.prog = minf(1.0, s.prog + delta / s.step)
+			if s.prog >= 1.0:
+				occupied.erase(s.from)
+				s.from = s.pos
+			continue
+		var d: Vector2i = hero - s.pos
+		var next_to_hero := absi(d.x) + absi(d.y) == 1
+		if id == talking_id or next_to_hero:
+			# stand still and turn toward the hero while they are next to you
+			if next_to_hero:
+				s.facing = d
+			s.wait = maxf(s.wait, 1.0)
+			continue
+		if s.radius <= 0:
+			continue
+		s.wait -= delta
+		if s.wait > 0.0:
+			continue
+		s.wait = rng.randf_range(s.step * 4.0, s.step * 12.0)
+		var dir: Vector2i = DIRS[rng.randi() % 4]
+		s.facing = dir
+		var n: Vector2i = s.pos + dir
+		if _npc_can_step(s, n):
+			things.erase(s.pos)
+			occupied[s.pos] = id
+			s.from = s.pos
+			s.pos = n
+			s.prog = 0.0
+			things[n] = {"kind": "npc", "npc": s.npc}
+
+
+func _npc_can_step(s: Dictionary, n: Vector2i) -> bool:
+	var home: Vector2i = s.home
+	if absi(n.x - home.x) + absi(n.y - home.y) > s.radius:
+		return false
+	if not walkable(n.x, n.y) or Data.tile(n.x, n.y) == D.T.PATH:  # villagers keep off the roads
+		return false
+	if n == Vector2i(px, py) or n == from or (not path.is_empty() and path[0] == n):
+		return false
+	return true
+
+
+var _bubble_sb := StyleBoxFlat.new()
+
+
+func _paint_bubbles(ci: CanvasItem) -> void:
+	if not active:
+		return
+	var font := ThemeDB.fallback_font
+	for id in npcs:
+		var s: Dictionary = npcs[id]
+		if s.bark_left <= 0.0:
+			continue
+		var p := _npc_tile_f(s)
+		var k := float(s.npc.pal.get("k", 1.0))
+		var head := iso(p.x, p.y) + Vector2(0, -50.0 * k - 14.0)
+		var text: String = s.bark
+		var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+		var box := Rect2(head.x - size.x / 2.0 - 8.0, head.y - 22.0, size.x + 16.0, 24.0)
+		var fade := clampf(s.bark_left / 0.3, 0.0, 1.0)
+		var white := Color(1, 1, 1, 0.94 * fade)
+		_bubble_sb.bg_color = white
+		_bubble_sb.set_corner_radius_all(10)
+		ci.draw_colored_polygon(PackedVector2Array([head + Vector2(-5, 1), head + Vector2(5, 1), head + Vector2(0, 8)]), white)
+		ci.draw_style_box(_bubble_sb, box)
+		ci.draw_string(font, Vector2(box.position.x + 8.0, box.position.y + 17.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.12, 0.1, 0.16, fade))
 
 
 # ---------- movement ----------
@@ -119,26 +356,41 @@ func walkable(x: int, y: int) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not active:
 		return
+	if event.is_action_pressed("interact"):
+		interact()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var target := screen_to_tile(get_global_mouse_position())
-		var npc := Data.npc_at(target.x, target.y)
-		if not npc.is_empty():
-			var near := absi(target.x - px) + absi(target.y - py) == 1
-			if near:
-				npc_tapped.emit(npc)
-			else:
-				var best: Array[Vector2i] = []
-				for dd in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-					var q := find_path(Vector2i(px, py), target + dd)
-					if not q.is_empty() and (best.is_empty() or q.size() < best.size()):
-						best = q
-				path = best
-				pending_npc = npc
+		if things.has(target):
+			# Walk up to it and face it; using it is up to the action button.
+			pending_face = target
+			if absi(target.x - px) + absi(target.y - py) == 1:
+				path.clear()
+				_face_pending()
+				return
+			var best: Array[Vector2i] = []
+			for dd in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q := find_path(Vector2i(px, py), target + dd)
+				if not q.is_empty() and (best.is_empty() or q.size() < best.size()):
+					best = q
+			if best.is_empty():
+				pending_face = Vector2i(-1, -1)
+				message.emit("You can't get there.")
+			path = best
 			return
+		pending_face = Vector2i(-1, -1)
 		var p := find_path(Vector2i(px, py), target)
 		if p.is_empty() and target != Vector2i(px, py):
 			message.emit("You can't get there.")
 		path = p
+
+
+func _face_pending() -> void:
+	var d := pending_face - Vector2i(px, py)
+	if absi(d.x) + absi(d.y) == 1:
+		facing = d
+	pending_face = Vector2i(-1, -1)
 
 
 func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
@@ -184,32 +436,33 @@ func _process(delta: float) -> void:
 			dir = Vector2i(1, 0)
 		if dir != Vector2i.ZERO:
 			path.clear()
-			pending_npc = {}
-			var nxt := Vector2i(px, py) + dir
-			var n := Data.npc_at(nxt.x, nxt.y)
-			if not n.is_empty():
-				facing = dir
-				npc_tapped.emit(n)
-			else:
-				_try_step(nxt)
+			pending_face = Vector2i(-1, -1)
+			facing = dir  # walking into something just turns you toward it
+			_try_step(Vector2i(px, py) + dir)
 		elif not path.is_empty():
 			_try_step(path.pop_front())
-		elif not pending_npc.is_empty():
-			var n2 := pending_npc
-			pending_npc = {}
-			if absi(int(n2.x) - px) + absi(int(n2.y) - py) == 1:
-				npc_tapped.emit(n2)
+		elif pending_face.x >= 0:
+			_face_pending()
 	if visible:
+		if Game.state.has("hero"):
+			_update_npcs(delta)
 		var pf := player_tile_f()
 		hero_layer.position = _depth_pos(pf.x + pf.y + 0.5)
 		hero_layer.queue_redraw()
-		for l in npc_layers:
-			l.queue_redraw()
+		for pair in npc_layers:
+			var p := _npc_tile_f(npcs.get(pair[1].id, {}))
+			pair[0].position = _depth_pos(p.x + p.y + 0.5)
+			pair[0].queue_redraw()
+		bubble_layer.queue_redraw()
 
 
 func _try_step(n: Vector2i) -> void:
 	if not walkable(n.x, n.y):
+		# Someone stepped into the way: walk around them to the same goal, if possible.
+		var goal: Vector2i = path.back() if not path.is_empty() else n
 		path.clear()
+		if goal != n:
+			path = find_path(Vector2i(px, py), goal)
 		return
 	from = Vector2i(px, py)
 	to = n
@@ -223,55 +476,9 @@ func _arrive() -> void:
 	var st := Game.state
 	st.px = px
 	st.py = py
-	var changed := false  # something worth saving right away (otherwise just the position)
-	for g in Data.world.gems:
-		if int(g.x) == px and int(g.y) == py and not (int(g.id) in st.collected):
-			st.collected.append(int(g.id))
-			st.stones = int(st.stones) + 2
-			changed = true
-			message.emit("Found 2 binding stones!")
-	for b in Data.world.boxes:
-		if int(b.x) == px and int(b.y) == py and not (int(b.id) in st.opened):
-			if b.lock and int(st.keys) <= 0:
-				message.emit("Locked chest. You need a key.")
-			else:
-				if b.lock:
-					st.keys = int(st.keys) - 1
-				st.opened.append(int(b.id))
-				var it := {"k": b.k, "el": b.el, "t": int(b.tier)}
-				st.items.append(it)
-				changed = true
-				message.emit("%s: %s %s!" % ["Unlocked a chest" if b.lock else "Opened a chest", Rules.item_name(it), Rules.stars(it)])
-	for f in Data.world.finds:
-		if int(f.x) == px and int(f.y) == py and not (int(f.id) in st.found):
-			st.found.append(int(f.id))
-			st.mats[f.el] = int(st.mats.get(f.el, 0)) + 1
-			changed = true
-			message.emit("Found %s!" % Data.game.mat_names[f.el])
-	if changed:
-		var key := _key(px + py + 0.3)
-		if rows.has(key):
-			rows[key].queue_redraw()
-	var tl := Data.tile(px, py)
-	if tl == D.T.SHRINE:
-		Game.heal_all()
-		if int(st.stones) < 5:
-			st.stones = 5
-		var si := -1
-		for i in Data.world.shrines.size():
-			var sh: Dictionary = Data.world.shrines[i]
-			if int(sh.x) == px and int(sh.y) == py:
-				si = i
-		var fresh := si >= 0 and int(st.last_shrine) != si
-		if si >= 0:
-			st.last_shrine = si
-		changed = true
-		message.emit("Shrine restored your beasts. You will return here if all your beasts faint." if fresh else "The shrine restores your beasts.")
-	if changed:
-		Game.save_game()
-	else:
-		Game.save_soon()
+	Game.save_soon()
 	moved.emit()
+	var tl := Data.tile(px, py)
 	if cooldown > 0:
 		cooldown -= 1
 	elif tl == D.T.TALL and not Data.in_town(px, py) and rng.randf() < ENCOUNTER_CHANCE:
@@ -359,8 +566,11 @@ func _build_layers() -> void:
 	if Data.world.has("castle"):
 		_build_castle(Data.world.castle)
 	for n in Data.world.npcs:
-		npc_layers.append(_new_layer(props, float(n.x) + float(n.y) + 0.5, _paint_npc.bind(n), false))
+		if int(n.x) >= 0:
+			npc_layers.append([_new_layer(props, float(n.x) + float(n.y) + 0.5, _paint_npc.bind(n), false), n])
 	hero_layer = _new_layer(props, 0.0, _paint_hero, false)
+	bubble_layer = _new_layer(self, 0.0, _paint_bubbles, false)
+	bubble_layer.z_index = 10
 
 
 # ---------- painters for the cached layers (they add triangles to a Geo) ----------
@@ -763,11 +973,14 @@ func paint_find(g: Geo, f: Dictionary) -> void:
 # ---------- people (redrawn every frame) ----------
 
 func _paint_npc(ci: CanvasItem, n: Dictionary) -> void:
-	if int(n.x) < 0:
+	var s: Dictionary = npcs.get(n.id, {})
+	if s.is_empty():
 		return
 	ci.draw_set_transform(-ci.position)
-	var np := iso(n.x, n.y)
-	Art.new(ci).person(np.x, np.y, t, n.pal, true, false, float(n.x))
+	var p := _npc_tile_f(s)
+	var sp := iso(p.x, p.y)
+	var f: Vector2i = s.facing
+	Art.new(ci).person(sp.x, sp.y, t, n.pal, f.x + f.y > 0, s.prog < 1.0, float(s.home.x), float(n.pal.get("k", 1.0)))
 
 
 func _paint_hero(ci: CanvasItem) -> void:

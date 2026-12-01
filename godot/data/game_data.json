@@ -1074,5 +1074,289 @@
   1,
   2,
   4
- ]
+ ],
+ "dialogue": {
+  "elder": {
+   "first": [
+    "Welcome to Emberhold, young one. I am Maren, elder of this town.",
+    "Out past the walls the tall grass is full of wild beasts. Weak ones near town, but do not grow careless.",
+    "If your beasts tire, pray at a shrine. There is one right here inside our walls."
+   ],
+   "chat": [
+    [
+     "The castle has watched over Emberhold longer than anyone can remember."
+    ],
+    [
+     "Binding stones work best on a tired beast. Wear it down first, then throw."
+    ],
+    [
+     "Have you met Dorn? His forge rings from dawn to dusk."
+    ]
+   ],
+   "barks": [
+    "Mind the tall grass!",
+    "Ah, a fine day.",
+    "The old roads are safe enough."
+   ]
+  },
+  "healer": {
+   "first": [
+    "Oh! A new face. I'm Nyra, the town healer.",
+    "Bring your beasts to me whenever they're hurt. No charge, ever."
+   ],
+   "chat": [
+    [
+     "Let me take a look at your team..."
+    ],
+    [
+     "A Budling's leaves droop when it's tired. Did you know?"
+    ],
+    [
+     "Rest is the best medicine. Well, rest and me."
+    ]
+   ],
+   "barks": [
+    "Stay safe out there!",
+    "Anyone hurt?"
+   ]
+  },
+  "shop": {
+   "first": [
+    "Tobin's Goods, best shop in Emberhold! Well, the only shop in Emberhold.",
+    "I'm still restocking the shelves. Come back soon and I'll have potions and binding stones for sale."
+   ],
+   "chat": [
+    [
+     "Shelves are nearly full! Just waiting on a cart from the east road."
+    ],
+    [
+     "Coins? You'll earn those beating trainers and wild beasts, soon enough."
+    ]
+   ],
+   "tips": true,
+   "barks": [
+    "Fresh stock soon!",
+    "Potions! Stones! ...Soon!"
+   ]
+  },
+  "smith": {
+   "first": [
+    "Dorn. Smith.",
+    "Bring me gear and materials and I'll make it stronger. Once my new anvil is set up, that is."
+   ],
+   "chat": [
+    [
+     "Ore Chunks, Moonpetals, Sea Pearls... every material has its use."
+    ],
+    [
+     "Gear that matches your beast's nature works half again as well. Remember that."
+    ],
+    [
+     "*clang* ...Sorry, didn't see you there."
+    ]
+   ],
+   "barks": [
+    "*clang* *clang*",
+    "Hot work today."
+   ]
+  },
+  "pip": {
+   "first": [
+    "Hi! I'm Pip! Is that your beast? It's so cool!",
+    "I'm gonna be a beast tamer too when I grow up!"
+   ],
+   "chat": [
+    [
+     "Golden gems out in the grass give you binding stones. I found one once!"
+    ],
+    [
+     "Tam says Breezebeetles can fly. I've never seen one fly. Have you?"
+    ],
+    [
+     "Race you to the well! ...You weren't racing? Oh."
+    ]
+   ],
+   "barks": [
+    "Wheee!",
+    "Can't catch me!",
+    "Look, a beast!"
+   ]
+  },
+  "mira": {
+   "first": [
+    "Hello there! I'm Mira. I bake bread for half the town.",
+    "If you smell something nice near the castle, that's probably me."
+   ],
+   "chat": [
+    [
+     "Brawlmice keep sneaking into my flour sacks. Cheeky things."
+    ],
+    [
+     "Have you tried talking to the guards? They never laugh at my jokes."
+    ],
+    [
+     "Fresh bread tomorrow! Come by early."
+    ]
+   ],
+   "barks": [
+    "Bread's almost ready!",
+    "Mmm, cinnamon."
+   ]
+  },
+  "bryn": {
+   "first": [
+    "Name's Bryn. I keep the gardens tidy around here."
+   ],
+   "chat": [
+    [
+     "Budlings love my garden. I don't have the heart to chase them off."
+    ],
+    [
+     "Pull a weed today, save a garden tomorrow."
+    ],
+    [
+     "The grass outside the walls grows taller every year. More beasts every year too."
+    ]
+   ],
+   "barks": [
+    "These weeds...",
+    "Lovely flowers this year."
+   ]
+  },
+  "fen": {
+   "first": [
+    "Eh? Speak up, youngster. I'm Fen. Been in Emberhold eighty years.",
+    "Back in my day we bound beasts with our bare hands! ...Well, with stones. Same thing."
+   ],
+   "chat": [
+    [
+     "Earth beasts shrug off Wind, you know. Learned that the hard way."
+    ],
+    [
+     "My knees tell me it'll rain tomorrow."
+    ],
+    [
+     "The shrines are older than the castle. Older than anyone."
+    ]
+   ],
+   "barks": [
+    "Hmph.",
+    "Eh? What's that?",
+    "My old bones..."
+   ]
+  },
+  "guard1": {
+   "first": [
+    "Halt! ...Oh, just a traveller. Welcome to Emberhold.",
+    "The castle is closed to visitors for now. Orders."
+   ],
+   "chat": [
+    [
+     "Nothing to report. Again."
+    ],
+    [
+     "I've been standing here since sunrise."
+    ]
+   ],
+   "barks": [
+    "All quiet.",
+    "Move along."
+   ]
+  },
+  "guard2": {
+   "first": [
+    "Welcome, traveller. Keep your beasts out of trouble and we'll get along fine."
+   ],
+   "chat": [
+    [
+     "The castle gates stay shut for now. Orders from above."
+    ],
+    [
+     "Some days I wish something would happen. Then I remember the tall grass."
+    ]
+   ],
+   "barks": [
+    "Halt! ...Never mind.",
+    "Lovely weather for guarding."
+   ]
+  },
+  "tam": {
+   "first": [
+    "I'm Tam! Lia and I are playing tag. You're it!"
+   ],
+   "chat": [
+    [
+     "Breezebeetles CAN fly! Pip just never looks up."
+    ],
+    [
+     "Don't tell Lia, but I'm hiding behind the well next."
+    ]
+   ],
+   "barks": [
+    "Tag! You're it!",
+    "Hehe!",
+    "Too slow!"
+   ]
+  },
+  "lia": {
+   "first": [
+    "Shh! I'm hiding from Tam!"
+   ],
+   "chat": [
+    [
+     "Mira gives us the burnt cookies. They're the best ones."
+    ],
+    [
+     "When I grow up I'm going to tame a Shadepaw. They're so sneaky!"
+    ]
+   ],
+   "barks": [
+    "Shh!",
+    "Over here!",
+    "Can't find me!"
+   ]
+  },
+  "hob": {
+   "first": [
+    "Morning! Hob's the name, farming's the game.",
+    "The beasts nibble my crops, but they're mostly harmless round here."
+   ],
+   "chat": [
+    [
+     "Budlings in the turnips again..."
+    ],
+    [
+     "If you're heading out, stick to the roads. Tall grass is where the wild ones hide."
+    ]
+   ],
+   "barks": [
+    "Shoo, shoo!",
+    "Good soil this year."
+   ]
+  },
+  "kira": {
+   "barks": [
+    "Up for a duel?",
+    "I'm on a winning streak!"
+   ]
+  },
+  "brann": {
+   "barks": [
+    "Hmph.",
+    "The old road is mine to guard."
+   ]
+  },
+  "selene": {
+   "barks": [
+    "I sense a visitor...",
+    "Your thoughts are loud."
+   ]
+  },
+  "morwen": {
+   "barks": [
+    "...",
+    "The shadows whisper."
+   ]
+  }
+ }
 }

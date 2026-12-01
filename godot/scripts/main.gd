@@ -370,9 +370,10 @@ func open_hero() -> void:
 	var pic := Portrait.new()
 	pic.pal = Rules.hero_palette(h)
 	pic.draw_scale = 2.0
-	pic.custom_minimum_size = Vector2(80, 100)
+	pic.custom_minimum_size = Vector2(80, 128)  # room for the mage's tall hat
 	row.add_child(pic)
 	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # without this the wrapping labels get no width
 	info.add_child(_label("%s  ·  %s  Lv %d" % [h.name, Data.game.classes[h.cls].n, int(h.lv)], 18))
 	info.add_child(_label("HP %d/%d   MP %d/%d   XP %d/%d" % [int(h.hp), Rules.hero_stat(h, 0, bond), int(h.mp), Rules.mp_max(h), int(h.xp), Rules.need(int(h.lv))], 13, Color("#c9c3e0")))
 	info.add_child(_label("ATK %d   DEF %d   SPD %d" % [Rules.hero_stat(h, 1, bond), Rules.hero_stat(h, 2, bond), Rules.hero_stat(h, 3, bond)], 13, Color("#c9c3e0")))
@@ -387,7 +388,7 @@ func open_hero() -> void:
 		var cost := "%d MP" % int(x.mp) if int(x.mp) > 0 else "free"
 		vb.add_child(_label("%s  (%s)  -  %s" % [x.n, "unlocks at Lv %d" % int(x.lv) if locked else cost, x.d], 13, Color("#6b7096") if locked else Color("#f3eefc")))
 	var items: Array = Game.state.items
-	vb.add_child(_label("Gear in your bag: %d pieces (equipping comes with the Bag in the next step)" % items.size(), 13, Color("#9aa0c8")))
+	vb.add_child(_label("Gear in your bag: %d piece%s (equipping comes with the Bag in the next step)" % [items.size(), "" if items.size() == 1 else "s"], 13, Color("#9aa0c8")))
 
 
 # ---------- NPCs ----------

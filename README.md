@@ -2,6 +2,10 @@
 
 An isometric, turn-based dragon-taming game for the browser. Built with plain HTML5 canvas and JavaScript: no engine, no 3D models, no image assets. Every tile, tree and dragon is drawn in code.
 
+## Godot version
+
+A Godot 4.7 port is in progress in the `godot/` folder (see `godot/README.md`). The HTML game below stays the reference until the port catches up.
+
 ## Play
 
 Open `index.html` in any modern browser (desktop or phone).

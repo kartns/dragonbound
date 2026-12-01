@@ -1,10 +1,16 @@
 extends Node
-## Static game data, loaded from JSON exported from the HTML prototype.
+## Static game data.
 ## data/game_data.json: natures, nature chart, moves, species, classes, gear names.
-## data/world.json: the island map, houses, NPCs, shrines, chests, gems, pickups.
+## data/world.json: houses, NPCs, shrines, chests, gems, pickups, wild beasts, and "map": the text map file.
+## data/maps/*.txt: the tiles, one character each (legend in LEGEND and at the top of each map file).
 
-const TILE_NAMES := ["GRASS", "TALL", "WATER", "TREE", "ROCK", "PATH", "SHRINE", "SAND", "HOUSE", "WELL", "TOWN", "WALL"]
-enum T { GRASS, TALL, WATER, TREE, ROCK, PATH, SHRINE, SAND, HOUSE, WELL, TOWN, WALL }
+const TILE_NAMES := ["GRASS", "TALL", "WATER", "TREE", "ROCK", "PATH", "SHRINE", "SAND", "HOUSE", "WELL", "TOWN", "WALL", "CASTLE"]
+enum T { GRASS, TALL, WATER, TREE, ROCK, PATH, SHRINE, SAND, HOUSE, WELL, TOWN, WALL, CASTLE }
+## Characters used in the text maps (data/maps/*.txt).
+const LEGEND := {
+	".": T.GRASS, ",": T.TALL, "~": T.WATER, "T": T.TREE, "R": T.ROCK, "=": T.PATH,
+	"S": T.SHRINE, ":": T.SAND, "H": T.HOUSE, "O": T.WELL, "+": T.TOWN, "#": T.WALL, "C": T.CASTLE,
+}
 
 var game: Dictionary = {}
 var world: Dictionary = {}
@@ -16,13 +22,29 @@ var tiles := PackedInt32Array()
 func _ready() -> void:
 	game = _load_json("res://data/game_data.json")
 	world = _load_json("res://data/world.json")
-	map_w = int(world.w)
-	map_h = int(world.h)
+	_load_map(world.map)
+
+
+## Read a text map (see data/maps/first_area.txt for the legend). Lines starting with ';' are comments.
+func _load_map(path: String) -> void:
+	var rows: Array[String] = []
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		var l := line.strip_edges(false, true)  # drop trailing spaces and \r
+		if l == "" or l.begins_with(";"):
+			continue
+		rows.append(l)
+	map_h = rows.size()
+	map_w = rows[0].length() if map_h > 0 else 0
 	tiles.resize(map_w * map_h)
 	for y in map_h:
-		var row: Array = world.map[y]
+		var row := rows[y]
+		if row.length() != map_w:
+			push_error("%s: row %d is %d tiles long, expected %d" % [path, y, row.length(), map_w])
 		for x in map_w:
-			tiles[y * map_w + x] = int(row[x])
+			var c := row[x] if x < row.length() else "T"
+			if not LEGEND.has(c):
+				push_error("%s: unknown tile '%s' at x %d, y %d" % [path, c, x, y])
+			tiles[y * map_w + x] = LEGEND.get(c, T.GRASS)
 
 
 func _load_json(path: String) -> Dictionary:

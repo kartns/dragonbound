@@ -94,7 +94,7 @@ static func stat(d: Dictionary, i: int) -> int:
 
 static func learnset(sp_id: String) -> Array:
 	var k: String = Data.game.move_keys[species(sp_id).el]
-	return [[1, "tackle"], [1, k + "1"], [6, "claw"], [10, k + "2"], [14, "tailslam" if sp_id == "cragmaw" else "roost"], [20, k + "3"], [26, "focus"]]
+	return [[1, "tackle"], [1, k + "1"], [6, "claw"], [10, k + "2"], [14, "roost"], [20, k + "3"], [26, "focus"]]
 
 
 static func make_dragon(sp_id: String, lv: int) -> Dictionary:

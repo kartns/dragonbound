@@ -14,13 +14,13 @@ Controls: tap or click a tile to walk there, or use the arrow keys / WASD.
 
 - **Start:** title screen with Continue / New game, starter pick, then your name and class (Warrior, Mage, Healer).
 - **Beasts:** every creature has a nature (its element) and a type (its kind of body). Starters: **Emberpup** (Fire, Hound), **Shadepaw** (Dark, Feline), **Galefinch** (Wind, Flying). The first area has three weak common beasts at Lv 2-5: **Budling** (Forest, Plant), **Brawlmouse** (Physical, Rodent) and **Breezebeetle** (Wind, Bug). The 16 dragons of the original game are kept in the data for later areas.
-- **World:** the full island (terrain, walled town, houses, well, gates, four shrines, chests, gems, material pickups, every NPC). Tap-to-walk or arrow keys / WASD. Gems give stones, chests give gear (locked ones use a key), pickups give materials. Shrines heal and become your return point.
-- **Battles:** the full system from the HTML game. Your dragon picks a move, then your hero picks a skill or Rest. Turn order by speed, the 13-nature chart, same-nature bonus, crits, gear set bonuses, stat raises and drops, poison, Death drain, Forest absorb, hero targeting, Guard / Barrier / Battle Cry, items (bind with stones, potions on dragon or hero), switching, fleeing, packs of 2-3 wild dragons, carried items (keys, potions, materials), XP and level-ups for dragons and hero, new moves and skills, losing (wake up at the last shrine), Healer after-battle heal.
+- **World:** the first area, 56 x 36 tiles. The walled town of Emberhold sits in the bottom corner, with a castle at its top end (towers, battlements, keep, banners, guards at the gate), 16 houses, two gates, streets, a plaza with a well and a town shrine; Tobin's shop and Dorn's forge are the wide buildings with signs. Around it: meadows, lakes, shrines, chests, gems, material pickups and the villagers. A road from the north gate leads to the east edge of the map, for the next area later.
+- **Battles:** the full system from the HTML game. Your beast picks a move, then your hero picks a skill or Rest. Turn order by speed, the 13-nature chart, same-nature bonus, crits, gear set bonuses, stat raises and drops, poison, Death drain, Forest absorb, hero targeting, Guard / Barrier / Battle Cry, items (bind with stones, potions on dragon or hero), switching, fleeing, packs of 2-3 wild dragons, carried items (keys, potions, materials), XP and level-ups for dragons and hero, new moves and skills, losing (wake up at the last shrine), Healer after-battle heal.
 - **Trainers:** Kira (Brawlmouse Lv 5), Old Brannoch (Budling Lv 6), Selene (Brawlmouse Lv 7) and Morwen (Breezebeetle Lv 8) show their beast and prize, then duel. Prizes go to your bag once; rematches give a binding stone.
 - **Menus:** Beasts (stats, moves, make lead) and Hero (stats and skills). Nyra heals and tops up potions; other villagers share tips.
 - **Saving** to `user://save.json` (browser storage on the web build): right away after battles, pickups, shrines and the Save button; plain steps are saved within 2 seconds, and when the window closes or the app goes to the background.
 
-Not yet ported: the Bag (equipping gear on dragons and hero), Dorn's forge, quests and full dialogue, the nature chart screen.
+Not yet ported: the Bag (equipping gear on beasts and hero), Dorn's forge, quests and full dialogue, the nature chart screen.
 
 ## Layout
 
@@ -31,7 +31,7 @@ Not yet ported: the Bag (equipping gear on dragons and hero), Dorn's forge, ques
 | `scripts/main.gd` | Title and new-game picks, HUD, menus, NPCs, starting and ending battles |
 | `scripts/battle.gd` | The battle scene: turn logic and drawing |
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |
-| `scripts/art.gd` | Procedural beasts (one body per type: dragon, hound, feline, bird, plant, rodent, bug) and people |
+| `scripts/art.gd` | Procedural beasts (one body per type: hound, feline, bird, plant, rodent, bug; plus the unused dragon body) and people |
 | `scripts/portrait.gd` | Small animated beast or person for menus |
 | `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement, encounters |
 | `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call |
@@ -39,7 +39,8 @@ Not yet ported: the Bag (equipping gear on dragons and hero), Dorn's forge, ques
 | `shaders/world_anim.gdshader` | Animates water, grass, gems and shrines on the GPU |
 | `scripts/data.gd` | Autoload `Data`: loads the JSON data, nature chart helper |
 | `scripts/game.gd` | Autoload `Game`: player progress and saving |
-| `data/world.json` | The island map, placed objects, trainers' beasts and levels, and the wild table (`wild`: species and level range) |
+| `data/maps/first_area.txt` | The island's tiles as text, one character per tile (legend at the top of the file) |
+| `data/world.json` | Which map file to load (`map`), placed objects (houses, NPCs, chests, gems, materials, shrines, start), trainers' beasts and levels, and the wild table (`wild`: species and level range) |
 | `data/game_data.json` | Natures, chart, moves, species (with nature and type), starters, classes, gear names |
 
 Everything is still drawn in code (no image assets), like the HTML version.

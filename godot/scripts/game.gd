@@ -105,6 +105,32 @@ func load_game() -> bool:
 	return true
 
 
+## Natures of species removed from the game (the 16 original dragons, removed 2026-12-01).
+const REMOVED_NATURES := {
+	"cindrake": "Fire", "pyrewing": "Fire", "mistscale": "Water", "abyssal": "Water",
+	"mossback": "Forest", "thornwyrm": "Forest", "voltwing": "Thunder", "cragmaw": "Earth",
+	"mindscale": "Psychic", "duskfang": "Dark", "gravewyrm": "Death", "wisprake": "Ghost",
+	"lumidrake": "Light", "venomaw": "Poison", "brawlhorn": "Physical", "galewing": "Wind",
+}
+
+
+## An old save can hold a beast whose species no longer exists. Swap it for a species of the
+## same nature (or the first starter) at the same level, keeping its XP and gear.
+func _replace_removed(d: Dictionary) -> Dictionary:
+	var nature: String = REMOVED_NATURES.get(d.sp, "")
+	var new_sp: String = Data.game.starters[0]
+	for id in Data.game.species:
+		if Data.game.species[id].el == nature:
+			new_sp = id
+			break
+	var n := Rules.make_dragon(new_sp, maxi(1, int(d.lv)))
+	n.xp = int(d.get("xp", 0))
+	if d.has("gear"):
+		n.gear = d.gear
+	n.hp = mini(int(d.hp), Rules.stat(n, 0)) if int(d.hp) > 0 else 0
+	return n
+
+
 ## JSON turns every number into a float; turn counters back into ints.
 func _normalize() -> void:
 	for k in ["px", "py", "stones", "potions", "keys", "last_shrine"]:
@@ -117,9 +143,12 @@ func _normalize() -> void:
 			state[k] = []
 	for k in state.mats.keys():
 		state.mats[k] = int(state.mats[k])
-	for d in state.party:
+	for i in state.party.size():
+		var d: Dictionary = state.party[i]
 		for k in ["lv", "xp", "hp"]:
 			d[k] = int(d.get(k, 0))
+		if not Data.game.species.has(d.sp):
+			state.party[i] = _replace_removed(d)
 	var h: Dictionary = state.hero
 	for k in ["lv", "xp", "hp", "mp"]:
 		h[k] = int(h.get(k, 0))

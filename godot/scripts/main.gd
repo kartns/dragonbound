@@ -196,7 +196,7 @@ func _new_game(starter: String, cls: String, hero_name: String) -> void:
 	Game.new_game(starter, cls, hero_name)
 	close_overlay()
 	_start_play()
-	show_message("Welcome, %s! Tap a tile or use the arrow keys / WASD. The town is up-right of the shrine." % Game.hero().name)
+	show_message("Welcome, %s! Tap a tile or use the arrow keys / WASD. The town of Emberhold and its castle are down-right of the shrine." % Game.hero().name)
 
 
 func _start_play() -> void:

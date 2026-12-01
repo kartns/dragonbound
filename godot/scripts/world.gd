@@ -23,7 +23,7 @@ const TW := 64.0
 const TH := 32.0
 const STEP_TIME := 0.16
 const ENCOUNTER_CHANCE := 0.13
-const BLOCKING := [D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL]
+const BLOCKING := [D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE]
 # Animation ids for world_anim.gdshader, stored in UV.x.
 const A_WATER := 2.0
 const A_WAVE := 3.0
@@ -353,7 +353,11 @@ func _build_layers() -> void:
 	for key in row_paint:
 		rows[key] = _new_layer(props, key / 10.0, _batched(row_paint[key]))
 	for h in Data.world.houses:
-		_new_layer(props, float(h.x) + float(h.y) + 2.5, _batched([paint_house.bind(h)]))
+		# A depth between the tiles behind the house and the tiles in front of it
+		# (works for footprints whose sides differ by less than 2 tiles: 2x2 and 3x2).
+		_new_layer(props, float(h.x) + float(h.y) + (float(h.get("w", 2)) + 2.0 - 1.0) / 2.0, _batched([paint_house.bind(h)]))
+	if Data.world.has("castle"):
+		_build_castle(Data.world.castle)
 	for n in Data.world.npcs:
 		npc_layers.append(_new_layer(props, float(n.x) + float(n.y) + 0.5, _paint_npc.bind(n), false))
 	hero_layer = _new_layer(props, 0.0, _paint_hero, false)
@@ -390,7 +394,7 @@ func tile_color(tl: int, x: int, y: int) -> Color:
 			return hsl(43, 0.52, 0.67 + v * 0.05)
 		D.T.PATH, D.T.SHRINE:
 			return hsl(34, 0.28, 0.56 + v * 0.05)
-		D.T.TOWN, D.T.WALL:
+		D.T.TOWN, D.T.WALL, D.T.CASTLE:
 			return hsl(30, 0.10, 0.62 + v * 0.05)
 	return hsl(96 + v * 12, 0.40, 0.41 + v * 0.05)
 
@@ -447,11 +451,17 @@ func paint_rock(g: Geo, c: Vector2) -> void:
 	g.poly([c + Vector2(-10, -12), c + Vector2(2, -18), c + Vector2(4, -8), c + Vector2(-6, -5)], Color.html("#a2a7b5"))
 
 
+## A gate is an opening in the town wall: a walkable tile with wall on both sides.
+func is_gate(x: int, y: int) -> bool:
+	if Data.tile(x, y) in BLOCKING:
+		return false
+	var w := D.T.WALL
+	return (Data.tile(x - 1, y) == w and Data.tile(x + 1, y) == w) or (Data.tile(x, y - 1) == w and Data.tile(x, y + 1) == w)
+
+
 func paint_wall(g: Geo, c: Vector2, x: int, y: int) -> void:
-	var gate := false
-	for gt in [Vector2i(19, 16), Vector2i(26, 20)]:
-		if absi(gt.x - x) + absi(gt.y - y) == 1:
-			gate = true
+	# Wall blocks next to a gate are drawn as taller posts with a flag.
+	var gate := is_gate(x + 1, y) or is_gate(x - 1, y) or is_gate(x, y + 1) or is_gate(x, y - 1)
 	var h := 30.0 if gate else 18.0
 	var hw := TW / 2.0
 	var hh := TH / 2.0
@@ -464,33 +474,237 @@ func paint_wall(g: Geo, c: Vector2, x: int, y: int) -> void:
 
 
 func paint_house(g: Geo, h: Dictionary) -> void:
-	# A 2x2 house: the footprint corners in tile space, lifted into a box with a gabled roof.
+	# A house of w x 2 tiles (w from "w", default 2): the footprint corners in tile space,
+	# lifted into a box with a gabled roof. The door faces +y (down-left on screen).
+	var hw := float(h.get("w", 2))
 	var x := float(h.x) - 0.5
 	var y := float(h.y) - 0.5
 	var wh := 34.0
 	var a := iso(x, y)
-	var b := iso(x + 2, y)
-	var c := iso(x + 2, y + 2)
+	var b := iso(x + hw, y)
+	var c := iso(x + hw, y + 2)
 	var d := iso(x, y + 2)
 	var up := Vector2(0, -wh)
 	var wall := Color.html(h.wall)
-	g.ell((a + c) / 2.0 + Vector2(0, 6), 66, 22, Color(0, 0, 0, 0.22))
+	g.ell((a + c) / 2.0 + Vector2(0, 6), 33 * (hw + 1), 22, Color(0, 0, 0, 0.22))
 	g.poly([d, c, c + up, d + up], wall.darkened(0.12))
 	g.poly([b, c, c + up, b + up], wall.darkened(0.25))
 	# door and windows on the front-left face
 	var door_base := d.lerp(c, 0.5)
 	g.poly([door_base + Vector2(-7, -3), door_base + Vector2(7, 3), door_base + Vector2(7, -19), door_base + Vector2(-7, -25)], Color.html(h.door))
-	for f in [0.2, 0.8]:
+	for f in [0.18, 0.82]:
 		var wp := d.lerp(c, f) + Vector2(0, -20)
 		g.poly([wp + Vector2(-5, -2), wp + Vector2(5, 3), wp + Vector2(5, -7), wp + Vector2(-5, -12)], Color.html("#ffe9a8"))
 	# roof: ridge runs along the x axis
 	var ridge_up := Vector2(0, -wh - 26)
 	var r1 := iso(x, y + 1) + ridge_up
-	var r2 := iso(x + 2, y + 1) + ridge_up
+	var r2 := iso(x + hw, y + 1) + ridge_up
 	var roof := Color.html(h.roof)
 	g.poly([a + up, b + up, r2, r1], roof.darkened(0.15))
 	g.poly([d + up + Vector2(0, 3), c + up + Vector2(0, 3), r2, r1], roof)
 	g.poly([b + up, c + up + Vector2(0, 3), r2], roof.darkened(0.3))
+	if h.has("icon"):
+		paint_sign(g, door_base + Vector2(14, -27), String(h.icon), Color.html(h.get("em", "#ffd166")))
+
+
+# ---------- the castle ----------
+# Too big to sort by one depth, so it is split into layers:
+#  - each tile of the two visible walls is its own layer, sorted at that tile's depth;
+#  - the lower part of the left, right and front towers likewise;
+#  - everything above head height (roof platform, battlements, keep, tower tops) is one layer
+#    sorted just after the tiles behind the castle, since nobody walking by reaches that high.
+
+const CASTLE_WALL_H := 64.0
+const CASTLE_TOWER_H := 100.0
+const CASTLE_TOWER_R := 17.0
+
+
+func _build_castle(cs: Dictionary) -> void:
+	var x0 := int(cs.x)
+	var y0 := int(cs.y)
+	var w := int(cs.w)
+	var dd := int(cs.d)
+	var xr := x0 + w - 1  # column of the right (+x) wall
+	var yf := y0 + dd - 1  # row of the front (+y) wall
+	for x in range(x0, x0 + w):
+		var painters: Array = [_castle_front_seg.bind(cs, x)]
+		if x == xr:  # the front corner tile also carries the last piece of the right wall
+			painters.append(_castle_right_seg.bind(cs, yf))
+		_new_layer(props, x + yf + 0.45, _batched(painters))
+	for y in range(y0, yf):
+		_new_layer(props, xr + y + 0.45, _batched([_castle_right_seg.bind(cs, y)]))
+	var c := _castle_corners(cs)
+	_new_layer(props, x0 + yf + 0.47, _batched([_castle_tower.bind(cs, c.d, 0.0, CASTLE_WALL_H)]))
+	_new_layer(props, xr + y0 + 0.47, _batched([_castle_tower.bind(cs, c.b, 0.0, CASTLE_WALL_H)]))
+	_new_layer(props, xr + yf + 0.47, _batched([_castle_tower.bind(cs, c.c, 0.0, CASTLE_WALL_H)]))
+	var behind := maxf(xr + y0 - 1, x0 - 1 + yf) + 0.5
+	_new_layer(props, behind, _batched([_castle_top.bind(cs)]))
+
+
+func _castle_corners(cs: Dictionary) -> Dictionary:
+	var x := float(cs.x) - 0.5
+	var y := float(cs.y) - 0.5
+	var w := float(cs.w)
+	var dd := float(cs.d)
+	return {"a": iso(x, y), "b": iso(x + w, y), "c": iso(x + w, y + dd), "d": iso(x, y + dd)}
+
+
+## The front (+y) wall in front of tile column x: stone, slit window, the gate in the middle, banners.
+func _castle_front_seg(g: Geo, cs: Dictionary, x: int) -> void:
+	var yf := float(cs.y) + float(cs.d) - 0.5
+	var p0 := iso(x - 0.5, yf)
+	var p1 := iso(x + 0.5, yf)
+	var up := Vector2(0, -CASTLE_WALL_H)
+	var wall := Color.html(cs.wall)
+	g.poly([p0, p1, p1 + up, p0 + up], wall.darkened(0.12))
+	g.line(p0 + Vector2(0, -22), p1 + Vector2(0, -22), wall.darkened(0.2), 1.0)
+	g.line(p0 + Vector2(0, -44), p1 + Vector2(0, -44), wall.darkened(0.2), 1.0)
+	var mid := (p0 + p1) / 2.0
+	var center := int(cs.x) + int(cs.w) / 2
+	if x == center:
+		# arched gate with a portcullis
+		var g0 := p0.lerp(p1, 0.12)
+		var g1 := p0.lerp(p1, 0.88)
+		var stone := wall.darkened(0.35)
+		g.poly([g0 + Vector2(-3, 1), g1 + Vector2(3, 3), g1 + Vector2(3, -30), mid + Vector2(0, -42), g0 + Vector2(-3, -32)], stone)
+		g.poly([g0, g1, g1 + Vector2(0, -27), mid + Vector2(0, -38), g0 + Vector2(0, -29)], Color.html("#2b2118"))
+		for f in [0.25, 0.5, 0.75]:
+			var gp := g0.lerp(g1, f)
+			var top := -27.0 - (1.0 - absf(f - 0.5) * 2.0) * 9.0
+			g.line(gp, gp + Vector2(0, top), Color.html("#6b5a48"), 1.5)
+		g.line(g0.lerp(g1, 0.0) + Vector2(0, -14), g1 + Vector2(0, -12), Color.html("#6b5a48"), 1.5)
+	elif absi(x - center) == 2:
+		# hanging banner
+		var ban := Color.html(cs.banner)
+		g.poly([mid + Vector2(-6, -55), mid + Vector2(6, -49), mid + Vector2(6, -22), mid + Vector2(0, -15), mid + Vector2(-6, -26)], ban)
+		g.ell(mid + Vector2(0, -36), 3.2, 3.2, Color.html(cs.trim), Geo.STILL, 10)
+	elif (x - int(cs.x)) % 2 == 1:
+		g.poly([mid + Vector2(-1.5, -40), mid + Vector2(1.5, -38.5), mid + Vector2(1.5, -26.5), mid + Vector2(-1.5, -28)], Color.html("#2b2118"))
+
+
+## The right (+x) wall beside tile row y.
+func _castle_right_seg(g: Geo, cs: Dictionary, y: int) -> void:
+	var xr := float(cs.x) + float(cs.w) - 0.5
+	var p0 := iso(xr, y - 0.5)
+	var p1 := iso(xr, y + 0.5)
+	var up := Vector2(0, -CASTLE_WALL_H)
+	var wall := Color.html(cs.wall)
+	g.poly([p0, p1, p1 + up, p0 + up], wall.darkened(0.28))
+	g.line(p0 + Vector2(0, -22), p1 + Vector2(0, -22), wall.darkened(0.36), 1.0)
+	g.line(p0 + Vector2(0, -44), p1 + Vector2(0, -44), wall.darkened(0.36), 1.0)
+	if (y - int(cs.y)) % 2 == 1:
+		var mid := (p0 + p1) / 2.0
+		g.poly([mid + Vector2(-1.5, -38.5), mid + Vector2(1.5, -40), mid + Vector2(1.5, -28), mid + Vector2(-1.5, -26.5)], Color.html("#2b2118"))
+
+
+## A round tower standing on `base`, drawn from height h0 to h1. The top part (h1 = tower height) adds
+## the rim, battlements, cone roof and flag.
+func _castle_tower(g: Geo, cs: Dictionary, base: Vector2, h0: float, h1: float) -> void:
+	var r := CASTLE_TOWER_R
+	var wall := Color.html(cs.wall)
+	var lo := base + Vector2(0, -h0)
+	var hi := base + Vector2(0, -h1)
+	# body: a lit left half and a shaded right half, each with a rounded bottom edge
+	var left: Array = [hi + Vector2(-r, 0), hi]
+	var right: Array = [hi, hi + Vector2(r, 0)]
+	for i in 7:
+		var a := i * (PI / 2) / 6.0
+		right.append(lo + Vector2(cos(a) * r, sin(a) * r * 0.5))
+		var b := PI / 2 + a
+		left.append(lo + Vector2(cos(b) * r, sin(b) * r * 0.5))
+	g.poly(left, wall.darkened(0.08))
+	g.poly(right, wall.darkened(0.3))
+	if h0 < 1.0:
+		g.poly([base + Vector2(-1.5, -40), base + Vector2(1.5, -40), base + Vector2(1.5, -28), base + Vector2(-1.5, -28)], Color.html("#2b2118"))
+	if h1 >= CASTLE_TOWER_H - 0.5:
+		var roof := Color.html(cs.roof)
+		g.ell(hi, r, r * 0.5, wall.lightened(0.05), Geo.STILL, 16)
+		for i in 5:
+			var a := 0.15 * PI + i * 0.175 * PI
+			var tp := hi + Vector2(cos(a) * r * 0.9, sin(a) * r * 0.45)
+			g.rect(Rect2(tp.x - 2.5, tp.y - 6, 5, 6), wall.darkened(0.15))
+		var apex := hi + Vector2(0, -36)
+		g.poly([hi + Vector2(-r - 3, -4), hi + Vector2(0, -4), apex], roof)
+		g.poly([hi + Vector2(0, -4), hi + Vector2(r + 3, -4), apex], roof.darkened(0.25))
+		g.line(apex, apex + Vector2(0, -14), Color.html("#6b4a2f"), 1.5)
+		g.poly([apex + Vector2(0, -14), apex + Vector2(12, -11), apex + Vector2(0, -8)], Color.html(cs.banner))
+
+
+func _merlons(g: Geo, from: Vector2, to: Vector2, n: int, col: Color) -> void:
+	for i in n:
+		var a := from.lerp(to, (i + 0.15) / n)
+		var b := from.lerp(to, (i + 0.65) / n)
+		g.poly([a, b, b + Vector2(0, -8), a + Vector2(0, -8)], col)
+
+
+## Everything above head height: back tower, roof platform, battlements, the keep, tower tops.
+func _castle_top(g: Geo, cs: Dictionary) -> void:
+	var c := _castle_corners(cs)
+	var up := Vector2(0, -CASTLE_WALL_H)
+	var wall := Color.html(cs.wall)
+	var roof := Color.html(cs.roof)
+	var w := int(cs.w)
+	var dd := int(cs.d)
+	_castle_tower(g, cs, c.a, 0.0, CASTLE_WALL_H)
+	g.poly([c.a + up, c.b + up, c.c + up, c.d + up], wall.lightened(0.04))
+	_merlons(g, c.a + up, c.b + up, w * 2, wall.darkened(0.2))
+	_merlons(g, c.a + up, c.d + up, dd * 2, wall.darkened(0.05))
+	_castle_tower(g, cs, c.a, CASTLE_WALL_H, CASTLE_TOWER_H)
+	# the keep: a tall block in the middle with a pyramid roof
+	var kx := float(cs.x) - 0.5 + 2.5
+	var ky := float(cs.y) - 0.5 + 1.8
+	var kw := float(w) - 5.0
+	var kd := float(dd) - 3.6
+	var kh := Vector2(0, -50)
+	var A := iso(kx, ky) + up
+	var B := iso(kx + kw, ky) + up
+	var C := iso(kx + kw, ky + kd) + up
+	var D := iso(kx, ky + kd) + up
+	g.poly([D, C, C + kh, D + kh], wall.darkened(0.1))
+	g.poly([B, C, C + kh, B + kh], wall.darkened(0.27))
+	for f in [0.3, 0.7]:
+		var wp := D.lerp(C, f) + Vector2(0, -30)
+		g.poly([wp + Vector2(-2, -1), wp + Vector2(2, 1), wp + Vector2(2, -9), wp + Vector2(-2, -11)], Color.html("#2b2118"))
+	var apex := (A + C) / 2.0 + kh + Vector2(0, -46)
+	g.poly([A + kh, B + kh, apex], roof.darkened(0.1))
+	g.poly([A + kh, D + kh, apex], roof.darkened(0.05))
+	g.poly([D + kh, C + kh, apex], roof)
+	g.poly([B + kh, C + kh, apex], roof.darkened(0.25))
+	g.line(apex, apex + Vector2(0, -18), Color.html("#6b4a2f"), 1.5)
+	g.poly([apex + Vector2(0, -18), apex + Vector2(16, -14), apex + Vector2(0, -10)], Color.html(cs.banner))
+	# front battlements, then the upper parts of the side and front towers
+	_merlons(g, c.d + up, c.c + up, w * 2, wall.darkened(0.12))
+	_merlons(g, c.c + up, c.b + up, dd * 2, wall.darkened(0.28))
+	for corner in [c.d, c.b, c.c]:
+		_castle_tower(g, cs, corner, CASTLE_WALL_H, CASTLE_TOWER_H)
+
+
+## A round hanging sign beside the door, so special buildings stand out.
+func paint_sign(g: Geo, p: Vector2, icon: String, col: Color) -> void:
+	var ink := Color.html("#2b2118")
+	g.line(p + Vector2(0, -9), p + Vector2(0, -12), Color.html("#6b4a2f"), 1.5)
+	g.ell(p, 8.5, 8.5, ink, Geo.STILL, 16)
+	g.ell(p, 7, 7, col, Geo.STILL, 16)
+	match icon:
+		"coin":
+			g.ell(p, 4, 4, ink, Geo.STILL, 12)
+			g.ell(p, 2.8, 2.8, col.lightened(0.3), Geo.STILL, 12)
+		"hammer":
+			g.rect(Rect2(p.x - 0.9, p.y - 2, 1.8, 6.5), ink)
+			g.rect(Rect2(p.x - 4, p.y - 4.5, 8, 3), ink)
+		"plus":
+			g.rect(Rect2(p.x - 1.3, p.y - 4.5, 2.6, 9), ink)
+			g.rect(Rect2(p.x - 4.5, p.y - 1.3, 9, 2.6), ink)
+		"shield":
+			g.poly([p + Vector2(-4, -4), p + Vector2(4, -4), p + Vector2(4, 0), p + Vector2(0, 4.5), p + Vector2(-4, 0)], ink)
+		"star":
+			var pts: Array = []
+			for i in 10:
+				var r := 4.8 if i % 2 == 0 else 2.0
+				var a := -PI / 2 + i * PI / 5
+				pts.append(p + Vector2(cos(a), sin(a)) * r)
+			for i in 10:
+				g.tri(p, pts[i], pts[(i + 1) % 10], ink)
 
 
 func paint_shrine(g: Geo, c: Vector2) -> void:

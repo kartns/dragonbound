@@ -18,7 +18,7 @@ An isometric, turn-based beast-taming RPG in the spirit of Pokémon. Everything 
 
 - **Beast** = the general word for every creature in player-facing text ("Choose your first beast", "Your beasts", the Beasts button). The title stays *Dragonbound*. Code and data keys still say `dragon` in places (`Rules.make_dragon`, `party`, move `el: "dragon"` meaning "own nature", quest `ask.type: "dragon"`); that is internal and fine.
 - **Nature** = the element (Fire, Water, Forest, Thunder, Earth, Psychic, Dark, Death, Ghost, Light, Poison, Physical, Wind). 13 natures.
-- **Type** = the kind of creature, the `type` field of a species. Current types: **Dragon** (the 16 original species), **Hound** (Emberpup), **Feline** (Shadepaw), **Flying** (Galefinch), **Plant** (Budling), **Rodent** (Brawlmouse), **Bug** (Breezebeetle). Each type has its own body drawn in `godot/scripts/art.gd` (`_dragon`, `_hound`, `_feline`, `_bird`, `_plant`, `_rodent`, `_bug`; `creature()` picks by type). Type has no battle effect yet.
+- **Type** = the kind of creature, the `type` field of a species. Current types: **Hound** (Emberpup), **Feline** (Shadepaw), **Flying** (Galefinch), **Plant** (Budling), **Rodent** (Brawlmouse), **Bug** (Breezebeetle). Each type has its own body drawn in `godot/scripts/art.gd` (`_hound`, `_feline`, `_bird`, `_plant`, `_rodent`, `_bug`; `creature()` picks by type). Type has no battle effect yet. The 16 original dragon species were deleted (2026-12-01, owner's choice); the `_dragon` body is still in `art.gd` (with options such as wing, horns, spikes, fins, ribs, ghost, glow) in case dragons come back later, for example for the Dragon Warden. Old saves that still hold a dragon are converted on load (`Game._replace_removed`: same nature if possible, otherwise Emberpup).
 
 ## Starters
 
@@ -30,7 +30,7 @@ An isometric, turn-based beast-taming RPG in the spirit of Pokémon. Everything 
 
 All three total 226. Stats come from base x 2 x level / 100, so the differences are small at low levels and grow with level.
 
-The chart cannot make a Fire / Wind triangle (neither beats the other), so the cat was made Dark, which is neutral against both. The old dragon starters (Cindrake, Mistscale, Mossback) are now ordinary dragon species.
+The chart cannot make a Fire / Wind triangle (neither beats the other), so the cat was made Dark, which is neutral against both.
 
 ## The first area (the current island)
 
@@ -44,7 +44,24 @@ Only three weak common beasts live here (owner's choice: one Forest, one Physica
 
 - Wild beasts here are **Lv 2-5**, fixed (they no longer scale with your lead beast). This comes from `"wild"` in `godot/data/world.json` (`lv` range and `species` weights); the old terrain boosts by nature still apply (Forest near trees, Physical near the village, Wind in open ground).
 - The trainers use these beasts at fixed levels (`"lv"` in each NPC's `trainer` in `world.json`): Kira Brawlmouse Lv 5, Old Brannoch Budling Lv 6, Selene Brawlmouse Lv 7, Morwen Breezebeetle Lv 8. Prizes are unchanged.
-- The 16 dragons and the starters stay in the data but do not appear here; they are kept for later areas.
+- The starters do not appear in the wild here.
+
+## Maps
+
+- The tiles live in a text file, one character per tile: `godot/data/maps/first_area.txt` (legend at the top of the file and in `Data.LEGEND`). `world.json` names the file in `"map"` and places everything else by x, y (houses, NPCs, chests, gems, materials, shrines, start, town rectangle). Edit the text to change the layout; a bigger map is just more rows and columns.
+- On screen the map is turned 45 degrees: x (columns) runs down-right, y (rows) runs down-left.
+- Houses are `H` tiles plus an entry in `world.json` `houses`: `x`, `y` (top-left tile), optional `w` (width, default 2; depth is always 2), colours, and optional `icon` (`coin`, `hammer`, `plus`, `star`, `shield`) with `em` colour for a sign by the door. Doors face +y; a villager stands at (x, y + 2) or (x + 1, y + 2). Town gates are found automatically: a walkable tile with wall on both sides.
+- The map is 56 x 36. Emberhold sits in the bottom corner of the screen (the largest x and y), walled from x 26-54, y 14-34 (`world.json` `town`); its outer walls run along the map edges and its two gates face the island: the west gate (26, 28) on the main street (y 28) and the north gate (44, 14) on the street along x 44. The start shrine and start point stayed west of the town; roads lead from them to both gates. The old town site in the middle of the map is meadow again.
+- **The castle** stands at the inner (top) end of the town, against the north and west walls: `C` tiles x 27-35, y 15-21, described by `world.json` `castle` (`x`, `y`, `w`, `d`, colours `wall`, `roof`, `banner`, `trim`). Its gate is in the middle of the front (+y) wall at x 31 and opens onto a plaza with the well (35, 24), two castle guards and an avenue running down x 31. It is drawn in code (`world.gd`, `_build_castle`): corner towers with cone roofs and flags, battlements, a central keep with a pyramid roof, banners. Nobody lives in it yet.
+- Houses: by the castle plaza Elder Maren (38, 16, star), Mira's home (41, 16), Healer Nyra (38, 20, plus), Kira (41, 20, shield); on the main street Tobin's shop (38, 25, 3 wide, coin) and Dorn's forge (46, 25, 3 wide, hammer); more homes east and south. The town shrine is at (29, 30). Villagers Pip, Mira, Bryn, Old Fen and two castle guards give tips.
+- **Draw order of big buildings:** the Y-sort uses one depth per layer. A house uses x + y + (w + 1) / 2, which is right for 2x2 and 3x2 houses. Anything bigger must be split into layers like the castle: one per tile of each visible wall, the lower part of each corner tower, and one layer for everything above head height.
+- The road from the north gate runs north, then east to the east edge at (54, 8), meant as the future exit to the next area.
+
+## Next steps (decided 2026-12-01)
+
+1. Done: the map is an editable text file.
+2. Done: Emberhold is bigger, moved to the bottom corner, with a castle (see Maps).
+3. Next: make the town's places work: a **shop with coins** (Tobin sells potions and binding stones; coins earned from trainers and wild beasts) and **Dorn's forge with the Bag** (equip gear on beasts and hero; upgrade and melt). The owner did not pick a stable for extra beasts or quest givers for now.
 
 ## The nature chart (balanced together with the owner; keep it unless asked)
 
@@ -70,7 +87,7 @@ Other damage rules: same-nature move x1.25, crit 6% x1.5, Death moves drain 30%,
 
 ## Moves and progression
 
-Each beast starts with 2 simple moves and learns more with level: Lv1 Tackle + nature move I (Pow 35), Lv6 Claw Swipe (50), Lv10 nature move II (55, 30% effect), Lv14 Roost (heal 35%; Cragmaw gets Tail Slam), Lv20 nature move III (80, 50% effect), Lv26 Focus (raise ATK). Max 4 moves; the oldest is forgotten. Effects by nature: Physical +ATK self, Fire/Dark -DEF foe, Water/Earth -SPD foe, Thunder/Wind +SPD self, Psychic/Ghost -ATK foe, Light +DEF self, Forest heals 25% of damage. Stat changes x1.25 up / x0.8 down, clamped 0.5-2, reset on switch and after battle.
+Each beast starts with 2 simple moves and learns more with level: Lv1 Tackle + nature move I (Pow 35), Lv6 Claw Swipe (50), Lv10 nature move II (55, 30% effect), Lv14 Roost (heal 35%), Lv20 nature move III (80, 50% effect), Lv26 Focus (raise ATK). Max 4 moves; the oldest is forgotten. Effects by nature: Physical +ATK self, Fire/Dark -DEF foe, Water/Earth -SPD foe, Thunder/Wind +SPD self, Psychic/Ghost -ATK foe, Light +DEF self, Forest heals 25% of damage. Stat changes x1.25 up / x0.8 down, clamped 0.5-2, reset on switch and after battle.
 
 Wild levels are set per area (see "The first area"); the early game should stay easy.
 

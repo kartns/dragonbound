@@ -1,0 +1,53 @@
+; Map of the first area. One character per tile; edit freely, rows can be any length
+; as long as they are all the same. Lines starting with ';' are comments.
+;
+; On screen the map is turned 45 degrees: x (columns) runs down-right, y (rows) runs down-left,
+; so the top-left corner of this text is the top corner of the island.
+;
+;   .  grass        ,  tall grass (wild beasts)   ~  water   T  tree    R  rock
+;   =  path         :  sand                       S  shrine  O  well
+;   +  town paving  #  town wall (a gap with wall on both sides becomes a gate)
+;   H  house (2x2; each house also needs an entry in world.json "houses")
+;   C  castle (see world.json "castle")
+;
+; Houses, villagers, chests, gems, materials, shrines and the start point are placed
+; by x, y in world.json. The ruler below gives the x of each column; rows are y = 0, 1, 2...
+;
+;0         1         2         3         4         5     
+;01234567890123456789012345678901234567890123456789012345
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+T:~~~~:,,,,,.........R..::~:::..........,,,............T
+T~~~~~::,,,,...RR,=....::~~~~:.........,,,,,........R..T
+T~~~~~::,,,:,..T,,=,...:~~~~~::..R.T..,,,,,,,..T::~::T.T
+T~~~~~~:,::~~:.,,,=,,,,::~~~~::...T...,,,,,,,..::~~~::.T
+T~~~~~~:.~~~~~:.,,=,,,,.::~~~:,,,,....,,,,,,,..:~~~~~:TT
+T:~~~::S:~~~~~~.,,=,,,T.::::::,,,R.....,,,,,...::~~~::.T
+T::::::.:~~~~~:,,,=..,,,,:,:,,..,,T.....,,,.....::~::..T
+T...:...:~~~~:::,,=..,,,,,,,,...............===========T
+T......T::~~:~,,,,=....,,,.....,,,,,.R.,,,,,=T,,,,.....T
+T........:::.:,,,,===========================.,,,,,....T
+T..T.......::...R,=..,,,,,,,T.,,,,,,,..,,,,,=.,,,,.....T
+T....,,....R.T....=..,,,,,,,.T.,,,,,...,,,,,=.,,,,.....T
+T...,,,,,.........=..,,,,,,,...,,,,,........=.....T....T
+T...,,,,,,........=...,,,,##################=##########T
+T...,,,,,,...TT...=.T..,,,#CCCCCCCCC++++++++=+++++++++#T
+T.T.,,,,,,........=...T...#CCCCCCCCC++HH+HH+=+HH++HH++#T
+T...,,,,,.........ST.T....#CCCCCCCCC++HH+HH+=+HH++HH++#T
+TT..,,,,,.........=.,,,,,.#CCCCCCCCC++++++++=++++++++.#T
+T..,,,,,,.........=.,,,,,.#CCCCCCCCC++++++++=++++++++.#T
+T.=================,,,,,,,#CCCCCCCCC++HH+HH+=+HH++HH++#T
+T...,,,,,T........=.,,,,,.#CCCCCCCCC++HH+HH+=+HH++HH++#T
+T....,,,..T...:::.=R,,,,,.#++++=++++++++++++=+++++++++#T
+T....,T......:::~~=.T..T..#T.++=+++.T+++++++=++++++++T#T
+T.T..T......:::~~~=..T....#++++=+++O++++++++=+++++++++#T
+T......R....:~~~~~=TT.....#++++=++++++HHH+HH=+HHH++HH+#T
+T....T......T:~~~~=..T,...#T+++=++++++HHH+HH=+HHH++HH+#T
+T.....R......:~::~=:....T,#++++=++++++++++++=+++++++++#T
+T..R..S........:..====================================#T
+T.....T...R.......=.......#++++=++++++++++++=+++++++++#T
+T................,=,,,.T..#++S+=+++HH++HH+++=++HH++HH+#T
+T...,.,,..:::R.,,,=,,,....#+...=+++HH++HH+++=++HH++HH+#T
+T...,,,,..:~:~:,,,=,,,,...#+T+T=+++++++++++T=+++++++++#T
+T,,,,,,,:~~~~::,,,=,,,,...#++++=++++..++++++=+++..++++#T
+T,,,,,,,::~~~::,,,,,,,....#############################T
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT

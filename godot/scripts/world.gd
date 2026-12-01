@@ -4,14 +4,17 @@ extends Node2D
 
 signal message(text: String)
 signal moved
+signal encounter
+signal npc_tapped(npc: Dictionary)
 
 const D := preload("res://scripts/data.gd")
+const Art := preload("res://scripts/art.gd")
+const Rules := preload("res://scripts/rules.gd")
 const TW := 64.0
 const TH := 32.0
 const STEP_TIME := 0.16
 const ENCOUNTER_CHANCE := 0.13
 const BLOCKING := [D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL]
-const HERO_PAL := {"skin": "#f1c27d", "hair": "#4a2f20", "shirt": "#b8342a", "trim": "#e9c46a", "pants": "#2b2d42"}
 
 var t := 0.0
 var rng := RandomNumberGenerator.new()
@@ -22,18 +25,35 @@ var from := Vector2i.ZERO
 var to := Vector2i.ZERO
 var prog := 1.0
 var path: Array[Vector2i] = []
+var active := false
+var pending_npc: Dictionary = {}
+var cooldown := 0
+var facing := Vector2i(0, 1)
 
 
 func _ready() -> void:
 	rng.randomize()
-	px = int(Game.state.px)
-	py = int(Game.state.py)
+	sync_from_state()
+
+
+func sync_from_state() -> void:
+	var s0: Dictionary = Data.world.start
+	px = int(Game.state.get("px", s0.x))
+	py = int(Game.state.get("py", s0.y))
 	if not walkable(px, py):
 		var s: Dictionary = Data.world.start
 		px = int(s.x)
 		py = int(s.y)
 	from = Vector2i(px, py)
 	to = from
+	prog = 1.0
+	path.clear()
+
+
+func teleport(x: int, y: int) -> void:
+	Game.state.px = x
+	Game.state.py = y
+	sync_from_state()
 
 
 # ---------- coordinates ----------
@@ -68,11 +88,23 @@ func walkable(x: int, y: int) -> bool:
 # ---------- movement ----------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not active:
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var target := screen_to_tile(get_global_mouse_position())
 		var npc := Data.npc_at(target.x, target.y)
 		if not npc.is_empty():
-			message.emit("%s: (dialogue comes in a later step)" % npc.name)
+			var near := absi(target.x - px) + absi(target.y - py) == 1
+			if near:
+				npc_tapped.emit(npc)
+			else:
+				var best: Array[Vector2i] = []
+				for dd in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q := find_path(Vector2i(px, py), target + dd)
+					if not q.is_empty() and (best.is_empty() or q.size() < best.size()):
+						best = q
+				path = best
+				pending_npc = npc
 			return
 		var p := find_path(Vector2i(px, py), target)
 		if p.is_empty() and target != Vector2i(px, py):
@@ -111,7 +143,7 @@ func _process(delta: float) -> void:
 		prog = min(1.0, prog + delta / STEP_TIME)
 		if prog >= 1.0:
 			_arrive()
-	if prog >= 1.0:
+	if prog >= 1.0 and active:
 		var dir := Vector2i.ZERO
 		if Input.is_action_pressed("move_up"):
 			dir = Vector2i(0, -1)
@@ -123,9 +155,21 @@ func _process(delta: float) -> void:
 			dir = Vector2i(1, 0)
 		if dir != Vector2i.ZERO:
 			path.clear()
-			_try_step(Vector2i(px, py) + dir)
+			pending_npc = {}
+			var nxt := Vector2i(px, py) + dir
+			var n := Data.npc_at(nxt.x, nxt.y)
+			if not n.is_empty():
+				facing = dir
+				npc_tapped.emit(n)
+			else:
+				_try_step(nxt)
 		elif not path.is_empty():
 			_try_step(path.pop_front())
+		elif not pending_npc.is_empty():
+			var n2 := pending_npc
+			pending_npc = {}
+			if absi(int(n2.x) - px) + absi(int(n2.y) - py) == 1:
+				npc_tapped.emit(n2)
 	queue_redraw()
 
 
@@ -135,24 +179,58 @@ func _try_step(n: Vector2i) -> void:
 		return
 	from = Vector2i(px, py)
 	to = n
+	facing = n - from
 	px = n.x
 	py = n.y
 	prog = 0.0
 
 
 func _arrive() -> void:
-	Game.state.px = px
-	Game.state.py = py
-	Game.save_game()
-	moved.emit()
+	var st := Game.state
+	st.px = px
+	st.py = py
+	for g in Data.world.gems:
+		if int(g.x) == px and int(g.y) == py and not (int(g.id) in st.collected):
+			st.collected.append(int(g.id))
+			st.stones = int(st.stones) + 2
+			message.emit("Found 2 binding stones!")
+	for b in Data.world.boxes:
+		if int(b.x) == px and int(b.y) == py and not (int(b.id) in st.opened):
+			if b.lock and int(st.keys) <= 0:
+				message.emit("Locked chest. You need a key.")
+			else:
+				if b.lock:
+					st.keys = int(st.keys) - 1
+				st.opened.append(int(b.id))
+				var it := {"k": b.k, "el": b.el, "t": int(b.tier)}
+				st.items.append(it)
+				message.emit("%s: %s %s!" % ["Unlocked a chest" if b.lock else "Opened a chest", Rules.item_name(it), Rules.stars(it)])
+	for f in Data.world.finds:
+		if int(f.x) == px and int(f.y) == py and not (int(f.id) in st.found):
+			st.found.append(int(f.id))
+			st.mats[f.el] = int(st.mats.get(f.el, 0)) + 1
+			message.emit("Found %s!" % Data.game.mat_names[f.el])
 	var tl := Data.tile(px, py)
 	if tl == D.T.SHRINE:
-		message.emit("The shrine restores your flight.")
+		Game.heal_all()
+		if int(st.stones) < 5:
+			st.stones = 5
+		var si := -1
+		for i in Data.world.shrines.size():
+			var sh: Dictionary = Data.world.shrines[i]
+			if int(sh.x) == px and int(sh.y) == py:
+				si = i
+		var fresh := si >= 0 and int(st.last_shrine) != si
+		if si >= 0:
+			st.last_shrine = si
+		message.emit("Shrine restored your flight. You will return here if your flight faints." if fresh else "The shrine restores your flight.")
+	Game.save_game()
+	moved.emit()
+	if cooldown > 0:
+		cooldown -= 1
 	elif tl == D.T.TALL and not Data.in_town(px, py) and rng.randf() < ENCOUNTER_CHANCE:
 		path.clear()
-		var sp := Data.pick_wild_species(rng)
-		var info := Data.species(sp)
-		message.emit("A wild %s (%s) appears! Battles are the next step of the port." % [info.n, info.el])
+		encounter.emit()
 
 
 # ---------- drawing ----------
@@ -339,26 +417,18 @@ func gem(c: Vector2) -> void:
 	poly([c + Vector2(0, -20 + b), c + Vector2(6, -12 + b), c + Vector2(0, -4 + b), c + Vector2(-6, -12 + b)], Color.html("#ffd166"))
 
 
-func person(c: Vector2, pal: Dictionary, moving: bool) -> void:
-	var bob := absf(sin(t * 12.0)) * 2.0 if moving else 0.0
-	var p := c + Vector2(0, -bob)
-	ell(c + Vector2(0, 1), 10, 4, Color(0, 0, 0, 0.28))
-	draw_rect(Rect2(p.x - 5, p.y - 10, 4, 10), Color.html(pal.get("pants", "#2b2d42")))
-	draw_rect(Rect2(p.x + 1, p.y - 10, 4, 10), Color.html(pal.get("pants", "#2b2d42")))
-	poly([p + Vector2(-7, -10), p + Vector2(7, -10), p + Vector2(6, -24), p + Vector2(-6, -24)], Color.html(pal.get("shirt", "#b8342a")))
-	draw_rect(Rect2(p.x - 7, p.y - 13, 14, 2), Color.html(pal.get("trim", "#e9c46a")))
-	draw_circle(p + Vector2(0, -30), 6.5, Color.html(pal.get("skin", "#f1c27d")))
-	ell(p + Vector2(0, -34), 7, 4, Color.html(pal.get("hair", "#4a2f20")))
-	if pal.has("hat"):
-		poly([p + Vector2(-8, -34), p + Vector2(0, -48), p + Vector2(8, -34)], Color.html(pal.hat))
-	if pal.has("beard"):
-		ell(p + Vector2(0, -25), 5, 3, Color.html(pal.beard))
+func find_draw(c: Vector2, el: String) -> void:
+	var b := sin(t * 3.0 + c.x) * 2.0
+	var col := Data.nature_color(el)
+	draw_circle(c + Vector2(0, -12 + b), 8, Color(col, 0.3))
+	draw_circle(c + Vector2(0, -12 + b), 4, col)
 
 
 func _draw() -> void:
 	var cam_center := player_screen_pos()
 	var half := get_viewport_rect().size / get_viewport().get_canvas_transform().get_scale() / 2.0 + Vector2(TW, 2 * TH)
 	var ents: Array = []  # [depth, callable]
+	var art := Art.new(self)
 	for s in Data.map_w + Data.map_h - 1:
 		for x in range(maxi(0, s - Data.map_h + 1), mini(s, Data.map_w - 1) + 1):
 			var y := s - x
@@ -382,15 +452,25 @@ func _draw() -> void:
 					ents.append([s + 0.6, blades.bind(c, x, y)])
 	for h in Data.world.houses:
 		ents.append([float(h.x) + float(h.y) + 2.5, house.bind(h)])
+	var st := Game.state
 	for b in Data.world.boxes:
+		if int(b.id) in st.get("opened", []):
+			continue
 		ents.append([float(b.x) + float(b.y) + 0.3, chest.bind(iso(b.x, b.y), bool(b.lock))])
+	for f in Data.world.finds:
+		if not (int(f.id) in st.get("found", [])):
+			ents.append([float(f.x) + float(f.y) + 0.3, find_draw.bind(iso(f.x, f.y), f.el)])
 	for g in Data.world.gems:
+		if int(g.id) in st.get("collected", []):
+			continue
 		ents.append([float(g.x) + float(g.y) + 0.3, gem.bind(iso(g.x, g.y))])
 	for n in Data.world.npcs:
 		if int(n.x) >= 0:
-			ents.append([float(n.x) + float(n.y) + 0.5, person.bind(iso(n.x, n.y), n.pal, false)])
+			var np := iso(n.x, n.y)
+			ents.append([float(n.x) + float(n.y) + 0.5, art.person.bind(np.x, np.y, t, n.pal, true, false, float(n.x))])
 	var pf := player_tile_f()
-	ents.append([pf.x + pf.y + 0.5, person.bind(iso(pf.x, pf.y), HERO_PAL, prog < 1.0)])
+	var pp := iso(pf.x, pf.y)
+	ents.append([pf.x + pf.y + 0.5, art.person.bind(pp.x, pp.y, t, Rules.hero_palette(Game.hero()), facing.x + facing.y > 0, prog < 1.0)])
 	ents.sort_custom(func(a, b): return a[0] < b[0])
 	for e in ents:
 		e[1].call()

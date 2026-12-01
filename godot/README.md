@@ -12,12 +12,14 @@ Controls: tap or click a tile to walk there, or use the arrow keys / WASD.
 
 ## What is ported so far
 
-- The full island map: same terrain, the walled town with its houses, well and gates, the four shrines, chests, gems and all NPCs.
-- Hero movement (tile steps, tap-to-walk pathfinding), camera follow, tall-grass encounters (a message for now).
-- All game data: natures, the nature chart, moves, species, classes, hero skills and gear names, in `data/game_data.json`.
-- Saving the hero position to `user://save.json`.
+- **Start:** title screen with Continue / New game, starter pick (Cindrake, Mistscale, Mossback), then your name and class (Warrior, Mage, Healer).
+- **World:** the full island (terrain, walled town, houses, well, gates, four shrines, chests, gems, material pickups, every NPC). Tap-to-walk or arrow keys / WASD. Gems give stones, chests give gear (locked ones use a key), pickups give materials. Shrines heal and become your return point.
+- **Battles:** the full system from the HTML game. Your dragon picks a move, then your hero picks a skill or Rest. Turn order by speed, the 13-nature chart, same-nature bonus, crits, gear set bonuses, stat raises and drops, poison, Death drain, Forest absorb, hero targeting, Guard / Barrier / Battle Cry, items (bind with stones, potions on dragon or hero), switching, fleeing, packs of 2-3 wild dragons, carried items (keys, potions, materials), XP and level-ups for dragons and hero, new moves and skills, losing (wake up at the last shrine), Healer after-battle heal.
+- **Trainers:** Kira, Old Brannoch, Selene and Morwen show their dragon and prize, then duel. Prizes go to your bag once; rematches give a binding stone.
+- **Menus:** Dragons (stats, moves, make lead) and Hero (stats and skills). Nyra heals and tops up potions; other villagers share tips.
+- **Saving** to `user://save.json` after every step and battle (browser storage on the web build).
 
-Not yet ported: battles, binding, party, bag and gear, forge, quests and dialogue, the hero classes in battle.
+Not yet ported: the Bag (equipping gear on dragons and hero), Dorn's forge, quests and full dialogue, the nature chart screen.
 
 ## Layout
 
@@ -25,7 +27,11 @@ Not yet ported: battles, binding, party, bag and gear, forge, quests and dialogu
 |---|---|
 | `project.godot` | Project settings (GL Compatibility renderer so it also runs on the web) |
 | `scenes/main.tscn` | Main scene |
-| `scripts/main.gd` | Builds the world, camera and HUD |
+| `scripts/main.gd` | Title and new-game picks, HUD, menus, NPCs, starting and ending battles |
+| `scripts/battle.gd` | The battle scene: turn logic and drawing |
+| `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |
+| `scripts/art.gd` | Procedural dragons and people (same look as the HTML game) |
+| `scripts/portrait.gd` | Small animated dragon or person for menus |
 | `scripts/world.gd` | Isometric map drawing, movement, encounters |
 | `scripts/data.gd` | Autoload `Data`: loads the JSON data, nature chart helper |
 | `scripts/game.gd` | Autoload `Game`: player progress and saving |

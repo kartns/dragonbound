@@ -1,23 +1,65 @@
 extends Node
-## Player progress. Saved to user://save.json (browser storage on the web build).
+## Player progress, mirroring the HTML version's save shape.
+## Saved to user://save.json (browser storage on the web build).
 
+const Rules := preload("res://scripts/rules.gd")
 const SAVE_PATH := "user://save.json"
 
 var state: Dictionary = {}
 
 
-func _ready() -> void:
-	if not load_game():
-		new_game()
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
 
 
-func new_game() -> void:
+func new_game(starter: String, cls: String, hero_name: String) -> void:
 	var start: Dictionary = Data.world.start
+	var d := Rules.make_dragon(starter, 5)
 	state = {
 		"px": int(start.x), "py": int(start.y),
 		"stones": 8, "potions": 3, "keys": 0,
-		"party": [{"sp": "cindrake", "lv": 5}],
+		"party": [d],
+		"hero": Rules.new_hero(cls, hero_name, 5, starter),
+		"mats": {}, "items": [], "flags": {}, "quests": {},
+		"found": [], "opened": [], "collected": [],
+		"last_shrine": 0,
 	}
+	save_game()
+
+
+func party() -> Array:
+	return state.party
+
+
+func hero() -> Dictionary:
+	return state.get("hero", {})
+
+
+## Species that the hero's gear bonuses follow: the dragon fighting beside them.
+func bond_sp(active_idx := -1) -> String:
+	var p := party()
+	if active_idx >= 0 and active_idx < p.size():
+		return p[active_idx].sp
+	for d in p:
+		if int(d.hp) > 0:
+			return d.sp
+	return p[0].sp if not p.is_empty() else ""
+
+
+func lead() -> Dictionary:
+	for d in party():
+		if int(d.hp) > 0:
+			return d
+	return party()[0]
+
+
+func heal_all() -> void:
+	for d in party():
+		d.hp = Rules.stat(d, 0)
+	var h := hero()
+	if not h.is_empty():
+		h.hp = Rules.hero_stat(h, 0, bond_sp())
+		h.mp = Rules.mp_max(h)
 
 
 func save_game() -> void:
@@ -27,12 +69,38 @@ func save_game() -> void:
 
 
 func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not has_save():
 		return false
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("px"):
+	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("party") or not parsed.has("hero"):
 		return false
 	state = parsed
-	state.px = int(state.px)
-	state.py = int(state.py)
+	_normalize()
 	return true
+
+
+## JSON turns every number into a float; turn counters back into ints.
+func _normalize() -> void:
+	for k in ["px", "py", "stones", "potions", "keys", "last_shrine"]:
+		state[k] = int(state.get(k, 0))
+	for k in ["mats", "flags", "quests"]:
+		if not state.get(k) is Dictionary:
+			state[k] = {}
+	for k in ["items", "found", "opened", "collected"]:
+		if not state.get(k) is Array:
+			state[k] = []
+	for k in state.mats.keys():
+		state.mats[k] = int(state.mats[k])
+	for d in state.party:
+		for k in ["lv", "xp", "hp"]:
+			d[k] = int(d.get(k, 0))
+	var h: Dictionary = state.hero
+	for k in ["lv", "xp", "hp", "mp"]:
+		h[k] = int(h.get(k, 0))
+	if not h.get("gear") is Dictionary:
+		h.gear = {}
+	for it in state.items:
+		it.t = int(it.t)
+	for coll in [state.found, state.opened, state.collected]:
+		for i in coll.size():
+			coll[i] = int(coll[i])

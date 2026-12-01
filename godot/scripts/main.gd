@@ -1,13 +1,23 @@
 extends Node2D
-## Root scene: builds the world, the camera and the HUD.
+## Root scene: title screen and new-game picks, the overworld with its HUD and menus,
+## and switching to battles and back.
 
 const World := preload("res://scripts/world.gd")
+const Battle := preload("res://scripts/battle.gd")
+const Portrait := preload("res://scripts/portrait.gd")
+const Rules := preload("res://scripts/rules.gd")
 
 var world
 var camera: Camera2D
+var ui: CanvasLayer
+var hud: Control
 var hud_top: Label
+var hud_counts: Label
 var hud_msg: Label
 var msg_timer := 0.0
+var overlay: Control  # title, pickers and menus live here
+var battle_layer: CanvasLayer
+var battle: Control
 
 
 func _ready() -> void:
@@ -18,62 +28,19 @@ func _ready() -> void:
 	camera.position_smoothing_speed = 8.0
 	add_child(camera)
 	camera.make_current()
+	ui = CanvasLayer.new()
+	add_child(ui)
+	battle_layer = CanvasLayer.new()
+	battle_layer.layer = 5
+	add_child(battle_layer)
 	_build_hud()
 	world.message.connect(show_message)
-	world.moved.connect(_on_moved)
+	world.moved.connect(refresh_hud)
+	world.encounter.connect(_on_encounter)
+	world.npc_tapped.connect(_on_npc)
 	camera.position = world.player_screen_pos()
 	camera.reset_smoothing()
-	_on_moved()
-	show_message("Welcome to Dragonbound! Tap a tile or use the arrow keys / WASD.")
-
-
-func _build_hud() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	hud_top = Label.new()
-	hud_top.position = Vector2(12, 10)
-	hud_top.add_theme_font_size_override("font_size", 16)
-	hud_top.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	hud_top.add_theme_constant_override("outline_size", 5)
-	layer.add_child(hud_top)
-	var panel := PanelContainer.new()
-	panel.anchor_left = 0.0
-	panel.anchor_right = 1.0
-	panel.anchor_top = 1.0
-	panel.anchor_bottom = 1.0
-	panel.offset_left = 12
-	panel.offset_right = -12
-	panel.offset_top = -78
-	panel.offset_bottom = -12
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.1, 0.2, 0.92)
-	sb.border_color = Color(0.21, 0.25, 0.48)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-	panel.add_theme_stylebox_override("panel", sb)
-	layer.add_child(panel)
-	hud_msg = Label.new()
-	hud_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud_msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hud_msg.add_theme_font_size_override("font_size", 15)
-	panel.add_child(hud_msg)
-	hud_msg.get_parent().visible = false
-
-
-func show_message(text: String) -> void:
-	hud_msg.text = text
-	hud_msg.get_parent().visible = true
-	msg_timer = 4.0
-
-
-func _on_moved() -> void:
-	var s: Dictionary = Game.state
-	var lead: Dictionary = s.party[0]
-	hud_top.text = "%s  Lv %d    Stones %d   Potions %d   Keys %d" % [Data.species(lead.sp).get("n", "?"), int(lead.lv), int(s.stones), int(s.potions), int(s.keys)]
+	show_title()
 
 
 func _process(delta: float) -> void:
@@ -82,3 +49,360 @@ func _process(delta: float) -> void:
 		msg_timer -= delta
 		if msg_timer <= 0.0:
 			hud_msg.get_parent().visible = false
+
+
+# ---------- shared UI helpers ----------
+
+func _style(bg: Color, border := Color(0.21, 0.25, 0.48), radius := 12) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(12)
+	return sb
+
+
+func _btn(text: String, cb: Callable, tint := Color(0.13, 0.16, 0.3), min_h := 44) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, min_h)
+	b.add_theme_font_size_override("font_size", 15)
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var s := _style(tint.lightened(0.12) if st == "hover" else (tint.darkened(0.3) if st == "disabled" else tint), Color(1, 0.82, 0.4) if st == "focus" else Color(0.3, 0.36, 0.65), 10)
+		s.set_border_width_all(1)
+		s.set_content_margin_all(8)
+		if st == "focus":
+			s.draw_center = false
+			s.set_border_width_all(2)
+		b.add_theme_stylebox_override(st, s)
+	b.pressed.connect(cb)
+	return b
+
+
+func _label(text: String, size := 15, color := Color("#f3eefc")) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+## A centered card on a dimmed background. Returns the VBox to fill.
+func _open_card(title: String, closable := true) -> VBoxContainer:
+	close_overlay()
+	overlay = ColorRect.new()
+	overlay.color = Color(0.03, 0.04, 0.1, 0.72)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(overlay)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.2, 0.98)))
+	card.custom_minimum_size = Vector2(minf(560, get_viewport_rect().size.x - 24), 0)
+	center.add_child(card)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, minf(560, get_viewport_rect().size.y - 60))
+	card.add_child(scroll)
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 10)
+	scroll.add_child(vb)
+	var head := HBoxContainer.new()
+	vb.add_child(head)
+	var tl := _label(title, 22, Color("#ffd166"))
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(tl)
+	if closable:
+		head.add_child(_btn("Close", close_overlay))
+	return vb
+
+
+func close_overlay() -> void:
+	if is_instance_valid(overlay):
+		overlay.queue_free()
+	overlay = null
+	if world and Game.state.has("hero") and not is_instance_valid(battle):
+		world.active = true
+
+
+# ---------- title and new game ----------
+
+func show_title() -> void:
+	world.active = false
+	hud.visible = false
+	var vb := _open_card("Dragonbound", false)
+	world.active = false
+	vb.add_child(_label("An isometric dragon-taming adventure. Bind wild dragons, fight beside them, and explore the isle.", 15, Color("#c9c3e0")))
+	if Game.load_game():
+		var lead: Dictionary = Game.lead()
+		vb.add_child(_btn("Continue  (%s, %s Lv %d)" % [Game.hero().name, Rules.dname(lead), int(lead.lv)], _continue))
+	vb.add_child(_btn("New game", _pick_starter))
+
+
+func _continue() -> void:
+	close_overlay()
+	_start_play()
+
+
+func _pick_starter() -> void:
+	var vb := _open_card("Choose your first dragon", false)
+	world.active = false
+	for sp in Data.game.starters:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var pic := Portrait.new()
+		pic.sp = sp
+		pic.draw_scale = 0.55
+		pic.custom_minimum_size = Vector2(120, 86)
+		row.add_child(pic)
+		var info: Dictionary = Data.game.species[sp]
+		var b := _btn("%s\n%s nature" % [info.n, info.el], _pick_class.bind(sp), Data.nature_color(info.el).darkened(0.62), 72)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.add_child(b)
+		vb.add_child(row)
+
+
+func _pick_class(starter: String) -> void:
+	var vb := _open_card("Who are you?", false)
+	world.active = false
+	vb.add_child(_label("You fight beside your dragons. Choose your name and class:", 15, Color("#c9c3e0")))
+	var name_edit := LineEdit.new()
+	name_edit.placeholder_text = "Your name"
+	name_edit.max_length = 12
+	name_edit.custom_minimum_size = Vector2(0, 40)
+	vb.add_child(name_edit)
+	for cls in Data.game.classes:
+		var c: Dictionary = Data.game.classes[cls]
+		var row := HBoxContainer.new()
+		var pic := Portrait.new()
+		pic.pal = Data.game.hero_palettes[cls]
+		pic.draw_scale = 1.6
+		pic.custom_minimum_size = Vector2(70, 84)
+		row.add_child(pic)
+		var b := _btn("%s\n%s" % [c.n, c.d], func(): _new_game(starter, cls, name_edit.text), Color(0.22, 0.18, 0.1), 72)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(b)
+		vb.add_child(row)
+
+
+func _new_game(starter: String, cls: String, hero_name: String) -> void:
+	Game.new_game(starter, cls, hero_name)
+	close_overlay()
+	_start_play()
+	show_message("Welcome, %s! Tap a tile or use the arrow keys / WASD. The town is up-right of the shrine." % Game.hero().name)
+
+
+func _start_play() -> void:
+	world.sync_from_state()
+	camera.position = world.player_screen_pos()
+	camera.reset_smoothing()
+	hud.visible = true
+	world.active = true
+	refresh_hud()
+
+
+# ---------- HUD ----------
+
+func _build_hud() -> void:
+	hud = Control.new()
+	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(hud)
+	var top := PanelContainer.new()
+	top.position = Vector2(10, 10)
+	top.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.2, 0.88), Color(0.21, 0.25, 0.48), 12))
+	hud.add_child(top)
+	var tv := VBoxContainer.new()
+	top.add_child(tv)
+	hud_top = _label("", 15)
+	hud_top.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tv.add_child(hud_top)
+	hud_counts = _label("", 13, Color("#c9c3e0"))
+	hud_counts.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tv.add_child(hud_counts)
+	var btns := HBoxContainer.new()
+	btns.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	btns.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	btns.offset_left = -10
+	btns.offset_right = -10
+	btns.offset_top = 10
+	btns.add_theme_constant_override("separation", 6)
+	hud.add_child(btns)
+	btns.add_child(_btn("Dragons", open_party))
+	btns.add_child(_btn("Hero", open_hero))
+	btns.add_child(_btn("Save", func(): Game.save_game(); show_message("Saved ✓")))
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.offset_left = 12
+	panel.offset_right = -12
+	panel.offset_bottom = -12
+	panel.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.2, 0.92)))
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(panel)
+	hud_msg = _label("", 15)
+	panel.add_child(hud_msg)
+	panel.visible = false
+
+
+func show_message(text: String) -> void:
+	hud_msg.text = text
+	hud_msg.get_parent().visible = true
+	msg_timer = 4.0
+
+
+func refresh_hud() -> void:
+	if not Game.state.has("hero"):
+		return
+	var s: Dictionary = Game.state
+	var lead: Dictionary = Game.lead()
+	hud_top.text = "%s  Lv %d   HP %d/%d" % [Rules.dname(lead), int(lead.lv), int(lead.hp), Rules.stat(lead, 0)]
+	hud_counts.text = "Stones %d   Potions %d   Keys %d" % [int(s.stones), int(s.potions), int(s.keys)]
+
+
+# ---------- menus ----------
+
+func open_party() -> void:
+	if is_instance_valid(battle):
+		return
+	var vb := _open_card("Your flight")
+	world.active = false
+	var p := Game.party()
+	for i in p.size():
+		var d: Dictionary = p[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var pic := Portrait.new()
+		pic.sp = d.sp
+		pic.draw_scale = 0.45
+		pic.custom_minimum_size = Vector2(100, 70)
+		row.add_child(pic)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_child(_label("%s  Lv %d  ·  %s%s" % [Rules.dname(d), int(d.lv), Rules.nature_of(d), "  ·  lead" if i == 0 else ""], 16))
+		info.add_child(_label("HP %d/%d   XP %d/%d   ATK %d  DEF %d  SPD %d" % [int(d.hp), Rules.stat(d, 0), int(d.xp), Rules.need(int(d.lv)), Rules.stat(d, 1), Rules.stat(d, 2), Rules.stat(d, 3)], 13, Color("#c9c3e0")))
+		var mv: Array = []
+		for k in d.moves:
+			mv.append(Rules.move(k).n)
+		info.add_child(_label("Moves: " + ", ".join(mv), 13, Color("#8fd0ff")))
+		if i > 0:
+			info.add_child(_btn("Make lead", _make_lead.bind(i)))
+		row.add_child(info)
+		vb.add_child(row)
+
+
+func _make_lead(i: int) -> void:
+	var p := Game.party()
+	var d = p[i]
+	p.remove_at(i)
+	p.insert(0, d)
+	Game.save_game()
+	refresh_hud()
+	open_party()
+
+
+func open_hero() -> void:
+	if is_instance_valid(battle):
+		return
+	var h := Game.hero()
+	var bond := Game.bond_sp()
+	var vb := _open_card("Hero")
+	world.active = false
+	var row := HBoxContainer.new()
+	var pic := Portrait.new()
+	pic.pal = Rules.hero_palette(h)
+	pic.draw_scale = 2.0
+	pic.custom_minimum_size = Vector2(80, 100)
+	row.add_child(pic)
+	var info := VBoxContainer.new()
+	info.add_child(_label("%s  ·  %s  Lv %d" % [h.name, Data.game.classes[h.cls].n, int(h.lv)], 18))
+	info.add_child(_label("HP %d/%d   MP %d/%d   XP %d/%d" % [int(h.hp), Rules.hero_stat(h, 0, bond), int(h.mp), Rules.mp_max(h), int(h.xp), Rules.need(int(h.lv))], 13, Color("#c9c3e0")))
+	info.add_child(_label("ATK %d   DEF %d   SPD %d" % [Rules.hero_stat(h, 1, bond), Rules.hero_stat(h, 2, bond), Rules.hero_stat(h, 3, bond)], 13, Color("#c9c3e0")))
+	row.add_child(info)
+	vb.add_child(row)
+	vb.add_child(_label("Skills", 16, Color("#ffd166")))
+	for k in Data.game.hero_skills:
+		var x: Dictionary = Data.game.hero_skills[k]
+		if x.c != h.cls:
+			continue
+		var locked := int(x.lv) > int(h.lv)
+		var cost := "%d MP" % int(x.mp) if int(x.mp) > 0 else "free"
+		vb.add_child(_label("%s  (%s)  -  %s" % [x.n, "unlocks at Lv %d" % int(x.lv) if locked else cost, x.d], 13, Color("#6b7096") if locked else Color("#f3eefc")))
+	var items: Array = Game.state.items
+	vb.add_child(_label("Gear in your bag: %d pieces (equipping comes with the Bag in the next step)" % items.size(), 13, Color("#9aa0c8")))
+
+
+# ---------- NPCs ----------
+
+func _on_npc(n: Dictionary) -> void:
+	if n.has("trainer") and n.trainer is Dictionary:
+		var lead := Game.lead()
+		var won: bool = Game.state.flags.has("won_" + String(n.id))
+		var lv := clampi(int(lead.lv) + int(n.trainer.dl), 4, 30)
+		var vb := _open_card(n.name)
+		world.active = false
+		var lines: Array = [Data.game.duel_again[n.id]] if won else Data.game.duel_intro[n.id]
+		for l in lines:
+			vb.add_child(_label(l, 15))
+		vb.add_child(_label("Their dragon: %s Lv %d (%s)" % [Data.game.species[n.trainer.sp].n, lv, Data.game.species[n.trainer.sp].el], 14, Color("#ffd166")))
+		if not won and n.has("prize"):
+			var prize: Dictionary = n.prize
+			vb.add_child(_label("Prize: %s %s" % [Rules.item_name(prize), Rules.stars(prize)], 14, Color("#5ee08a")))
+		vb.add_child(_btn("Duel!", func(): _start_battle_trainer(n, Rules.make_dragon(n.trainer.sp, lv))))
+		vb.add_child(_btn("Not now", close_overlay))
+		return
+	if n.id == "healer":
+		Game.heal_all()
+		if int(Game.state.potions) < 2:
+			Game.state.potions = 2
+		Game.save_game()
+		refresh_hud()
+		show_message("%s: There. Rested and ready! (potions topped up to 2)" % n.name)
+		return
+	var tips: Array = Data.game.tips
+	show_message("%s: %s" % [n.name, tips[randi() % tips.size()]])
+
+
+# ---------- battles ----------
+
+func _on_encounter() -> void:
+	_open_battle()
+	battle.setup_wild(world.px, world.py)
+
+
+func _start_battle_trainer(n: Dictionary, foe: Dictionary) -> void:
+	_open_battle()
+	battle.setup_trainer(n, foe)
+
+
+func _open_battle() -> void:
+	battle = Battle.new()
+	close_overlay()
+	world.active = false
+	hud.visible = false
+	battle_layer.add_child(battle)
+	battle.finished.connect(_on_battle_end)
+
+
+func _on_battle_end(result: String) -> void:
+	if result == "lose":
+		Game.heal_all()
+		var sh: Dictionary = Data.world.shrines[clampi(int(Game.state.last_shrine), 0, Data.world.shrines.size() - 1)]
+		world.teleport(int(sh.rx), int(sh.ry))
+		camera.position = world.player_screen_pos()
+		camera.reset_smoothing()
+	battle.queue_free()
+	battle = null
+	world.cooldown = 3
+	Game.save_game()
+	hud.visible = true
+	world.active = true
+	refresh_hud()
+	show_message("You wake up at the shrine, rested." if result == "lose" else "Saved ✓")

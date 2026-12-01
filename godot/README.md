@@ -17,7 +17,7 @@ Controls: tap or click a tile to walk there, or use the arrow keys / WASD.
 - **Battles:** the full system from the HTML game. Your dragon picks a move, then your hero picks a skill or Rest. Turn order by speed, the 13-nature chart, same-nature bonus, crits, gear set bonuses, stat raises and drops, poison, Death drain, Forest absorb, hero targeting, Guard / Barrier / Battle Cry, items (bind with stones, potions on dragon or hero), switching, fleeing, packs of 2-3 wild dragons, carried items (keys, potions, materials), XP and level-ups for dragons and hero, new moves and skills, losing (wake up at the last shrine), Healer after-battle heal.
 - **Trainers:** Kira, Old Brannoch, Selene and Morwen show their dragon and prize, then duel. Prizes go to your bag once; rematches give a binding stone.
 - **Menus:** Dragons (stats, moves, make lead) and Hero (stats and skills). Nyra heals and tops up potions; other villagers share tips.
-- **Saving** to `user://save.json` after every step and battle (browser storage on the web build).
+- **Saving** to `user://save.json` (browser storage on the web build): right away after battles, pickups, shrines and the Save button; plain steps are saved within 2 seconds, and when the window closes or the app goes to the background.
 
 Not yet ported: the Bag (equipping gear on dragons and hero), Dorn's forge, quests and full dialogue, the nature chart screen.
 
@@ -32,7 +32,10 @@ Not yet ported: the Bag (equipping gear on dragons and hero), Dorn's forge, ques
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |
 | `scripts/art.gd` | Procedural dragons and people (same look as the HTML game) |
 | `scripts/portrait.gd` | Small animated dragon or person for menus |
-| `scripts/world.gd` | Isometric map drawing, movement, encounters |
+| `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement, encounters |
+| `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call |
+| `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |
+| `shaders/world_anim.gdshader` | Animates water, grass, gems and shrines on the GPU |
 | `scripts/data.gd` | Autoload `Data`: loads the JSON data, nature chart helper |
 | `scripts/game.gd` | Autoload `Game`: player progress and saving |
 | `data/world.json` | The island map and placed objects, exported from the HTML game |

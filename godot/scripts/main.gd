@@ -386,6 +386,7 @@ func _open_battle() -> void:
 	battle = Battle.new()
 	close_overlay()
 	world.active = false
+	world.visible = false  # the battle covers the screen; do not draw the island behind it
 	hud.visible = false
 	battle_layer.add_child(battle)
 	battle.finished.connect(_on_battle_end)
@@ -402,6 +403,7 @@ func _on_battle_end(result: String) -> void:
 	battle = null
 	world.cooldown = 3
 	Game.save_game()
+	world.visible = true
 	hud.visible = true
 	world.active = true
 	refresh_hud()

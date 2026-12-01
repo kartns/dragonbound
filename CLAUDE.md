@@ -61,6 +61,8 @@ Near the start wild dragons are Lv 3-4 (until the lead reaches Lv 12); the early
 - Use GDScript, not C# (C# Godot 4 games cannot export to the web).
 - The owner plays mostly on a phone: keep touch controls (tap to walk, big buttons) working.
 - The story comes later; for now the focus is on mechanics.
+- **Performance in Godot:** never redraw the whole map every frame, and never draw it as many small `draw_*` calls. The island is built once into cached layers (`world.gd`, `geo.gd`, `layer.gd`): one triangle batch per layer, props grouped by depth under a Y-sorted node, and animation done in `shaders/world_anim.gdshader` (UV.x = animation id, UV.y = phase). Only people are redrawn per frame. Redraw a layer only when it changes (for example a picked-up gem). Do not write the save file on every step (use `Game.save_soon()`). This took the overworld from about 10 FPS to about 280 FPS.
+- After every change, update both CLAUDE.md files (kept identical) and the READMEs to match.
 
 ## Ideas discussed but not built yet
 

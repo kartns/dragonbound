@@ -4,8 +4,11 @@ extends Node
 
 const Rules := preload("res://scripts/rules.gd")
 const SAVE_PATH := "user://save.json"
+const SAVE_DELAY := 2.0
 
 var state: Dictionary = {}
+var _dirty := false
+var _dirty_time := 0.0
 
 
 func has_save() -> bool:
@@ -62,7 +65,30 @@ func heal_all() -> void:
 		h.mp = Rules.mp_max(h)
 
 
+## Save within a couple of seconds. Used for plain steps, so walking does not
+## write the save file on every tile (that caused a hitch per step).
+func save_soon() -> void:
+	_dirty = true
+
+
+func _process(delta: float) -> void:
+	if _dirty:
+		_dirty_time += delta
+		if _dirty_time >= SAVE_DELAY:
+			save_game()
+
+
+func _notification(what: int) -> void:
+	# Do not lose the last steps when the window closes or the phone app goes to the background.
+	if _dirty and what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		save_game()
+
+
 func save_game() -> void:
+	_dirty = false
+	_dirty_time = 0.0
+	if state.is_empty():
+		return
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(state))

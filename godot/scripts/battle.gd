@@ -766,13 +766,20 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+var _boxes := {}  # cached StyleBoxFlats, so drawing does not create new ones every frame
+
+
 func _rrect(r: Rect2, c: Color, radius := 10, border := Color(0, 0, 0, 0)) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = c
-	sb.set_corner_radius_all(radius)
-	if border.a > 0:
-		sb.border_color = border
-		sb.set_border_width_all(1)
+	var key := [c, radius, border]
+	var sb: StyleBoxFlat = _boxes.get(key)
+	if sb == null:
+		sb = StyleBoxFlat.new()
+		sb.bg_color = c
+		sb.set_corner_radius_all(radius)
+		if border.a > 0:
+			sb.border_color = border
+			sb.set_border_width_all(1)
+		_boxes[key] = sb
 	draw_style_box(sb, r)
 
 

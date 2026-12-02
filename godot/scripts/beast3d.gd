@@ -11,6 +11,9 @@ const VIEW_M := 1.7  # metres the camera shows from top to bottom
 const Rules := preload("res://scripts/rules.gd")
 const FIRE_SHADER := preload("res://shaders/beast_fire.gdshader")
 const PORTRAIT_TURN := 35.0  # degrees, menus show the beast turned a little toward the viewer
+const PLAYER_TURN := 100.0  # degrees, the player's beast looks toward the foe (species "model_turn" overrides)
+const PLAYER_LOOK_UP := 10.0  # degrees the player's beast tilts its head up (species "model_look_up" overrides)
+const ENEMY_TURN := 35.0  # degrees, a foe looks down-left toward the player's beast in front, mostly toward the camera
 const FIRE_W := 0.3  # flame size in metres
 const FIRE_H := 0.44
 
@@ -60,12 +63,18 @@ func setup(species_id: String, path: String, flip: bool, portrait := false) -> v
 	cam.look_at(Vector3(0, 0.45, 0))
 	model = (load(path) as PackedScene).instantiate()
 	# turned toward the foe; species "model_turn" (degrees, default 60) shows more of the face when smaller
-	var turn: float = PORTRAIT_TURN if portrait else float(Rules.species(species_id).get("model_turn", 60.0))
+	# looking at the opponent: the player's beast (left, in front) turns past side-on toward the foe
+	# further back (species "model_turn", default PLAYER_TURN); a foe (flip) turns toward the front
+	var turn: float = float(Rules.species(species_id).get("model_turn", PLAYER_TURN))
+	if portrait:
+		turn = PORTRAIT_TURN
+	elif flip:
+		turn = ENEMY_TURN
 	model.rotation_degrees.y = -turn if flip else turn
 	add_child(model)
 	_toon(model)
 	tail = model.find_child("TailPivot", true, false)
-	look_up = 0.0 if portrait else deg_to_rad(float(Rules.species(species_id).get("model_look_up", 0.0)))
+	look_up = 0.0 if portrait or flip else deg_to_rad(float(Rules.species(species_id).get("model_look_up", PLAYER_LOOK_UP)))
 	var wag: Array = Rules.species(species_id).get("tail_wag", [])
 	if wag.size() == 2:
 		wag_speed = float(wag[0])

@@ -503,6 +503,11 @@
    "n": "Budling",
    "el": "Forest",
    "type": "Plant",
+   "model": "res://models/budling.glb",
+   "tail_wag": [
+    2.0,
+    0.15
+   ],
    "b": [
     54,
     38,
@@ -520,6 +525,11 @@
    "n": "Brawlmouse",
    "el": "Physical",
    "type": "Rodent",
+   "model": "res://models/brawlmouse.glb",
+   "tail_wag": [
+    3.0,
+    0.25
+   ],
    "b": [
     46,
     50,
@@ -538,6 +548,11 @@
    "n": "Breezebeetle",
    "el": "Wind",
    "type": "Bug",
+   "model": "res://models/breezebeetle.glb",
+   "wing_flap": [
+    30.0,
+    0.3
+   ],
    "b": [
     44,
     40,

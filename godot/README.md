@@ -53,4 +53,4 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `data/world.json` | Which map file to load (`map`), placed objects (houses, NPCs, chests, gems, materials, shrines, start), trainers' beasts and levels, and the wild table (`wild`: species and level range) |
 | `data/game_data.json` | Natures, chart, moves, species (with nature and type), starters, classes, gear names |
 
-Everything is still drawn in code (no image assets), like the HTML version, except beasts with a 3D model: in battle and in the menus (the starter picker, Beasts), the three starters (Emberpup, Shadepaw, Galefinch) are shown as 3D models made in Blender (sources in `../models/`, concept art in `../concept/`).
+Everything is still drawn in code (no image assets), like the HTML version, except beasts with a 3D model: in battle and in the menus (the starter picker, Beasts), every beast (the three starters and Budling, Brawlmouse, Breezebeetle) is shown as a 3D model made in Blender (sources in `../models/`, concept art in `../concept/`).

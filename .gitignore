@@ -1,0 +1,22 @@
+# The downloaded nature kit (116 MB, CC0, by Quaternius); the game only needs the pictures baked from it
+/Stylized Nature MegaKit\[Standard\]/
+# The Cenji low-poly nature pack (its licence forbids sharing the raw files)
+/Cenji_LowPoly_Nature_Forest_Mega_Pack_FREE/
+# The chest models (no licence file came with them; the game only needs the baked pictures)
+/Chest/
+# The Super Retro World water animation (only its sprite sheet is used, copied to godot/art/water/)
+/Super_retro_world_water_animation/
+# The KayKit Dungeon Pack (CC0, by Kay Lousberg); the models the game uses are copied into tools/nature_bake/assets/
+/KayKit_Dungeon_Pack_1.1_FREE/
+# Godot import caches
+.godot/
+# Models from the packs that the game does not use (the used ones are in tools/nature_bake/assets/),
+# and models that were tried and dropped
+/tools/nature_bake/unused/
+/models/unused/
+# Blender's automatic backups
+*.blend1
+# The Kenney Castle Kit (CC0, kenney.nl); the castle and wall pieces built from it are in tools/nature_bake/assets/kenney/
+/kenney_castle-kit/
+# The Medieval Village MegaKit (CC0, Quaternius); the houses built from it are in tools/nature_bake/assets/village/
+/Medieval Village MegaKit\[Standard\]/

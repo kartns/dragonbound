@@ -1,0 +1,2947 @@
+{
+	"cenji/DETAIL_06_Pebbles@0": {
+		"iso": {
+			"ax": 14.1,
+			"ay": 9.5,
+			"file": "res://art/nature/DETAIL_06_Pebbles_r0_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 29
+		},
+		"kind": "pebbles"
+	},
+	"cenji/DETAIL_06_Pebbles@180": {
+		"iso": {
+			"ax": 13.9,
+			"ay": 10.3,
+			"file": "res://art/nature/DETAIL_06_Pebbles_r180_iso.png",
+			"h": 18,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "pebbles"
+	},
+	"cenji/FLOWER_01_WhiteCluster@0": {
+		"iso": {
+			"ax": 16.6,
+			"ay": 22.6,
+			"file": "res://art/nature/FLOWER_01_WhiteCluster_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 33
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_01_WhiteCluster@180": {
+		"iso": {
+			"ax": 15.4,
+			"ay": 24.2,
+			"file": "res://art/nature/FLOWER_01_WhiteCluster_r180_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_02_YellowCluster@0": {
+		"iso": {
+			"ax": 14.0,
+			"ay": 20.9,
+			"file": "res://art/nature/FLOWER_02_YellowCluster_r0_iso.png",
+			"h": 27,
+			"scale": 0.5,
+			"w": 30
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_02_YellowCluster@180": {
+		"iso": {
+			"ax": 16.0,
+			"ay": 21.8,
+			"file": "res://art/nature/FLOWER_02_YellowCluster_r180_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 31
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_03_PurpleSpikes@0": {
+		"iso": {
+			"ax": 16.3,
+			"ay": 35.6,
+			"file": "res://art/nature/FLOWER_03_PurpleSpikes_r0_iso.png",
+			"h": 39,
+			"scale": 0.5,
+			"w": 31
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_03_PurpleSpikes@180": {
+		"iso": {
+			"ax": 15.7,
+			"ay": 34.7,
+			"file": "res://art/nature/FLOWER_03_PurpleSpikes_r180_iso.png",
+			"h": 38,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_04_BlueBells@0": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 28.1,
+			"file": "res://art/nature/FLOWER_04_BlueBells_r0_iso.png",
+			"h": 34,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_04_BlueBells@180": {
+		"iso": {
+			"ax": 20.8,
+			"ay": 27.2,
+			"file": "res://art/nature/FLOWER_04_BlueBells_r180_iso.png",
+			"h": 31,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_05_RedWildflower@0": {
+		"iso": {
+			"ax": 12.1,
+			"ay": 32.6,
+			"file": "res://art/nature/FLOWER_05_RedWildflower_r0_iso.png",
+			"h": 36,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_05_RedWildflower@180": {
+		"iso": {
+			"ax": 10.9,
+			"ay": 33.7,
+			"file": "res://art/nature/FLOWER_05_RedWildflower_r180_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_06_TinyWildflowers@0": {
+		"iso": {
+			"ax": 22.4,
+			"ay": 20.3,
+			"file": "res://art/nature/FLOWER_06_TinyWildflowers_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_06_TinyWildflowers@180": {
+		"iso": {
+			"ax": 23.6,
+			"ay": 17.9,
+			"file": "res://art/nature/FLOWER_06_TinyWildflowers_r180_iso.png",
+			"h": 27,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_08_MixedFlowers@0": {
+		"iso": {
+			"ax": 23.7,
+			"ay": 34.4,
+			"file": "res://art/nature/FLOWER_08_MixedFlowers_r0_iso.png",
+			"h": 42,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_08_MixedFlowers@180": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 31.2,
+			"file": "res://art/nature/FLOWER_08_MixedFlowers_r180_iso.png",
+			"h": 41,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "flower"
+	},
+	"cenji/GROUND_02_MudPatch@0": {
+		"iso": {
+			"ax": 39.0,
+			"ay": 22.1,
+			"file": "res://art/nature/GROUND_02_MudPatch_r0_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 81
+		},
+		"kind": "mud"
+	},
+	"cenji/GROUND_02_MudPatch@180": {
+		"iso": {
+			"ax": 42.0,
+			"ay": 22.1,
+			"file": "res://art/nature/GROUND_02_MudPatch_r180_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 81
+		},
+		"kind": "mud"
+	},
+	"cenji/GROUND_02_MudPatch@270": {
+		"iso": {
+			"ax": 41.0,
+			"ay": 21.1,
+			"file": "res://art/nature/GROUND_02_MudPatch_r270_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 82
+		},
+		"kind": "mud"
+	},
+	"cenji/GROUND_02_MudPatch@90": {
+		"iso": {
+			"ax": 41.0,
+			"ay": 22.1,
+			"file": "res://art/nature/GROUND_02_MudPatch_r90_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 82
+		},
+		"kind": "mud"
+	},
+	"cenji/GROUND_03_GravelPatch@0": {
+		"iso": {
+			"ax": 55.7,
+			"ay": 29.5,
+			"file": "res://art/nature/GROUND_03_GravelPatch_r0_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 111
+		},
+		"kind": "gravel"
+	},
+	"cenji/GROUND_03_GravelPatch@180": {
+		"iso": {
+			"ax": 55.3,
+			"ay": 28.5,
+			"file": "res://art/nature/GROUND_03_GravelPatch_r180_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 111
+		},
+		"kind": "gravel"
+	},
+	"cenji/GROUND_03_GravelPatch@270": {
+		"iso": {
+			"ax": 53.5,
+			"ay": 29.1,
+			"file": "res://art/nature/GROUND_03_GravelPatch_r270_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "gravel"
+	},
+	"cenji/GROUND_03_GravelPatch@90": {
+		"iso": {
+			"ax": 55.5,
+			"ay": 28.9,
+			"file": "res://art/nature/GROUND_03_GravelPatch_r90_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "gravel"
+	},
+	"cenji/GROUND_04_ForestFloor@0": {
+		"iso": {
+			"ax": 80.2,
+			"ay": 39.9,
+			"file": "res://art/nature/GROUND_04_ForestFloor_r0_iso.png",
+			"h": 83,
+			"scale": 0.5,
+			"w": 154
+		},
+		"kind": "forestfloor"
+	},
+	"cenji/GROUND_04_ForestFloor@180": {
+		"iso": {
+			"ax": 73.8,
+			"ay": 41.8,
+			"file": "res://art/nature/GROUND_04_ForestFloor_r180_iso.png",
+			"h": 83,
+			"scale": 0.5,
+			"w": 154
+		},
+		"kind": "forestfloor"
+	},
+	"cenji/GROUND_04_ForestFloor@270": {
+		"iso": {
+			"ax": 81.0,
+			"ay": 41.4,
+			"file": "res://art/nature/GROUND_04_ForestFloor_r270_iso.png",
+			"h": 81,
+			"scale": 0.5,
+			"w": 158
+		},
+		"kind": "forestfloor"
+	},
+	"cenji/GROUND_04_ForestFloor@90": {
+		"iso": {
+			"ax": 77.0,
+			"ay": 38.3,
+			"file": "res://art/nature/GROUND_04_ForestFloor_r90_iso.png",
+			"h": 81,
+			"scale": 0.5,
+			"w": 158
+		},
+		"kind": "forestfloor"
+	},
+	"cenji/MUSH_01_RedSmall@0": {
+		"iso": {
+			"ax": 9.0,
+			"ay": 15.3,
+			"file": "res://art/nature/MUSH_01_RedSmall_r0_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_01_RedSmall@180": {
+		"iso": {
+			"ax": 11.0,
+			"ay": 16.4,
+			"file": "res://art/nature/MUSH_01_RedSmall_r180_iso.png",
+			"h": 18,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_02_BrownSmall@0": {
+		"iso": {
+			"ax": 10.4,
+			"ay": 13.9,
+			"file": "res://art/nature/MUSH_02_BrownSmall_r0_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_02_BrownSmall@180": {
+		"iso": {
+			"ax": 9.6,
+			"ay": 13.5,
+			"file": "res://art/nature/MUSH_02_BrownSmall_r180_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_05_WideCap@0": {
+		"iso": {
+			"ax": 23.8,
+			"ay": 25.5,
+			"file": "res://art/nature/MUSH_05_WideCap_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_05_WideCap@180": {
+		"iso": {
+			"ax": 22.2,
+			"ay": 23.8,
+			"file": "res://art/nature/MUSH_05_WideCap_r180_iso.png",
+			"h": 27,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_06_Cluster@0": {
+		"iso": {
+			"ax": 25.0,
+			"ay": 22.8,
+			"file": "res://art/nature/MUSH_06_Cluster_r0_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_06_Cluster@180": {
+		"iso": {
+			"ax": 26.0,
+			"ay": 20.6,
+			"file": "res://art/nature/MUSH_06_Cluster_r180_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 52
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_07_ForestCluster@0": {
+		"iso": {
+			"ax": 25.7,
+			"ay": 27.8,
+			"file": "res://art/nature/MUSH_07_ForestCluster_r0_iso.png",
+			"h": 35,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_07_ForestCluster@180": {
+		"iso": {
+			"ax": 29.3,
+			"ay": 26.1,
+			"file": "res://art/nature/MUSH_07_ForestCluster_r180_iso.png",
+			"h": 33,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "mushroom"
+	},
+	"cenji/PATH_01_Straight@0": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				-0.187
+			],
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.312,
+				0.188
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			],
+			[
+				0.313,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_01_Straight_r0_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			],
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_01_Straight@180": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				-0.187
+			],
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.312,
+				0.188
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			],
+			[
+				0.313,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_01_Straight_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			],
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_01_Straight@270": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				-0.312
+			],
+			[
+				-0.187,
+				0.313
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				-0.312
+			],
+			[
+				0.188,
+				0.313
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_01_Straight_r270_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			],
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_01_Straight@90": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				-0.312
+			],
+			[
+				-0.187,
+				0.313
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				-0.312
+			],
+			[
+				0.188,
+				0.313
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_01_Straight_r90_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			],
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_02_Curve@0": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				0.188
+			],
+			[
+				-0.062,
+				0.188
+			],
+			[
+				0.063,
+				0.063
+			],
+			[
+				0.188,
+				-0.187
+			],
+			[
+				0.188,
+				-0.062
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			]
+		],
+		"iso": {
+			"ax": 47.5,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_02_Curve_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 95
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_02_Curve@180": {
+		"edge": [
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				-0.187,
+				0.063
+			],
+			[
+				-0.187,
+				0.188
+			],
+			[
+				-0.062,
+				-0.062
+			],
+			[
+				0.063,
+				-0.187
+			],
+			[
+				0.188,
+				-0.187
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 47.5,
+			"ay": 3.7,
+			"file": "res://art/nature/PATH_02_Curve_r180_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 95
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			],
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_02_Curve@270": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.187,
+				-0.187
+			],
+			[
+				-0.187,
+				-0.062
+			],
+			[
+				-0.062,
+				0.063
+			],
+			[
+				0.063,
+				0.188
+			],
+			[
+				0.188,
+				0.188
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 4.4,
+			"ay": 25.3,
+			"file": "res://art/nature/PATH_02_Curve_r270_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			],
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_02_Curve@90": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				-0.187,
+				-0.187
+			],
+			[
+				-0.062,
+				-0.187
+			],
+			[
+				0.063,
+				-0.062
+			],
+			[
+				0.188,
+				0.063
+			],
+			[
+				0.188,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 49.6,
+			"ay": 25.3,
+			"file": "res://art/nature/PATH_02_Curve_r90_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			],
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_03_TJunction@0": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				-0.187
+			],
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.312,
+				0.188
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_03_TJunction_r0_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			],
+			[
+				1,
+				0
+			],
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_03_TJunction@180": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			],
+			[
+				0.313,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_03_TJunction_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			],
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_03_TJunction@270": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				-0.187,
+				-0.312
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.188,
+				-0.312
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_03_TJunction_r270_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				1
+			],
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_03_TJunction@90": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				0.313
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				0.313
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_03_TJunction_r90_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			],
+			[
+				0,
+				-1
+			],
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_04_Crossroad@0": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_04_Crossroad_r0_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				1
+			],
+			[
+				0,
+				-1
+			],
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_04_Crossroad@180": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_04_Crossroad_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			],
+			[
+				0,
+				-1
+			],
+			[
+				0,
+				1
+			],
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_04_Crossroad@270": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_04_Crossroad_r270_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			],
+			[
+				-1,
+				0
+			],
+			[
+				1,
+				0
+			],
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_04_Crossroad@90": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_04_Crossroad_r90_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			],
+			[
+				1,
+				0
+			],
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_05_End@0": {
+		"edge": [
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.312,
+				0.188
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				-0.187,
+				-0.187
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.188,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			],
+			[
+				0.313,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 12.7,
+			"file": "res://art/nature/PATH_05_End_r0_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 71
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_05_End@180": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				-0.187
+			],
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.187,
+				0.188
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				0.188
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			]
+		],
+		"iso": {
+			"ax": 23.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_05_End_r180_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 71
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_05_End@270": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				-0.312
+			],
+			[
+				-0.187,
+				0.313
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				-0.187
+			],
+			[
+				0.188,
+				0.188
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_05_End_r270_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 71
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_05_End@90": {
+		"edge": [
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.187,
+				-0.187
+			],
+			[
+				-0.187,
+				0.188
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				-0.312
+			],
+			[
+				0.188,
+				0.313
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 23.0,
+			"ay": 12.7,
+			"file": "res://art/nature/PATH_05_End_r90_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 71
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PLANT_02_GrassMedium@0": {
+		"iso": {
+			"ax": 23.9,
+			"ay": 33.0,
+			"file": "res://art/nature/PLANT_02_GrassMedium_r0_iso.png",
+			"h": 43,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "tallgrass",
+		"side": {
+			"ax": 65.5,
+			"ay": 78.5,
+			"file": "res://art/nature/PLANT_02_GrassMedium_r0_side.png",
+			"h": 87,
+			"scale": 1.0,
+			"w": 128
+		}
+	},
+	"cenji/PLANT_02_GrassMedium@120": {
+		"iso": {
+			"ax": 20.5,
+			"ay": 31.4,
+			"file": "res://art/nature/PLANT_02_GrassMedium_r120_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 42
+		},
+		"kind": "tallgrass",
+		"side": {
+			"ax": 64.2,
+			"ay": 79.3,
+			"file": "res://art/nature/PLANT_02_GrassMedium_r120_side.png",
+			"h": 88,
+			"scale": 1.0,
+			"w": 118
+		}
+	},
+	"cenji/PLANT_02_GrassMedium@240": {
+		"iso": {
+			"ax": 19.1,
+			"ay": 21.7,
+			"file": "res://art/nature/PLANT_02_GrassMedium_r240_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "tallgrass",
+		"side": {
+			"ax": 68.8,
+			"ay": 59.7,
+			"file": "res://art/nature/PLANT_02_GrassMedium_r240_side.png",
+			"h": 69,
+			"scale": 1.0,
+			"w": 141
+		}
+	},
+	"cenji/PLANT_07_FernSmall@0": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 21.3,
+			"file": "res://art/nature/PLANT_07_FernSmall_r0_iso.png",
+			"h": 24,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "meadow"
+	},
+	"cenji/PLANT_07_FernSmall@180": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 18.5,
+			"file": "res://art/nature/PLANT_07_FernSmall_r180_iso.png",
+			"h": 21,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "meadow"
+	},
+	"cenji/PLANT_08_FernLarge@0": {
+		"iso": {
+			"ax": 56.2,
+			"ay": 51.3,
+			"file": "res://art/nature/PLANT_08_FernLarge_r0_iso.png",
+			"h": 56,
+			"scale": 0.5,
+			"w": 103
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_08_FernLarge@180": {
+		"iso": {
+			"ax": 46.8,
+			"ay": 44.7,
+			"file": "res://art/nature/PLANT_08_FernLarge_r180_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 103
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_09_WoodlandPlant@0": {
+		"iso": {
+			"ax": 9.6,
+			"ay": 34.9,
+			"file": "res://art/nature/PLANT_09_WoodlandPlant_r0_iso.png",
+			"h": 36,
+			"scale": 0.5,
+			"w": 21
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_09_WoodlandPlant@180": {
+		"iso": {
+			"ax": 11.4,
+			"ay": 29.6,
+			"file": "res://art/nature/PLANT_09_WoodlandPlant_r180_iso.png",
+			"h": 31,
+			"scale": 0.5,
+			"w": 21
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_10_BroadleafPlant@0": {
+		"iso": {
+			"ax": 27.6,
+			"ay": 43.9,
+			"file": "res://art/nature/PLANT_10_BroadleafPlant_r0_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_10_BroadleafPlant@180": {
+		"iso": {
+			"ax": 27.4,
+			"ay": 52.3,
+			"file": "res://art/nature/PLANT_10_BroadleafPlant_r180_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_12_CloverCover@0": {
+		"iso": {
+			"ax": 27.6,
+			"ay": 18.6,
+			"file": "res://art/nature/PLANT_12_CloverCover_r0_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 53
+		},
+		"kind": "meadow"
+	},
+	"cenji/PLANT_12_CloverCover@180": {
+		"iso": {
+			"ax": 25.4,
+			"ay": 20.3,
+			"file": "res://art/nature/PLANT_12_CloverCover_r180_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 53
+		},
+		"kind": "meadow"
+	},
+	"cenji/ROCK_01_Small@0": {
+		"iso": {
+			"ax": 8.9,
+			"ay": 11.7,
+			"file": "res://art/nature/ROCK_01_Small_r0_iso.png",
+			"h": 16,
+			"scale": 0.5,
+			"w": 19
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_01_Small@180": {
+		"iso": {
+			"ax": 10.1,
+			"ay": 11.0,
+			"file": "res://art/nature/ROCK_01_Small_r180_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 19
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_02_Medium@0": {
+		"iso": {
+			"ax": 18.8,
+			"ay": 23.0,
+			"file": "res://art/nature/ROCK_02_Medium_r0_iso.png",
+			"h": 31,
+			"scale": 0.5,
+			"w": 38
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_02_Medium@180": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 21.5,
+			"file": "res://art/nature/ROCK_02_Medium_r180_iso.png",
+			"h": 29,
+			"scale": 0.5,
+			"w": 38
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_07_ClusterSmall@0": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 23.8,
+			"file": "res://art/nature/ROCK_07_ClusterSmall_r0_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 67
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_07_ClusterSmall@180": {
+		"iso": {
+			"ax": 40.0,
+			"ay": 24.8,
+			"file": "res://art/nature/ROCK_07_ClusterSmall_r180_iso.png",
+			"h": 38,
+			"scale": 0.5,
+			"w": 67
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_09_CliffSmall@0": {
+		"iso": {
+			"ax": 55.4,
+			"ay": 66.1,
+			"file": "res://art/nature/ROCK_09_CliffSmall_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 105
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_09_CliffSmall@180": {
+		"iso": {
+			"ax": 49.6,
+			"ay": 62.6,
+			"file": "res://art/nature/ROCK_09_CliffSmall_r180_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 105
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_09_CliffSmall@270": {
+		"iso": {
+			"ax": 55.0,
+			"ay": 61.8,
+			"file": "res://art/nature/ROCK_09_CliffSmall_r270_iso.png",
+			"h": 82,
+			"scale": 0.5,
+			"w": 101
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_09_CliffSmall@90": {
+		"iso": {
+			"ax": 46.0,
+			"ay": 61.9,
+			"file": "res://art/nature/ROCK_09_CliffSmall_r90_iso.png",
+			"h": 88,
+			"scale": 0.5,
+			"w": 101
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_10_CliffMedium@0": {
+		"iso": {
+			"ax": 58.3,
+			"ay": 87.1,
+			"file": "res://art/nature/ROCK_10_CliffMedium_r0_iso.png",
+			"h": 115,
+			"scale": 0.5,
+			"w": 115
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_10_CliffMedium@180": {
+		"iso": {
+			"ax": 56.7,
+			"ay": 88.3,
+			"file": "res://art/nature/ROCK_10_CliffMedium_r180_iso.png",
+			"h": 113,
+			"scale": 0.5,
+			"w": 115
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_10_CliffMedium@270": {
+		"iso": {
+			"ax": 56.7,
+			"ay": 82.6,
+			"file": "res://art/nature/ROCK_10_CliffMedium_r270_iso.png",
+			"h": 110,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_10_CliffMedium@90": {
+		"iso": {
+			"ax": 52.3,
+			"ay": 88.8,
+			"file": "res://art/nature/ROCK_10_CliffMedium_r90_iso.png",
+			"h": 117,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/TREE_01_OakLarge@0": {
+		"iso": {
+			"ax": 94.8,
+			"ay": 285.0,
+			"file": "res://art/nature/TREE_01_OakLarge_r0_iso.png",
+			"h": 303,
+			"scale": 0.5,
+			"w": 200
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 128.9,
+			"ay": 343.4,
+			"file": "res://art/nature/TREE_01_OakLarge_r0_side.png",
+			"h": 352,
+			"scale": 1.0,
+			"w": 232
+		}
+	},
+	"cenji/TREE_01_OakLarge@150": {
+		"iso": {
+			"ax": 89.2,
+			"ay": 252.8,
+			"file": "res://art/nature/TREE_01_OakLarge_r150_iso.png",
+			"h": 274,
+			"scale": 0.5,
+			"w": 168
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 110.7,
+			"ay": 345.6,
+			"file": "res://art/nature/TREE_01_OakLarge_r150_side.png",
+			"h": 356,
+			"scale": 1.0,
+			"w": 225
+		}
+	},
+	"cenji/TREE_02_OakMedium@0": {
+		"iso": {
+			"ax": 89.8,
+			"ay": 229.6,
+			"file": "res://art/nature/TREE_02_OakMedium_r0_iso.png",
+			"h": 251,
+			"scale": 0.5,
+			"w": 187
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 97.0,
+			"ay": 282.2,
+			"file": "res://art/nature/TREE_02_OakMedium_r0_side.png",
+			"h": 292,
+			"scale": 1.0,
+			"w": 223
+		}
+	},
+	"cenji/TREE_02_OakMedium@150": {
+		"iso": {
+			"ax": 64.9,
+			"ay": 201.6,
+			"file": "res://art/nature/TREE_02_OakMedium_r150_iso.png",
+			"h": 218,
+			"scale": 0.5,
+			"w": 137
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 119.1,
+			"ay": 284.2,
+			"file": "res://art/nature/TREE_02_OakMedium_r150_side.png",
+			"h": 292,
+			"scale": 1.0,
+			"w": 216
+		}
+	},
+	"cenji/TREE_03_OakSmall@0": {
+		"iso": {
+			"ax": 73.9,
+			"ay": 171.2,
+			"file": "res://art/nature/TREE_03_OakSmall_r0_iso.png",
+			"h": 185,
+			"scale": 0.5,
+			"w": 139
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 71.2,
+			"ay": 201.7,
+			"file": "res://art/nature/TREE_03_OakSmall_r0_side.png",
+			"h": 207,
+			"scale": 1.0,
+			"w": 160
+		}
+	},
+	"cenji/TREE_03_OakSmall@150": {
+		"iso": {
+			"ax": 51.6,
+			"ay": 153.0,
+			"file": "res://art/nature/TREE_03_OakSmall_r150_iso.png",
+			"h": 164,
+			"scale": 0.5,
+			"w": 122
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 80.8,
+			"ay": 203.7,
+			"file": "res://art/nature/TREE_03_OakSmall_r150_side.png",
+			"h": 211,
+			"scale": 1.0,
+			"w": 161
+		}
+	},
+	"cenji/TREE_14_Stump@0": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 24.0,
+			"file": "res://art/nature/TREE_14_Stump_r0_iso.png",
+			"h": 34,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_14_Stump@180": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 23.8,
+			"file": "res://art/nature/TREE_14_Stump_r180_iso.png",
+			"h": 36,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_15_StumpBroken@0": {
+		"iso": {
+			"ax": 25.5,
+			"ay": 38.3,
+			"file": "res://art/nature/TREE_15_StumpBroken_r0_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_15_StumpBroken@180": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 35.6,
+			"file": "res://art/nature/TREE_15_StumpBroken_r180_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_16_FallenLog@0": {
+		"iso": {
+			"ax": 35.0,
+			"ay": 32.2,
+			"file": "res://art/nature/TREE_16_FallenLog_r0_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 70
+		},
+		"kind": "log"
+	},
+	"cenji/TREE_16_FallenLog@90": {
+		"iso": {
+			"ax": 35.0,
+			"ay": 32.2,
+			"file": "res://art/nature/TREE_16_FallenLog_r90_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 70
+		},
+		"kind": "log"
+	},
+	"cenji/TREE_17_FallenLogMossy@0": {
+		"iso": {
+			"ax": 44.0,
+			"ay": 39.9,
+			"file": "res://art/nature/TREE_17_FallenLogMossy_r0_iso.png",
+			"h": 58,
+			"scale": 0.5,
+			"w": 88
+		},
+		"kind": "log"
+	},
+	"cenji/TREE_17_FallenLogMossy@90": {
+		"iso": {
+			"ax": 44.0,
+			"ay": 40.0,
+			"file": "res://art/nature/TREE_17_FallenLogMossy_r90_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 88
+		},
+		"kind": "log"
+	},
+	"cenji/TREE_19_RootCluster@0": {
+		"iso": {
+			"ax": 36.5,
+			"ay": 25.3,
+			"file": "res://art/nature/TREE_19_RootCluster_r0_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 81
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_19_RootCluster@180": {
+		"iso": {
+			"ax": 45.5,
+			"ay": 24.0,
+			"file": "res://art/nature/TREE_19_RootCluster_r180_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 83
+		},
+		"kind": "stump"
+	},
+	"chest/GoldChest@0": {
+		"iso": {
+			"ax": 29.7,
+			"ay": 32.1,
+			"file": "res://art/nature/GoldChest_r0_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "chest",
+		"open": [
+			{
+				"ax": 29.7,
+				"ay": 38.1,
+				"file": "res://art/nature/GoldChest_r0_open25.png",
+				"h": 60,
+				"scale": 0.5,
+				"w": 60
+			},
+			{
+				"ax": 29.7,
+				"ay": 45.1,
+				"file": "res://art/nature/GoldChest_r0_open50.png",
+				"h": 67,
+				"scale": 0.5,
+				"w": 62
+			},
+			{
+				"ax": 29.7,
+				"ay": 50.1,
+				"file": "res://art/nature/GoldChest_r0_open78.png",
+				"h": 72,
+				"scale": 0.5,
+				"w": 68
+			},
+			{
+				"ax": 29.7,
+				"ay": 53.1,
+				"file": "res://art/nature/GoldChest_r0_open105.png",
+				"h": 75,
+				"scale": 0.5,
+				"w": 74
+			}
+		],
+		"side": {
+			"ax": 40.0,
+			"ay": 42.0,
+			"file": "res://art/nature/GoldChest_r0_side.png",
+			"h": 61,
+			"scale": 1.0,
+			"w": 80
+		}
+	},
+	"chest/StoneChest@0": {
+		"iso": {
+			"ax": 38.8,
+			"ay": 57.9,
+			"file": "res://art/nature/StoneChest_r0_iso.png",
+			"h": 78,
+			"scale": 0.5,
+			"w": 77
+		},
+		"kind": "chest_locked",
+		"open": [
+			{
+				"ax": 36.3,
+				"ay": 66.4,
+				"file": "res://art/nature/StoneChest_r0_open25.png",
+				"h": 87,
+				"scale": 0.5,
+				"w": 75
+			},
+			{
+				"ax": 36.3,
+				"ay": 71.4,
+				"file": "res://art/nature/StoneChest_r0_open50.png",
+				"h": 92,
+				"scale": 0.5,
+				"w": 75
+			},
+			{
+				"ax": 36.3,
+				"ay": 79.4,
+				"file": "res://art/nature/StoneChest_r0_open78.png",
+				"h": 100,
+				"scale": 0.5,
+				"w": 82
+			},
+			{
+				"ax": 36.3,
+				"ay": 84.4,
+				"file": "res://art/nature/StoneChest_r0_open105.png",
+				"h": 105,
+				"scale": 0.5,
+				"w": 87
+			}
+		],
+		"side": {
+			"ax": 29.6,
+			"ay": 57.1,
+			"file": "res://art/nature/StoneChest_r0_side.png",
+			"h": 67,
+			"scale": 1.0,
+			"w": 59
+		}
+	},
+	"kaykit/Stairs@0": {
+		"climb": [
+			-1,
+			0
+		],
+		"iso": {
+			"ax": 62.5,
+			"ay": 89.5,
+			"file": "res://art/nature/Stairs_r0_iso.png",
+			"h": 121,
+			"scale": 0.5,
+			"w": 125
+		},
+		"kind": "stairs"
+	},
+	"kaykit/Stairs@180": {
+		"climb": [
+			1,
+			0
+		],
+		"iso": {
+			"ax": 62.5,
+			"ay": 57.5,
+			"file": "res://art/nature/Stairs_r180_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 125
+		},
+		"kind": "stairs"
+	},
+	"kaykit/Stairs@270": {
+		"climb": [
+			0,
+			-1
+		],
+		"iso": {
+			"ax": 62.5,
+			"ay": 89.5,
+			"file": "res://art/nature/Stairs_r270_iso.png",
+			"h": 121,
+			"scale": 0.5,
+			"w": 125
+		},
+		"kind": "stairs"
+	},
+	"kaykit/Stairs@90": {
+		"climb": [
+			0,
+			1
+		],
+		"iso": {
+			"ax": 62.5,
+			"ay": 57.5,
+			"file": "res://art/nature/Stairs_r90_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 125
+		},
+		"kind": "stairs"
+	},
+	"kenney/Castle@0": {
+		"iso": {
+			"ax": 493.9,
+			"ay": 648.9,
+			"file": "res://art/nature/Castle_r0_iso.png",
+			"h": 896,
+			"scale": 0.5,
+			"w": 1006
+		},
+		"kind": "castle"
+	},
+	"kenney/TownCorner@0": {
+		"iso": {
+			"ax": 46.0,
+			"ay": 169.9,
+			"file": "res://art/nature/TownCorner_r0_iso.png",
+			"h": 193,
+			"scale": 0.5,
+			"w": 92
+		},
+		"kind": "towncorner"
+	},
+	"kenney/TownGateTower@0": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 288.0,
+			"file": "res://art/nature/TownGateTower_r0_iso.png",
+			"h": 320,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "towngate"
+	},
+	"kenney/TownWall@0": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 165.7,
+			"file": "res://art/nature/TownWall_r0_iso.png",
+			"h": 198,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "townwall",
+		"out": [
+			-1,
+			0
+		]
+	},
+	"kenney/TownWall@180": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 160.7,
+			"file": "res://art/nature/TownWall_r180_iso.png",
+			"h": 193,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "townwall",
+		"out": [
+			1,
+			0
+		]
+	},
+	"kenney/TownWall@270": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 160.7,
+			"file": "res://art/nature/TownWall_r270_iso.png",
+			"h": 193,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "townwall",
+		"out": [
+			0,
+			-1
+		]
+	},
+	"kenney/TownWall@90": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 165.7,
+			"file": "res://art/nature/TownWall_r90_iso.png",
+			"h": 198,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "townwall",
+		"out": [
+			0,
+			1
+		]
+	},
+	"shrine/Shrine@45": {
+		"iso": {
+			"ax": 71.0,
+			"ay": 105.5,
+			"file": "res://art/nature/Shrine_r45_iso.png",
+			"h": 124,
+			"scale": 0.5,
+			"w": 142
+		},
+		"kind": "shrine",
+		"side": {
+			"ax": 109.5,
+			"ay": 180.5,
+			"file": "res://art/nature/Shrine_r45_side.png",
+			"h": 202,
+			"scale": 1.0,
+			"w": 225
+		}
+	},
+	"shrine/Shrine@90": {
+		"iso": {
+			"ax": 95.0,
+			"ay": 150.6,
+			"file": "res://art/nature/Shrine_r90_iso.png",
+			"h": 196,
+			"scale": 0.5,
+			"w": 195
+		},
+		"kind": "shrine",
+		"side": {
+			"ax": 64.5,
+			"ay": 175.0,
+			"file": "res://art/nature/Shrine_r90_side.png",
+			"h": 199,
+			"scale": 1.0,
+			"w": 129
+		}
+	},
+	"village/Cottage_brown@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.2,
+			"file": "res://art/nature/Cottage_brown_r0_iso.png",
+			"h": 325,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Cottage_green@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.2,
+			"file": "res://art/nature/Cottage_green_r0_iso.png",
+			"h": 325,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Forge_slate@0": {
+		"iso": {
+			"ax": 203.0,
+			"ay": 271.8,
+			"file": "res://art/nature/Forge_slate_r0_iso.png",
+			"h": 359,
+			"scale": 0.5,
+			"w": 407
+		},
+		"kind": "house"
+	},
+	"village/Shop_red@0": {
+		"iso": {
+			"ax": 203.0,
+			"ay": 271.8,
+			"file": "res://art/nature/Shop_red_r0_iso.png",
+			"h": 356,
+			"scale": 0.5,
+			"w": 407
+		},
+		"kind": "house"
+	},
+	"village/Stonehouse_blue@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.1,
+			"file": "res://art/nature/Stonehouse_blue_r0_iso.png",
+			"h": 329,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Stonehouse_brown@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.1,
+			"file": "res://art/nature/Stonehouse_brown_r0_iso.png",
+			"h": 329,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Timber_purple@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.3,
+			"file": "res://art/nature/Timber_purple_r0_iso.png",
+			"h": 325,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Timber_red@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.3,
+			"file": "res://art/nature/Timber_red_r0_iso.png",
+			"h": 325,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/TwoStorey_purple@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 379.3,
+			"file": "res://art/nature/TwoStorey_purple_r0_iso.png",
+			"h": 451,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/TwoStorey_red@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 379.3,
+			"file": "res://art/nature/TwoStorey_red_r0_iso.png",
+			"h": 451,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"well/WellTiled@0": {
+		"iso": {
+			"ax": 50.0,
+			"ay": 101.6,
+			"file": "res://art/nature/WellTiled_r0_iso.png",
+			"h": 117,
+			"scale": 0.5,
+			"w": 100
+		},
+		"kind": "well"
+	}
+}

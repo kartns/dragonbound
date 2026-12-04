@@ -1,0 +1,104 @@
+# Nature bake
+
+Turns 3D models into the pictures Dragonbound draws on the island and in battles: oaks, tall grass,
+road pieces, ground patches, flowers, plants, mushrooms, stumps and logs from the **Cenji LowPoly Nature
+Forest Mega Pack (FREE)** (usable in the game, but its raw files must not be shared as an asset pack),
+and the wooden and stone chests from the owner's chest pack. (It was first used with the **Stylized
+Nature MegaKit [Standard]** by Quaternius, CC0, which the game no longer uses.) The game never loads
+the 3D models; it draws these pictures:
+
+- `iso` pictures, from the island map's angle (orthographic, 30 degrees down, turned 45 degrees), rendered
+  at twice the size the map shows them;
+- `side` pictures, a low front view, for the scenery around battles.
+
+They are rendered with the same toon light as the 3D beasts and written to `godot/art/nature/`, with
+their sizes and foot points in `godot/data/nature.json`.
+
+## Re-baking (after adding a model or changing a size)
+
+`assets/` holds only the models the game uses (in git): `cenji/` (from the Cenji LowPoly Nature Forest
+pack, with its `LICENSE.txt`) and `chest/` (the wooden and stone chests, converted from FBX in Blender;
+they are rigged, and `LIDS` in `bake.gd` names each one's lid bone, so they also get `"open"` frames:
+map pictures with the lid turned back by `LID_ANGLES` degrees, for the opening animation).
+Unused models wait in `unused/` (ignored by git); the downloaded packs sit in the repo root (also ignored).
+This folder's `.gitignore` also leaves out what is regenerated: `.godot/`, `*.import`, `__pycache__/` and the
+pictures Godot extracts from the `.glb` models on import (`Castle_*.png`, `GoldChest_*.png` ...); run the
+import step below after a fresh clone and they come back. The village `T_*.png` pictures are real files.
+
+1. To use another model, copy it from its pack (or from `unused/`) into `assets/`.
+2. Pick the models and their sizes in `LIST` in `bake.gd`: kind, height on the map in pixels, height
+   of the side picture, widest width on the map.
+3. Run (not headless, it needs a real renderer):
+
+```
+godot --path tools/nature_bake --import
+godot --path tools/nature_bake -s bake.gd
+```
+
+4. Open the game project once (or run `godot --path godot --headless --import`) so Godot imports the
+   new pictures.
+
+`"Model@deg"` in `LIST` renders the model turned by `deg` degrees (the same tree from another side); the shrine is baked at 45 and 90 degrees, and `world.json` picks per shrine with `"turn"`).
+Models can be `.gltf` or `.glb`, also in a subfolder (`cenji/TREE_01_OakLarge` for the oaks from the Cenji
+LowPoly Nature Forest pack, whose licence forbids sharing the raw files: keep them in the ignored
+`assets/`). `FLAT` lists flat ground pieces (the Cenji path pieces and ground patches): they are baked at the map's own
+scale (one tile = `TILE_M` 4 m) from four turns, map view only, and road pieces record which tile sides
+they reach (`links`), so the game can pick the right one for each road tile. The game uses every entry of kind `tree`: `world.gd` on the map's tree tiles, `battle.gd` on the horizon.
+
+## Livelier colours
+
+To brighten a textured model, copy its glTF and point its pictures to recoloured copies. This was
+done once (no longer used): `assets/CommonTree_1_Vivid.gltf`, a copy of the Quaternius kit's
+`CommonTree_1.gltf` whose leaf and bark pictures point to `Leaves_NormalTree_Vivid.png` and `Bark_NormalTree_Vivid.png`: the kit's pictures
+with a hue / saturation / brightness shift (leaves: hue +0.06, saturation x1.15, brightness x1.3; bark:
+hue -0.01, saturation x1.1, brightness x1.08).
+
+## The castle and the town wall (Kenney Castle Kit, CC0)
+
+`assets/kenney/` holds the castle and the town wall pieces (`Castle`, `TownWall`, `TownCorner`,
+`TownGateTower`), put together from the **Castle Kit** by Kenney (www.kenney.nl, CC0; the kit folder
+`kenney_castle-kit/` in the repo root is not in git) by `castle_build.py`, which runs in Blender:
+
+```
+python tools/nature_bake/castle_colors.py kenney_castle-kit/Models/Textures/variation-d.png \
+    tools/nature_bake/assets/kenney/colormap_emberhold.png
+blender -b --python tools/nature_bake/castle_build.py -- "kenney_castle-kit/Models/GLB format" \
+    tools/nature_bake/assets/kenney tools/nature_bake/assets/kenney/colormap_emberhold.png
+```
+
+1 kit cell = 1 map tile (4 m), heights x 1.3; the last argument is the colour map: the kit's grey-stone set
+(`variation-d`) warmed to the game's palette by `castle_colors.py` (warm grey stone, slate-blue roofs).
+The darker stone faces then get the houses' uneven stone texture in the kit's dark tone, while the light
+(white) parts stay plain (`stone_texture()`, `STONE_TONES`, `STONE_TEXTURED`; from `assets/village/`, so run `houses_build.py` first).
+Then re-bake as above. They are in `FLAT` at `MAP_PPM` (kinds `castle`,
+`townwall` with its outer side `"out"` per turn, `towncorner`, `towngate`).
+
+## The houses (Medieval Village MegaKit, CC0)
+
+`assets/village/` holds the town's ten houses (`<Design>_<roof colour>.gltf`, sharing 512 px colour
+pictures), put together from the **Medieval Village MegaKit** by Quaternius (quaternius.com, CC0; the kit
+folder `Medieval Village MegaKit[Standard]/` in the repo root is not in git) by `houses_build.py` in Blender:
+
+```
+blender -b --python tools/nature_bake/houses_build.py -- "Medieval Village MegaKit[Standard]/glTF" \
+    tools/nature_bake/assets/village
+```
+
+One wall module (2 m) = one map tile (scale 2); designs Cottage, Stonehouse, Timber, TwoStorey, Shop, Forge;
+`WANTED` lists the design and roof colour pairs to export, `ROOFS` the roof colours (the game's palette),
+and `simplify_wood` / `WOOD_BANDS` make the kit's detailed wood texture plain and even. They are in `FLAT`
+(kind `house`); `world.json` names each house's picture in `"model"`.
+
+## The well
+
+`assets/well/WellTiled.glb` is the town well, put together by `well_build.py` in Blender from parts of
+the packs above (the Kenney round tower base with the castle's stone, the village kit's posts, log and
+tiled roof, the KayKit Dungeon Pack's small barrel as the bucket):
+
+```
+blender -b --python tools/nature_bake/well_build.py -- <repo root> tools/nature_bake/assets/well
+```
+
+It needs the castle's colour map and the houses' pictures (run `castle_colors.py` and `houses_build.py`
+first). Two other designs are in the script (`WellWooden`, `WellOpen`); pass their names to export them.
+`kit_stone.py` holds the castle's stone treatment, shared by `castle_build.py` and `well_build.py`.

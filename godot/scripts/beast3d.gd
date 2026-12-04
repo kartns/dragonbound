@@ -4,6 +4,9 @@ extends SubViewport
 ## same place and order as the drawn beasts. The model's feet are at its origin; it faces +Z
 ## (Blender's -Y). Optional child nodes "TailPivot" and "HeadPivot" are animated here, and every
 ## node whose name ends in "Fire" (an empty in Blender) gets an animated flame with embers.
+## With opts "map": true it is the hero walking on the island instead: seen from the map's angle
+## (30 degrees down, turned 45 degrees), turned with face(), legs ("LegPivotL" / "LegPivotR") swinging
+## while `stride` is above 0.
 ## Use with: const Beast3D := preload("res://scripts/beast3d.gd")
 
 const PX := 320  # texture size in pixels (square)
@@ -16,8 +19,13 @@ const PLAYER_LOOK_UP := 10.0  # degrees the player's beast tilts its head up (sp
 const ENEMY_TURN := 35.0  # degrees, a foe looks down-left toward the player's beast in front, mostly toward the camera
 const FIRE_W := 0.3  # flame size in metres
 const FIRE_H := 0.44
+const MAP_PX := 160  # texture size on the map (drawn smaller, so it stays sharp)
+const MAP_VIEW_M := 1.7
+const WALK_SPEED := 14.0  # radians per second of the leg swing (two steps per swing, like the drawn people)
+const LEG_SWING := 0.5  # radians
 
 var sp := ""
+var view_m := VIEW_M  # metres the camera shows; "model_view" in the species (or opts) overrides
 var model: Node3D
 var cam: Camera3D
 var light: DirectionalLight3D
@@ -32,13 +40,24 @@ var wing_base: Array[float] = []
 var flap_speed := 5.0  # species "wing_flap": [speed, amount in radians]
 var flap_amount := 0.12
 var look_up := 0.0  # species "model_look_up" (degrees): the head tilts up toward the foe, who stands further back
+var map_view := false  # opts "map": seen from the island map's angle
+var legs: Array[Node3D] = []  # "LegPivotL" / "LegPivotR"
+var stride := 0.0  # 0 standing .. 1 walking (map view)
+var yaw := 0.0  # map view: where the model faces (radians), turned smoothly toward face()
+var yaw_goal := 0.0
 
 
 ## `flip` = faces left (the enemy side); otherwise faces right. `portrait` = for menus: a
 ## three-quarter view toward the viewer (PORTRAIT_TURN) instead of the battle turn, no head tilt.
-func setup(species_id: String, path: String, flip: bool, portrait := false) -> void:
+## `opts` adds or overrides settings that otherwise come from the species (used for the hero, whose
+## settings live in the class: "model_turn", "model_look_up", "tail_wag", "model_view").
+func setup(species_id: String, path: String, flip: bool, portrait := false, opts := {}) -> void:
 	sp = species_id
-	size = Vector2i(PX, PX)
+	var info: Dictionary = Rules.species(species_id).duplicate()
+	info.merge(opts, true)
+	map_view = bool(info.get("map", false))
+	view_m = MAP_VIEW_M if map_view else float(info.get("model_view", VIEW_M))
+	size = Vector2i(MAP_PX, MAP_PX) if map_view else Vector2i(PX, PX)
 	transparent_bg = true
 	own_world_3d = true
 	msaa_3d = Viewport.MSAA_4X
@@ -57,25 +76,32 @@ func setup(species_id: String, path: String, flip: bool, portrait := false) -> v
 	add_child(light)
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = VIEW_M
-	cam.position = Vector3(0, 1.2, 3.2)
+	cam.size = view_m
+	var k := view_m / VIEW_M  # a taller model (the hero with a staff) gets a bigger view, aimed higher
+	cam.position = Vector3(0, 1.2 * k, 3.2)
 	add_child(cam)
-	cam.look_at(Vector3(0, 0.45, 0))
+	cam.look_at(Vector3(0, 0.45 * k, 0))
+	if map_view:
+		# the map's iso angle: world +X runs down-right on screen and +Z down-left, like tile x and y
+		cam.rotation_degrees = Vector3(-30, 45, 0)
+		cam.position = Vector3(0, 0.6, 0) + cam.basis * Vector3(0, 0, 10)
+		light.basis = cam.basis * Basis.from_euler(Vector3(deg_to_rad(-45), deg_to_rad(-30), 0))
 	model = (load(path) as PackedScene).instantiate()
-	# turned toward the foe; species "model_turn" (degrees, default 60) shows more of the face when smaller
 	# looking at the opponent: the player's beast (left, in front) turns past side-on toward the foe
 	# further back (species "model_turn", default PLAYER_TURN); a foe (flip) turns toward the front
-	var turn: float = float(Rules.species(species_id).get("model_turn", PLAYER_TURN))
+	var turn: float = float(info.get("model_turn", PLAYER_TURN))
 	if portrait:
-		turn = PORTRAIT_TURN
+		turn = float(info.get("portrait_turn", PORTRAIT_TURN))  # e.g. turn the other way so a raised weapon does not hide the face
 	elif flip:
 		turn = ENEMY_TURN
 	model.rotation_degrees.y = -turn if flip else turn
+	if map_view:
+		model.rotation.y = yaw
 	add_child(model)
 	_toon(model)
 	tail = model.find_child("TailPivot", true, false)
-	look_up = 0.0 if portrait or flip else deg_to_rad(float(Rules.species(species_id).get("model_look_up", PLAYER_LOOK_UP)))
-	var wag: Array = Rules.species(species_id).get("tail_wag", [])
+	look_up = 0.0 if portrait or flip or map_view else deg_to_rad(float(info.get("model_look_up", PLAYER_LOOK_UP)))
+	var wag: Array = info.get("tail_wag", [])
 	if wag.size() == 2:
 		wag_speed = float(wag[0])
 		wag_amount = float(wag[1])
@@ -85,7 +111,11 @@ func setup(species_id: String, path: String, flip: bool, portrait := false) -> v
 		if w:
 			wings.append(w)
 			wing_base.append(w.rotation.z)
-	var flap: Array = Rules.species(species_id).get("wing_flap", [])
+	for ln in ["LegPivotL", "LegPivotR"]:
+		var l := model.find_child(ln, true, false) as Node3D
+		if l:
+			legs.append(l)
+	var flap: Array = info.get("wing_flap", [])
 	if flap.size() == 2:
 		flap_speed = float(flap[0])
 		flap_amount = float(flap[1])
@@ -174,14 +204,28 @@ func animate(t: float, phase: float, flash: float) -> void:
 		# both wings lift together: the left one turns the other way round the body's axis
 		var sgn := -1.0 if wings[i].name.ends_with("L") else 1.0
 		wings[i].rotation.z = wing_base[i] + sgn * (0.5 + 0.5 * sin(t * flap_speed + phase)) * flap_amount
+	for i in legs.size():  # walking: the legs swing in turn and the body bobs a little with each step
+		var swing := sin(t * WALK_SPEED) * LEG_SWING * stride
+		legs[i].rotation.x = swing if i == 0 else -swing
+	if map_view:
+		model.position.y = absf(sin(t * WALK_SPEED)) * 0.03 * stride
+		yaw = lerp_angle(yaw, yaw_goal, 0.25)
+		model.rotation.y = yaw
 	light.light_energy = 0.9 + flash * 3.0
 	env.ambient_light_energy = 0.4 + flash * 2.0
 	for m in fires:
 		m.set_shader_parameter("flash", flash)
 
 
+## Map view: face along a tile direction (x runs down-right on screen, y down-left).
+func face(dir: Vector2i, instant := false) -> void:
+	yaw_goal = atan2(float(dir.x), float(dir.y))
+	if instant:
+		yaw = yaw_goal
+
+
 func px_per_m() -> float:
-	return PX / VIEW_M
+	return size.y / view_m
 
 
 ## Where the model's feet (its origin) land in the texture, in pixels.

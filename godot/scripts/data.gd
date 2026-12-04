@@ -30,6 +30,25 @@ var interiors: Dictionary = {}
 var map_w := 0
 var map_h := 0
 var tiles := PackedInt32Array()
+var _nature: Dictionary = {}
+
+
+## Pictures baked from 3D nature models (see tools/nature_bake; now the kit's CommonTree_1 with
+## livelier colours, seen from three sides): name -> {kind, iso: {tex, w, h, ax, ay, scale}, side: {...}}.
+## (ax, ay) is the foot point in the picture; draw it at `scale`. Empty if data/nature.json is
+## missing (the map then draws its own trees and battles show no tree line).
+func nature() -> Dictionary:
+	if _nature.is_empty() and FileAccess.file_exists("res://data/nature.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/nature.json"))
+		if d is Dictionary:
+			for name in d:
+				for view in ["iso", "side"]:
+					if d[name].has(view):
+						d[name][view]["tex"] = load(d[name][view].file)
+				for fr in d[name].get("open", []):  # a chest's lid opening, frame by frame (map view)
+					fr["tex"] = load(fr.file)
+			_nature = d
+	return _nature
 
 
 func _ready() -> void:

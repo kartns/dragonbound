@@ -19,9 +19,15 @@ signal ambushed(npc: Dictionary)  # a trainer saw the hero, walked up and wants 
 const D := preload("res://scripts/data.gd")
 const Art := preload("res://scripts/art.gd")
 const Rules := preload("res://scripts/rules.gd")
+const Pal := preload("res://scripts/palette.gd")  # the game's colours
 const Geo := preload("res://scripts/geo.gd")
 const Layer := preload("res://scripts/layer.gd")
+const Beast3D := preload("res://scripts/beast3d.gd")
 const ANIM_SHADER := preload("res://shaders/world_anim.gdshader")
+const GRASS_SHADER := preload("res://shaders/grass_sway.gdshader")
+const WATER_SHADER := preload("res://shaders/water_tiles.gdshader")
+const FIRE_SHADER := preload("res://shaders/map_fire.gdshader")
+const WATER_SHEET := "res://art/water/water_16x16_5frames.png"  # Super Retro World water animation (credit in README)
 const TW := 64.0
 const TH := 32.0
 const STEP_TIME := 0.16
@@ -59,8 +65,24 @@ var anim_mat := ShaderMaterial.new()
 var props: Node2D  # Y-sorted: prop rows, houses, villagers, hero
 var rows := {}  # depth key (depth * 10, rounded) -> Layer
 var row_paint := {}  # depth key -> Array of Callable(g: Geo)
+var sprite_paint := {}  # depth key -> Array of [Texture2D, Rect2]: baked tree pictures
+var grass_paint := {}  # depth key -> Array of [Texture2D, Rect2]: tall-grass pictures (they sway)
+var grass_mat := ShaderMaterial.new()
+var road_pieces := {}  # Vector2i -> picture name: road tiles drawn with the pack's path pieces
+var flat_paint: Array = []  # [Texture2D, Rect2]: ground patches, then road pieces, flat on the ground
+var decor := {}  # Vector2i -> Array of [picture name, foot offset, scale]: flowers, plants, mushrooms, stumps, logs
+var campfires: Array = []  # [depth, screen point, seed] of each shrine's campfire
+var chest_layers: Array = []  # layers drawing the chests' pictures (redrawn when one is opened)
+var chest_layer_of := {}  # chest id -> its picture layer
+var chest_anim := {}  # chest id -> seconds since it was opened, while its lid swings open
+const CHEST_FRAME_T := 0.07  # seconds per frame of a lid opening
+var wall_pics: Array = []  # [depth, Texture2D, Rect2]: the town wall's pictures (Kenney Castle Kit), one per tile
+var see_through: Array = []  # [layer, Rect2, depth]: tall pictures that turn see-through when the hero is behind them
+var decor_solid := {}  # Vector2i -> true: tiles with a stump or a log (you walk around them)
 var npc_layers: Array = []  # [layer, npc] pairs
 var hero_layer: Node2D
+var hero3d: Beast3D  # the hero's 3D model (class "model" in game_data.json) seen from the map's angle
+const HERO_PX_PER_M := 44.0  # map pixels per metre for the hero model (a person is about 40 px tall)
 var bubble_layer: Node2D  # speech bubbles, drawn above everything
 
 # Villagers at runtime: npc id -> {npc, pos, from, prog, facing, home, radius, step, wait,
@@ -121,6 +143,8 @@ func sync_from_state() -> void:
 	# A loaded or new game has its own opened chests and collected pickups.
 	for layer in rows.values():
 		layer.queue_redraw()
+	for layer in chest_layers:
+		layer.queue_redraw()
 
 
 func teleport(x: int, y: int) -> void:
@@ -145,6 +169,8 @@ func _rebuild_layers() -> void:
 		c.queue_free()
 	rows.clear()
 	row_paint.clear()
+	sprite_paint.clear()
+	grass_paint.clear()
 	npc_layers.clear()
 	shine_layers.clear()
 	_reset_npcs()
@@ -153,13 +179,117 @@ func _rebuild_layers() -> void:
 
 # ---------- coordinates ----------
 
+## Where a point of the map (tile coordinates, may be fractional) is on screen, raised by the ground's
+## height there, so everything on a raised level (ground, props, people) is drawn up there.
 func iso(x: float, y: float) -> Vector2:
+	return iso_flat(x, y) - Vector2(0, height_at(x, y))
+
+
+## The same without the height (as if the whole map were flat).
+func iso_flat(x: float, y: float) -> Vector2:
 	return Vector2((x - y) * TW / 2.0, (x + y) * TH / 2.0)
+
+
+# ---------- levels and stairs (owner: a second level of height, opened by a stone staircase) ----------
+# world.json "heights" names a text map the size of the tile map: a digit is a tile's level (0 is the
+# ground; "." also means 0), "/" a stone staircase. Raised tiles have flat tops LEVEL_H pixels up per
+# level, with cliff walls where they drop; you only get up or down by a staircase, which climbs toward
+# its higher neighbour.
+const LEVEL_H := 30.0
+var levels := {}  # Vector2i -> level (> 0)
+var stairs := {}  # Vector2i -> the direction it climbs (toward the higher neighbour)
+
+
+func _load_levels() -> void:
+	levels.clear()
+	stairs.clear()
+	var path: String = Data.world.get("heights", "") if Data.area == D.OUTDOOR else ""
+	if path == "" or not FileAccess.file_exists(path):
+		return
+	var y := 0
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		line = line.strip_edges(false, true)
+		if line.begins_with(";") or line == "":
+			continue
+		for x in line.length():
+			var ch := line[x]
+			if ch == "/":
+				stairs[Vector2i(x, y)] = Vector2i.ZERO
+			elif ch.is_valid_int() and int(ch) > 0:
+				levels[Vector2i(x, y)] = int(ch)
+		y += 1
+	for st in stairs.keys():  # a staircase climbs toward its highest neighbour
+		var best := Vector2i.ZERO
+		var best_level := 0
+		for d in DIRS:
+			var l: int = levels.get(st + d, 0)
+			if l > best_level:
+				best_level = l
+				best = d
+		stairs[st] = best
+
+
+## The baked staircase picture (KayKit Dungeon Pack "stairs") that climbs the way this stair does, or "".
+func _stair_picture(t: Vector2i) -> String:
+	if not stairs.has(t):
+		return ""
+	var up: Vector2i = stairs[t]
+	for n in _nature_kind("stairs"):
+		var c: Array = Data.nature()[n].get("climb", [])
+		if c.size() == 2 and Vector2i(int(c[0]), int(c[1])) == up:
+			return n
+	return ""
+
+
+func level_of(t: Vector2i) -> int:
+	return levels.get(t, 0)
+
+
+## The ground's height at the middle of a tile, in pixels (a staircase: half way up).
+func tile_height(t: Vector2i) -> float:
+	if stairs.has(t):
+		return LEVEL_H * maxf(float(level_of(t + stairs[t])) - 0.5, 0.0)
+	return LEVEL_H * level_of(t)
+
+
+## The ground's height anywhere (tile coordinates, may be fractional): between tile middles it blends
+## from one tile to the next, so someone walking up a staircase rises smoothly.
+func height_at(x: float, y: float) -> float:
+	if levels.is_empty():
+		return 0.0
+	var x0 := floori(x)
+	var y0 := floori(y)
+	var fx := x - x0
+	var fy := y - y0
+	var h00 := tile_height(Vector2i(x0, y0))
+	var h10 := tile_height(Vector2i(x0 + 1, y0)) if fx > 0.0 else h00
+	var h01 := tile_height(Vector2i(x0, y0 + 1)) if fy > 0.0 else h00
+	var h11 := tile_height(Vector2i(x0 + 1, y0 + 1)) if fx > 0.0 and fy > 0.0 else h00
+	return lerpf(lerpf(h00, h10, fx), lerpf(h01, h11, fx), fy)
+
+
+## Can someone step from tile a to its neighbour b? Same level, or by a staircase.
+func level_ok(a: Vector2i, b: Vector2i) -> bool:
+	if stairs.has(a) or stairs.has(b):
+		var st: Vector2i = a if stairs.has(a) else b
+		var other: Vector2i = b if st == a else a
+		# a staircase joins the ground at its foot and sides and the level it climbs to at its top
+		return level_of(other) == 0 or other == st + stairs[st]
+	return level_of(a) == level_of(b)
+
+
+func can_step(a: Vector2i, b: Vector2i) -> bool:
+	return walkable(b.x, b.y) and level_ok(a, b)
 
 
 func screen_to_tile(p: Vector2) -> Vector2i:
 	var a := p.x / (TW / 2.0)
 	var b := p.y / (TH / 2.0)
+	var t := Vector2i(roundi((a + b) / 2.0), roundi((b - a) / 2.0))
+	if levels.is_empty():
+		return t
+	# on a hill the tile is drawn higher: look again with the height of the first guess
+	b = (p.y + height_at(t.x, t.y)) / (TH / 2.0)
 	return Vector2i(roundi((a + b) / 2.0), roundi((b - a) / 2.0))
 
 
@@ -177,7 +307,8 @@ func walkable(x: int, y: int) -> bool:
 		return false
 	if Data.tile(x, y) in BLOCKING:
 		return false
-	return not things.has(Vector2i(x, y)) and not occupied.has(Vector2i(x, y))
+	var p := Vector2i(x, y)
+	return not things.has(p) and not occupied.has(p) and not decor_solid.has(p)
 
 
 # ---------- things you can use (villagers, chests, gems, materials, shrines) ----------
@@ -193,6 +324,8 @@ func refresh_things() -> void:
 	for b in Data.world.boxes:
 		if not (int(b.id) in st.get("opened", [])):
 			things[Vector2i(int(b.x), int(b.y))] = {"kind": "chest", "box": b}
+		elif _chest_picture(b) != "":  # an opened chest stays there, open and empty (still solid)
+			things[Vector2i(int(b.x), int(b.y))] = {"kind": "chest_open", "box": b}
 	for g in Data.world.gems:
 		if not (int(g.id) in st.get("collected", [])):
 			things[Vector2i(int(g.x), int(g.y))] = {"kind": "gem", "gem": g}
@@ -262,6 +395,8 @@ func action_label() -> String:
 			return "Leave"
 		"chest":
 			return "Open"
+		"chest_open":
+			return "Look"
 		"gem", "find":
 			return "Pick up"
 		"shrine":
@@ -300,6 +435,9 @@ func interact() -> void:
 			var back: Array = Data.world.back
 			travel.emit(D.OUTDOOR, Vector2i(int(back[0]), int(back[1])), Vector2i(0, 1))
 			return
+		"chest_open":
+			message.emit("The chest is open and empty.")
+			return
 		"chest":
 			var b: Dictionary = th.box
 			if b.lock and int(st.keys) <= 0:
@@ -308,6 +446,7 @@ func interact() -> void:
 			if b.lock:
 				st.keys = int(st.keys) - 1
 			st.opened.append(int(b.id))
+			chest_anim[int(b.id)] = 0.0  # the lid swings open (_update_chest_anim)
 			var it := {"k": b.k, "el": b.el, "t": int(b.tier)}
 			st.items.append(it)
 			message.emit("%s: %s %s!" % ["Unlocked the chest" if b.lock else "Opened the chest", Rules.item_name(it), Rules.stars(it)])
@@ -345,6 +484,8 @@ func _redraw_pickup_row(o: Dictionary) -> void:
 	var key := _key(float(o.x) + float(o.y) + 0.3)
 	if rows.has(key):
 		rows[key].queue_redraw()
+	for l in chest_layers:
+		l.queue_redraw()
 
 
 # ---------- villagers: walking, turning to the hero, speech bubbles ----------
@@ -443,7 +584,7 @@ func _npc_can_step(s: Dictionary, n: Vector2i) -> bool:
 	var home: Vector2i = s.home
 	if absi(n.x - home.x) + absi(n.y - home.y) > s.radius:
 		return false
-	if not walkable(n.x, n.y) or Data.tile(n.x, n.y) == D.T.PATH:  # villagers keep off the roads
+	if not can_step(s.pos, n) or Data.tile(n.x, n.y) == D.T.PATH:  # villagers keep off the roads
 		return false
 	if n == Vector2i(px, py) or n == from or (not path.is_empty() and path[0] == n):
 		return false
@@ -538,7 +679,7 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 			break
 		for d in dirs:
 			var n: Vector2i = c + d
-			if not came.has(n) and walkable(n.x, n.y):
+			if not came.has(n) and can_step(c, n):
 				came[n] = c
 				queue.append(n)
 	if not came.has(goal):
@@ -579,11 +720,16 @@ func _process(delta: float) -> void:
 		_update_rustle(delta)
 	if not ambush.is_empty():
 		_update_ambush(delta)
+	if hero3d:  # no 3D rendering while the map is hidden (battles)
+		hero3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS if visible else SubViewport.UPDATE_DISABLED
 	if visible:
 		if Game.state.has("hero"):
 			_update_npcs(delta)
 		var pf := player_tile_f()
 		hero_layer.position = _depth_pos(pf.x + pf.y + 0.5)
+		_update_hero3d(delta)
+		_update_see_through(pf)
+		_update_chest_anim(delta)
 		hero_layer.queue_redraw()
 		for pair in npc_layers:
 			var p := _npc_tile_f(npcs.get(pair[1].id, {}))
@@ -594,6 +740,10 @@ func _process(delta: float) -> void:
 
 
 func _try_step(n: Vector2i) -> void:
+	if walkable(n.x, n.y) and not level_ok(Vector2i(px, py), n):
+		facing = n - Vector2i(px, py)  # a cliff: only turn toward it
+		path.clear()
+		return
 	if not walkable(n.x, n.y):
 		# Someone stepped into the way: walk around them to the same goal, if possible.
 		var goal: Vector2i = path.back() if not path.is_empty() else n
@@ -694,7 +844,7 @@ func _check_ambush() -> bool:
 			if p == hero:
 				_start_ambush(id, k, f)  # k tiles between them
 				return true
-			if Data.tile(p.x, p.y) in BLOCKING or things.has(p):
+			if Data.tile(p.x, p.y) in BLOCKING or things.has(p) or not level_ok(p - f, p):
 				break
 	return false
 
@@ -806,8 +956,19 @@ func _paint_rustle(ci: CanvasItem, i: int) -> void:
 		return
 	ci.draw_set_transform(-ci.position)
 	var c := iso(tile.x, tile.y)
-	# thrashing blades, taller and brighter than the still grass
-	for b in 7:
+	var names := _nature_kind("tallgrass")
+	if not names.is_empty():
+		# the pack's grass clumps on that tile thrash: bent hard from side to side, a little taller
+		var spots := GRASS_SPOTS
+		for b in spots.size():
+			var e: Dictionary = Data.nature()[names[int(_hash01(tile.x, tile.y, 60 + b) * names.size()) % names.size()]].iso
+			var sc: float = _grass_scale(e, tile.x, tile.y, b) * (1.0 + 0.2 * k)
+			var foot: Vector2 = c + spots[b] - ci.position
+			ci.draw_set_transform_matrix(Transform2D(0.0, Vector2(sc, sc), sin(tt * 38.0 + b * 1.7) * 0.55 * k, foot))
+			ci.draw_texture_rect(e.tex, Rect2(-Vector2(e.ax, e.ay), Vector2(e.w, e.h)), false)
+		ci.draw_set_transform(-ci.position)
+	# thrashing blades, taller and brighter than the still grass (when there are no grass pictures)
+	for b in (0 if not names.is_empty() else 7):
 		var bx := c.x - 22 + b * 7.5 + ((tile.x * 7 + tile.y * 3 + b * 5) % 4)
 		var by := c.y + 1 + ((b * 7 + tile.x) % 5)
 		var sway := sin(tt * 38.0 + b * 1.7) * 7.0 * k
@@ -821,7 +982,7 @@ func _paint_rustle(ci: CanvasItem, i: int) -> void:
 			for l in 6:
 				var a := -PI / 2 + (l - 2.5) * 0.45
 				var lp := c + Vector2(cos(a) * 34.0 * u, -8.0 + sin(a) * 30.0 * u + 26.0 * u * u)
-				ci.draw_colored_polygon(PackedVector2Array([lp + Vector2(-3, 0), lp + Vector2(0, -2.5), lp + Vector2(3, 0), lp + Vector2(0, 2.5)]), Color(0.36, 0.7, 0.3, 1.0 - u))
+				ci.draw_colored_polygon(PackedVector2Array([lp + Vector2(-3, 0), lp + Vector2(0, -2.5), lp + Vector2(3, 0), lp + Vector2(0, 2.5)]), Color(0.8, 0.84, 0.48, 1.0 - u) if not names.is_empty() else Color(0.36, 0.7, 0.3, 1.0 - u))
 
 
 ## A "!" that pops up at `head`; `tt` is the time since it appeared.
@@ -873,54 +1034,136 @@ func _add_prop(depth: float, painter: Callable) -> void:
 
 
 func _build_layers() -> void:
+	_load_levels()
+	campfires.clear()
+	wall_pics.clear()
+	see_through.clear()
+	_plan_ground_pieces()
+	_plan_decor()
 	# Ground: every tile in back-to-front order, one batch.
 	var ground: Array = []
 	for s in Data.map_w + Data.map_h - 1:
 		for x in range(maxi(0, s - Data.map_h + 1), mini(s, Data.map_w - 1) + 1):
 			var y := s - x
 			var tl := Data.tile(x, y)
-			ground.append(paint_ground.bind(x, y, tl))
+			if levels.has(Vector2i(x, y)) or stairs.has(Vector2i(x, y)):
+				_add_prop(s - 0.45, paint_ground.bind(x, y, tl))  # raised: drawn in the rows, hides what is behind
+				var sp := _stair_picture(Vector2i(x, y))
+				if sp != "":  # the KayKit stone staircase, its foot on the ground in the middle of the tile
+					var e: Dictionary = Data.nature()[sp].iso
+					var sc: float = float(e.scale)
+					var key := _key(s - 0.45)
+					if not sprite_paint.has(key):
+						sprite_paint[key] = []
+					sprite_paint[key].append([e.tex, Rect2(iso_flat(x, y) - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
+			else:
+				ground.append(paint_ground.bind(x, y, tl))
 			var c := iso(x, y)
 			match tl:
 				D.T.TREE:
-					_add_prop(s, paint_tree.bind(c, x, y))
+					if not _nature_tree(s, c, x, y):
+						_add_prop(s, paint_tree.bind(c, x, y))
+					_add_decor(s, c, x, y)  # mushrooms at its foot
 				D.T.ROCK:
 					_add_prop(s, paint_rock.bind(c))
 				D.T.WALL:
-					_add_prop(s, paint_wall.bind(c, x, y))
+					if not _town_wall_picture(s, x, y):
+						_add_prop(s, paint_wall.bind(c, x, y))
 				D.T.SHRINE:
-					_add_prop(s, paint_shrine.bind(c))
+					var arch := _shrine_picture(x, y)
+					if arch != "":  # the stone arch over a campfire ring
+						var e: Dictionary = Data.nature()[arch].iso
+						var sc: float = float(e.scale)
+						if not sprite_paint.has(_key(s)):
+							sprite_paint[_key(s)] = []
+						sprite_paint[_key(s)].append([e.tex, Rect2(c - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
+						# shadow under the arch; the campfire burns (its own layer, just in front of the picture)
+						_add_prop(s, func(g: Geo) -> void: g.ell(c + Vector2(0, 2), 26, 9, Color(0, 0, 0, 0.25)))
+						campfires.append([s, c, _hash01(x, y, 400)])
+					else:
+						_add_prop(s, paint_shrine.bind(c))
 				D.T.WELL:
-					_add_prop(s + 0.3, paint_well.bind(c))
+					var wp := _nature_kind("well")
+					if wp.is_empty():
+						_add_prop(s + 0.3, paint_well.bind(c))
+					else:  # the stone well with its tiled roof (tools/nature_bake/well_build.py)
+						var e: Dictionary = Data.nature()[wp[0]].iso
+						var sc: float = float(e.scale)
+						_add_prop(s + 0.3, func(g: Geo) -> void: g.ell(c + Vector2(0, 3), 22, 9, Color(0, 0, 0, 0.25)))
+						if not sprite_paint.has(_key(s + 0.3)):
+							sprite_paint[_key(s + 0.3)] = []
+						sprite_paint[_key(s + 0.3)].append([e.tex, Rect2(c - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
+				D.T.GRASS, D.T.PATH, D.T.SAND:
+					_add_decor(s, c, x, y)
 				D.T.TALL:
-					_add_prop(s + 0.6, paint_blades.bind(c, x, y))
+					if not _nature_grass(s + 0.6, c, x, y):
+						_add_prop(s + 0.6, paint_blades.bind(c, x, y))
 				D.T.IWALL:
 					_add_prop(s, paint_iwall.bind(c, x, y))
 				_:
 					if tl in D.FURNITURE:
 						_add_prop(s + 0.2, paint_furniture.bind(c, x, y, tl))
 	_new_layer(self, 0.0, _batched(ground))
+	# The animated water tile on top of every water tile (sides stay as drawn).
+	if Data.area == D.OUTDOOR and ResourceLoader.exists(WATER_SHEET):
+		var wm := ShaderMaterial.new()
+		wm.shader = WATER_SHADER
+		wm.set_shader_parameter("sheet", load(WATER_SHEET))
+		var wl := _new_layer(self, 0.0, _paint_water_tops, false)
+		wl.material = wm
+	# Road pieces and ground patches lie flat on the ground, under everything else.
+	if not flat_paint.is_empty():
+		_new_layer(self, 0.0, _flat_pictures.bind(flat_paint), false)
 	props = Node2D.new()
 	props.y_sort_enabled = true
 	add_child(props)
 	# Pickups share the rows; their painters skip what has been taken, and a row is
 	# redrawn when something on it is picked up.
+	var fm := ShaderMaterial.new()
+	fm.shader = FIRE_SHADER
+	for cf in campfires:  # the shrines' campfires burn just in front of the arch picture
+		var fl := _new_layer(props, float(cf[0]) + 0.05, _paint_campfire.bind(cf[1], cf[2]), false)
+		fl.material = fm
+	chest_layers.clear()
+	chest_layer_of.clear()
+	chest_anim.clear()
 	for b in Data.world.boxes:
 		_add_prop(float(b.x) + float(b.y) + 0.3, paint_chest.bind(b))
+		if _chest_picture(b) != "":
+			var cl := _new_layer(props, float(b.x) + float(b.y) + 0.31, _paint_chest_picture.bind(b), false)
+			chest_layers.append(cl)
+			chest_layer_of[int(b.id)] = cl
 	# Gems and materials are hidden: each gets a small layer that only shows a shine
 	# when the hero is within SHINE_RANGE tiles (see _update_shines).
 	for f in Data.world.finds:
 		shine_layers.append([_new_layer(props, float(f.x) + float(f.y) + 0.3, _paint_shine.bind(f, Data.nature_color(f.el)), false), f])
 	for gm in Data.world.gems:
-		shine_layers.append([_new_layer(props, float(gm.x) + float(gm.y) + 0.3, _paint_shine.bind(gm, Color("#ffd166")), false), gm])
+		shine_layers.append([_new_layer(props, float(gm.x) + float(gm.y) + 0.3, _paint_shine.bind(gm, Pal.GOLD), false), gm])
 	for key in row_paint:
 		rows[key] = _new_layer(props, key / 10.0, _batched(row_paint[key]))
+	# Tree pictures go on their own layers (no animation shader), just after the row at the same
+	# depth, so their shadows lie under them.
+	for key in sprite_paint:
+		_new_layer(props, key / 10.0 + 0.01, _sprites.bind(sprite_paint[key]), false)
+	grass_mat.shader = GRASS_SHADER
+	for key in grass_paint:
+		var gl := _new_layer(props, key / 10.0 + 0.01, _sprites.bind(grass_paint[key]), false)
+		gl.material = grass_mat
 	for h in Data.world.houses:
 		# A depth between the tiles behind the house and the tiles in front of it
 		# (works for footprints whose sides differ by less than 2 tiles: 2x2 and 3x2).
-		_new_layer(props, float(h.x) + float(h.y) + (float(h.get("w", 2)) + 2.0 - 1.0) / 2.0, _batched([paint_house.bind(h)]))
+		var hd := float(h.x) + float(h.y) + (float(h.get("w", 2)) + 2.0 - 1.0) / 2.0
+		var hp := _house_picture(h)
+		if hp.is_empty():
+			_new_layer(props, hd, _batched([paint_house.bind(h)]))
+		else:  # a house from the Medieval Village MegaKit; it turns see-through when the hero is behind it
+			see_through.append([_new_layer(props, hd, _paint_house_picture.bind(h, hp), false), hp.rect, hd])
+	for wp in wall_pics:  # the town wall: one layer per tile, so it can turn see-through
+		var wl := _new_layer(props, wp[0], _paint_region.bind(wp[1], wp[2], Rect2(Vector2.ZERO, wp[1].get_size())), false)
+		see_through.append([wl, wp[2], wp[0]])
 	if Data.world.has("castle"):
-		_build_castle(Data.world.castle)
+		if not _castle_picture(Data.world.castle):
+			_build_castle(Data.world.castle)
 	for n in Data.world.npcs:
 		if int(n.x) >= 0:
 			npc_layers.append([_new_layer(props, float(n.x) + float(n.y) + 0.5, _paint_npc.bind(n), false), n])
@@ -928,6 +1171,464 @@ func _build_layers() -> void:
 	bubble_layer = _new_layer(self, 0.0, _paint_bubbles, false)
 	bubble_layer.z_index = 10
 	rustle_layers = [_new_layer(props, 0.0, _paint_rustle.bind(0), false), _new_layer(props, 0.0, _paint_rustle.bind(1), false)]
+
+
+# ---------- tree pictures (baked by tools/nature_bake, see Data.nature()) ----------
+
+## A number in 0..1 that is always the same for a tile (and a salt), so the map looks the same every time.
+static func _hash01(x: int, y: int, salt: int) -> float:
+	var h := (x * 73856093) ^ (y * 19349663) ^ (salt * 83492791)
+	h = (h ^ (h >> 13)) * 1274126177
+	return float(absi(h) % 10007) / 10007.0
+
+
+## A `T` tile: one of the baked trees (the same tree seen from different sides), a little bigger or
+## smaller and nudged off the tile centre. False if there are no pictures (the drawn tree is used).
+func _nature_tree(depth: float, c: Vector2, x: int, y: int) -> bool:
+	var names: Array = []
+	for n in Data.nature():
+		if Data.nature()[n].kind == "tree" and Data.nature()[n].has("iso"):
+			names.append(n)
+	if names.is_empty():
+		return false
+	names.sort()
+	var e: Dictionary = Data.nature()[names[int(_hash01(x, y, 2) * names.size()) % names.size()]].iso
+	var foot := c + Vector2((_hash01(x, y, 3) - 0.5) * 10.0, (_hash01(x, y, 4) - 0.5) * 4.0)
+	var sc: float = float(e.scale) * (0.82 + _hash01(x, y, 5) * 0.2)
+	var key := _key(depth)
+	if not sprite_paint.has(key):
+		sprite_paint[key] = []
+	sprite_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
+	_add_prop(depth, func(g: Geo) -> void: g.ell(foot + Vector2(0, 1), 22, 8, Color(0, 0, 0, 0.22)))
+	return true
+
+
+# ---------- road pieces and ground patches (the Cenji pack's "Paths & Ground Pieces") ----------
+
+## Picks a road piece for every road tile outside the town (the one whose "links" match the
+## neighbouring road and shrine tiles, so the roads join up), and lays the ground patches:
+## gravel under boulders, forest floor under some trees inside the island and mud on some grass
+## by the water. Fills road_pieces and flat_paint.
+func _plan_ground_pieces() -> void:
+	road_pieces.clear()
+	flat_paint.clear()
+	if Data.area != D.OUTDOOR:
+		return
+	var roads := _nature_kind("road")
+	if roads.is_empty():
+		return
+	var patches: Array = []
+	var pieces: Array = []
+	for y in Data.map_h:
+		for x in Data.map_w:
+			var tl := Data.tile(x, y)
+			var c := iso(x, y)
+			if Data.in_town(x, y) or levels.has(Vector2i(x, y)) or stairs.has(Vector2i(x, y)):
+				continue  # (patches lie under the whole map: a raised tile would hide them)
+			if tl == D.T.PATH:
+				var need := {}
+				for d in DIRS:
+					if Data.tile(x + d.x, y + d.y) in [D.T.PATH, D.T.SHRINE]:
+						need[d] = true
+				var fits: Array = []
+				for n in roads:
+					var links: Array = Data.nature()[n].get("links", [])
+					var ok := links.size() == need.size()
+					for l in links:
+						ok = ok and need.has(Vector2i(int(l[0]), int(l[1])))
+					if ok:
+						fits.append(n)
+				if not fits.is_empty():
+					var name: String = fits[int(_hash01(x, y, 100) * fits.size()) % fits.size()]
+					road_pieces[Vector2i(x, y)] = name
+					var flat := _flat(name, c, 1.0)
+					var bend := _road_bend(t_links(name))
+					if bend != Vector2i.ZERO:  # a straight piece winds a little (owner's picture)
+						flat.append_array([c, bend, _bend_sign(x, y)])
+					pieces.append(flat)
+			elif tl == D.T.ROCK:
+				patches.append(_flat_pick("gravel", x, y, c, 0.6))
+			elif tl == D.T.TREE and x > 0 and y > 0 and x < Data.map_w - 1 and y < Data.map_h - 1 and _hash01(x, y, 101) < 0.6:
+				patches.append(_flat_pick("forestfloor", x, y, c, 0.55))
+			elif tl == D.T.GRASS:
+				var by_water := false
+				for d in DIRS:
+					if Data.tile(x + d.x, y + d.y) == D.T.WATER:
+						by_water = true
+				if by_water and _hash01(x, y, 102) < 0.3:
+					patches.append(_flat_pick("mud", x, y, c, 0.55))
+	flat_paint = patches.filter(func(p): return not p.is_empty()) + pieces
+
+
+# ---------- decorations (the Cenji pack's flowers, plants, mushrooms, stumps and logs) ----------
+
+const DECOR_SMALL := {"flower": 1.0, "meadow": 0.9, "forestplant": 0.6, "mushroom": 1.0}  # drawing scale per kind
+
+
+## Decides what stands on each plain grass tile outdoors (always the same, from _hash01):
+## - open meadows: now and then flowers, clover or a small fern, sometimes two;
+## - next to trees: ferns and woodland plants, sometimes flowers, and a few stumps,
+##   root clusters and fallen logs, which are solid: only where every tile you could reach
+##   before stays reachable, and never next to a road, a villager, a chest or a pickup;
+## - in town (the gardens): flowers;
+## - under trees (on the tree tiles, not the border): mushrooms, the only place they grow.
+## Never on chests, pickups, villagers, shrines, the start or in front of doors.
+func _plan_decor() -> void:
+	decor.clear()
+	decor_solid.clear()
+	if Data.area != D.OUTDOOR or _nature_kind("flower").is_empty():
+		return
+	var w: Dictionary = Data.world
+	var keep := {}  # tiles kept clear
+	for key in ["boxes", "gems", "finds", "npcs", "shrines"]:
+		for o in w.get(key, []):
+			keep[Vector2i(int(o.x), int(o.y))] = true
+	if w.has("start"):
+		keep[Vector2i(int(w.start.x), int(w.start.y))] = true
+	for st in stairs:  # staircases and the tiles at their foot stay clear
+		keep[st] = true
+		keep[st - stairs[st]] = true
+	for h in w.get("houses", []):
+		for dx in int(h.get("w", 2)):
+			keep[Vector2i(int(h.x) + dx, int(h.y) + 2)] = true
+	if w.has("castle"):
+		keep[Vector2i(int(w.castle.x) + int(w.castle.w) / 2, int(w.castle.y) + int(w.castle.d))] = true
+	var solid_try: Array = []
+	for y in Data.map_h:
+		for x in Data.map_w:
+			var t := Vector2i(x, y)
+			if Data.tile(x, y) != D.T.GRASS or keep.has(t):
+				continue
+			var near_tree := false
+			for dy in [-1, 0, 1]:
+				for dx in [-1, 0, 1]:
+					if Data.tile(x + dx, y + dy) == D.T.TREE:
+						near_tree = true
+			var r := _hash01(x, y, 110)
+			var pick := _hash01(x, y, 111)
+			var kind := ""
+			if Data.in_town(x, y):
+				kind = "flower" if r < 0.3 else ""
+			elif near_tree:
+				if r < 0.07:
+					solid_try.append(t)
+					continue
+				elif r < 0.42:
+					kind = "forestplant" if pick < 0.75 else "flower"
+			elif r < 0.16:
+				kind = "flower" if pick < 0.65 else "meadow"
+			if kind != "":
+				_decor_put(t, kind, 0)
+				if kind in ["flower", "meadow"] and _hash01(x, y, 112) < 0.3:
+					_decor_put(t, "flower", 1)
+	# the roads are lined with stones (owner's picture): pebbles, small rocks, now and then a bigger
+	# rock or a rock cluster, and a few flowers and plants, on the spots just beside the dirt
+	for t in road_pieces:
+		if keep.has(t):
+			continue
+		var edge: Array = Data.nature()[road_pieces[t]].get("edge", [])
+		for i in edge.size():
+			if _hash01(t.x, t.y, 160 + i) >= 0.18:
+				continue
+			var r := _hash01(t.x, t.y, 180 + i)
+			var kind := "pebbles" if r < 0.4 else ("pathrock" if r < 0.8 else ("flower" if r < 0.9 else "meadow"))
+			var names := _nature_kind(kind)
+			if names.is_empty():
+				continue
+			var name: String = names[int(_hash01(t.x, t.y, 200 + i) * names.size()) % names.size()]
+			var uv := Vector2(float(edge[i][0]), float(edge[i][1]))
+			uv += _bend_shift(uv, _road_bend(t_links(road_pieces[t])), _bend_sign(t.x, t.y))  # follow the winding road
+			var spot: Vector2 = iso_flat(t.x + uv.x, t.y + uv.y) - iso_flat(t.x, t.y)
+			spot += Vector2((_hash01(t.x, t.y, 220 + i) - 0.5) * 3.0, (_hash01(t.x, t.y, 240 + i) - 0.5) * 1.5)
+			var k := 0.85 + _hash01(t.x, t.y, 260 + i) * 0.3
+			if name.contains("Cluster"):
+				k *= 0.55
+			elif name.contains("Medium"):
+				k *= 0.7
+			elif kind in ["flower", "meadow"]:
+				k *= 0.75
+			if not decor.has(t):
+				decor[t] = []
+			decor[t].append([name, spot, k, kind])
+	# decoration rule (owner's choice): mushrooms grow only under trees, at the foot of the trunk
+	for y in range(1, Data.map_h - 1):
+		for x in range(1, Data.map_w - 1):
+			if Data.tile(x, y) == D.T.TREE and _hash01(x, y, 114) < 0.3:
+				_decor_put(Vector2i(x, y), "mushroom", 0)
+	var reach := _reach_count()
+	# a circle of tall rock groups around each shrine outdoors (owner's pictures): on every grass or
+	# sand tile around it except its respawn tile (the way in to pray) and the roads; the ones in
+	# front are smaller so the fire still shows. Solid, only where nothing gets cut off.
+	for sh in w.get("shrines", []):
+		var sx := int(sh.x)
+		var sy := int(sh.y)
+		if Data.in_town(sx, sy):
+			continue
+		var door := Vector2i(int(sh.get("rx", -1)), int(sh.get("ry", -1)))
+		for d in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+			var t: Vector2i = Vector2i(sx, sy) + d
+			if not Data.tile(t.x, t.y) in [D.T.GRASS, D.T.SAND] or keep.has(t) or road_pieces.has(t) or t == door:
+				continue
+			decor_solid[t] = true
+			var now := _reach_count()
+			if now == reach - 1:
+				reach = now
+				decor.erase(t)
+				_decor_put(t, "shrinerock", 0)
+				if d.x + d.y > 0:  # in front of the shrine: smaller, so the fire shows over it
+					decor[t][-1][2] *= 0.68
+			else:
+				decor_solid.erase(t)
+	# stumps and logs: one at a time, kept only if nothing gets cut off
+	for t in solid_try:
+		var clear := true
+		for dy in [-1, 0, 1]:
+			for dx in [-1, 0, 1]:
+				var n: Vector2i = t + Vector2i(dx, dy)
+				if keep.has(n) or Data.tile(n.x, n.y) in [D.T.PATH, D.T.SHRINE, D.T.TOWN, D.T.WALL]:
+					clear = false
+		if not clear:
+			continue
+		decor_solid[t] = true
+		var now := _reach_count()
+		if now == reach - 1:
+			reach = now
+			var kind := "log" if _hash01(t.x, t.y, 113) < 0.4 else "stump"
+			_decor_put(t, kind, 0)
+		else:
+			decor_solid.erase(t)
+
+
+func _decor_put(t: Vector2i, kind: String, slot: int) -> void:
+	var names := _nature_kind(kind)
+	if names.is_empty():
+		return
+	var name: String = names[int(_hash01(t.x, t.y, 120 + slot) * names.size()) % names.size()]
+	var off := Vector2.ZERO
+	var k := 1.0
+	if kind == "mushroom":  # at the foot of the tree, a little in front of the trunk so it shows
+		off = Vector2((_hash01(t.x, t.y, 130 + slot) - 0.5) * 18.0, 4.0 + _hash01(t.x, t.y, 140 + slot) * 4.0)
+		k = float(DECOR_SMALL[kind]) * (0.85 + _hash01(t.x, t.y, 150 + slot) * 0.3)
+	elif kind == "shrinerock":  # a little smaller than baked, so the shrine's arch stays the biggest thing
+		k = 0.62 + _hash01(t.x, t.y, 150 + slot) * 0.16
+	elif kind in DECOR_SMALL:
+		off = Vector2((_hash01(t.x, t.y, 130 + slot) - 0.5) * 26.0, (_hash01(t.x, t.y, 140 + slot) - 0.5) * 10.0)
+		k = float(DECOR_SMALL[kind]) * (0.85 + _hash01(t.x, t.y, 150 + slot) * 0.3)
+	if not decor.has(t):
+		decor[t] = []
+	decor[t].append([name, off, k, kind])
+
+
+## How many tiles you can walk to from the start (tile types only, stumps and logs counted).
+func _reach_count() -> int:
+	var w: Dictionary = Data.world
+	if not w.has("start"):
+		return 0
+	var start := Vector2i(int(w.start.x), int(w.start.y))
+	var seen := {start: true}
+	var q: Array[Vector2i] = [start]
+	var i := 0
+	while i < q.size():
+		var p: Vector2i = q[i]
+		i += 1
+		for d in DIRS:
+			var n: Vector2i = p + d
+			if seen.has(n) or decor_solid.has(n) or n.x < 0 or n.y < 0 or n.x >= Data.map_w or n.y >= Data.map_h:
+				continue
+			if Data.tile(n.x, n.y) in BLOCKING or not level_ok(p, n):
+				continue
+			seen[n] = true
+			q.append(n)
+	return seen.size()
+
+
+## The decorations of one grass tile, as Y-sorted pictures; stumps and logs get a shadow.
+func _add_decor(depth: float, c: Vector2, x: int, y: int) -> void:
+	for it in decor.get(Vector2i(x, y), []):
+		var e: Dictionary = Data.nature()[it[0]].iso
+		var off: Vector2 = it[1]
+		var sc: float = float(e.scale) * float(it[2])
+		var foot := c + off
+		var key := _key(depth + 0.45 + off.y / TH * 0.9)
+		if not sprite_paint.has(key):
+			sprite_paint[key] = []
+		sprite_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
+		if it[3] in ["stump", "log", "shrinerock"]:
+			_add_prop(depth + 0.45, func(g: Geo) -> void: g.ell(foot + Vector2(0, 2), 20, 7, Color(0, 0, 0, 0.2)))
+
+
+## The tops of all water tiles, each corner carrying its tile coordinates as UV (water_tiles.gdshader).
+func _paint_water_tops(ci: CanvasItem) -> void:
+	var hw := TW / 2.0
+	var hh := TH / 2.0
+	for y in Data.map_h:
+		for x in Data.map_w:
+			if Data.tile(x, y) != D.T.WATER:
+				continue
+			var c: Vector2 = iso(x, y) + Vector2(0, 6) - ci.position  # water lies a little lower (paint_ground)
+			var pts := PackedVector2Array([c + Vector2(0, -hh), c + Vector2(hw, 0), c + Vector2(0, hh), c + Vector2(-hw, 0)])
+			var uvs := PackedVector2Array([Vector2(x - 0.5, y - 0.5), Vector2(x + 0.5, y - 0.5), Vector2(x + 0.5, y + 0.5), Vector2(x - 0.5, y + 0.5)])
+			ci.draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs)
+
+
+## Jagged roads (owner's picture: straight stretches with sharp corners, not round bends). A straight
+## road piece is drawn as two straight halves meeting at a corner in the middle of its tile, pushed
+## sideways by up to ROAD_WIND tiles; nothing moves at the tile's ends, so it still meets the next
+## piece. Side and size of the corner differ from tile to tile, so the road jogs irregularly.
+const ROAD_WIND := 0.17
+
+
+func t_links(name: String) -> Array:
+	return Data.nature()[name].get("links", [])
+
+
+## The axis a straight piece runs along ((1, 0) along the tile's x, (0, 1) along its y); ZERO for others.
+func _road_bend(links: Array) -> Vector2i:
+	if links.size() != 2:
+		return Vector2i.ZERO
+	if int(links[0][0]) != 0 and int(links[1][0]) != 0:
+		return Vector2i(1, 0)
+	if int(links[0][1]) != 0 and int(links[1][1]) != 0:
+		return Vector2i(0, 1)
+	return Vector2i.ZERO  # a curve
+
+
+## How much (and to which side) the corner of the straight piece on tile (x, y) is pushed: -1 .. 1.
+func _bend_sign(x: int, y: int) -> float:
+	var side := 1.0 if _hash01(x, y, 300) < 0.5 else -1.0
+	return side * (0.45 + 0.55 * _hash01(x, y, 301))
+
+
+## How far a point of the tile (u, v in tiles, from its middle) moves sideways on a bent straight piece.
+func _bend_shift(uv: Vector2, axis: Vector2i, sgn: float) -> Vector2:
+	if axis == Vector2i.ZERO:
+		return Vector2.ZERO
+	var along := uv.x if axis.x != 0 else uv.y
+	var d := ROAD_WIND * sgn * (1.0 - absf(2.0 * clampf(along, -0.5, 0.5)))  # straight up to the corner, then straight back
+	return Vector2(0, d) if axis.x != 0 else Vector2(d, 0)
+
+
+## The flat layer: ground patches and road pieces; bent road pieces are drawn as a fine mesh whose
+## points are moved sideways (_bend_shift), which bends the flat picture like the road itself.
+func _flat_pictures(ci: CanvasItem, list: Array) -> void:
+	var ex := iso(1, 0) - iso(0, 0)  # one tile along x on screen
+	var ey := iso(0, 1) - iso(0, 0)
+	for sp in list:
+		var r: Rect2 = sp[1]
+		r.position -= ci.position
+		if sp.size() <= 2:
+			ci.draw_texture_rect(sp[0], r, false)
+			continue
+		var c: Vector2 = sp[2] - ci.position
+		var axis: Vector2i = sp[3]
+		var sgn: float = sp[4]
+		var n := 24  # fine enough that the corner stays sharp
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for j in n + 1:
+			for i in n + 1:
+				var f := Vector2(float(i) / n, float(j) / n)
+				var p := r.position + r.size * f
+				var o := p - c  # screen offset from the tile's middle -> tile units
+				var uv := Vector2((o.x / ex.x + o.y / ex.y) / 2.0, (o.y / ey.y + o.x / ey.x) / 2.0)
+				var sh := _bend_shift(uv, axis, sgn)
+				pts.append(p + ex * sh.x + ey * sh.y)
+				uvs.append(f)
+		var idx := PackedInt32Array()
+		for j in n:
+			for i in n:
+				var a := j * (n + 1) + i
+				idx.append_array([a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1])
+		var cols := PackedColorArray()
+		cols.resize(pts.size())
+		cols.fill(Color.WHITE)
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), sp[0].get_rid())
+
+
+## One flat picture with its foot (the model's origin) at `c`, drawn at `k` times the tile scale.
+func _flat(name: String, c: Vector2, k: float) -> Array:
+	var e: Dictionary = Data.nature()[name].iso
+	var sc: float = float(e.scale) * k
+	return [e.tex, Rect2(c - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)]
+
+
+func _flat_pick(kind: String, x: int, y: int, c: Vector2, k: float) -> Array:
+	var names := _nature_kind(kind)
+	if names.is_empty():
+		return []
+	return _flat(names[int(_hash01(x, y, 104) * names.size()) % names.size()], c, k * (0.9 + _hash01(x, y, 105) * 0.2))
+
+
+## Nature pictures of one kind ("tree", "tallgrass"), sorted by name so the choice per tile stays the same.
+## The baked shrine picture for the shrine at (x, y): the arch opens toward the viewer, or turned by the
+## shrine's "turn" in world.json (degrees; 45 opens it toward +x with the arch along y, parallel to the
+## town's west wall, as the town shrine's, owner: "make the shrine parallel to the wall").
+## Baked as "shrine/Shrine@<45 + turn>". "" if not baked.
+func _shrine_picture(x: int, y: int) -> String:
+	var turn := 0
+	for sh in Data.world.get("shrines", []):
+		if int(sh.x) == x and int(sh.y) == y:
+			turn = int(sh.get("turn", 0))
+	var want := "shrine/Shrine@%d" % (45 + turn)
+	if Data.nature().has(want):
+		return want
+	if Data.nature().has("shrine/Shrine@45"):
+		return "shrine/Shrine@45"
+	var arch := _nature_kind("shrine")
+	return "" if arch.is_empty() else arch[0]
+
+
+func _nature_kind(kind: String, view := "iso") -> Array:
+	var names: Array = []
+	for n in Data.nature():
+		if Data.nature()[n].kind == kind and Data.nature()[n].has(view):
+			names.append(n)
+	names.sort()
+	return names
+
+
+## Where the grass clumps stand on a tall-grass tile (from its centre): a 3 x 3 grid over the
+## diamond, back to front.
+const GRASS_SPOTS := [Vector2(0, -11), Vector2(-12, -6), Vector2(12, -6), Vector2(-23, 0), Vector2(0, -1),
+	Vector2(23, 0), Vector2(-11, 6), Vector2(11, 6), Vector2(0, 11)]
+const GRASS_H := 27.0  # px, a clump's height on the map: the grass in front reaches a little over the middle of a person (about 40 px)
+
+
+## How big clump `i` of a tall-grass tile is drawn: every picture brought to about GRASS_H, +-10%.
+func _grass_scale(e: Dictionary, x: int, y: int, i: int) -> float:
+	return GRASS_H * (0.9 + _hash01(x, y, 90 + i) * 0.2) / float(e.h)
+
+
+## A tall-grass tile (where wild beasts hide): nine clumps of the pack's tall grass spread over the
+## tile, back ones first, swaying in the wind (grass_sway.gdshader). The clumps behind the tile's
+## centre are drawn behind someone standing there, the others in front, so the grass hides them up
+## to a little over the middle. False if there are no pictures (the drawn blades are used).
+func _nature_grass(depth: float, c: Vector2, x: int, y: int) -> bool:
+	var names := _nature_kind("tallgrass")
+	if names.is_empty():
+		return false
+	var has_chest := false  # a chest in the grass keeps only the clumps behind it, so it shows
+	for b in Data.world.get("boxes", []):
+		if int(b.x) == x and int(b.y) == y:
+			has_chest = true
+	for i in GRASS_SPOTS.size():
+		var spot: Vector2 = GRASS_SPOTS[i]
+		if has_chest and spot.y > -5.0:
+			continue
+		var key := _key(depth - 0.2 if spot.y < -2.0 else depth)
+		if not grass_paint.has(key):
+			grass_paint[key] = []
+		var e: Dictionary = Data.nature()[names[int(_hash01(x, y, 60 + i) * names.size()) % names.size()]].iso
+		var foot: Vector2 = c + spot + Vector2((_hash01(x, y, 70 + i) - 0.5) * 6.0, (_hash01(x, y, 80 + i) - 0.5) * 3.0)
+		var sc := _grass_scale(e, x, y, i)
+		grass_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
+	return true
+
+
+func _sprites(ci: CanvasItem, list: Array) -> void:
+	for sp in list:
+		var r: Rect2 = sp[1]
+		ci.draw_texture_rect(sp[0], Rect2(r.position - ci.position, r.size), false)
 
 
 # ---------- painters for the cached layers (they add triangles to a Geo) ----------
@@ -950,20 +1651,22 @@ static func _hue(p: float, q: float, tt: float) -> float:
 	return p
 
 
+## Ground colours, around the palette's (palette.gd: GRASS, GRASS_DARK, WATER_DEEP, SAND, DIRT, PAVING),
+## each tile a little lighter or darker so the ground is not flat.
 func tile_color(tl: int, x: int, y: int) -> Color:
 	var v := float((x * 92837 + y * 12347) % 7) / 7.0
 	match tl:
 		D.T.TALL:
-			return hsl(104 + v * 8, 0.46, 0.32 + v * 0.04)
+			return hsl(100 + v * 8, 0.36, 0.33 + v * 0.04)
 		D.T.WATER:
-			return hsl(205, 0.62, 0.44)  # shimmers in the shader
+			return hsl(202, 0.47, 0.47)  # shimmers in the shader
 		D.T.SAND:
-			return hsl(43, 0.52, 0.67 + v * 0.05)
+			return hsl(44, 0.50, 0.69 + v * 0.04)
 		D.T.PATH, D.T.SHRINE:
-			return hsl(34, 0.28, 0.56 + v * 0.05)
+			return hsl(33, 0.34, 0.53 + v * 0.05)
 		D.T.TOWN, D.T.WALL, D.T.CASTLE:
-			return hsl(30, 0.10, 0.62 + v * 0.05)
-	return hsl(96 + v * 12, 0.40, 0.41 + v * 0.05)
+			return hsl(34, 0.12, 0.59 + v * 0.05)
+	return hsl(91 + v * 10, 0.36, 0.42 + v * 0.05)
 
 
 func diamond(c: Vector2, hw: float, hh: float) -> Array:
@@ -978,20 +1681,97 @@ func paint_ground(g: Geo, x: int, y: int, tl: int) -> void:
 	var water := tl == D.T.WATER
 	if water:
 		c.y += 6
-	var col := tile_color(tl, x, y)
+	var col := tile_color(D.T.GRASS if road_pieces.has(Vector2i(x, y)) else tl, x, y)  # a road piece lies on grass
 	var anim := Vector2(A_WATER, x * 0.7 + y * 0.5) if water else Geo.STILL
 	var hw := TW / 2.0
 	var hh := TH / 2.0
 	var d := 10.0
-	g.poly([c + Vector2(-hw, 0), c + Vector2(0, hh), c + Vector2(0, hh + d), c + Vector2(-hw, d)], col.darkened(0.38), anim)
-	g.poly([c + Vector2(hw, 0), c + Vector2(0, hh), c + Vector2(0, hh + d), c + Vector2(hw, d)], col.darkened(0.22), anim)
-	g.poly(diamond(c, hw, hh), col, anim)
+	# the tile's top at its own height (raised levels), with its four corners
+	var t0 := Vector2i(x, y)
+	if stairs.has(t0):
+		if _stair_picture(t0) != "":  # the staircase picture stands on plain ground
+			g.poly([iso_flat(x - 0.5, y - 0.5), iso_flat(x + 0.5, y - 0.5), iso_flat(x + 0.5, y + 0.5), iso_flat(x - 0.5, y + 0.5)], col)
+		else:
+			paint_stairs(g, x, y, col)
+		return
+	var lift := Vector2(0, 6) if water else Vector2(0, -tile_height(t0))
+	var ct: Vector2 = iso_flat(x - 0.5, y - 0.5) + lift
+	var cr: Vector2 = iso_flat(x + 0.5, y - 0.5) + lift
+	var cb: Vector2 = iso_flat(x + 0.5, y + 0.5) + lift
+	var cl: Vector2 = iso_flat(x - 0.5, y + 0.5) + lift
+	g.poly([cl, cb, cb + Vector2(0, d), cl + Vector2(0, d)], col.darkened(0.38), anim)
+	g.poly([cr, cb, cb + Vector2(0, d), cr + Vector2(0, d)], col.darkened(0.22), anim)
+	g.poly([ct, cr, cb, cl], col, anim)
+	if levels.has(t0):
+		_paint_cliffs(g, t0, ct, cr, cb, cl, col)
 	if tl == D.T.TOWN:
 		var line := Color(0.24, 0.2, 0.16, 0.22)
 		for k in [-0.5, 0.0, 0.5]:
 			g.line(c + Vector2(-hw / 2 + k * hw, -hh / 2 + k * hh), c + Vector2(hw / 2 + k * hw, hh / 2 + k * hh), line, 1.0)
 	elif water:
 		g.line(c + Vector2(-10, -2), c + Vector2(2, -2), Color(1, 1, 1, 0.35), 1.5, Vector2(A_WAVE, x + y))
+
+
+## The cliff walls of a raised tile on its two sides facing the viewer (+x: front right, +y: front left)
+## where the neighbour is lower: earthy rock with a darker band, a grass lip along the top.
+func _paint_cliffs(g: Geo, t0: Vector2i, ct: Vector2, cr: Vector2, cb: Vector2, cl: Vector2, grass: Color) -> void:
+	var rock := Color("#8d7b66")
+	for side in [[Vector2i(1, 0), cr, cb, 0.18], [Vector2i(0, 1), cb, cl, 0.36]]:
+		var n: Vector2i = t0 + side[0]
+		if stairs.has(n) and n + stairs[n] == t0:
+			continue  # a staircase climbs up here
+		var drop := tile_height(t0) - (tile_height(n) if not stairs.has(n) else 0.0)
+		if drop <= 0.0:
+			continue
+		var a: Vector2 = side[1]
+		var b: Vector2 = side[2]
+		var down := Vector2(0, drop)
+		var shade: float = side[3]
+		g.poly([a, b, b + down, a + down], rock.darkened(shade))
+		g.poly([a + down * 0.45, b + down * 0.45, b + down * 0.6, a + down * 0.6], rock.darkened(shade + 0.12))  # a layer in the rock
+		g.poly([a, b, b + Vector2(0, 4), a + Vector2(0, 4)], grass.darkened(0.15 + shade * 0.5))  # grass lip
+
+
+## A stone staircase on tile (x, y) climbing toward stairs[...] (the higher neighbour): the ground
+## under it, then four steps from the far one to the near one, each a top and a front face, and the
+## staircase's side walls facing the viewer.
+func paint_stairs(g: Geo, x: int, y: int, ground_col: Color) -> void:
+	var t0 := Vector2i(x, y)
+	var up: Vector2i = stairs[t0]
+	var top_h := LEVEL_H * level_of(t0 + up)
+	var across := Vector2i(up.y, -up.x)
+	var steps := 4
+	var at := func(u: float, w: float, h: float) -> Vector2:
+		# u along the climb (-0.5 at the foot .. 0.5 at the top), w across, h height in pixels
+		return iso_flat(x + up.x * u + across.x * w, y + up.y * u + across.y * w) - Vector2(0, h)
+	g.poly([at.call(-0.5, -0.5, 0.0), at.call(-0.5, 0.5, 0.0), at.call(0.5, 0.5, 0.0), at.call(0.5, -0.5, 0.0)], ground_col)
+	var stone_top := Color("#aab0b8")
+	var stone_front := Color("#7f868f")
+	var stone_side := Color("#8e8a82")
+	var faces_viewer := up.x < 0 or up.y < 0  # the foot is toward the viewer: the step fronts show
+	# side walls (the profile of the steps), on the sides that face the viewer
+	for w in [-0.5, 0.5]:
+		var side_dir: Vector2i = across * (1 if w > 0 else -1)
+		if side_dir.x > 0 or side_dir.y > 0:
+			var prof: Array = [at.call(-0.5, w, 0.0)]
+			for i in steps:
+				var u0 := -0.5 + float(i) / steps
+				var h1 := top_h * float(i + 1) / steps
+				prof.append(at.call(u0, w, h1))
+				prof.append(at.call(u0 + 1.0 / steps, w, h1))
+			prof.append(at.call(0.5, w, 0.0))
+			g.poly(prof, stone_side.darkened(0.2))
+	var order: Array = range(steps)
+	if faces_viewer:
+		order.reverse()  # far (high) steps first
+	for i in order:
+		var u0 := -0.5 + float(i) / steps
+		var u1 := u0 + 1.0 / steps
+		var h0 := top_h * float(i) / steps
+		var h1 := top_h * float(i + 1) / steps
+		if faces_viewer:
+			g.poly([at.call(u0, -0.5, h0), at.call(u0, 0.5, h0), at.call(u0, 0.5, h1), at.call(u0, -0.5, h1)], stone_front)
+		g.poly([at.call(u0, -0.5, h1), at.call(u0, 0.5, h1), at.call(u1, 0.5, h1), at.call(u1, -0.5, h1)], stone_top)
 
 
 func paint_blades(g: Geo, c: Vector2, x: int, y: int) -> void:
@@ -1278,7 +2058,111 @@ func paint_furniture(g: Geo, c: Vector2, x: int, y: int, tl: int) -> void:
 			g.rect(Rect2(c.x + 2, c.y - 33, 9, 4), Color.html("#f4efe4"))  # a book
 
 
-# ---------- the castle ----------
+# ---------- the castle and the town wall from the Kenney Castle Kit (owner's choice) ----------
+# Baked pictures (kinds "castle", "townwall", "towncorner", "towngate"; tools/nature_bake). Without
+# them the drawn castle and ramparts below are used.
+
+## Draws part `src` of a picture at `dest` (map coordinates).
+func _paint_region(ci: CanvasItem, tex: Texture2D, dest: Rect2, src: Rect2) -> void:
+	ci.draw_texture_rect_region(tex, Rect2(dest.position - ci.position, dest.size), src)
+
+
+func _wallish(x: int, y: int) -> bool:
+	return Data.tile(x, y) == D.T.WALL or is_gate(x, y)
+
+
+## The town wall tile (x, y) as a picture: a round tower at a corner, a square tower with a flag on
+## both sides of a gate, otherwise a stretch of wall with its battlements on the outer side.
+## Collected in wall_pics; the layers are made once `props` exists.
+func _town_wall_picture(s: float, x: int, y: int) -> bool:
+	var name := ""
+	if is_gate(x + 1, y) or is_gate(x - 1, y) or is_gate(x, y + 1) or is_gate(x, y - 1):
+		name = _first_of("towngate")
+	elif (_wallish(x - 1, y) or _wallish(x + 1, y)) and (_wallish(x, y - 1) or _wallish(x, y + 1)):
+		name = _first_of("towncorner")
+	else:
+		var out := Vector2i(0, 1)
+		var tw: Dictionary = Data.world.get("town", {})
+		if _wallish(x - 1, y) or _wallish(x + 1, y):  # runs along x: out is -y or +y
+			if not tw.is_empty() and y * 2 <= int(tw.y0) + int(tw.y1):
+				out = Vector2i(0, -1)
+		else:  # runs along y: out is -x or +x
+			out = Vector2i(1, 0)
+			if not tw.is_empty() and x * 2 <= int(tw.x0) + int(tw.x1):
+				out = Vector2i(-1, 0)
+		for n in _nature_kind("townwall"):
+			var o: Array = Data.nature()[n].get("out", [])
+			if o.size() == 2 and Vector2i(int(o[0]), int(o[1])) == out:
+				name = n
+	if name == "":
+		return false
+	var e: Dictionary = Data.nature()[name].iso
+	var sc: float = float(e.scale)
+	wall_pics.append([s + 0.3, e.tex, Rect2(iso(x, y) - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
+	return true
+
+
+func _first_of(kind: String) -> String:
+	var names := _nature_kind(kind)
+	return names[0] if not names.is_empty() else ""
+
+
+## The castle as one baked picture, centred on its footprint. Too big for one depth, it is cut into
+## upright strips half a tile wide; each strip is sorted at the depth of the frontmost castle tile in
+## its column, so people in front of any part of the castle are drawn over it and people behind it
+## (outside the town wall) are hidden by it.
+func _castle_picture(cs: Dictionary) -> bool:
+	var name := _first_of("castle")
+	if name == "":
+		return false
+	var e: Dictionary = Data.nature()[name].iso
+	var sc: float = float(e.scale)
+	var x0 := int(cs.x)
+	var y0 := int(cs.y)
+	var x1 := x0 + int(cs.w) - 1
+	var y1 := y0 + int(cs.d) - 1
+	var foot := iso((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+	var rect := Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)
+	var half := TW / 2.0
+	var mid := (x0 + x1 - y0 - y1) / 2.0  # the footprint's middle column (x - y)
+	var k0 := floori((rect.position.x - foot.x) / half)
+	var k1 := ceili((rect.end.x - foot.x) / half)
+	for k in range(k0, k1):
+		var a := maxf(foot.x + k * half, rect.position.x)
+		var b := minf(foot.x + (k + 1) * half, rect.end.x)
+		if b <= a:
+			continue
+		# the castle tiles whose diamond covers this strip: columns x - y = mid + k and mid + k + 1
+		var kk := clampi(k, int(x0 - y1 - mid), int(x1 - y0 - mid) - 1)
+		var depth := -1.0
+		for x in range(x0, x1 + 1):
+			for y in range(y0, y1 + 1):
+				var col := x - y - mid
+				if col >= kk and col <= kk + 1:
+					depth = maxf(depth, x + y)
+		var dest := Rect2(a, rect.position.y, b - a, rect.size.y)
+		var src := Rect2((a - rect.position.x) / sc, 0, (b - a) / sc, float(e.h))
+		var l := _new_layer(props, depth + 0.45, _paint_region.bind(e.tex, dest, src), false)
+		see_through.append([l, dest, depth + 0.45])
+	return true
+
+
+## Tall pictures (the town wall, the castle strips) in front of the hero turn see-through, so the
+## hero is never lost behind them.
+func _update_see_through(pf: Vector2) -> void:
+	if see_through.is_empty():
+		return
+	var foot := iso(pf.x, pf.y)
+	var hr := Rect2(foot.x - 12, foot.y - 40, 24, 38)
+	var hd := pf.x + pf.y + 0.5
+	for st in see_through:
+		var a := 0.45 if st[2] > hd and (st[1] as Rect2).intersects(hr) else 1.0
+		var l: Node2D = st[0]
+		if not is_equal_approx(l.modulate.a, a):
+			l.modulate.a = move_toward(l.modulate.a, a, 0.12)
+
+
+# ---------- the drawn castle (used when there is no castle picture) ----------
 # Too big to sort by one depth, so it is split into layers:
 #  - each tile of the two visible walls is its own layer, sorted at that tile's depth;
 #  - the lower part of the left, right and front towers likewise;
@@ -1451,6 +2335,37 @@ func _castle_top(g: Geo, cs: Dictionary) -> void:
 		_castle_tower(g, cs, corner, CASTLE_WALL_H, CASTLE_TOWER_H)
 
 
+## The baked picture of a house (world.json "model", a picture from the Medieval Village MegaKit made by
+## tools/nature_bake/houses_build.py): {tex, rect} with its foot at the middle of the footprint, or {}.
+func _house_picture(h: Dictionary) -> Dictionary:
+	var name := String(h.get("model", "")) + "@0"
+	if not Data.nature().has(name):
+		return {}
+	var e: Dictionary = Data.nature()[name].iso
+	var sc: float = float(e.scale)
+	var hw := float(h.get("w", 2))
+	var foot := iso(float(h.x) + (hw - 1.0) / 2.0, float(h.y) + 0.5)
+	return {"tex": e.tex, "rect": Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)}
+
+
+## A pictured house: its shadow, the picture, and the shop sign (if any) beside the door.
+func _paint_house_picture(ci: CanvasItem, h: Dictionary, hp: Dictionary) -> void:
+	var hw := float(h.get("w", 2))
+	var under := Geo.new(ci.position)
+	var mid := iso(float(h.x) + (hw - 1.0) / 2.0, float(h.y) + 0.5)
+	under.ell(mid + Vector2(0, 8), 34 * (hw + 1), 24, Color(0, 0, 0, 0.22))
+	under.commit(ci)
+	var r: Rect2 = hp.rect
+	ci.draw_texture_rect(hp.tex, Rect2(r.position - ci.position, r.size), false)
+	if h.has("icon"):
+		var g := Geo.new(ci.position)
+		var dt := door_tile(h)
+		var door_base := iso(dt.x, dt.y + 0.5)
+		var right := dt.x < int(h.x) + int(hw) - 1  # on the side of the door with more wall
+		paint_sign(g, door_base + (Vector2(26, -36) if right else Vector2(-26, -50)), String(h.icon), Color.html(h.get("em", "#ffd166")))
+		g.commit(ci)
+
+
 ## A round hanging sign beside the door, so special buildings stand out.
 func paint_sign(g: Geo, p: Vector2, icon: String, col: Color) -> void:
 	var ink := Color.html("#2b2118")
@@ -1479,6 +2394,18 @@ func paint_sign(g: Geo, p: Vector2, icon: String, col: Color) -> void:
 				g.tri(p, pts[i], pts[(i + 1) % 10], ink)
 
 
+## The campfire in a shrine's stone arch (owner: no crystal, fire on the logs): a warm glow on the
+## ground and three flames on the logs, animated by map_fire.gdshader (COLOR.r = seed, COLOR.g = glow).
+func _paint_campfire(ci: CanvasItem, c: Vector2, seed: float) -> void:
+	var f: Vector2 = c - ci.position + Vector2(0, -2)  # the middle of the logs
+	ci.draw_rect(Rect2(f + Vector2(-26, -11), Vector2(52, 22)), Color(seed, 1, 0))
+	for fl in [[Vector2(-6, 1), Vector2(10, 16), 0.37], [Vector2(6, 1), Vector2(10, 15), 0.71], [Vector2(0, 0), Vector2(15, 25), 0.0]]:
+		var base: Vector2 = f + fl[0]
+		var size: Vector2 = fl[1]
+		ci.draw_rect(Rect2(base - Vector2(size.x / 2, size.y), size), Color(fposmod(seed + fl[2], 1.0), 0, 0))
+
+
+## The old shrine: a drawn pedestal with a floating crystal (used when there is no shrine picture).
 func paint_shrine(g: Geo, c: Vector2) -> void:
 	g.ell(c + Vector2(0, 2), 18, 7, Color(0, 0, 0, 0.25))
 	g.poly([c + Vector2(-9, 0), c + Vector2(9, 0), c + Vector2(7, -20), c + Vector2(-7, -20)], Color.html("#9aa3b8"))
@@ -1488,6 +2415,7 @@ func paint_shrine(g: Geo, c: Vector2) -> void:
 	g.poly([c + Vector2(0, -56), c + Vector2(8, -38), c + Vector2(0, -38)], Color.html("#c9fff1"), bob)
 
 
+## The old drawn well (used when there is no well picture).
 func paint_well(g: Geo, c: Vector2) -> void:
 	g.ell(c + Vector2(0, 2), 16, 7, Color(0, 0, 0, 0.25))
 	g.ell(c + Vector2(0, -6), 14, 7, Color.html("#8f8a82"))
@@ -1498,11 +2426,14 @@ func paint_well(g: Geo, c: Vector2) -> void:
 
 
 func paint_chest(g: Geo, b: Dictionary) -> void:
-	if int(b.id) in Game.state.get("opened", []):
-		return
+	var pic := _chest_picture(b) != ""
+	if not pic and int(b.id) in Game.state.get("opened", []):
+		return  # a drawn chest vanishes once opened; a pictured one stays, open
 	var c := iso(b.x, b.y)
 	var locked := bool(b.lock)
 	g.ell(c, 13, 5, Color(0, 0, 0, 0.25))
+	if pic:
+		return  # drawn as a picture (_paint_chest_picture)
 	var w := 11.0
 	var h := 10.0
 	var side := Color.html("#45506a") if locked else Color.html("#7a4f2a")
@@ -1517,6 +2448,41 @@ func paint_chest(g: Geo, b: Dictionary) -> void:
 
 
 
+
+
+## The picture for a chest, if there is one: the wooden (unlocked) chests use the wooden treasure
+## chest, the locked ones the stone chest; without pictures they are drawn in code.
+func _chest_picture(b: Dictionary) -> String:
+	var names := _nature_kind("chest_locked" if bool(b.lock) else "chest")
+	return "" if names.is_empty() else String(names[0])
+
+
+## The chest's picture: closed, or, once opened, its lid swinging back frame by frame (the "open"
+## frames baked from the model's lid bone), then standing open.
+func _paint_chest_picture(ci: CanvasItem, b: Dictionary) -> void:
+	var pic: Dictionary = Data.nature()[_chest_picture(b)]
+	var e: Dictionary = pic.iso
+	var frames: Array = pic.get("open", [])
+	var id := int(b.id)
+	if id in Game.state.get("opened", []) and not frames.is_empty():
+		var i := frames.size()  # fully open
+		if chest_anim.has(id):
+			i = mini(int(chest_anim[id] / CHEST_FRAME_T), frames.size())
+		if i > 0:
+			e = frames[i - 1]
+	var sc: float = float(e.scale)
+	var foot: Vector2 = iso(int(b.x), int(b.y)) + Vector2(0, 2) - ci.position
+	ci.draw_texture_rect(e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc), false)
+
+
+## Moves the opening lids on; each opening chest's layer is redrawn until its lid is fully open.
+func _update_chest_anim(delta: float) -> void:
+	for id in chest_anim.keys():
+		chest_anim[id] += delta
+		if chest_layer_of.has(id):
+			chest_layer_of[id].queue_redraw()
+		if chest_anim[id] > CHEST_FRAME_T * 6:
+			chest_anim.erase(id)
 
 
 # ---------- people (redrawn every frame) ----------
@@ -1535,9 +2501,41 @@ func _paint_npc(ci: CanvasItem, n: Dictionary) -> void:
 	Art.new(ci).person(sp.x, sp.y, t, n.pal, f.x + f.y > 0, s.prog < 1.0, float(s.home.x), float(n.pal.get("k", 1.0)))
 
 
+## Keeps the hero's 3D view in step with the class, the facing and walking; null when the class
+## has no model (the hero is then drawn in code).
+func _update_hero3d(delta: float) -> void:
+	var cls := String(Game.hero().get("cls", "")) if Game.state.has("hero") else ""
+	var info: Dictionary = Data.game.classes.get(cls, {})
+	var path: String = info.get("model", "")
+	if path == "" or not ResourceLoader.exists(path):
+		if hero3d:
+			hero3d.queue_free()
+			hero3d = null
+		return
+	if hero3d == null or hero3d.sp != "hero_" + cls:
+		if hero3d:
+			hero3d.queue_free()
+		hero3d = Beast3D.new()
+		add_child(hero3d)
+		var opts := info.duplicate()
+		opts["map"] = true
+		hero3d.setup("", path, false, false, opts)
+		hero3d.sp = "hero_" + cls
+		hero3d.face(facing, true)
+	hero3d.face(facing)
+	hero3d.stride = move_toward(hero3d.stride, 1.0 if prog < 1.0 else 0.0, delta * 8.0)
+	hero3d.animate(t, 0.0, 0.0)
+
+
 func _paint_hero(ci: CanvasItem) -> void:
 	if not Game.state.has("hero"):
 		return
 	ci.draw_set_transform(-ci.position)
 	var pp := player_screen_pos()
+	if hero3d:
+		var a := Art.new(ci)
+		a.ell(pp.x, pp.y, 10, 4, Color(0, 0, 0, 0.3))
+		var k := HERO_PX_PER_M / hero3d.px_per_m()
+		ci.draw_texture_rect(hero3d.get_texture(), Rect2(pp - hero3d.feet_px() * k, Vector2(hero3d.size) * k), false)
+		return
 	Art.new(ci).person(pp.x, pp.y, t, Rules.hero_palette(Game.hero()), facing.x + facing.y > 0, prog < 1.0)

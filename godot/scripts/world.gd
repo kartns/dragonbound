@@ -2526,7 +2526,30 @@ func _paint_npc(ci: CanvasItem, n: Dictionary) -> void:
 	if n.has("beast"):  # a pet: drawn as a small beast, facing left or right on screen
 		Art.new(ci).creature(n.beast, sp.x, sp.y, float(n.get("scale", 0.4)), f.x < 0 or f.y > 0, t, {"phase": float(s.home.x)})
 		return
+	var pic := _npc_picture(n.id, f, s)
+	if not pic.is_empty():
+		var k := 0.72 if float(n.pal.get("k", 1.0)) < 0.9 else 1.0
+		Art.new(ci).ell(sp.x, sp.y, 10.0 * k, 4.0 * k, Color(0, 0, 0, 0.3))
+		ci.draw_texture_rect(pic[0], pic[1], false)
+		return
 	Art.new(ci).person(sp.x, sp.y, t, n.pal, f.x + f.y > 0, s.prog < 1.0, float(s.home.x), float(n.pal.get("k", 1.0)))
+
+
+## The baked picture of villager `id` (tools/nature_bake/npc_build.py and bake.gd: "npc/<id>_<frame>@<turn>")
+## for its facing and walk, as [texture, rect], or [] when there is none (the villager is then drawn in code).
+## Walking, the first half of each step shows a stride (left or right leg forward, by turns from tile to
+## tile) and the second half the standing pose.
+func _npc_picture(id: String, f: Vector2i, s: Dictionary) -> Array:
+	var turn := 0 if f.y > 0 else (90 if f.x > 0 else (180 if f.y < 0 else 270))
+	var frame := "stand"
+	if s.prog < 0.5:
+		var to: Vector2i = s.pos
+		frame = "stepA" if (to.x + to.y) % 2 == 0 else "stepB"
+	var name := "npc/%s_%s@%d" % [id, frame, turn]
+	if not Data.nature().has(name):
+		return []
+	var p := _npc_tile_f(s)
+	return _flat(name, iso(p.x, p.y), 1.0)
 
 
 ## Keeps the hero's 3D view in step with the class, the facing and walking; null when the class

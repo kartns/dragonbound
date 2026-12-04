@@ -2025,59 +2025,59 @@
 			]
 		]
 	},
-	"cenji/PLANT_02_GrassMedium@0": {
+	"cenji/PLANT_02_GrassMedium_Thick@0": {
 		"iso": {
-			"ax": 23.9,
+			"ax": 24.9,
 			"ay": 33.0,
-			"file": "res://art/nature/PLANT_02_GrassMedium_r0_iso.png",
+			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r0_iso.png",
 			"h": 43,
 			"scale": 0.5,
-			"w": 55
+			"w": 56
 		},
 		"kind": "tallgrass",
 		"side": {
-			"ax": 65.5,
+			"ax": 66.5,
 			"ay": 78.5,
-			"file": "res://art/nature/PLANT_02_GrassMedium_r0_side.png",
+			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r0_side.png",
 			"h": 87,
 			"scale": 1.0,
-			"w": 128
+			"w": 130
 		}
 	},
-	"cenji/PLANT_02_GrassMedium@120": {
+	"cenji/PLANT_02_GrassMedium_Thick@120": {
 		"iso": {
-			"ax": 20.5,
+			"ax": 21.5,
 			"ay": 31.4,
-			"file": "res://art/nature/PLANT_02_GrassMedium_r120_iso.png",
-			"h": 37,
+			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r120_iso.png",
+			"h": 39,
 			"scale": 0.5,
-			"w": 42
+			"w": 44
 		},
 		"kind": "tallgrass",
 		"side": {
 			"ax": 64.2,
 			"ay": 79.3,
-			"file": "res://art/nature/PLANT_02_GrassMedium_r120_side.png",
+			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r120_side.png",
 			"h": 88,
 			"scale": 1.0,
 			"w": 118
 		}
 	},
-	"cenji/PLANT_02_GrassMedium@240": {
+	"cenji/PLANT_02_GrassMedium_Thick@240": {
 		"iso": {
 			"ax": 19.1,
-			"ay": 21.7,
-			"file": "res://art/nature/PLANT_02_GrassMedium_r240_iso.png",
-			"h": 28,
+			"ay": 22.7,
+			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r240_iso.png",
+			"h": 29,
 			"scale": 0.5,
-			"w": 41
+			"w": 42
 		},
 		"kind": "tallgrass",
 		"side": {
 			"ax": 68.8,
 			"ay": 59.7,
-			"file": "res://art/nature/PLANT_02_GrassMedium_r240_side.png",
-			"h": 69,
+			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r240_side.png",
+			"h": 70,
 			"scale": 1.0,
 			"w": 141
 		}
@@ -2828,6 +2828,2250 @@
 			0,
 			1
 		]
+	},
+	"npc/brann_stand@0": {
+		"iso": {
+			"ax": 18.1,
+			"ay": 86.8,
+			"file": "res://art/nature/brann_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stand@180": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 86.4,
+			"file": "res://art/nature/brann_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stand@270": {
+		"iso": {
+			"ax": 18.1,
+			"ay": 86.4,
+			"file": "res://art/nature/brann_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stand@90": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 86.9,
+			"file": "res://art/nature/brann_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepA@0": {
+		"iso": {
+			"ax": 22.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepA@180": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepA@270": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepA@90": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepB@0": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepB@180": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepB@270": {
+		"iso": {
+			"ax": 21.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepB@90": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stand@0": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 87.0,
+			"file": "res://art/nature/bryn_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stand@180": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 86.2,
+			"file": "res://art/nature/bryn_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stand@270": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 86.2,
+			"file": "res://art/nature/bryn_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stand@90": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 87.0,
+			"file": "res://art/nature/bryn_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.9,
+			"file": "res://art/nature/bryn_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.7,
+			"file": "res://art/nature/bryn_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.7,
+			"file": "res://art/nature/bryn_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.9,
+			"file": "res://art/nature/bryn_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.9,
+			"file": "res://art/nature/bryn_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.7,
+			"file": "res://art/nature/bryn_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.7,
+			"file": "res://art/nature/bryn_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.9,
+			"file": "res://art/nature/bryn_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stand@0": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 89.9,
+			"file": "res://art/nature/elder_stand_r0_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stand@180": {
+		"iso": {
+			"ax": 21.1,
+			"ay": 89.3,
+			"file": "res://art/nature/elder_stand_r180_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stand@270": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 89.3,
+			"file": "res://art/nature/elder_stand_r270_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stand@90": {
+		"iso": {
+			"ax": 21.1,
+			"ay": 89.9,
+			"file": "res://art/nature/elder_stand_r90_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.8,
+			"file": "res://art/nature/elder_stepA_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 91.6,
+			"file": "res://art/nature/elder_stepA_r180_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.6,
+			"file": "res://art/nature/elder_stepA_r270_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 92.8,
+			"file": "res://art/nature/elder_stepA_r90_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.8,
+			"file": "res://art/nature/elder_stepB_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 91.6,
+			"file": "res://art/nature/elder_stepB_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.6,
+			"file": "res://art/nature/elder_stepB_r270_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 92.8,
+			"file": "res://art/nature/elder_stepB_r90_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stand@0": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 89.9,
+			"file": "res://art/nature/fen_stand_r0_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stand@180": {
+		"iso": {
+			"ax": 21.1,
+			"ay": 89.3,
+			"file": "res://art/nature/fen_stand_r180_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stand@270": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 89.3,
+			"file": "res://art/nature/fen_stand_r270_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stand@90": {
+		"iso": {
+			"ax": 21.1,
+			"ay": 89.9,
+			"file": "res://art/nature/fen_stand_r90_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 92.8,
+			"file": "res://art/nature/fen_stepA_r0_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 91.6,
+			"file": "res://art/nature/fen_stepA_r180_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.6,
+			"file": "res://art/nature/fen_stepA_r270_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 92.8,
+			"file": "res://art/nature/fen_stepA_r90_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 92.8,
+			"file": "res://art/nature/fen_stepB_r0_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 91.6,
+			"file": "res://art/nature/fen_stepB_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.6,
+			"file": "res://art/nature/fen_stepB_r270_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 92.8,
+			"file": "res://art/nature/fen_stepB_r90_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stand@0": {
+		"iso": {
+			"ax": 18.1,
+			"ay": 87.0,
+			"file": "res://art/nature/guard1_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stand@180": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 86.5,
+			"file": "res://art/nature/guard1_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stand@270": {
+		"iso": {
+			"ax": 18.1,
+			"ay": 86.5,
+			"file": "res://art/nature/guard1_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stand@90": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 87.0,
+			"file": "res://art/nature/guard1_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepA@0": {
+		"iso": {
+			"ax": 21.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard1_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepA@180": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard1_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepA@270": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard1_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepA@90": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard1_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepB@0": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard1_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepB@180": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard1_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepB@270": {
+		"iso": {
+			"ax": 21.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard1_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepB@90": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard1_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stand@0": {
+		"iso": {
+			"ax": 18.1,
+			"ay": 87.0,
+			"file": "res://art/nature/guard2_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stand@180": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 86.5,
+			"file": "res://art/nature/guard2_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stand@270": {
+		"iso": {
+			"ax": 18.1,
+			"ay": 86.5,
+			"file": "res://art/nature/guard2_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stand@90": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 87.0,
+			"file": "res://art/nature/guard2_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepA@0": {
+		"iso": {
+			"ax": 21.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard2_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepA@180": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard2_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepA@270": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard2_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepA@90": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard2_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepB@0": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard2_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepB@180": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard2_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepB@270": {
+		"iso": {
+			"ax": 21.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard2_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepB@90": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 88.9,
+			"file": "res://art/nature/guard2_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stand@0": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 87.2,
+			"file": "res://art/nature/healer_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stand@180": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 83.2,
+			"file": "res://art/nature/healer_stand_r180_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stand@270": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 83.2,
+			"file": "res://art/nature/healer_stand_r270_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stand@90": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 87.2,
+			"file": "res://art/nature/healer_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepA@0": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 89.6,
+			"file": "res://art/nature/healer_stepA_r0_iso.png",
+			"h": 94,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepA@180": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 86.1,
+			"file": "res://art/nature/healer_stepA_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepA@270": {
+		"iso": {
+			"ax": 30.4,
+			"ay": 86.1,
+			"file": "res://art/nature/healer_stepA_r270_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepA@90": {
+		"iso": {
+			"ax": 31.6,
+			"ay": 89.6,
+			"file": "res://art/nature/healer_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepB@0": {
+		"iso": {
+			"ax": 30.4,
+			"ay": 89.6,
+			"file": "res://art/nature/healer_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepB@180": {
+		"iso": {
+			"ax": 31.6,
+			"ay": 86.1,
+			"file": "res://art/nature/healer_stepB_r180_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepB@270": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 86.1,
+			"file": "res://art/nature/healer_stepB_r270_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepB@90": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 89.6,
+			"file": "res://art/nature/healer_stepB_r90_iso.png",
+			"h": 94,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stand@0": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 89.9,
+			"file": "res://art/nature/hob_stand_r0_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stand@180": {
+		"iso": {
+			"ax": 23.1,
+			"ay": 89.2,
+			"file": "res://art/nature/hob_stand_r180_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stand@270": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 89.2,
+			"file": "res://art/nature/hob_stand_r270_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stand@90": {
+		"iso": {
+			"ax": 23.1,
+			"ay": 89.9,
+			"file": "res://art/nature/hob_stand_r90_iso.png",
+			"h": 98,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.3,
+			"file": "res://art/nature/hob_stepA_r0_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 91.1,
+			"file": "res://art/nature/hob_stepA_r180_iso.png",
+			"h": 101,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.1,
+			"file": "res://art/nature/hob_stepA_r270_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 91.3,
+			"file": "res://art/nature/hob_stepA_r90_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.3,
+			"file": "res://art/nature/hob_stepB_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 91.1,
+			"file": "res://art/nature/hob_stepB_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.1,
+			"file": "res://art/nature/hob_stepB_r270_iso.png",
+			"h": 101,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 91.3,
+			"file": "res://art/nature/hob_stepB_r90_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stand@0": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 84.2,
+			"file": "res://art/nature/kira_stand_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stand@180": {
+		"iso": {
+			"ax": 19.6,
+			"ay": 84.6,
+			"file": "res://art/nature/kira_stand_r180_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stand@270": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 84.6,
+			"file": "res://art/nature/kira_stand_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stand@90": {
+		"iso": {
+			"ax": 19.6,
+			"ay": 84.2,
+			"file": "res://art/nature/kira_stand_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepA@0": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 86.4,
+			"file": "res://art/nature/kira_stepA_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepA@180": {
+		"iso": {
+			"ax": 24.5,
+			"ay": 86.8,
+			"file": "res://art/nature/kira_stepA_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepA@270": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 87.8,
+			"file": "res://art/nature/kira_stepA_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepA@90": {
+		"iso": {
+			"ax": 31.5,
+			"ay": 86.4,
+			"file": "res://art/nature/kira_stepA_r90_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepB@0": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 86.4,
+			"file": "res://art/nature/kira_stepB_r0_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepB@180": {
+		"iso": {
+			"ax": 31.5,
+			"ay": 86.8,
+			"file": "res://art/nature/kira_stepB_r180_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepB@270": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 87.8,
+			"file": "res://art/nature/kira_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepB@90": {
+		"iso": {
+			"ax": 24.5,
+			"ay": 86.4,
+			"file": "res://art/nature/kira_stepB_r90_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stand@0": {
+		"iso": {
+			"ax": 13.6,
+			"ay": 63.6,
+			"file": "res://art/nature/lia_stand_r0_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stand@180": {
+		"iso": {
+			"ax": 14.4,
+			"ay": 64.2,
+			"file": "res://art/nature/lia_stand_r180_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stand@270": {
+		"iso": {
+			"ax": 13.6,
+			"ay": 64.2,
+			"file": "res://art/nature/lia_stand_r270_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stand@90": {
+		"iso": {
+			"ax": 14.4,
+			"ay": 63.6,
+			"file": "res://art/nature/lia_stand_r90_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepA@0": {
+		"iso": {
+			"ax": 14.1,
+			"ay": 66.0,
+			"file": "res://art/nature/lia_stepA_r0_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepA@180": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 66.5,
+			"file": "res://art/nature/lia_stepA_r180_iso.png",
+			"h": 74,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepA@270": {
+		"iso": {
+			"ax": 22.1,
+			"ay": 66.5,
+			"file": "res://art/nature/lia_stepA_r270_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepA@90": {
+		"iso": {
+			"ax": 22.9,
+			"ay": 66.0,
+			"file": "res://art/nature/lia_stepA_r90_iso.png",
+			"h": 64,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepB@0": {
+		"iso": {
+			"ax": 22.1,
+			"ay": 66.0,
+			"file": "res://art/nature/lia_stepB_r0_iso.png",
+			"h": 64,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepB@180": {
+		"iso": {
+			"ax": 22.9,
+			"ay": 66.5,
+			"file": "res://art/nature/lia_stepB_r180_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepB@270": {
+		"iso": {
+			"ax": 14.1,
+			"ay": 66.5,
+			"file": "res://art/nature/lia_stepB_r270_iso.png",
+			"h": 74,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepB@90": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 65.0,
+			"file": "res://art/nature/lia_stepB_r90_iso.png",
+			"h": 68,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stand@0": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 84.5,
+			"file": "res://art/nature/mira_stand_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stand@180": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 83.4,
+			"file": "res://art/nature/mira_stand_r180_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stand@270": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 83.4,
+			"file": "res://art/nature/mira_stand_r270_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stand@90": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 84.5,
+			"file": "res://art/nature/mira_stand_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepA@0": {
+		"iso": {
+			"ax": 20.4,
+			"ay": 86.9,
+			"file": "res://art/nature/mira_stepA_r0_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepA@180": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 85.3,
+			"file": "res://art/nature/mira_stepA_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepA@270": {
+		"iso": {
+			"ax": 30.4,
+			"ay": 86.3,
+			"file": "res://art/nature/mira_stepA_r270_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepA@90": {
+		"iso": {
+			"ax": 31.6,
+			"ay": 85.9,
+			"file": "res://art/nature/mira_stepA_r90_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepB@0": {
+		"iso": {
+			"ax": 29.4,
+			"ay": 86.9,
+			"file": "res://art/nature/mira_stepB_r0_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepB@180": {
+		"iso": {
+			"ax": 31.6,
+			"ay": 85.3,
+			"file": "res://art/nature/mira_stepB_r180_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepB@270": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 86.3,
+			"file": "res://art/nature/mira_stepB_r270_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepB@90": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 86.9,
+			"file": "res://art/nature/mira_stepB_r90_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stand@0": {
+		"iso": {
+			"ax": 20.9,
+			"ay": 103.0,
+			"file": "res://art/nature/morwen_stand_r0_iso.png",
+			"h": 112,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stand@180": {
+		"iso": {
+			"ax": 22.1,
+			"ay": 99.4,
+			"file": "res://art/nature/morwen_stand_r180_iso.png",
+			"h": 106,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stand@270": {
+		"iso": {
+			"ax": 20.9,
+			"ay": 99.4,
+			"file": "res://art/nature/morwen_stand_r270_iso.png",
+			"h": 106,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stand@90": {
+		"iso": {
+			"ax": 22.1,
+			"ay": 103.0,
+			"file": "res://art/nature/morwen_stand_r90_iso.png",
+			"h": 112,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepA@0": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 105.2,
+			"file": "res://art/nature/morwen_stepA_r0_iso.png",
+			"h": 109,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepA@180": {
+		"iso": {
+			"ax": 25.0,
+			"ay": 101.7,
+			"file": "res://art/nature/morwen_stepA_r180_iso.png",
+			"h": 113,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepA@270": {
+		"iso": {
+			"ax": 30.0,
+			"ay": 101.7,
+			"file": "res://art/nature/morwen_stepA_r270_iso.png",
+			"h": 105,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepA@90": {
+		"iso": {
+			"ax": 31.0,
+			"ay": 105.2,
+			"file": "res://art/nature/morwen_stepA_r90_iso.png",
+			"h": 103,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepB@0": {
+		"iso": {
+			"ax": 30.0,
+			"ay": 105.2,
+			"file": "res://art/nature/morwen_stepB_r0_iso.png",
+			"h": 103,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepB@180": {
+		"iso": {
+			"ax": 31.0,
+			"ay": 101.7,
+			"file": "res://art/nature/morwen_stepB_r180_iso.png",
+			"h": 105,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepB@270": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 101.7,
+			"file": "res://art/nature/morwen_stepB_r270_iso.png",
+			"h": 112,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepB@90": {
+		"iso": {
+			"ax": 25.0,
+			"ay": 105.2,
+			"file": "res://art/nature/morwen_stepB_r90_iso.png",
+			"h": 109,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stand@0": {
+		"iso": {
+			"ax": 13.0,
+			"ay": 65.6,
+			"file": "res://art/nature/pip_stand_r0_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stand@180": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 65.6,
+			"file": "res://art/nature/pip_stand_r180_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stand@270": {
+		"iso": {
+			"ax": 13.0,
+			"ay": 65.6,
+			"file": "res://art/nature/pip_stand_r270_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stand@90": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 65.6,
+			"file": "res://art/nature/pip_stand_r90_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepA@0": {
+		"iso": {
+			"ax": 15.8,
+			"ay": 66.5,
+			"file": "res://art/nature/pip_stepA_r0_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepA@180": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 67.4,
+			"file": "res://art/nature/pip_stepA_r180_iso.png",
+			"h": 75,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepA@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 67.4,
+			"file": "res://art/nature/pip_stepA_r270_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepA@90": {
+		"iso": {
+			"ax": 22.2,
+			"ay": 66.5,
+			"file": "res://art/nature/pip_stepA_r90_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepB@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 66.5,
+			"file": "res://art/nature/pip_stepB_r0_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepB@180": {
+		"iso": {
+			"ax": 21.2,
+			"ay": 67.4,
+			"file": "res://art/nature/pip_stepB_r180_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepB@270": {
+		"iso": {
+			"ax": 15.8,
+			"ay": 67.4,
+			"file": "res://art/nature/pip_stepB_r270_iso.png",
+			"h": 75,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepB@90": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 66.5,
+			"file": "res://art/nature/pip_stepB_r90_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stand@0": {
+		"iso": {
+			"ax": 19.3,
+			"ay": 84.0,
+			"file": "res://art/nature/selene_stand_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stand@180": {
+		"iso": {
+			"ax": 19.7,
+			"ay": 84.7,
+			"file": "res://art/nature/selene_stand_r180_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stand@270": {
+		"iso": {
+			"ax": 19.3,
+			"ay": 84.7,
+			"file": "res://art/nature/selene_stand_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stand@90": {
+		"iso": {
+			"ax": 19.7,
+			"ay": 84.0,
+			"file": "res://art/nature/selene_stand_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepA@0": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 86.4,
+			"file": "res://art/nature/selene_stepA_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepA@180": {
+		"iso": {
+			"ax": 24.5,
+			"ay": 86.8,
+			"file": "res://art/nature/selene_stepA_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepA@270": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 87.8,
+			"file": "res://art/nature/selene_stepA_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepA@90": {
+		"iso": {
+			"ax": 31.5,
+			"ay": 86.4,
+			"file": "res://art/nature/selene_stepA_r90_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepB@0": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 86.4,
+			"file": "res://art/nature/selene_stepB_r0_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepB@180": {
+		"iso": {
+			"ax": 31.5,
+			"ay": 86.8,
+			"file": "res://art/nature/selene_stepB_r180_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepB@270": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 87.8,
+			"file": "res://art/nature/selene_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepB@90": {
+		"iso": {
+			"ax": 24.5,
+			"ay": 86.4,
+			"file": "res://art/nature/selene_stepB_r90_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stand@0": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 87.0,
+			"file": "res://art/nature/shop_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stand@180": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 86.2,
+			"file": "res://art/nature/shop_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stand@270": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 86.2,
+			"file": "res://art/nature/shop_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stand@90": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 87.0,
+			"file": "res://art/nature/shop_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.9,
+			"file": "res://art/nature/shop_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.7,
+			"file": "res://art/nature/shop_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.7,
+			"file": "res://art/nature/shop_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.9,
+			"file": "res://art/nature/shop_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.9,
+			"file": "res://art/nature/shop_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.7,
+			"file": "res://art/nature/shop_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.7,
+			"file": "res://art/nature/shop_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.9,
+			"file": "res://art/nature/shop_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stand@0": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 87.0,
+			"file": "res://art/nature/smith_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stand@180": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 86.2,
+			"file": "res://art/nature/smith_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stand@270": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 86.2,
+			"file": "res://art/nature/smith_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stand@90": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 87.0,
+			"file": "res://art/nature/smith_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.9,
+			"file": "res://art/nature/smith_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.7,
+			"file": "res://art/nature/smith_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.7,
+			"file": "res://art/nature/smith_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.9,
+			"file": "res://art/nature/smith_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.9,
+			"file": "res://art/nature/smith_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.7,
+			"file": "res://art/nature/smith_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.7,
+			"file": "res://art/nature/smith_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.9,
+			"file": "res://art/nature/smith_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stand@0": {
+		"iso": {
+			"ax": 13.0,
+			"ay": 64.6,
+			"file": "res://art/nature/tam_stand_r0_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stand@180": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 65.6,
+			"file": "res://art/nature/tam_stand_r180_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stand@270": {
+		"iso": {
+			"ax": 13.0,
+			"ay": 65.6,
+			"file": "res://art/nature/tam_stand_r270_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stand@90": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 64.6,
+			"file": "res://art/nature/tam_stand_r90_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepA@0": {
+		"iso": {
+			"ax": 15.8,
+			"ay": 66.5,
+			"file": "res://art/nature/tam_stepA_r0_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepA@180": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 67.4,
+			"file": "res://art/nature/tam_stepA_r180_iso.png",
+			"h": 75,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepA@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 67.4,
+			"file": "res://art/nature/tam_stepA_r270_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepA@90": {
+		"iso": {
+			"ax": 22.2,
+			"ay": 66.5,
+			"file": "res://art/nature/tam_stepA_r90_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepB@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 66.5,
+			"file": "res://art/nature/tam_stepB_r0_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepB@180": {
+		"iso": {
+			"ax": 21.2,
+			"ay": 67.4,
+			"file": "res://art/nature/tam_stepB_r180_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepB@270": {
+		"iso": {
+			"ax": 15.8,
+			"ay": 67.4,
+			"file": "res://art/nature/tam_stepB_r270_iso.png",
+			"h": 75,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepB@90": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 66.5,
+			"file": "res://art/nature/tam_stepB_r90_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
 	},
 	"shrine/Shrine@45": {
 		"iso": {

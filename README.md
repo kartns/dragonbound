@@ -19,6 +19,7 @@ The HTML game described below is **frozen** as the original prototype and is no 
 - Stone staircase and the well's bucket: **KayKit Dungeon Pack** by **Kay Lousberg** (www.kaylousberg.com), CC0.
 - Castle and town walls: **Castle Kit** by **Kenney** (www.kenney.nl), CC0.
 - Houses: **Medieval Village MegaKit** by **Quaternius** (quaternius.com), CC0.
+- Villagers' clothes and bodies: **Modular Character Outfits - Fantasy** by **Quaternius** (quaternius.com), CC0; their chibi heads were made for this game.
 - 3D beasts and heroes: made for this game in Blender.
 
 ## Play

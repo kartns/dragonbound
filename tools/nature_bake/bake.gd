@@ -8,6 +8,8 @@ extends SceneTree
 ## Run (not headless, it needs a real renderer):
 ##   godot --path tools/nature_bake --import          (once, after copying the kit's glTF files into assets/)
 ##   godot --path tools/nature_bake -s bake.gd
+##   godot --path tools/nature_bake -s bake.gd -- --only npc/   (only the names starting with npc/, the
+##            other entries of nature.json are kept as they are)
 
 const OUT_DIR := "../../godot/art/nature/"
 const OUT_JSON := "../../godot/data/nature.json"
@@ -20,9 +22,10 @@ const LIST := {
 	"cenji/TREE_01_OakLarge@0": ["tree", 140, 340, 170], "cenji/TREE_01_OakLarge@150": ["tree", 140, 340, 170],
 	"cenji/TREE_02_OakMedium@0": ["tree", 112, 280, 150], "cenji/TREE_02_OakMedium@150": ["tree", 112, 280, 150],
 	"cenji/TREE_03_OakSmall@0": ["tree", 80, 200, 120], "cenji/TREE_03_OakSmall@150": ["tree", 80, 200, 120],
-	# the pack's medium grass for the tall-grass tiles (wild beasts), three sides
-	"cenji/PLANT_02_GrassMedium@0": ["tallgrass", 24, 70, 40], "cenji/PLANT_02_GrassMedium@120": ["tallgrass", 24, 70, 40],
-	"cenji/PLANT_02_GrassMedium@240": ["tallgrass", 24, 70, 40],
+	# the pack's medium grass for the tall-grass tiles (wild beasts), three sides; its blades made 2.6x
+	# wider by grass_thick.py (owner: "make the leaves of grass a bit thicker")
+	"cenji/PLANT_02_GrassMedium_Thick@0": ["tallgrass", 24, 70, 40], "cenji/PLANT_02_GrassMedium_Thick@120": ["tallgrass", 24, 70, 40],
+	"cenji/PLANT_02_GrassMedium_Thick@240": ["tallgrass", 24, 70, 40],
 	# the wooden (unlocked) chests: the "Gold chest" of the owner's Chest folder (a wooden chest with
 	# brass bands), front toward the viewer; converted from FBX to assets/chest/*.glb in Blender
 	"chest/GoldChest@0": ["chest", 30, 80, 48],
@@ -97,6 +100,14 @@ const FLAT := {
 	"well/WellTiled": ["well", MAP_PPM, [0]],
 }
 
+# The villagers (npc_build.py: the Modular Character Outfits pack with chibi heads), each as three still
+# poses from four turns, map view only: "npc/<id>_<frame>@<deg>". Turn 0 faces tile +y, 90 +x, 180 -y,
+# 270 -x. NPC_PPM makes a grown-up (1.2 m) about 50 px tall, like the hero (36 looked a little small).
+const NPC_PPM := 41.0
+const NPCS := ["elder", "healer", "shop", "kira", "pip", "smith", "brann", "selene", "morwen", "mira",
+	"bryn", "fen", "guard1", "guard2", "tam", "lia", "hob"]
+const NPC_FRAMES := ["stand", "stepA", "stepB"]
+
 var out := {}
 
 
@@ -107,7 +118,18 @@ func _initialize() -> void:
 
 func _bake_all() -> void:
 	await process_frame
+	var args := OS.get_cmdline_user_args()
+	var only := ""
+	if args.has("--only"):
+		only = args[args.find("--only") + 1]
+		var old := FileAccess.open("res://" + OUT_JSON, FileAccess.READ)
+		if old:
+			out = JSON.parse_string(old.get_as_text())
+			for n in out:  # JSON gives floats back: keep the sizes and tile directions whole numbers
+				_whole(out[n])
 	for name in LIST:
+		if only != "" and not name.begins_with(only):
+			continue
 		var spec: Array = LIST[name]
 		var entry := {"kind": spec[0]}
 		entry["iso"] = await _bake(name, true, float(spec[1]) * ISO_SCALE, float(spec[3]) * ISO_SCALE)
@@ -126,8 +148,14 @@ func _bake_all() -> void:
 		entry["side"].erase("ppm")
 		out[name] = entry
 		print("baked ", name)
-	for base in FLAT:
-		var spec: Array = FLAT[base]
+	var flat := FLAT.duplicate()
+	for id in NPCS:
+		for fr in NPC_FRAMES:
+			flat["npc/%s_%s" % [id, fr]] = ["npc", NPC_PPM, R4]
+	for base in flat:
+		var spec: Array = flat[base]
+		if only != "" and not base.begins_with(only):
+			continue
 		for deg in spec[2]:
 			var name: String = "%s@%d" % [base, deg]
 			var entry := {"kind": spec[0]}
@@ -147,6 +175,22 @@ func _bake_all() -> void:
 	f.close()
 	print("done: ", out.size(), " models")
 	quit()
+
+
+## Sizes ("w", "h") and tile directions ("links", "climb", "out") back to whole numbers after reading JSON.
+func _whole(d: Dictionary) -> void:
+	for k in d:
+		if (k == "w" or k == "h") and d[k] is float:
+			d[k] = int(d[k])
+		elif k in ["climb", "out"]:
+			d[k] = d[k].map(func(v): return int(v))
+		elif k == "links":
+			d[k] = d[k].map(func(l): return l.map(func(v): return int(v)))
+		elif d[k] is Dictionary:
+			_whole(d[k])
+		elif k == "open":
+			for fr in d[k]:
+				_whole(fr)
 
 
 ## Renders one model from one view; returns {file, w, h, ax, ay} (ax, ay = where the model's foot

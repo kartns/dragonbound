@@ -48,6 +48,32 @@ they reach (`links`), so the game can pick the right one for each road tile. The
 The waterfall (`cenji/HERO_06_MultiWaterfall`, kind `waterfall`) is in `FLAT` too, at twice the map's scale
 (`MAP_PPM * 2`) from four turns, so it stands about three tiles wide on the lake's shore.
 
+The tall grass is `PLANT_02_GrassMedium_Thick`: the pack's medium grass with every blade made 2.6x wider
+by `grass_thick.py` in Blender (each blade is one triangle; its wide end is spread apart):
+
+```
+blender -b --python tools/nature_bake/grass_thick.py -- tools/nature_bake/assets/cenji/PLANT_02_GrassMedium.glb \n    tools/nature_bake/assets/cenji/PLANT_02_GrassMedium_Thick.glb 2.6
+```
+
+## Villagers
+
+The villagers are built by `npc_build.py` in Blender from the **Modular Character Outfits - Fantasy** pack by
+Quaternius (CC0, in the repo root, not in git) with chibi bodies and heads made in the script, and written to
+`assets/npc/` as three still poses each (`<id>_stand`, `<id>_stepA`, `<id>_stepB`; colour pictures in `assets/npc/tex/`):
+
+```
+blender -b --python tools/nature_bake/npc_build.py -- "<repo>/Modular Character Outfits - Fantasy[Standard]/Modular Character Outfits - Fantasy[Standard]"     <repo>/godot/data/world.json <repo>/tools/nature_bake/assets/npc --export
+```
+
+(use absolute paths; `--sheet <png>` instead of `--export` renders a picture sheet of them all to show first, `--only id,id` builds some.)
+`bake.gd` bakes every id in `NPCS` from four turns at `NPC_PPM` 41 px per metre (kind `npc`, map view only).
+To re-bake only them and keep the rest of `nature.json`:
+
+```
+godot --path tools/nature_bake --import
+godot --path tools/nature_bake -s bake.gd -- --only npc/
+```
+
 ## Livelier colours
 
 To brighten a textured model, copy its glTF and point its pictures to recoloured copies. This was

@@ -307,6 +307,50 @@
 		},
 		"kind": "forestfloor"
 	},
+	"cenji/HERO_06_MultiWaterfall@0": {
+		"iso": {
+			"ax": 109.6,
+			"ay": 251.7,
+			"file": "res://art/nature/HERO_06_MultiWaterfall_r0_iso.png",
+			"h": 309,
+			"scale": 0.5,
+			"w": 301
+		},
+		"kind": "waterfall"
+	},
+	"cenji/HERO_06_MultiWaterfall@180": {
+		"iso": {
+			"ax": 191.4,
+			"ay": 192.2,
+			"file": "res://art/nature/HERO_06_MultiWaterfall_r180_iso.png",
+			"h": 267,
+			"scale": 0.5,
+			"w": 301
+		},
+		"kind": "waterfall"
+	},
+	"cenji/HERO_06_MultiWaterfall@270": {
+		"iso": {
+			"ax": 113.5,
+			"ay": 186.3,
+			"file": "res://art/nature/HERO_06_MultiWaterfall_r270_iso.png",
+			"h": 279,
+			"scale": 0.5,
+			"w": 274
+		},
+		"kind": "waterfall"
+	},
+	"cenji/HERO_06_MultiWaterfall@90": {
+		"iso": {
+			"ax": 160.5,
+			"ay": 255.7,
+			"file": "res://art/nature/HERO_06_MultiWaterfall_r90_iso.png",
+			"h": 311,
+			"scale": 0.5,
+			"w": 274
+		},
+		"kind": "waterfall"
+	},
 	"cenji/MUSH_01_RedSmall@0": {
 		"iso": {
 			"ax": 9.0,

@@ -76,6 +76,9 @@ const FLAT := {
 	# the stone staircase up to a raised level: the KayKit Dungeon Pack's "stairs" (CC0), fitted in Blender
 	# to one map tile and one level (assets/kaykit/Stairs.glb climbs toward -x at turn 0)
 	"kaykit/Stairs": ["stairs", MAP_PPM, R4],
+	# the waterfall on the lake's north shore (owner's pick from the Cenji pack): twice the map's scale,
+	# about 12 m (three tiles) wide and 10 m tall, so it reads next to the oaks
+	"cenji/HERO_06_MultiWaterfall": ["waterfall", MAP_PPM * 2.0, R4],
 	# the castle and the town walls from the Kenney Castle Kit (CC0), put together in Blender by
 	# castle_build.py (grey stone, blue roofs; 1 kit cell = 1 map tile, heights x 1.3)
 	"kenney/Castle": ["castle", MAP_PPM, [0]],  # the whole castle, centred on its 9 x 7 tile footprint

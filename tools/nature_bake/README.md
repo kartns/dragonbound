@@ -45,6 +45,9 @@ LowPoly Nature Forest pack, whose licence forbids sharing the raw files: keep th
 scale (one tile = `TILE_M` 4 m) from four turns, map view only, and road pieces record which tile sides
 they reach (`links`), so the game can pick the right one for each road tile. The game uses every entry of kind `tree`: `world.gd` on the map's tree tiles, `battle.gd` on the horizon.
 
+The waterfall (`cenji/HERO_06_MultiWaterfall`, kind `waterfall`) is in `FLAT` too, at twice the map's scale
+(`MAP_PPM * 2`) from four turns, so it stands about three tiles wide on the lake's shore.
+
 ## Livelier colours
 
 To brighten a textured model, copy its glTF and point its pictures to recoloured copies. This was

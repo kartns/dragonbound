@@ -27,6 +27,7 @@ const ANIM_SHADER := preload("res://shaders/world_anim.gdshader")
 const GRASS_SHADER := preload("res://shaders/grass_sway.gdshader")
 const WATER_SHADER := preload("res://shaders/water_tiles.gdshader")
 const FIRE_SHADER := preload("res://shaders/map_fire.gdshader")
+const WATERFALL_SHADER := preload("res://shaders/waterfall.gdshader")
 const WATER_SHEET := "res://art/water/water_16x16_5frames.png"  # Super Retro World water animation (credit in README)
 const TW := 64.0
 const TH := 32.0
@@ -1124,6 +1125,7 @@ func _build_layers() -> void:
 	for cf in campfires:  # the shrines' campfires burn just in front of the arch picture
 		var fl := _new_layer(props, float(cf[0]) + 0.05, _paint_campfire.bind(cf[1], cf[2]), false)
 		fl.material = fm
+	_add_waterfall()
 	chest_layers.clear()
 	chest_layer_of.clear()
 	chest_anim.clear()
@@ -2392,6 +2394,32 @@ func paint_sign(g: Geo, p: Vector2, icon: String, col: Color) -> void:
 				pts.append(p + Vector2(cos(a), sin(a)) * r)
 			for i in 10:
 				g.tri(p, pts[i], pts[(i + 1) % 10], ink)
+
+
+## The waterfall (world.json "waterfall": x, y, turn; owner: "add a waterfall here", on the lake's north
+## shore): the Cenji pack's rocky multi-step waterfall, baked at twice the map's scale (about three tiles
+## wide), its foot at the middle of tile (x, y) and its pool spilling into the lake; the tiles under it are
+## water in the map. Its own layer, sorted at the depth of its front row, with shaders/waterfall.gdshader:
+## its water in the lake's two colours (palette WATER_DEEP / WATER_LIGHT), with light streaks running down.
+func _add_waterfall() -> void:
+	var wf: Dictionary = Data.world.get("waterfall", {})
+	if wf.is_empty() or Data.area != D.OUTDOOR:
+		return
+	var key := "cenji/HERO_06_MultiWaterfall@%d" % int(wf.get("turn", 0))
+	if not Data.nature().has(key):
+		return
+	var e: Dictionary = Data.nature()[key].iso
+	var x := int(wf.x)
+	var y := int(wf.y)
+	var sc: float = float(e.scale)
+	var rect := Rect2(iso(x, y) - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)  # on the map
+	var m := ShaderMaterial.new()
+	m.shader = WATERFALL_SHADER
+	m.set_shader_parameter("deep", Pal.WATER_DEEP)
+	m.set_shader_parameter("light", Pal.WATER_LIGHT)
+	var l := _new_layer(props, x + y + 1.5, func(ci: CanvasItem) -> void:
+		ci.draw_texture_rect(e.tex, Rect2(rect.position - ci.position, rect.size), false), false)
+	l.material = m
 
 
 ## The campfire in a shrine's stone arch (owner: no crystal, fire on the logs): a warm glow on the

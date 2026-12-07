@@ -1,8 +1,9 @@
 # Builds the Godot game into an Android APK and a web build, then deploys both to Vercel:
 # the site's front page has "Download for Android (APK)" and "Play in the browser".
 #
-# Repository secrets (Settings > Secrets and variables > Actions):
-#   VERCEL_TOKEN                 required for the deploy (vercel.com > Account Settings > Tokens)
+# Vercel: set the project's Production Branch to "vercel-site" (Settings > Git); this workflow
+# pushes the built site there. Optional repository secrets (Settings > Secrets and variables > Actions):
+#   VERCEL_TOKEN                 also deploy with the Vercel CLI (vercel.com > Account Settings > Tokens)
 #   VERCEL_ORG_ID, VERCEL_PROJECT_ID   optional: deploy into an existing Vercel project
 #                                (otherwise a project named "dragonbound" is created/used)
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_ALIAS, ANDROID_KEYSTORE_PASSWORD
@@ -162,20 +163,36 @@ jobs:
 
       - name: Assemble site
         run: |
+          # The page links the APK to the GitHub Release, so the site stays small (only the web game).
           mkdir -p site/dragonbound/play
           cp deploy/index.html deploy/vercel.json site/dragonbound/
           sed -i "s|__BUILD__|#${{ github.run_number }} · ${GITHUB_SHA::7} · ${GITHUB_REF_NAME}|" site/dragonbound/index.html
-          cp build/android/dragonbound.apk site/dragonbound/
+          sed -i "s|__APK_URL__|https://github.com/${GITHUB_REPOSITORY}/releases/download/latest-build/dragonbound.apk|" site/dragonbound/index.html
           cp -r build/web/. site/dragonbound/play/
+          du -sh site/dragonbound
 
-      - name: Deploy to Vercel
+      - name: Publish site to the vercel-site branch
+        run: |
+          # Vercel (connected to this repo in its dashboard) deploys this branch as a plain static
+          # site: set Vercel > Project > Settings > Git > Production Branch to "vercel-site".
+          # One fresh commit each time, force-pushed, so old builds do not pile up in the repo.
+          cd site/dragonbound
+          git init -q -b vercel-site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Site build #${{ github.run_number }} from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" vercel-site
+          rm -rf .git
+
+      - name: Deploy to Vercel with the CLI (only if VERCEL_TOKEN is set)
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::warning::No VERCEL_TOKEN secret: skipped the deploy. The APK is still in this run's artifacts."
+            echo "No VERCEL_TOKEN secret: Vercel deploys the vercel-site branch instead."
             exit 0
           fi
           if [ -n "$ORG_ID" ] && [ -n "$PROJECT_ID" ]; then

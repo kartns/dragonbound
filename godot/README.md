@@ -29,7 +29,7 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 
 ## Builds (APK and web)
 
-Every push that changes the game runs `.github/workflows/build.yml` on GitHub Actions: it exports an Android APK and a web build with Godot 4.7 and deploys them to Vercel (a page with **Download for Android** and **Play in the browser**). The newest APK is always at https://github.com/kartns/dragonbound/releases/download/latest-build/dragonbound.apk (open it on your phone to install), and is also attached to each run under Artifacts. Set the repository secret `VERCEL_TOKEN` for the deploy; see the top of the workflow for the optional signing secrets. Export presets are in `export_presets.cfg`.
+Every push that changes the game runs `.github/workflows/build.yml` on GitHub Actions: it exports an Android APK and a web build with Godot 4.7 and publishes a page with **Download for Android** and **Play in the browser** to the branch `vercel-site`, which Vercel deploys (in Vercel, set the project's Production Branch to `vercel-site`). The newest APK is always at https://github.com/kartns/dragonbound/releases/download/latest-build/dragonbound.apk (open it on your phone to install), and is also attached to each run under Artifacts. See the top of the workflow for the optional secrets (Vercel CLI deploy, APK signing key). Export presets are in `export_presets.cfg`.
 
 ## Layout
 

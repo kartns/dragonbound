@@ -8,6 +8,8 @@ The game now lives in the `godot/` folder (Godot 4.7, see `godot/README.md`), wh
 
 3D models of the beasts are being made in Blender: concept art in `concept/`, Blender files in `models/`, exported to `godot/models/`. Emberpup already appears as a 3D model in battles and in the menus (including the starter picker): a baby hellhound (the one-headed first form of a Cerberus line) with a natural chunky puppy body, a dark coat with rust marks, glowing half-lidded eyes, a studded collar and an animated fire on its tail tip. Shadepaw is a 3D model too: a cute baby black cat sitting with its tail around its paws, big shiny teal eyes, an open cat smile, fluffy cheek tufts, a yellow crescent moon on its forehead and a gold collar with a teal gem (the baby form of a bigger sphinx cat for later). Galefinch is a round, fluffy heron chick with a yellow beak, long crest plumes, a gold sun disc on its forehead and fluttering wings (the baby form of a crowned heron). The first area's wild beasts have 3D models too: Budling (a round sprout hatching from a cracked seed shell, with two swaying leaves on top), Brawlmouse (a boxing mouse with a red headband and wrapped fists) and Breezebeetle (a spotted teal beetle whose shell opens like a ladybug's, with buzzing see-through wings underneath). In battle every beast looks at its opponent.
 
+**Android APK and web build:** GitHub Actions (`.github/workflows/build.yml`) builds an APK and a web version on every push and deploys them to Vercel, with a page to download the APK or play in the browser. See `godot/README.md`.
+
 The HTML game described below is **frozen** as the original prototype and is no longer kept in sync with the Godot version.
 
 ## Play

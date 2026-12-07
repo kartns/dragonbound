@@ -146,6 +146,13 @@ Wild levels are set per area (see "The first area"); the early game should stay 
 - **Performance in Godot:** never redraw the whole map every frame, and never draw it as many small `draw_*` calls. The island is built once into cached layers (`world.gd`, `geo.gd`, `layer.gd`): one triangle batch per layer, props grouped by depth under a Y-sorted node, and animation done in `shaders/world_anim.gdshader` (water, grass, shrines) (UV.x = animation id, UV.y = phase). Only people are redrawn per frame. Redraw a layer only when it changes (for example a picked-up gem). Do not write the save file on every step (use `Game.save_soon()`). This took the overworld from about 10 FPS to about 280 FPS.
 - After every change, update both CLAUDE.md files (kept identical) and the READMEs to match.
 
+## Builds (CI/CD, added 2026-12-07)
+
+- `.github/workflows/build.yml` (GitHub Actions) runs on every push that touches `godot/`, `deploy/` or the workflow, and by hand (Actions tab, "Run workflow"). It downloads Godot 4.7 and its export templates (cached), exports the **Android APK** (preset "Android" in `godot/export_presets.cfg`: arm64, package `com.kartns.dragonbound`, no Gradle build, version code = the run number) and a **web build** (preset "Web", no threads so it needs no special headers), uploads the APK as a run artifact, and deploys a small site to **Vercel**: `deploy/index.html` (Download for Android / Play in the browser) with the APK at `/dragonbound.apk` and the game at `/play/`. The default branch deploys to production, other branches to a preview URL.
+- In CI only, the workflow turns on `textures/vram_compression/import_etc2_astc` in its copy of `project.godot` (Android needs it), so the repo's file is not edited from outside (see Conventions).
+- Secrets: `VERCEL_TOKEN` (needed for the deploy; without it the APK is only an artifact), optional `VERCEL_ORG_ID` + `VERCEL_PROJECT_ID` (otherwise the CLI uses/creates a Vercel project named `dragonbound`), optional `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_ALIAS`, `ANDROID_KEYSTORE_PASSWORD` for a release APK signed with a fixed key (without them each build is a debug APK with a fresh key, so the old app must be uninstalled before installing a new one).
+- Non-resource files read with `FileAccess` (`data/*.json`, `data/maps/*.txt`) must be in each preset's `include_filter`.
+
 ## Ideas discussed but not built yet
 
 - More creature types and species for later areas; possibly type effects in battle.
@@ -153,4 +160,3 @@ Wild levels are set per area (see "The first area"); the early game should stay 
 - Quests not yet ported still ask for things this area no longer has (a Poison beast, an Earth beast, Sea Pearls and Spirit Wisps from Water and Ghost beasts); they need rethinking when quests are ported.
 - Status effects (burn, stun, sleep), signature moves per species, choosing which move to forget.
 - Coins and a shop, evolutions, a boss (Dragon Warden).
-- A web build of the Godot version on GitHub Pages so it can be played on a phone.

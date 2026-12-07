@@ -27,6 +27,10 @@ Controls: tap or click a tile to walk there, or use the arrow keys / WASD. To ta
 
 Not yet ported: Dorn's forge, quests, the nature chart screen.
 
+## Builds (APK and web)
+
+Every push that changes the game runs `.github/workflows/build.yml` on GitHub Actions: it exports an Android APK and a web build with Godot 4.7 and deploys them to Vercel (a page with **Download for Android** and **Play in the browser**). The APK is also attached to each run under Artifacts. Set the repository secret `VERCEL_TOKEN` for the deploy; see the top of the workflow for the optional signing secrets. Export presets are in `export_presets.cfg`.
+
 ## Layout
 
 | Path | What it is |

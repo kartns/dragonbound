@@ -20,6 +20,9 @@ on:
       - ".github/workflows/build.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write  # to publish the APK as a GitHub Release
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -144,6 +147,18 @@ jobs:
         with:
           name: dragonbound-apk
           path: build/android/dragonbound.apk
+
+      - name: Publish APK as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # One rolling release, "latest-build", always holding the newest APK at a fixed link:
+          # https://github.com/${{ github.repository }}/releases/download/latest-build/dragonbound.apk
+          gh release delete latest-build --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          gh release create latest-build build/android/dragonbound.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Dragonbound build #${{ github.run_number }} (v0.1.${{ github.run_number }})" \
+            --notes "Android APK built from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}. On your phone: download dragonbound.apk, open it and allow installing from your browser if Android asks."
 
       - name: Assemble site
         run: |

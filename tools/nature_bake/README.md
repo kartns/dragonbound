@@ -207,10 +207,13 @@ python tools/nature_bake/room_stone.py
 ```
 
 `room_timber.py` (Pillow and numpy) makes the half-timbered walls the same way (rooms with
-`"walls": "timber"`, Old Fen's bedroom): a wooden post on every tile edge, a beam along the top, plaster in the
+`"walls": "timber"`, Old Fen's bedroom, and `"timber_clinic"`, Nyra's clinic): a wooden post on every tile edge, a beam along the top, plaster in the
 room's wall colour and a sill beam over a band of grey brick, from the village kit's plaster, brick and
-simplified wood pictures (run `houses_build.py` first). `plain` leaves the brick out:
+simplified wood pictures (run `houses_build.py` first). `plain` leaves the brick out; each plaster colour is
+its own set of pictures, named as the room's `walls` value:
 
 ```
-python tools/nature_bake/room_timber.py [brick|plain] [<wall colour hex>] [<out dir>]
+python tools/nature_bake/room_timber.py [brick|plain] [<wall colour hex>] [<name>] [<out dir>]
+python tools/nature_bake/room_timber.py brick "#d8cbb2" timber
+python tools/nature_bake/room_timber.py brick "#e1ecd6" timber_clinic
 ```

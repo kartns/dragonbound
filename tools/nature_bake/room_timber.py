@@ -9,9 +9,13 @@
 # over the brick band at the bottom (STYLE "brick"); STYLE "plain" leaves out the brick (plaster down to
 # the skirting). The plaster takes the room's wall colour (WALL, interiors.json "wall"). The brick and the
 # plaster repeat every REPEAT tiles along the wall, so a wall tile uses picture <n> = index % VARIANTS.
-# Pictures are 2x (64 x 200) and drawn at 32 x 100 by world.gd (_room_wall_pics).
+# Pictures are 2x (64 x 200) and drawn at 32 x 100 by world.gd (_room_stone), as <name>_<side>_<n>.png:
+# a room with "walls": "<name>" in interiors.json uses that set, so each plaster colour gets its own name.
 # Run (system Python with Pillow and numpy):
-#   python tools/nature_bake/room_timber.py [brick|plain] [<wall colour hex>] [<out dir>]
+#   python tools/nature_bake/room_timber.py [brick|plain] [<wall colour hex>] [<name>] [<out dir>]
+# The rooms now:
+#   python tools/nature_bake/room_timber.py brick "#d8cbb2" timber          (Old Fen's bedroom)
+#   python tools/nature_bake/room_timber.py brick "#e1ecd6" timber_clinic   (Healer Nyra's clinic)
 import os
 import sys
 import numpy as np
@@ -22,7 +26,8 @@ VIL = os.path.join(HERE, "assets", "village")
 args = [a for a in sys.argv[1:]]
 STYLE = args[0] if len(args) > 0 else "brick"
 WALL = args[1] if len(args) > 1 else "#d8cbb2"  # fen_up's "wall"
-OUT = args[2] if len(args) > 2 else os.path.join(HERE, "..", "..", "godot", "art", "rooms")
+NAME = args[2] if len(args) > 2 else "timber"
+OUT = args[3] if len(args) > 3 else os.path.join(HERE, "..", "..", "godot", "art", "rooms")
 WALL_H = 84  # world.gd ROOM_WALL_H
 REPEAT = 1.5  # tiles along the wall per repeat of the brick and plaster pictures
 VARIANTS = 3
@@ -86,5 +91,5 @@ for side, shade in SHADE.items():
                     c = sample(plaster, u, v / px_per_repeat)
                 im[iy, ix, :3] = np.clip(c * shade * WARM, 0, 1)
                 im[iy, ix, 3] = 1.0
-        Image.fromarray((im * 255).astype(np.uint8)).save(os.path.join(OUT, "timber_%s_%d.png" % (side, n)))
-print("wrote", STYLE, OUT)
+        Image.fromarray((im * 255).astype(np.uint8)).save(os.path.join(OUT, "%s_%s_%d.png" % (NAME, side, n)))
+print("wrote", NAME, STYLE, WALL, OUT)

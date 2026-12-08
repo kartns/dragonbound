@@ -74,7 +74,7 @@ var grass_mat := ShaderMaterial.new()
 var road_pieces := {}  # Vector2i -> picture name: road tiles drawn with the pack's path pieces
 var flat_paint: Array = []  # [Texture2D, Rect2]: ground patches, then road pieces, flat on the ground
 var decor := {}  # Vector2i -> Array of [picture name, foot offset, scale]: flowers, plants, mushrooms, stumps, logs
-var campfires: Array = []  # [depth, screen point, seed] of each shrine's campfire
+var campfires: Array = []  # [depth, screen point, seed] of each shrine's campfire; + [out] for a room's hearth
 var chest_layers: Array = []  # layers drawing the chests' pictures (redrawn when one is opened)
 var chest_layer_of := {}  # chest id -> its picture layer
 var chest_anim := {}  # chest id -> seconds since it was opened, while its lid swings open
@@ -1144,8 +1144,9 @@ func _build_layers() -> void:
 	# redrawn when something on it is picked up.
 	var fm := ShaderMaterial.new()
 	fm.shader = FIRE_SHADER
-	for cf in campfires:  # the shrines' campfires burn just in front of the arch picture
-		var fl := _new_layer(props, float(cf[0]) + 0.05, _paint_campfire.bind(cf[1], cf[2]), false)
+	for cf in campfires:  # the shrines' campfires burn just in front of the arch picture; hearths in rooms
+		var paint: Callable = _paint_hearth_fire.bind(cf[1], cf[2], cf[3]) if cf.size() > 3 else _paint_campfire.bind(cf[1], cf[2])
+		var fl := _new_layer(props, float(cf[0]) + 0.05, paint, false)
 		fl.material = fm
 	_add_waterfall()
 	chest_layers.clear()
@@ -2088,8 +2089,10 @@ func _room_furniture(s: float, c: Vector2, x: int, y: int, tl: int) -> bool:
 	_add_prop(s + 0.2, func(g: Geo) -> void: g.ell(foot + Vector2(0, 3), 20, 8, Color(0, 0, 0, 0.2)))
 	_sprite_at(s + 0.2, name, foot, float(p[1]))
 	if tl == D.T.FIREPLACE and Data.world.get("fire", true):
-		var fire := foot + (Vector2(-32, 16) if name.ends_with("@0") else Vector2(32, 16)) * FIRE_OUT
-		_add_prop(s + 0.25, func(g: Geo) -> void: _paint_hearth_fire(g, fire))
+		var at0 := name.ends_with("@0")
+		var out := Vector2(-32, 16) if at0 else Vector2(32, 16)  # out of the opening, one tile
+		var fire := foot + (FIRE_AT if at0 else Vector2(-FIRE_AT.x, FIRE_AT.y))
+		campfires.append([s + 0.25, fire, _hash01(x, y, 401), out])
 	if p.size() > 3:
 		var top := _turn_of(String(p[3]), x, y)
 		if top != "":
@@ -2099,13 +2102,28 @@ func _room_furniture(s: float, c: Vector2, x: int, y: int, tl: int) -> bool:
 
 ## The tall tavern pieces stand against a back wall, pushed this far toward it (tiles) from the tile's middle.
 const TO_WALL := {"tavern/Cupboard": 0.16, "tavern/Fireplace": 0.0}
-const FIRE_OUT := 0.2  # the hearth's fire, from the fireplace's middle toward its opening (tiles)
+## The foot of the hearth's fire, on the logs in the opening, from the fireplace's foot in its @0 picture
+## (map px, measured on the baked picture: the model is centred on its chimney, not on the opening);
+## the @90 picture is its mirror image.
+const FIRE_AT := Vector2(-7.5, 1.0)
 
 
-func _paint_hearth_fire(g: Geo, m: Vector2) -> void:
-	g.ell(m + Vector2(0, -6), 14, 10, Color(1, 0.6, 0.2, 0.3), Vector2(A_GLOW, 0))
-	g.poly([m + Vector2(-7, 0), m + Vector2(0, -16), m + Vector2(7, 0)], Color.html("#ff7a45"), Vector2(A_BOB, 1.0))
-	g.poly([m + Vector2(-4, 0), m + Vector2(0, -10), m + Vector2(4, 0)], Color.html("#ffd166"), Vector2(A_BOB, 2.5))
+## The fire in a room's fireplace (owner: "a better animation for fire in the fireplace"), drawn with
+## map_fire.gdshader like the shrines' campfires: firelight on the floor in front of the hearth and a glow
+## inside it, a bed of glowing coals, four flickering flames (back and sides smaller) and rising sparks.
+## m is the middle of the fire, out one tile out of the opening (screen px).
+func _paint_hearth_fire(ci: CanvasItem, m: Vector2, seed: float, out: Vector2) -> void:
+	var f: Vector2 = m - ci.position
+	var floor_glow: Vector2 = f + out * 0.4
+	ci.draw_rect(Rect2(floor_glow + Vector2(-36, -16), Vector2(72, 32)), Color(seed, 1, 0))  # firelight on the floor
+	ci.draw_rect(Rect2(f + Vector2(-15, -22), Vector2(30, 26)), Color(fposmod(seed + 0.5, 1.0), 1, 0))  # glow in the hearth
+	ci.draw_rect(Rect2(f + Vector2(-6, -2), Vector2(12, 5)), Color(seed, 0, 0.5))  # the coals
+	var side := Vector2(-out.x, out.y).normalized() * 3.5  # along the hearth (the wall's direction on screen)
+	for fl in [[-side * 0.3 - out * 0.04, Vector2(6, 12), 0.53], [side, Vector2(6, 10), 0.37], [-side, Vector2(5, 9), 0.71], [Vector2(0, 1), Vector2(9, 17), 0.0]]:
+		var base: Vector2 = f + fl[0]
+		var size: Vector2 = fl[1]
+		ci.draw_rect(Rect2(base - Vector2(size.x / 2, size.y), size), Color(fposmod(seed + fl[2], 1.0), 0, 0))
+	ci.draw_rect(Rect2(f + Vector2(-8, -24), Vector2(16, 24)), Color(seed, 0, 1))  # sparks (map_fire.gdshader SPARKS_RECT)
 
 
 ## A chair next to a table is turned to face it. The KayKit chair model faces -X (its backrest is at

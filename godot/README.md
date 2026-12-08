@@ -51,11 +51,11 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call |
 | `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |
 | `shaders/world_anim.gdshader` | Animates water, grass and shrines on the GPU |
-| `art/rooms/stone_*.png` | Stone back walls for rooms with `"walls": "stone"` (Old Fen's ground floor), cut from the houses' stone by `../tools/nature_bake/room_stone.py` |
-| `art/rooms/timber_*.png` | Half-timbered back walls (posts, beams, plaster over a brick band) for rooms with `"walls": "timber"` (Old Fen's bedroom), made by `../tools/nature_bake/room_timber.py` |
+| `art/rooms/stone_*.png` | Stone back walls for rooms with `"walls": "stone"` (Old Fen's ground floor, Elder Maren's cottage), cut from the houses' stone by `../tools/nature_bake/room_stone.py` |
+| `art/rooms/timber_*.png` | Half-timbered back walls (posts, beams, plaster over a brick band) for rooms with `"walls": "timber"` (Old Fen's bedroom) and `timber_clinic_*` in green plaster (Nyra's clinic), made by `../tools/nature_bake/room_timber.py` |
 | `art/water/water_16x16_5frames.png` | The animated water tile (Super Retro World water animation, 5 frames; credit in `../README.md`) |
 | `shaders/water_tiles.gdshader` | Lays the animated water tile on the water tiles of the map, running on across the whole lake |
-| `shaders/map_fire.gdshader` | The burning campfire in the shrines' stone arches (flames and a flickering glow) |
+| `shaders/map_fire.gdshader` | The burning campfire in the shrines' stone arches and the fire in the rooms' fireplaces (flames, a flickering glow, glowing coals, rising sparks) |
 | `shaders/waterfall.gdshader` | The waterfall on the lake's north shore: its water in the lake's two blues, with light streaks running down |
 | `shaders/grass_sway.gdshader` | Sways the tall-grass pictures on the map (the tops move, in waves across the field) |
 | `shaders/beast_fire.gdshader` | The animated cartoon flame on a 3D beast (Emberpup's tail tip), added by `beast3d.gd` on nodes named `...Fire` |

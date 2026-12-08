@@ -12,6 +12,7 @@
   ],
   "floor": "#a97c50",
   "wall": "#eadcbc",
+  "walls": "stone",
   "trim": "#7a4a2e",
   "notes": {
    "k": [
@@ -68,6 +69,7 @@
   ],
   "floor": "#c9b48e",
   "wall": "#e1ecd6",
+  "walls": "timber_clinic",
   "trim": "#3f8a6c",
   "notes": {
    "q": [

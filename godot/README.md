@@ -8,7 +8,7 @@ The Godot 4 version of Dragonbound, now the main version. The original HTML game
 2. In the Godot Project Manager choose **Import**, pick this `godot/project.godot` file, then **Import & Edit**.
 3. Press **F5** (or the ▶ button) to play.
 
-Controls: tap or click a tile to walk there, or use the arrow keys / WASD. To talk to a villager, open a chest, pick something up or pray at a shrine, face it and press the action button: **Space**, **E** or **Enter**, or the round button at the bottom right of the screen (it appears when something is in front of you). Tapping a villager or object walks you up to it. On a phone or touchscreen there are game-pad controls: a **cross pad** at the bottom right (it walks like the arrow keys; hold to keep walking, slide your thumb to turn), and on the left **A** (the action: Talk, Open, Pick up, Next...; the word shows over it) and **B** (hold it to run).
+Controls: use the arrow keys / WASD, or click a tile with a mouse to walk there. To talk to a villager, open a chest, pick something up or pray at a shrine, face it and press the action button: **Space**, **E** or **Enter**, or the round button at the bottom right of the screen (it appears when something is in front of you). Clicking a villager or object walks you up to it. On a phone or touchscreen there are game-pad controls: a **cross pad** at the bottom right (it walks like the arrow keys; hold to keep walking, slide your thumb to turn), and on the left **A** (the action: Talk, Open, Pick up, Next...; the word shows over it) and **B** (hold it to run). On a phone, tapping the map does not move you; the pad does.
 
 ## What is ported so far
 

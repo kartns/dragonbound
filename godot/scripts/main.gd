@@ -13,6 +13,7 @@ const TouchButton := preload("res://scripts/touch_button.gd")
 ## How far the touch controls sit above the bottom edge (owner: raised to where the thumbs rest,
 ## about a sixth of a phone screen up), leaving the bottom free for the message and dialogue boxes.
 const TOUCH_LIFT := 220.0
+const MAP_ZOOM_TOUCH := 1.5  # the map camera's zoom on phones (owner: "can we make more zoom?"); 1 on a computer
 var _warmed := false  # the starters 3D views were drawn once (_warm_models)
 const TAP_GUARD := 0.3  # seconds a new card ignores taps after it shows (_guard_taps)
 
@@ -387,6 +388,7 @@ func _build_hud() -> void:
 	# right, A (the action) and B (hold to run) on the left, A up and to the right of B.
 	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	if touch:
+		camera.zoom = Vector2.ONE * MAP_ZOOM_TOUCH
 		dpad = DPad.new()
 		world.tap_walk = false  # the owner moves with the pad only, not by tapping tiles
 		dpad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)

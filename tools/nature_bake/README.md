@@ -76,6 +76,8 @@ blender -b --python tools/nature_bake/npc_build.py -- "<repo>/Modular Character 
 ```
 
 (use absolute paths; `--sheet <png>` instead of `--export` renders a picture sheet of them all to show first, `--only id,id` builds some.)
+The castle guards (`LOOKS` with `knight`) are built from **Solus the Knight** by ManNeko instead (its glTF download unpacked
+to `<repo>/Solus the Knight/`, not in git): chibi bones, a bigger helmet, castle-blue cloth and darker steel (`build_knight`).
 `bake.gd` bakes every id in `NPCS` from four turns at `NPC_PPM` 41 px per metre (kind `npc`, map view only).
 To re-bake only them and keep the rest of `nature.json`:
 

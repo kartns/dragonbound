@@ -36,6 +36,26 @@ CHIBI = {  # bone: (thickness, length)
 
 R = 0.15  # head radius: a 30 cm head, chibi on a 1.75 m body (the owner picked chibi heads)
 
+# The castle guards wear a whole suit of armour (owner: "add them to the guards of the castle"): "Solus the
+# Knight" by ManNeko (manneko.itch.io/solustheknight, free; the author: use it in your game, no credit
+# needed), its glTF download unpacked to "Solus the Knight/" in the repo root (not in git). Rigged, 2.6k
+# polygons, a closed helmet, so it needs no head of ours. Its bones get the same chibi treatment
+# (KNIGHT_CHIBI), with a bigger helmet (KNIGHT_HEAD), and the arms come down from its A-pose (KNIGHT_ARMS).
+KNIGHT = os.path.join(os.path.dirname(os.path.abspath(WORLD)), "..", "..", "Solus the Knight", "Solus_the_knight.gltf")
+KNIGHT_CHIBI = {
+    "Rig_Upper_Leg_L": (1.1, 0.5), "Rig_Upper_Leg_R": (1.1, 0.5), "Rig_Lower_Leg_L": (1.1, 0.5), "Rig_Lower_Leg_R": (1.1, 0.5),
+    "Rig_Foot_L": (1.0, 0.7), "Rig_Foot_R": (1.0, 0.7), "Rig_Toes_L": (1.0, 0.6), "Rig_Toes_R": (1.0, 0.6),  # shorter pointed shoes (listed, so no squashed shin is passed on)
+    "Rig_Hips": (1.0, 0.8), "Rig_Spine": (0.95, 0.55), "Rig_Spine 1": (0.95, 0.55), "Rig_Chest": (0.95, 0.6),
+    "Rig_Neck": (1.0, 0.4), "Rig_Shoulder_L": (1.0, 0.75), "Rig_Shoulder_R": (1.0, 0.75),
+    "Rig_Upper_Arm_L": (1.15, 0.5), "Rig_Upper_Arm_R": (1.15, 0.5), "Rig_Lower_Arm_L": (1.15, 0.5), "Rig_Lower_Arm_R": (1.15, 0.5),
+    "Rig_hand_L": (0.9, 0.9), "Rig_hand_R": (0.9, 0.9),
+}
+KNIGHT_HEAD = 1.45  # the helmet, bigger like the villagers' chibi heads
+KNIGHT_ARMS = 38  # degrees the arms come down from the A-pose
+KNIGHT_BONES = {"thigh_l": "Rig_Upper_Leg_L", "thigh_r": "Rig_Upper_Leg_R", "calf_l": "Rig_Lower_Leg_L",
+                "calf_r": "Rig_Lower_Leg_R", "upperarm_l": "Rig_Upper_Arm_L", "upperarm_r": "Rig_Upper_Arm_R"}
+KNIGHT_CLOTH = "#536e95"  # palette ROOF_BLUE, the castle's roofs and flags: the suit's dark cloth in "blue"
+
 # Who wears what. outfit: pack outfit, alt: its second colour set; hair: style; face: eyes / brows / mouth.
 LOOKS = {
     "elder":  dict(outfit="Male_Peasant", alt=True, hair="bald", beard="long", hat="soft", eyes="sleepy", brows="soft", mouth="smile", nose=True),
@@ -50,8 +70,8 @@ LOOKS = {
     "mira":   dict(outfit="Female_Peasant", alt=True, hair="long", eyes="round", brows="soft", mouth="smile", lashes=True),
     "bryn":   dict(outfit="Male_Peasant", alt=False, hair="short", hat="cap", eyes="round", brows="soft", mouth="smile", nose=True),
     "fen":    dict(outfit="Male_Peasant", alt=True, hair="bald", beard="full", hat="soft", eyes="sleepy", brows="soft", mouth="flat", nose=True),
-    "guard1": dict(outfit="Male_Ranger", alt=True, hair="short", hat="helmet", eyes="narrow", brows="sharp", mouth="flat", nose=True),
-    "guard2": dict(outfit="Male_Ranger", alt=True, hair="short", beard="moustache", hat="helmet", eyes="round", brows="thick", mouth="flat", nose=True),
+    "guard1": dict(knight="steel"),  # the Solus knight, darker steel and castle-blue cloth (owner's pick of three)
+    "guard2": dict(knight="steel"),
     "tam":    dict(outfit="Male_Peasant", alt=False, hair="messy", eyes="big", brows="soft", mouth="grin", child=True),
     "lia":    dict(outfit="Female_Peasant", alt=False, hair="pigtails", hat="band", eyes="big", brows="soft", mouth="smile", child=True, lashes=True),
     "hob":    dict(outfit="Male_Peasant", alt=False, hair="short", beard="full", hat="straw", eyes="round", brows="thick", mouth="grin", nose=True),
@@ -317,7 +337,7 @@ def base_tex(m):
     if not m or not m.node_tree:
         return None
     return next((n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image
-                 and ("BaseColor" in n.image.name or n.image.name.startswith("T_Skin"))), None)
+                 and ("BaseColor" in n.image.name or "Base_Color" in n.image.name or n.image.name.startswith("T_Skin"))), None)
 
 
 _tinted = {}
@@ -354,7 +374,90 @@ def tint_skin(objs, skin_hex):
             tex.image = _tinted[key]
 
 
+_knight_tex = {}
+def knight_texture(img, kind):
+    """The suit's colour picture: as it is ("silver"), or its dark navy cloth (dark pixels a little bluer
+    than grey) turned to the castle's blue ("blue"), keeping each pixel's light and shade."""
+    import numpy as np
+    if kind not in ("blue", "steel"):
+        return img
+    if kind in _knight_tex:
+        return _knight_tex[kind]
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(-1, 4)
+    rgb = px[:, :3]
+    lum = rgb.mean(axis=1)  # (the picture's stored sRGB values)
+    cloth = (lum > 0.02) & (lum < 0.3) & (rgb[:, 2] > rgb[:, 0] + 0.03)
+    want = np.array([int(KNIGHT_CLOTH[i:i + 2], 16) / 255 for i in (1, 3, 5)], dtype=np.float32)
+    ref = np.median(lum[cloth]) if cloth.any() else 0.03
+    rgb[cloth] = np.clip(want[None, :] * (lum[cloth] / ref)[:, None], 0, 1)
+    if kind == "steel":  # darker, cooler plate, so the white does not blow out in the game's light
+        rgb[~cloth] = np.clip(rgb[~cloth] * np.array([0.68, 0.71, 0.76], dtype=np.float32), 0, 1)
+    px[:, :3] = rgb
+    out = bpy.data.images.new("T_Knight_%s_Base_Color" % kind, w, h, alpha=True)
+    out.pixels.foreach_set(px.ravel())
+    out.pack()
+    _knight_tex[kind] = out
+    return out
+
+
+def build_knight(vid, look, x_off=0.0):
+    """A castle guard: the Solus knight with chibi bones, a bigger helmet and lowered arms."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=KNIGHT)
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in list(new):
+        if o.type == "MESH" and o.name.startswith("Icosphere"):
+            bpy.data.objects.remove(o)
+    new = [o for o in bpy.data.objects if o not in before]
+    arm = next(o for o in new if o.type == "ARMATURE")
+    if arm.animation_data:
+        arm.animation_data.action = None
+    for o in new:
+        if o.type == "MESH":
+            o.name = vid + "_Knight"  # (not thinned on export: it is already low-poly)
+            for i, m in enumerate(o.data.materials):
+                # a plain matte material with only the colour picture (the pack's is shiny metal)
+                t = base_tex(m)
+                m2 = bpy.data.materials.new("Knight_" + look["knight"])
+                m2.use_nodes = True
+                b = next(n for n in m2.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                b.inputs["Roughness"].default_value = 0.7
+                tx = m2.node_tree.nodes.new("ShaderNodeTexImage")
+                tx.image = knight_texture(t.image, look["knight"])
+                m2.node_tree.links.new(tx.outputs["Color"], b.inputs["Base Color"])
+                o.data.materials[i] = m2
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+    for bn, (th, ln) in KNIGHT_CHIBI.items():
+        arm.data.bones[bn].inherit_scale = "NONE"
+        arm.pose.bones[bn].scale = (th, ln, th)
+    arm.data.bones["Rig_Head"].inherit_scale = "NONE"
+    arm.pose.bones["Rig_Head"].scale = (KNIGHT_HEAD,) * 3
+    bpy.context.view_layer.update()
+    lowest = min((arm.matrix_world @ arm.pose.bones[b].tail).z for b in ("Rig_Lower_Leg_L", "Rig_Lower_Leg_R"))
+    drop = lowest - (arm.matrix_world @ arm.data.bones["Rig_Lower_Leg_L"].tail_local).z
+    for side, sgn in (("L", 1), ("R", -1)):
+        pb = arm.pose.bones["Rig_Upper_Arm_" + side]
+        hp = pb.head.copy()
+        pb.matrix = Matrix.Translation(hp) @ Matrix.Rotation(math.radians(KNIGHT_ARMS * sgn), 4, "Y") @ Matrix.Translation(-hp) @ pb.matrix
+        bpy.context.view_layer.update()
+    root = bpy.data.objects.new("NPC_" + vid, None)
+    bpy.context.scene.collection.objects.link(root)
+    for o in [o for o in new if o.parent is None]:
+        o.parent = root
+        o.location.z -= drop
+    root.location.x = x_off
+    root["arm"] = arm.name
+    root["bones"] = "knight"
+    return root
+
+
 def build_villager(vid, look, pal, x_off=0.0):
+    if look.get("knight"):
+        return build_knight(vid, look, x_off)
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(OUTFITS, look["outfit"] + ".gltf"))
     new = [o for o in bpy.data.objects if o not in before]
@@ -460,6 +563,7 @@ STEPS = {
 }
 DECIMATE = 0.3  # the outfit meshes are thinned to this share of their triangles
 TEX_PX = 256  # the villagers are about 45 px tall on the map: small pictures are plenty
+KNIGHT_TEX_PX = 512  # the knight's one picture holds the whole suit with fine patterns: 256 turned them to noise
 _ex_imgs, _ex_mats = {}, {}
 
 
@@ -478,8 +582,9 @@ def export_material(m, texdir):
     if key not in _ex_imgs:
         import numpy as np
         tmp = img.copy()
-        if max(tmp.size) > TEX_PX:
-            tmp.scale(TEX_PX, TEX_PX)
+        px_max = KNIGHT_TEX_PX if "Knight" in img.name else TEX_PX
+        if max(tmp.size) > px_max:
+            tmp.scale(px_max, px_max)
         w, h = tmp.size
         px = np.empty(w * h * 4, dtype=np.float32)
         tmp.pixels.foreach_get(px)
@@ -512,7 +617,7 @@ def export_villager(vid, root, out_dir):
             pb.matrix_basis = base[pb.name]
         bpy.context.view_layer.update()
         for bn, deg in swing.items():  # parents first: the dict lists thighs and arms before calves
-            pb = arm.pose.bones[bn]
+            pb = arm.pose.bones[KNIGHT_BONES[bn] if root.get("bones") == "knight" else bn]
             hp = pb.head.copy()
             pb.matrix = Matrix.Translation(hp) @ Matrix.Rotation(math.radians(deg), 4, "X") @ Matrix.Translation(-hp) @ pb.matrix
             bpy.context.view_layer.update()

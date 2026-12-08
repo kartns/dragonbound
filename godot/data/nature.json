@@ -3812,265 +3812,265 @@
 	},
 	"npc/guard1_stand@0": {
 		"iso": {
-			"ax": 18.1,
-			"ay": 87.0,
+			"ax": 19.8,
+			"ay": 94.3,
 			"file": "res://art/nature/guard1_stand_r0_iso.png",
-			"h": 96,
+			"h": 103,
 			"scale": 0.5,
-			"w": 40
+			"w": 43
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stand@180": {
 		"iso": {
-			"ax": 21.9,
-			"ay": 86.5,
+			"ax": 23.2,
+			"ay": 95.1,
 			"file": "res://art/nature/guard1_stand_r180_iso.png",
-			"h": 92,
+			"h": 102,
 			"scale": 0.5,
-			"w": 40
+			"w": 43
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stand@270": {
 		"iso": {
-			"ax": 18.1,
-			"ay": 86.5,
+			"ax": 19.8,
+			"ay": 95.1,
 			"file": "res://art/nature/guard1_stand_r270_iso.png",
-			"h": 92,
+			"h": 102,
 			"scale": 0.5,
-			"w": 40
+			"w": 43
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stand@90": {
 		"iso": {
-			"ax": 21.9,
-			"ay": 87.0,
+			"ax": 23.2,
+			"ay": 94.3,
 			"file": "res://art/nature/guard1_stand_r90_iso.png",
-			"h": 96,
+			"h": 103,
 			"scale": 0.5,
-			"w": 40
+			"w": 43
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stepA@0": {
 		"iso": {
-			"ax": 21.5,
-			"ay": 88.9,
+			"ax": 26.5,
+			"ay": 92.2,
 			"file": "res://art/nature/guard1_stepA_r0_iso.png",
-			"h": 93,
+			"h": 102,
 			"scale": 0.5,
-			"w": 49
+			"w": 55
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stepA@180": {
 		"iso": {
-			"ax": 27.5,
-			"ay": 88.9,
+			"ax": 28.5,
+			"ay": 93.2,
 			"file": "res://art/nature/guard1_stepA_r180_iso.png",
-			"h": 99,
+			"h": 106,
 			"scale": 0.5,
-			"w": 50
+			"w": 55
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stepA@270": {
 		"iso": {
-			"ax": 29.5,
-			"ay": 88.9,
+			"ax": 30.5,
+			"ay": 93.2,
 			"file": "res://art/nature/guard1_stepA_r270_iso.png",
-			"h": 93,
+			"h": 96,
 			"scale": 0.5,
-			"w": 59
+			"w": 63
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stepA@90": {
 		"iso": {
-			"ax": 29.5,
-			"ay": 88.9,
+			"ax": 32.5,
+			"ay": 92.2,
 			"file": "res://art/nature/guard1_stepA_r90_iso.png",
-			"h": 87,
+			"h": 93,
 			"scale": 0.5,
-			"w": 59
+			"w": 63
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stepB@0": {
 		"iso": {
-			"ax": 29.5,
-			"ay": 88.9,
+			"ax": 30.5,
+			"ay": 92.2,
 			"file": "res://art/nature/guard1_stepB_r0_iso.png",
-			"h": 87,
+			"h": 93,
 			"scale": 0.5,
-			"w": 59
+			"w": 63
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stepB@180": {
 		"iso": {
-			"ax": 29.5,
-			"ay": 88.9,
+			"ax": 32.5,
+			"ay": 93.2,
 			"file": "res://art/nature/guard1_stepB_r180_iso.png",
-			"h": 93,
+			"h": 96,
 			"scale": 0.5,
-			"w": 60
+			"w": 63
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stepB@270": {
 		"iso": {
-			"ax": 21.5,
-			"ay": 88.9,
+			"ax": 26.5,
+			"ay": 93.2,
 			"file": "res://art/nature/guard1_stepB_r270_iso.png",
-			"h": 99,
+			"h": 106,
 			"scale": 0.5,
-			"w": 49
+			"w": 55
 		},
 		"kind": "npc"
 	},
 	"npc/guard1_stepB@90": {
 		"iso": {
-			"ax": 27.5,
-			"ay": 88.9,
+			"ax": 28.5,
+			"ay": 92.2,
 			"file": "res://art/nature/guard1_stepB_r90_iso.png",
-			"h": 93,
+			"h": 102,
 			"scale": 0.5,
-			"w": 50
+			"w": 55
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stand@0": {
 		"iso": {
-			"ax": 18.1,
-			"ay": 87.0,
+			"ax": 19.8,
+			"ay": 94.3,
 			"file": "res://art/nature/guard2_stand_r0_iso.png",
-			"h": 96,
+			"h": 103,
 			"scale": 0.5,
-			"w": 40
+			"w": 43
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stand@180": {
 		"iso": {
-			"ax": 21.9,
-			"ay": 86.5,
+			"ax": 23.2,
+			"ay": 95.1,
 			"file": "res://art/nature/guard2_stand_r180_iso.png",
-			"h": 92,
+			"h": 102,
 			"scale": 0.5,
-			"w": 40
+			"w": 43
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stand@270": {
 		"iso": {
-			"ax": 18.1,
-			"ay": 86.5,
+			"ax": 19.8,
+			"ay": 95.1,
 			"file": "res://art/nature/guard2_stand_r270_iso.png",
-			"h": 92,
+			"h": 102,
 			"scale": 0.5,
-			"w": 40
+			"w": 43
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stand@90": {
 		"iso": {
-			"ax": 21.9,
-			"ay": 87.0,
+			"ax": 23.2,
+			"ay": 94.3,
 			"file": "res://art/nature/guard2_stand_r90_iso.png",
-			"h": 96,
+			"h": 103,
 			"scale": 0.5,
-			"w": 40
+			"w": 43
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stepA@0": {
 		"iso": {
-			"ax": 21.5,
-			"ay": 88.9,
+			"ax": 26.5,
+			"ay": 92.2,
 			"file": "res://art/nature/guard2_stepA_r0_iso.png",
-			"h": 93,
+			"h": 102,
 			"scale": 0.5,
-			"w": 49
+			"w": 55
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stepA@180": {
 		"iso": {
-			"ax": 27.5,
-			"ay": 88.9,
+			"ax": 28.5,
+			"ay": 93.2,
 			"file": "res://art/nature/guard2_stepA_r180_iso.png",
-			"h": 99,
+			"h": 106,
 			"scale": 0.5,
-			"w": 50
+			"w": 55
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stepA@270": {
 		"iso": {
-			"ax": 29.5,
-			"ay": 88.9,
+			"ax": 30.5,
+			"ay": 93.2,
 			"file": "res://art/nature/guard2_stepA_r270_iso.png",
-			"h": 93,
+			"h": 96,
 			"scale": 0.5,
-			"w": 59
+			"w": 63
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stepA@90": {
 		"iso": {
-			"ax": 29.5,
-			"ay": 88.9,
+			"ax": 32.5,
+			"ay": 92.2,
 			"file": "res://art/nature/guard2_stepA_r90_iso.png",
-			"h": 87,
+			"h": 93,
 			"scale": 0.5,
-			"w": 59
+			"w": 63
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stepB@0": {
 		"iso": {
-			"ax": 29.5,
-			"ay": 88.9,
+			"ax": 30.5,
+			"ay": 92.2,
 			"file": "res://art/nature/guard2_stepB_r0_iso.png",
-			"h": 87,
+			"h": 93,
 			"scale": 0.5,
-			"w": 59
+			"w": 63
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stepB@180": {
 		"iso": {
-			"ax": 29.5,
-			"ay": 88.9,
+			"ax": 32.5,
+			"ay": 93.2,
 			"file": "res://art/nature/guard2_stepB_r180_iso.png",
-			"h": 93,
+			"h": 96,
 			"scale": 0.5,
-			"w": 60
+			"w": 63
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stepB@270": {
 		"iso": {
-			"ax": 21.5,
-			"ay": 88.9,
+			"ax": 26.5,
+			"ay": 93.2,
 			"file": "res://art/nature/guard2_stepB_r270_iso.png",
-			"h": 99,
+			"h": 106,
 			"scale": 0.5,
-			"w": 49
+			"w": 55
 		},
 		"kind": "npc"
 	},
 	"npc/guard2_stepB@90": {
 		"iso": {
-			"ax": 27.5,
-			"ay": 88.9,
+			"ax": 28.5,
+			"ay": 92.2,
 			"file": "res://art/nature/guard2_stepB_r90_iso.png",
-			"h": 93,
+			"h": 102,
 			"scale": 0.5,
-			"w": 50
+			"w": 55
 		},
 		"kind": "npc"
 	},

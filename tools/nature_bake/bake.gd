@@ -58,6 +58,27 @@ const R2B := [0, 90]
 const ROOM_PPM := 16.0  # room furniture: a chair about 20 px tall, a table about 30 px with what stands on it
 const TAVERN_PPM := 20.0  # the tavern pieces: the fireplace about one tile wide, the chimney up to the wall top
 const FLAT := {
+	# props in the town's streets (VISUAL_IDEAS.md 5): our own (town_props_build.py), Cenji, the village kit and
+	# KayKit; each at its own scale, chosen so they stand right next to the villagers
+	"town/MarketStall": ["townprop", 22.9, R4],
+	"town/Anvil": ["townprop", 20.1, R4],
+	"town/WashingLine": ["townprop", 22.9, R4],
+	"town/FlowerBox": ["townprop", 18.7, R4],
+	"cenji/PROP_12_LanternPost": ["townprop", 27.8, R4],
+	"cenji/PROP_10_WoodenBench": ["townprop", 13.2, R4],
+	"cenji/PROP_03_Signpost": ["townprop", 26.1, R4],
+	"cenji/PROP_04_DirectionSign": ["townprop", 26.0, R4],
+	"cenji/PROP_05_FenceStraight": ["townprop", 11.0, R4],
+	"village/Prop_WoodenFence_Single": ["townprop", 17.4, R4],
+	"village/Prop_MetalFence_Ornament": ["townprop", 13.7, R4],
+	"village/Prop_Wagon": ["townprop", 14.6, R4],
+	"village/Prop_Crate": ["townprop", 13.1, R4],
+	"town/Town_barrel_large": ["townprop", 9.3, R4],
+	"town/Town_crates_stacked": ["townprop", 10.6, R4],
+	"town/Town_keg_decorated": ["townprop", 7.0, R4],
+	"town/Town_sword_shield": ["townprop", 12.7, R4],
+	"town/Town_box_stacked": ["townprop", 5.6, R4],
+	"village/Prop_Vine1": ["townprop", 20.9, R4],
 	"cenji/PATH_01_Straight": ["road", MAP_PPM, R4], "cenji/PATH_02_Curve": ["road", MAP_PPM, R4],
 	"cenji/PATH_03_TJunction": ["road", MAP_PPM, R4], "cenji/PATH_04_Crossroad": ["road", MAP_PPM, R4],
 	"cenji/PATH_05_End": ["road", MAP_PPM, R4],

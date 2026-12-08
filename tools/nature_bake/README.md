@@ -60,6 +60,22 @@ blender -b --python tools/nature_bake/grass_build.py
 
 (It replaced the pack's `PLANT_02_GrassMedium`, made thicker by `grass_thick.py`; both are in `unused/cenji/` now.)
 
+## Town props
+
+The props in Emberhold's streets are kind `townprop` in `FLAT`, from four turns, each at its own px per metre
+(chosen from the model's size so it stands at a sensible height next to the villagers). Our own `town/MarketStall`,
+`town/Anvil`, `town/WashingLine` and `town/FlowerBox` are built by `town_props_build.py` in Blender (it needs the
+KayKit copy `assets/town/table_long_decorated_A.gltf` and the Cenji flowers):
+
+```
+blender -b --python tools/nature_bake/town_props_build.py
+```
+
+The KayKit copies in `assets/town/` are named `Town_*` because the pictures are named after the model's file name:
+`town/barrel_large` would overwrite the room furniture's `barrel_large_r0_iso.png`. The rest come from the Medieval
+Village kit (`village/Prop_*`) and the Cenji pack (`cenji/PROP_*`). Re-bake them with `-- --only town/`,
+`-- --only village/Prop_` and `-- --only cenji/PROP_`. `world.json` `town_props` places them.
+
 ## Mountains and rocks around the island
 
 The land beyond the map (`world.gd` `_add_surroundings`) uses six more Cenji rocks, in `FLAT`: the big cliffs

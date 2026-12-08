@@ -1065,6 +1065,7 @@ func _build_layers() -> void:
 	see_through.clear()
 	_plan_ground_pieces()
 	_plan_decor()
+	_add_town_props()
 	# Ground: every tile in back-to-front order, one batch.
 	var ground: Array = []
 	for s in Data.map_w + Data.map_h - 1:
@@ -1731,6 +1732,34 @@ func _grass_at(i: int, j: int) -> Color:
 	var col := hsl(86.0 + 16.0 * n1, 0.33 + 0.08 * n2, 0.395 + 0.075 * n1 + 0.035 * n2)
 	grass_corner[key] = col
 	return col
+
+
+## Props in the town's streets (VISUAL_IDEAS.md 5): market stalls, the forge's anvil, lamp posts, benches,
+## signs, fences, crates and barrels, flower boxes and vines on the houses. world.json "town_props": the
+## picture ("p", a townprop in bake.gd), its tile x, y, "turn" (0, 90, 180, 270), and optionally "dx", "dy"
+## (an offset in tiles), "k" (size), "solid" (false: it can be walked past, default true), "also" (more
+## tiles it blocks) and "shadow" (false for things on walls).
+func _add_town_props() -> void:
+	if Data.area != D.OUTDOOR:
+		return
+	for p in Data.world.get("town_props", []):
+		var name := "%s@%d" % [p.p, int(p.get("turn", 0))]
+		if not Data.nature().has(name):
+			continue
+		var u := float(p.x) + float(p.get("dx", 0.0))
+		var v := float(p.y) + float(p.get("dy", 0.0))
+		var foot := iso(u, v)
+		var k := float(p.get("k", 1.0))
+		var e: Dictionary = Data.nature()[name].iso
+		var depth := u + v + 0.1
+		if p.get("shadow", true):
+			var rw: float = float(e.w) * float(e.scale) * k * 0.36
+			_add_prop(depth, func(g: Geo) -> void: g.ell(foot + Vector2(0, 1), rw, rw * 0.42, Color(0, 0, 0, 0.18)))
+		_sprite_at(depth, name, foot, k)
+		if p.get("solid", true):
+			decor_solid[Vector2i(int(p.x), int(p.y))] = true
+			for t in p.get("also", []):
+				decor_solid[Vector2i(int(t[0]), int(t[1]))] = true
 
 
 ## Life on the lake (VISUAL_IDEAS.md 2): lily pads on the open water, reeds and a few mossy rocks

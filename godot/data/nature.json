@@ -2211,6 +2211,226 @@
 		},
 		"kind": "meadow"
 	},
+	"cenji/PROP_03_Signpost@0": {
+		"iso": {
+			"ax": 26.6,
+			"ay": 87.5,
+			"file": "res://art/nature/PROP_03_Signpost_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_03_Signpost@180": {
+		"iso": {
+			"ax": 22.4,
+			"ay": 94.4,
+			"file": "res://art/nature/PROP_03_Signpost_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_03_Signpost@270": {
+		"iso": {
+			"ax": 37.4,
+			"ay": 90.0,
+			"file": "res://art/nature/PROP_03_Signpost_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 52
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_03_Signpost@90": {
+		"iso": {
+			"ax": 14.6,
+			"ay": 88.9,
+			"file": "res://art/nature/PROP_03_Signpost_r90_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 52
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_04_DirectionSign@0": {
+		"iso": {
+			"ax": 28.3,
+			"ay": 87.2,
+			"file": "res://art/nature/PROP_04_DirectionSign_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_04_DirectionSign@180": {
+		"iso": {
+			"ax": 32.7,
+			"ay": 94.4,
+			"file": "res://art/nature/PROP_04_DirectionSign_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_04_DirectionSign@270": {
+		"iso": {
+			"ax": 45.7,
+			"ay": 89.7,
+			"file": "res://art/nature/PROP_04_DirectionSign_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_04_DirectionSign@90": {
+		"iso": {
+			"ax": 15.3,
+			"ay": 88.9,
+			"file": "res://art/nature/PROP_04_DirectionSign_r90_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_05_FenceStraight@0": {
+		"iso": {
+			"ax": 2.2,
+			"ay": 26.7,
+			"file": "res://art/nature/PROP_05_FenceStraight_r0_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_05_FenceStraight@180": {
+		"iso": {
+			"ax": 48.8,
+			"ay": 50.0,
+			"file": "res://art/nature/PROP_05_FenceStraight_r180_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_05_FenceStraight@270": {
+		"iso": {
+			"ax": 48.8,
+			"ay": 26.7,
+			"file": "res://art/nature/PROP_05_FenceStraight_r270_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_05_FenceStraight@90": {
+		"iso": {
+			"ax": 2.2,
+			"ay": 50.0,
+			"file": "res://art/nature/PROP_05_FenceStraight_r90_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_10_WoodenBench@0": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 40.9,
+			"file": "res://art/nature/PROP_10_WoodenBench_r0_iso.png",
+			"h": 53,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_10_WoodenBench@180": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 34.9,
+			"file": "res://art/nature/PROP_10_WoodenBench_r180_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_10_WoodenBench@270": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 34.9,
+			"file": "res://art/nature/PROP_10_WoodenBench_r270_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_10_WoodenBench@90": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 40.9,
+			"file": "res://art/nature/PROP_10_WoodenBench_r90_iso.png",
+			"h": 53,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_12_LanternPost@0": {
+		"iso": {
+			"ax": 7.4,
+			"ay": 133.0,
+			"file": "res://art/nature/PROP_12_LanternPost_r0_iso.png",
+			"h": 137,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_12_LanternPost@180": {
+		"iso": {
+			"ax": 46.6,
+			"ay": 145.1,
+			"file": "res://art/nature/PROP_12_LanternPost_r180_iso.png",
+			"h": 149,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_12_LanternPost@270": {
+		"iso": {
+			"ax": 46.6,
+			"ay": 133.0,
+			"file": "res://art/nature/PROP_12_LanternPost_r270_iso.png",
+			"h": 137,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_12_LanternPost@90": {
+		"iso": {
+			"ax": 7.4,
+			"ay": 145.1,
+			"file": "res://art/nature/PROP_12_LanternPost_r90_iso.png",
+			"h": 149,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
 	"cenji/ROCK_01_Small@0": {
 		"iso": {
 			"ax": 8.9,
@@ -5872,6 +6092,402 @@
 		},
 		"kind": "roomtall"
 	},
+	"town/Anvil@0": {
+		"iso": {
+			"ax": 17.5,
+			"ay": 39.9,
+			"file": "res://art/nature/Anvil_r0_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "townprop"
+	},
+	"town/Anvil@180": {
+		"iso": {
+			"ax": 14.5,
+			"ay": 43.6,
+			"file": "res://art/nature/Anvil_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "townprop"
+	},
+	"town/Anvil@270": {
+		"iso": {
+			"ax": 16.7,
+			"ay": 40.1,
+			"file": "res://art/nature/Anvil_r270_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "townprop"
+	},
+	"town/Anvil@90": {
+		"iso": {
+			"ax": 17.3,
+			"ay": 40.5,
+			"file": "res://art/nature/Anvil_r90_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "townprop"
+	},
+	"town/FlowerBox@0": {
+		"iso": {
+			"ax": 19.3,
+			"ay": 24.4,
+			"file": "res://art/nature/FlowerBox_r0_iso.png",
+			"h": 34,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/FlowerBox@180": {
+		"iso": {
+			"ax": 19.7,
+			"ay": 28.6,
+			"file": "res://art/nature/FlowerBox_r180_iso.png",
+			"h": 38,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/FlowerBox@270": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 24.1,
+			"file": "res://art/nature/FlowerBox_r270_iso.png",
+			"h": 33,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/FlowerBox@90": {
+		"iso": {
+			"ax": 19.8,
+			"ay": 26.9,
+			"file": "res://art/nature/FlowerBox_r90_iso.png",
+			"h": 36,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/MarketStall@0": {
+		"iso": {
+			"ax": 68.3,
+			"ay": 122.2,
+			"file": "res://art/nature/MarketStall_r0_iso.png",
+			"h": 153,
+			"scale": 0.5,
+			"w": 135
+		},
+		"kind": "townprop"
+	},
+	"town/MarketStall@180": {
+		"iso": {
+			"ax": 66.7,
+			"ay": 126.9,
+			"file": "res://art/nature/MarketStall_r180_iso.png",
+			"h": 158,
+			"scale": 0.5,
+			"w": 135
+		},
+		"kind": "townprop"
+	},
+	"town/MarketStall@270": {
+		"iso": {
+			"ax": 68.3,
+			"ay": 127.9,
+			"file": "res://art/nature/MarketStall_r270_iso.png",
+			"h": 158,
+			"scale": 0.5,
+			"w": 135
+		},
+		"kind": "townprop"
+	},
+	"town/MarketStall@90": {
+		"iso": {
+			"ax": 66.7,
+			"ay": 122.2,
+			"file": "res://art/nature/MarketStall_r90_iso.png",
+			"h": 153,
+			"scale": 0.5,
+			"w": 135
+		},
+		"kind": "townprop"
+	},
+	"town/Town_barrel_large@0": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 38.1,
+			"file": "res://art/nature/Town_barrel_large_r0_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "townprop"
+	},
+	"town/Town_barrel_large@180": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 38.1,
+			"file": "res://art/nature/Town_barrel_large_r180_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "townprop"
+	},
+	"town/Town_barrel_large@270": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 38.1,
+			"file": "res://art/nature/Town_barrel_large_r270_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "townprop"
+	},
+	"town/Town_barrel_large@90": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 38.1,
+			"file": "res://art/nature/Town_barrel_large_r90_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "townprop"
+	},
+	"town/Town_box_stacked@0": {
+		"iso": {
+			"ax": 22.9,
+			"ay": 38.4,
+			"file": "res://art/nature/Town_box_stacked_r0_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/Town_box_stacked@180": {
+		"iso": {
+			"ax": 16.1,
+			"ay": 30.7,
+			"file": "res://art/nature/Town_box_stacked_r180_iso.png",
+			"h": 40,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/Town_box_stacked@270": {
+		"iso": {
+			"ax": 20.7,
+			"ay": 36.8,
+			"file": "res://art/nature/Town_box_stacked_r270_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "townprop"
+	},
+	"town/Town_box_stacked@90": {
+		"iso": {
+			"ax": 19.3,
+			"ay": 32.3,
+			"file": "res://art/nature/Town_box_stacked_r90_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "townprop"
+	},
+	"town/Town_crates_stacked@0": {
+		"iso": {
+			"ax": 21.2,
+			"ay": 47.3,
+			"file": "res://art/nature/Town_crates_stacked_r0_iso.png",
+			"h": 62,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "townprop"
+	},
+	"town/Town_crates_stacked@180": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 40.1,
+			"file": "res://art/nature/Town_crates_stacked_r180_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "townprop"
+	},
+	"town/Town_crates_stacked@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 39.8,
+			"file": "res://art/nature/Town_crates_stacked_r270_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 58
+		},
+		"kind": "townprop"
+	},
+	"town/Town_crates_stacked@90": {
+		"iso": {
+			"ax": 28.2,
+			"ay": 45.6,
+			"file": "res://art/nature/Town_crates_stacked_r90_iso.png",
+			"h": 55,
+			"scale": 0.5,
+			"w": 58
+		},
+		"kind": "townprop"
+	},
+	"town/Town_keg_decorated@0": {
+		"iso": {
+			"ax": 24.3,
+			"ay": 31.1,
+			"file": "res://art/nature/Town_keg_decorated_r0_iso.png",
+			"h": 41,
+			"scale": 0.5,
+			"w": 48
+		},
+		"kind": "townprop"
+	},
+	"town/Town_keg_decorated@180": {
+		"iso": {
+			"ax": 23.7,
+			"ay": 32.8,
+			"file": "res://art/nature/Town_keg_decorated_r180_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"town/Town_keg_decorated@270": {
+		"iso": {
+			"ax": 24.2,
+			"ay": 32.3,
+			"file": "res://art/nature/Town_keg_decorated_r270_iso.png",
+			"h": 43,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "townprop"
+	},
+	"town/Town_keg_decorated@90": {
+		"iso": {
+			"ax": 25.8,
+			"ay": 32.5,
+			"file": "res://art/nature/Town_keg_decorated_r90_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "townprop"
+	},
+	"town/Town_sword_shield@0": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 28.7,
+			"file": "res://art/nature/Town_sword_shield_r0_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 42
+		},
+		"kind": "townprop"
+	},
+	"town/Town_sword_shield@180": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 28.2,
+			"file": "res://art/nature/Town_sword_shield_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 42
+		},
+		"kind": "townprop"
+	},
+	"town/Town_sword_shield@270": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 28.2,
+			"file": "res://art/nature/Town_sword_shield_r270_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 42
+		},
+		"kind": "townprop"
+	},
+	"town/Town_sword_shield@90": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 28.7,
+			"file": "res://art/nature/Town_sword_shield_r90_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 42
+		},
+		"kind": "townprop"
+	},
+	"town/WashingLine@0": {
+		"iso": {
+			"ax": 56.0,
+			"ay": 102.2,
+			"file": "res://art/nature/WashingLine_r0_iso.png",
+			"h": 128,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "townprop"
+	},
+	"town/WashingLine@180": {
+		"iso": {
+			"ax": 56.0,
+			"ay": 102.2,
+			"file": "res://art/nature/WashingLine_r180_iso.png",
+			"h": 128,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "townprop"
+	},
+	"town/WashingLine@270": {
+		"iso": {
+			"ax": 56.0,
+			"ay": 102.2,
+			"file": "res://art/nature/WashingLine_r270_iso.png",
+			"h": 128,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "townprop"
+	},
+	"town/WashingLine@90": {
+		"iso": {
+			"ax": 56.0,
+			"ay": 102.2,
+			"file": "res://art/nature/WashingLine_r90_iso.png",
+			"h": 128,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "townprop"
+	},
 	"village/Cottage_brown@0": {
 		"iso": {
 			"ax": 169.9,
@@ -5904,6 +6520,226 @@
 			"w": 407
 		},
 		"kind": "house"
+	},
+	"village/Prop_Crate@0": {
+		"iso": {
+			"ax": 20.5,
+			"ay": 34.6,
+			"file": "res://art/nature/Prop_Crate_r0_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Crate@180": {
+		"iso": {
+			"ax": 20.5,
+			"ay": 34.6,
+			"file": "res://art/nature/Prop_Crate_r180_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Crate@270": {
+		"iso": {
+			"ax": 20.5,
+			"ay": 34.6,
+			"file": "res://art/nature/Prop_Crate_r270_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Crate@90": {
+		"iso": {
+			"ax": 20.5,
+			"ay": 34.6,
+			"file": "res://art/nature/Prop_Crate_r90_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_MetalFence_Ornament@0": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 74.3,
+			"file": "res://art/nature/Prop_MetalFence_Ornament_r0_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_MetalFence_Ornament@180": {
+		"iso": {
+			"ax": 19.6,
+			"ay": 75.4,
+			"file": "res://art/nature/Prop_MetalFence_Ornament_r180_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_MetalFence_Ornament@270": {
+		"iso": {
+			"ax": 19.6,
+			"ay": 74.3,
+			"file": "res://art/nature/Prop_MetalFence_Ornament_r270_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_MetalFence_Ornament@90": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 75.4,
+			"file": "res://art/nature/Prop_MetalFence_Ornament_r90_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Vine1@0": {
+		"iso": {
+			"ax": 20.4,
+			"ay": 16.1,
+			"file": "res://art/nature/Prop_Vine1_r0_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Vine1@180": {
+		"iso": {
+			"ax": 22.6,
+			"ay": 18.6,
+			"file": "res://art/nature/Prop_Vine1_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Vine1@270": {
+		"iso": {
+			"ax": 22.5,
+			"ay": 17.0,
+			"file": "res://art/nature/Prop_Vine1_r270_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Vine1@90": {
+		"iso": {
+			"ax": 18.5,
+			"ay": 17.7,
+			"file": "res://art/nature/Prop_Vine1_r90_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Wagon@0": {
+		"iso": {
+			"ax": 33.6,
+			"ay": 77.7,
+			"file": "res://art/nature/Prop_Wagon_r0_iso.png",
+			"h": 94,
+			"scale": 0.5,
+			"w": 114
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Wagon@180": {
+		"iso": {
+			"ax": 80.4,
+			"ay": 30.1,
+			"file": "res://art/nature/Prop_Wagon_r180_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 114
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Wagon@270": {
+		"iso": {
+			"ax": 33.4,
+			"ay": 30.2,
+			"file": "res://art/nature/Prop_Wagon_r270_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 114
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Wagon@90": {
+		"iso": {
+			"ax": 80.6,
+			"ay": 77.6,
+			"file": "res://art/nature/Prop_Wagon_r90_iso.png",
+			"h": 94,
+			"scale": 0.5,
+			"w": 114
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_WoodenFence_Single@0": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 37.3,
+			"file": "res://art/nature/Prop_WoodenFence_Single_r0_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_WoodenFence_Single@180": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 38.3,
+			"file": "res://art/nature/Prop_WoodenFence_Single_r180_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_WoodenFence_Single@270": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 37.3,
+			"file": "res://art/nature/Prop_WoodenFence_Single_r270_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_WoodenFence_Single@90": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 37.3,
+			"file": "res://art/nature/Prop_WoodenFence_Single_r90_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
 	},
 	"village/Shop_red@0": {
 		"iso": {

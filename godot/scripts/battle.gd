@@ -1,6 +1,7 @@
 extends Control
 ## Turn-based battle: your dragon and your hero against one wild dragon (or a pack, one after another),
 ## or a trainer's dragon. Ported from the HTML version's battle code.
+const Pal := preload("res://scripts/palette.gd")  # the game's colours
 
 signal finished(result: String)  # "win", "run", "lose"
 
@@ -11,6 +12,7 @@ const Beast3D := preload("res://scripts/beast3d.gd")
 
 ## Pixels per metre for 3D beast models at scale 1 (sized to match the drawn beasts).
 const MODEL_PX_PER_M := 80.0
+const HERO_SCALE := 0.95  # the hero model next to the beasts (1 = same pixels per metre)
 var models := {}  # "me" / "en" -> Beast3D view, for species that have a 3D model
 
 var enemy: Dictionary
@@ -173,8 +175,8 @@ func _build_ui() -> void:
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.08, 0.16, 0.97)
-	sb.border_color = Color(0.21, 0.25, 0.48)
+	sb.bg_color = Color(Pal.PANEL, 0.97)
+	sb.border_color = Pal.EDGE
 	sb.border_width_top = 2
 	sb.set_content_margin_all(12)
 	panel.add_theme_stylebox_override("panel", sb)
@@ -194,7 +196,7 @@ func _build_ui() -> void:
 	vb.add_child(menu)
 
 
-func _button(title: String, sub: String, cb: Callable, disabled := false, tint := Color(0.13, 0.16, 0.3)) -> void:
+func _button(title: String, sub: String, cb: Callable, disabled := false, tint := Pal.BUTTON) -> void:
 	var b := Button.new()
 	b.text = title + ("\n" + sub if sub != "" else "")
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -206,7 +208,7 @@ func _button(title: String, sub: String, cb: Callable, disabled := false, tint :
 	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var s := StyleBoxFlat.new()
 		s.bg_color = tint.lightened(0.12) if st == "hover" else (tint.darkened(0.3) if st == "disabled" else tint)
-		s.border_color = Color(0.3, 0.36, 0.65) if st != "focus" else Color(1, 0.82, 0.4)
+		s.border_color = Pal.BUTTON_EDGE if st != "focus" else Pal.GOLD
 		s.set_border_width_all(1 if st != "focus" else 2)
 		s.set_corner_radius_all(10)
 		s.set_content_margin_all(8)
@@ -260,7 +262,7 @@ func set_menu(kind: String) -> void:
 				if x.c != h.cls or int(x.lv) > int(h.lv):
 					continue
 				var cost := "%d MP" % int(x.mp) if int(x.mp) > 0 else "Free"
-				_button(x.n, "%s · %s" % [cost, x.d], do_turn.bind({"t": "move", "m": pend, "h": k}), int(h.mp) < int(x.mp), Color(0.25, 0.2, 0.1))
+				_button(x.n, "%s · %s" % [cost, x.d], do_turn.bind({"t": "move", "m": pend, "h": k}), int(h.mp) < int(x.mp), Pal.WOOD_LIGHT)
 			_button("Rest", "+6 MP, heal 10% HP", do_turn.bind({"t": "move", "m": pend, "h": "rest"}))
 			_button("Back", "", set_menu.bind("fight"))
 		"switch", "forced":
@@ -584,16 +586,15 @@ func do_turn(act: Dictionary) -> void:
 		await gain_xp(cur(), xa)
 		await gain_hero_xp(xa)
 		if trainer != "":
-			var key := "won_" + String(npc.id)
-			if npc.has("prize") and not Game.state.flags.has(key):
-				Game.state.flags[key] = 1
+			# beaten once and for all: the trainer never duels again (main.gd _on_npc, world.gd ambushes)
+			Game.state.flags["won_" + String(npc.id)] = 1
+			if npc.has("prize"):
 				var prize: Dictionary = npc.prize.duplicate()
 				prize.t = int(prize.t)
 				Game.state.items.append(prize)
 				log_msg("You beat %s! You won %s %s!" % [trainer, Rules.item_name(prize), Rules.stars(prize)])
 			else:
-				Game.state.stones = int(Game.state.stones) + 1
-				log_msg("You beat %s again! +1 binding stone." % trainer)
+				log_msg("You beat %s!" % trainer)
 			await sleep(1.8)
 		else:
 			await take_held(enemy)
@@ -714,7 +715,7 @@ func gain_hero_xp(amt: int) -> void:
 func bind() -> bool:
 	Game.state.stones = int(Game.state.stones) - 1
 	log_msg("You hurl a binding stone...")
-	proj = {"from": "me", "to": "en", "col": Color.html("#ffd166"), "t0": t, "dur": 0.45}
+	proj = {"from": "me", "to": "en", "col": Pal.GOLD, "t0": t, "dur": 0.45}
 	await sleep(0.5)
 	captured = true
 	var chance := minf(0.95, (1.0 - 0.75 * float(enemy.hp) / Rules.stat(enemy, 0)) * float(Rules.species(enemy.sp).catch) + 0.05)
@@ -801,7 +802,7 @@ func _pill(x: float, y: float, s: String, bg: Color, fg := Color(0.07, 0.07, 0.0
 
 
 func _bar(r: Rect2, ratio: float, c: Color) -> void:
-	_rrect(r, Color(0.04, 0.06, 0.12), int(r.size.y / 2))
+	_rrect(r, Pal.BAR_BACK, int(r.size.y / 2))
 	if ratio > 0:
 		_rrect(Rect2(r.position, Vector2(r.size.x * clampf(ratio, 0, 1), r.size.y)), c, int(r.size.y / 2))
 
@@ -812,21 +813,21 @@ func _info_box(d: Dictionary, key: String, pos: Vector2, w: float, wild: bool, w
 	var ratio := float(shown[key]) / mx
 	var dy := 9.0 if with_hero else 0.0  # your own beast's box has an XP bar under the HP bar
 	var h_box := 157.0 if with_hero else 98.0
-	_rrect(Rect2(pos, Vector2(w, h_box)), Color(0.08, 0.1, 0.2, 0.92), 12, Color(0.21, 0.25, 0.48))
-	_text(pos + Vector2(12, 22), ("Wild " if wild else "") + Rules.dname(d), 15, Color("#f3eefc"))
-	_text(pos + Vector2(12, 22), "Lv %d" % int(d.lv), 15, Color("#f3eefc"), HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
+	_rrect(Rect2(pos, Vector2(w, h_box)), Color(Pal.PANEL, 0.92), 12, Pal.EDGE)
+	_text(pos + Vector2(12, 22), ("Wild " if wild else "") + Rules.dname(d), 15, Pal.TEXT)
+	_text(pos + Vector2(12, 22), "Lv %d" % int(d.lv), 15, Pal.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
 	var el := Rules.nature_of(d)
 	var pw := _pill(pos.x + 12, pos.y + 30, el, Data.nature_color(el))
-	_pill(pos.x + 18 + pw, pos.y + 30, Rules.type_of(d), Color("#3a4170"), Color("#e8e4ff"))
-	var hp_col := Color("#5ee08a") if ratio > 0.5 else (Color("#ffd166") if ratio > 0.2 else Color("#ff5d5d"))
+	_pill(pos.x + 18 + pw, pos.y + 30, Rules.type_of(d), Pal.BUTTON, Pal.TEXT)
+	var hp_col := Pal.GOOD if ratio > 0.5 else (Pal.GOLD if ratio > 0.2 else Pal.BAD)
 	_bar(Rect2(pos.x + 12, pos.y + 54, w - 24, 8), ratio, hp_col)
 	if with_hero:
-		_bar(Rect2(pos.x + 12, pos.y + 66, w - 24, 5), _xp_shown("xp_" + key, int(d.xp), Rules.need(int(d.lv))), Color("#5aa9ff"))
+		_bar(Rect2(pos.x + 12, pos.y + 66, w - 24, 5), _xp_shown("xp_" + key, int(d.xp), Rules.need(int(d.lv))), Pal.MANA)
 	if not wild:
-		_text(pos + Vector2(12, 76 + dy), "%d/%d" % [int(d.hp), mx], 11, Color("#c9c3e0"))
-		_text(pos + Vector2(12, 76 + dy), "XP %d/%d" % [int(d.xp), Rules.need(int(d.lv))], 11, Color("#8fd0ff"), HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
+		_text(pos + Vector2(12, 76 + dy), "%d/%d" % [int(d.hp), mx], 11, Pal.TEXT_SOFT)
+		_text(pos + Vector2(12, 76 + dy), "XP %d/%d" % [int(d.xp), Rules.need(int(d.lv))], 11, Pal.MANA_SOFT, HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
 	var px := pos.x + 12
-	_text(Vector2(px, pos.y + 92 + dy), "Weak to", 10, Color("#9aa0c8"))
+	_text(Vector2(px, pos.y + 92 + dy), "Weak to", 10, Pal.TEXT_DIM)
 	px += 46
 	for a in Data.game.natures:
 		if Data.eff(a, el) > 1.0:
@@ -839,12 +840,12 @@ func _info_box(d: Dictionary, key: String, pos: Vector2, w: float, wild: bool, w
 	if with_hero:
 		var h := hero()
 		var yy := pos.y + 102 + dy
-		draw_line(Vector2(pos.x + 10, yy), Vector2(pos.x + w - 10, yy), Color(0.21, 0.25, 0.48))
-		_text(Vector2(pos.x + 12, yy + 16), "%s · %s Lv %d" % [hname(), Data.game.classes[h.cls].n, int(h.lv)], 11, Color("#ffd166"))
-		_text(Vector2(pos.x + 12, yy + 16), "MP %d/%d" % [int(h.mp), Rules.mp_max(h)], 10, Color("#8fd0ff"), HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
-		_bar(Rect2(pos.x + 12, yy + 22, w - 24, 6), float(h.hp) / hs(0), Color("#5ee08a"))
-		_bar(Rect2(pos.x + 12, yy + 31, w - 24, 3), _xp_shown("xp_hero", int(h.xp), Rules.need(int(h.lv))), Color("#c9a4ff"))  # hero XP
-		_bar(Rect2(pos.x + 12, yy + 37, w - 24, 5), float(h.mp) / Rules.mp_max(h), Color("#5aa9ff"))
+		draw_line(Vector2(pos.x + 10, yy), Vector2(pos.x + w - 10, yy), Pal.EDGE)
+		_text(Vector2(pos.x + 12, yy + 16), "%s · %s Lv %d" % [hname(), Data.game.classes[h.cls].n, int(h.lv)], 11, Pal.GOLD)
+		_text(Vector2(pos.x + 12, yy + 16), "MP %d/%d" % [int(h.mp), Rules.mp_max(h)], 10, Pal.MANA_SOFT, HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
+		_bar(Rect2(pos.x + 12, yy + 22, w - 24, 6), float(h.hp) / hs(0), Pal.GOOD)
+		_bar(Rect2(pos.x + 12, yy + 31, w - 24, 3), _xp_shown("xp_hero", int(h.xp), Rules.need(int(h.lv))), Pal.XP)  # hero XP
+		_bar(Rect2(pos.x + 12, yy + 37, w - 24, 5), float(h.mp) / Rules.mp_max(h), Pal.MANA)
 
 
 ## XP bar fill (0..1), eased toward the real value. On a level-up the XP drops, so the bar
@@ -903,21 +904,81 @@ func _draw_model(who: String, d: Dictionary, at: Vector2, sz: float, flip: bool,
 	return true
 
 
+## Draws the hero's 3D model (class "model" in game_data.json, e.g. the Mage) with its feet at `at`,
+## turned toward the foe; false when the class has no model, so the caller draws the hero in code.
+func _draw_hero_model(h: Dictionary, at: Vector2, sc: float, flash: float, alpha: float) -> bool:
+	var cls: Dictionary = Data.game.classes.get(h.cls, {})
+	var path: String = cls.get("model", "")
+	if path == "" or not ResourceLoader.exists(path):
+		return false
+	var v = models.get("hero")
+	if v == null or v.sp != "hero_" + String(h.cls):
+		if v != null:
+			v.queue_free()
+		v = Beast3D.new()
+		add_child(v)
+		v.setup("", path, false, false, cls)
+		v.sp = "hero_" + String(h.cls)
+		models["hero"] = v
+	v.animate(t, 1.0, flash)
+	var k: float = MODEL_PX_PER_M * HERO_SCALE * sc / v.px_per_m()
+	draw_texture_rect(v.get_texture(), Rect2(at - v.feet_px() * k, Vector2(v.size) * k), false, Color(1, 1, 1, alpha))
+	return true
+
+
+## A row of trees on the horizon (the baked tree pictures, side views, Data.nature()), laid out
+## once per battle at random, in fractions of the screen so it follows the window size; no trunk
+## right behind the foe.
+var scenery: Array = []  # [name, x (share of width), foot y (share of the arena height), height (share), tint]
+
+
+func _plan_scenery(foe_x: float) -> void:
+	var names: Array = []
+	for n in Data.nature():
+		if Data.nature()[n].kind == "tree" and Data.nature()[n].has("side"):
+			names.append(n)
+	if names.is_empty():
+		return
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	var count := 8
+	for i in count:
+		var x := -0.06 + 1.12 * float(i) / float(count - 1) + r.randf_range(-0.04, 0.04)
+		if absf(x - foe_x) < 0.14:  # keep the foe's platform clear
+			x = foe_x + signf(x - foe_x + 0.001) * 0.14
+		var far := r.randf()  # further trees are a little smaller, higher up and hazier
+		scenery.append([names[r.randi() % names.size()], x, 0.555 + (1.0 - far) * 0.025, lerpf(0.3, 0.42, 1.0 - far), Color(1, 1, 1).lerp(Color(0.82, 0.9, 0.95), far * 0.6)])
+	scenery.sort_custom(func(a, b): return a[2] < b[2])  # far first
+
+
+func _draw_scenery(vw: float, avail: float, foe: Vector2) -> void:
+	if scenery.is_empty():
+		_plan_scenery(foe.x / maxf(vw, 1.0))
+	var lib := Data.nature()
+	for it in scenery:
+		var e: Dictionary = lib[it[0]].side
+		var k: float = float(it[3]) * avail / 300.0  # a 300 px picture (a full-size tree) gets the planned height; smaller trees stay smaller
+		var foot := Vector2(float(it[1]) * vw, float(it[2]) * avail)
+		draw_texture_rect(e.tex, Rect2(foot - Vector2(e.ax, e.ay) * k, Vector2(e.w, e.h) * k), false, it[4])
+
+
 func _draw() -> void:
 	if not is_instance_valid(panel):
 		return
 	var vw := size.x
 	var avail := size.y - panel.size.y
 	var en_el := Rules.nature_of(enemy)
-	var sky_top := Color("#232c5e")
-	var sky_bot := Color("#4a5a8c")
+	var day := not Data.nature().is_empty()  # a daytime sky to go with the trees
+	var sky_top := Pal.SKY_TOP if day else Color("#232c5e")
+	var sky_bot := Pal.SKY_HAZE if day else Color("#4a5a8c")
 	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(vw, 0), Vector2(vw, avail * 0.55), Vector2(0, avail * 0.55)]), PackedColorArray([sky_top, sky_top, sky_bot, sky_bot]))
 	draw_rect(Rect2(0, 0, vw, avail * 0.55), Color(Data.nature_color(en_el), 0.18))
-	draw_polygon(PackedVector2Array([Vector2(0, avail * 0.55), Vector2(vw, avail * 0.55), Vector2(vw, size.y), Vector2(0, size.y)]), PackedColorArray([Color("#4f8a4c"), Color("#4f8a4c"), Color("#2f5f34"), Color("#2f5f34")]))
+	draw_polygon(PackedVector2Array([Vector2(0, avail * 0.55), Vector2(vw, avail * 0.55), Vector2(vw, size.y), Vector2(0, size.y)]), PackedColorArray([Pal.FIELD, Pal.FIELD, Pal.FIELD_NEAR, Pal.FIELD_NEAR]))
 	var sc := clampf(minf(vw, avail) / 360.0, 0.55, 1.9)
 	var E := Vector2(vw * 0.7, avail * 0.5)
 	var M := Vector2(vw * 0.24, avail * 0.9)
 	var H := Vector2(vw * 0.47, avail * 0.93)
+	_draw_scenery(vw, avail, E)
 	var art := Art.new(self)
 	art.ell(E.x, E.y, 90 * sc, 22 * sc, Color(0.12, 0.27, 0.14, 0.8))
 	art.ell(M.x, M.y, 100 * sc, 24 * sc, Color(0.12, 0.27, 0.14, 0.8))
@@ -939,9 +1000,11 @@ func _draw() -> void:
 	var h := hero()
 	if not h.is_empty():
 		var ho := _fx_offsets("hero", false)
-		art.flash = ho.flash
-		art.person(H.x + ho.ox, H.y, t, Rules.hero_palette(h), false, false, 0.0, 1.5 * sc, 1.0 if int(h.hp) > 0 else 0.3)
-		art.flash = 0.0
+		var ha := 1.0 if int(h.hp) > 0 else 0.3
+		if not _draw_hero_model(h, Vector2(H.x + ho.ox, H.y), sc, ho.flash, ha):
+			art.flash = ho.flash
+			art.person(H.x + ho.ox, H.y, t, Rules.hero_palette(h), false, false, 0.0, 1.5 * sc, ha)
+			art.flash = 0.0
 	fxs = fxs.filter(func(f): return t - f.t0 < f.dur + 0.05)
 	if not proj.is_empty():
 		var p: float = (t - proj.t0) / proj.dur
@@ -963,10 +1026,10 @@ func _draw() -> void:
 	if enemy.has("held"):
 		var held: Dictionary = enemy.held
 		var txt := "Carrying: a key" if held.t == "key" else ("Carrying: a potion" if held.t == "potion" else "Carrying: %s" % Data.game.mat_names[held.el])
-		_text(Vector2(18, ly), txt, 12, Color("#ffe9a8"))
+		_text(Vector2(18, ly), txt, 12, Pal.TEXT_WARM)
 		ly += 17
 	if not queue.is_empty():
-		_text(Vector2(18, ly), "+%d more wild beast%s waiting" % [queue.size(), "s" if queue.size() > 1 else ""], 12, Color("#ffd166"))
+		_text(Vector2(18, ly), "+%d more wild beast%s waiting" % [queue.size(), "s" if queue.size() > 1 else ""], 12, Pal.GOLD)
 	_info_box(cur(), "me", Vector2(vw - bw - 12, minf(avail * 0.6, avail - 169)), bw, false, true)
 	if fade > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, fade))

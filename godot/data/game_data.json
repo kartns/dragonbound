@@ -591,7 +591,16 @@
     64,
     48
    ],
-   "d": "Tough front-liner. Strong hits, Guard to shield the party."
+   "d": "Tough front-liner. Strong hits, Guard to shield the party.",
+   "model": "res://models/hero_warrior.glb",
+   "portrait_turn": -35,
+   "model_turn": 150,
+   "model_look_up": 5,
+   "model_view": 1.9,
+   "tail_wag": [
+    1.6,
+    0.05
+   ]
   },
   "mage": {
    "n": "Mage",
@@ -601,7 +610,15 @@
     34,
     55
    ],
-   "d": "Fragile but deadly spells. Uses lots of MP."
+   "d": "Fragile but deadly spells. Uses lots of MP.",
+   "model": "res://models/hero_mage.glb",
+   "model_turn": 150,
+   "model_look_up": 5,
+   "model_view": 2.1,
+   "tail_wag": [
+    1.6,
+    0.05
+   ]
   },
   "healer": {
    "n": "Healer",
@@ -611,7 +628,12 @@
     44,
     50
    ],
-   "d": "Heals and cleanses. Party regains HP after every fight."
+   "d": "Heals and cleanses. Party regains HP after every fight.",
+   "model": "res://models/hero_healer.glb",
+   "portrait_turn": -35,
+   "model_turn": 150,
+   "model_look_up": 5,
+   "model_view": 1.9
   }
  },
  "hero_skills": {
@@ -911,29 +933,27 @@
  },
  "hero_palettes": {
   "warrior": {
-   "skin": "#f1c27d",
-   "hair": "#3a2a1c",
-   "shirt": "#7d8596",
-   "trim": "#c0392b",
-   "pants": "#2b2d42",
+   "skin": "#f1c9a0",
+   "hair": "#1f1d26",
+   "shirt": "#e6d8b8",
+   "trim": "#6b4a33",
+   "pants": "#9c8460",
    "cls": "warrior"
   },
   "mage": {
-   "skin": "#f1c27d",
-   "hair": "#4a2f20",
-   "shirt": "#5b3fa8",
-   "trim": "#ffd166",
-   "pants": "#2b2d42",
-   "hat": "#3b2a7a",
+   "skin": "#f1c9a0",
+   "hair": "#1f1d26",
+   "shirt": "#3f5a78",
+   "trim": "#6b4a33",
+   "pants": "#2e3a4e",
    "cls": "mage"
   },
   "healer": {
-   "skin": "#f1c27d",
-   "hair": "#6b4226",
-   "shirt": "#f2efe4",
-   "trim": "#4fb286",
-   "pants": "#3d5a4c",
-   "band": "#4fb286",
+   "skin": "#f1c9a0",
+   "hair": "#1f1d26",
+   "shirt": "#c8423a",
+   "trim": "#6b4a33",
+   "pants": "#2e3a4e",
    "cls": "healer"
   }
  },
@@ -1085,12 +1105,6 @@
    "...You walk the shadowed road alone. I am Morwen.",
    "Beat my beetle, and take what the dead no longer need."
   ]
- },
- "duel_again": {
-  "kira": "Back for more? My Brawlmouse has been training!",
-  "brann": "Again? Its roots run deep, and so do mine.",
-  "selene": "Another match? I knew you would ask.",
-  "morwen": "The spirits grow restless. Again?"
  },
  "forge_cost": {
   "helmet": 2,
@@ -1372,24 +1386,72 @@
    "barks": [
     "Up for a duel?",
     "I'm on a winning streak!"
+   ],
+   "chat": [
+    [
+     "You beat me fair and square. My Brawlmouse is still sulking about it."
+    ],
+    [
+     "I'm training harder than ever. Next time someone challenges me, I'll be ready!"
+    ]
+   ],
+   "beaten_barks": [
+    "Still training!",
+    "Good duel, by the way."
    ]
   },
   "brann": {
    "barks": [
     "Hmph.",
     "The old road is mine to guard."
+   ],
+   "chat": [
+    [
+     "Beaten on my own road. My Budling and I have some growing to do."
+    ],
+    [
+     "Go on, the road is yours to walk. Hmph."
+    ]
+   ],
+   "beaten_barks": [
+    "Hmph. Good duel.",
+    "The road is yours."
    ]
   },
   "selene": {
    "barks": [
     "I sense a visitor...",
     "Your thoughts are loud."
+   ],
+   "chat": [
+    [
+     "I keep replaying our match in my head. You were simply better."
+    ],
+    [
+     "I saw your win before it happened. I still had to try."
+    ]
+   ],
+   "beaten_barks": [
+    "I knew you would pass.",
+    "Your beasts trust you."
    ]
   },
   "morwen": {
    "barks": [
     "...",
     "The shadows whisper."
+   ],
+   "chat": [
+    [
+     "The spirits have spoken: you won. I will not ask them twice."
+    ],
+    [
+     "Walk on. The shadows will not stop you again."
+    ]
+   ],
+   "beaten_barks": [
+    "...",
+    "The shadows let you pass."
    ]
   },
   "sprout": {

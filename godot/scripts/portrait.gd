@@ -9,6 +9,7 @@ const Rules := preload("res://scripts/rules.gd")
 const MODEL_FILL := 0.82  # pixels per metre of the model, as a share of the picture's height
 
 var sp := ""
+var cls := ""  # a hero class; when it has a 3D model ("model" in the class), the model is shown
 var pal: Dictionary = {}
 var draw_scale := 0.6
 var t := 0.6
@@ -21,8 +22,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if sp != "" and _draw_model():
+	if sp != "" and _draw_model(sp, Rules.species(sp).get("model", ""), {}):
 		return
+	if cls != "":
+		var c: Dictionary = Data.game.classes.get(cls, {})
+		if _draw_model("", c.get("model", ""), c):
+			return
 	var art := Art.new(self)
 	if sp != "":
 		art.creature(sp, size.x * 0.45, size.y * 0.92, draw_scale, false, t)
@@ -30,18 +35,19 @@ func _draw() -> void:
 		art.person(size.x * 0.5, size.y * 0.92, t, pal, true, false, 0.0, draw_scale)
 
 
-func _draw_model() -> bool:
-	var path: String = Rules.species(sp).get("model", "")
+func _draw_model(id: String, path: String, opts: Dictionary) -> bool:
 	if path == "" or not ResourceLoader.exists(path):
 		return false
-	if model3d == null or model3d.sp != sp:
+	var key := id if id != "" else "hero_" + cls
+	if model3d == null or model3d.get_meta("key", "") != key:
 		if model3d != null:
 			model3d.queue_free()
 		model3d = Beast3D.new()
 		add_child(model3d)
-		model3d.setup(sp, path, false, true)
+		model3d.setup(id, path, false, true, opts)
+		model3d.set_meta("key", key)
 	model3d.animate(t, 0.0, 0.0)
-	var k: float = size.y * MODEL_FILL / model3d.px_per_m()
+	var k: float = size.y * MODEL_FILL * (Beast3D.VIEW_M / model3d.view_m) / model3d.px_per_m()  # taller models (a hero with a staff) fill less
 	var feet := Vector2(size.x * 0.5, size.y * 0.97)
 	draw_texture_rect(model3d.get_texture(), Rect2(feet - model3d.feet_px() * k, Vector2(model3d.size) * k), false)
 	return true

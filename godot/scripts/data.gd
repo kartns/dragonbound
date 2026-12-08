@@ -10,9 +10,11 @@ enum T {
 	GRASS, TALL, WATER, TREE, ROCK, PATH, SHRINE, SAND, HOUSE, WELL, TOWN, WALL, CASTLE,
 	# inside buildings
 	FLOOR, IWALL, EXIT, RUG, BED, TABLE, CHAIR, SHELF, POTIONS, FIREPLACE, BARREL, CRATE, PLANT, COUNTER,
+	SEAT, SMALLTABLE, KEG, TRUNK, CANDLES, STAIRS_UP, STAIRS_DOWN,
 }
 ## Tiles drawn as furniture inside rooms (solid; can have a "note" to look at).
-const FURNITURE := [T.BED, T.TABLE, T.CHAIR, T.SHELF, T.POTIONS, T.FIREPLACE, T.BARREL, T.CRATE, T.PLANT, T.COUNTER]
+const FURNITURE := [T.BED, T.TABLE, T.CHAIR, T.SHELF, T.POTIONS, T.FIREPLACE, T.BARREL, T.CRATE, T.PLANT, T.COUNTER,
+	T.SEAT, T.SMALLTABLE, T.KEG, T.TRUNK, T.CANDLES]
 const OUTDOOR := "first_area"
 ## Characters used in the text maps (data/maps/*.txt).
 const LEGEND := {
@@ -20,6 +22,7 @@ const LEGEND := {
 	"S": T.SHRINE, ":": T.SAND, "H": T.HOUSE, "O": T.WELL, "+": T.TOWN, "#": T.WALL, "C": T.CASTLE,
 	"_": T.FLOOR, "X": T.IWALL, "D": T.EXIT, "r": T.RUG, "b": T.BED, "t": T.TABLE, "h": T.CHAIR,
 	"k": T.SHELF, "q": T.POTIONS, "f": T.FIREPLACE, "u": T.BARREL, "x": T.CRATE, "p": T.PLANT, "n": T.COUNTER,
+	"c": T.SEAT, "y": T.SMALLTABLE, "g": T.KEG, "w": T.TRUNK, "l": T.CANDLES, "^": T.STAIRS_UP, "v": T.STAIRS_DOWN,
 }
 
 var game: Dictionary = {}
@@ -30,6 +33,25 @@ var interiors: Dictionary = {}
 var map_w := 0
 var map_h := 0
 var tiles := PackedInt32Array()
+var _nature: Dictionary = {}
+
+
+## Pictures baked from 3D nature models (see tools/nature_bake; now the kit's CommonTree_1 with
+## livelier colours, seen from three sides): name -> {kind, iso: {tex, w, h, ax, ay, scale}, side: {...}}.
+## (ax, ay) is the foot point in the picture; draw it at `scale`. Empty if data/nature.json is
+## missing (the map then draws its own trees and battles show no tree line).
+func nature() -> Dictionary:
+	if _nature.is_empty() and FileAccess.file_exists("res://data/nature.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/nature.json"))
+		if d is Dictionary:
+			for name in d:
+				for view in ["iso", "side"]:
+					if d[name].has(view):
+						d[name][view]["tex"] = load(d[name][view].file)
+				for fr in d[name].get("open", []):  # a chest's lid opening, frame by frame (map view)
+					fr["tex"] = load(fr.file)
+			_nature = d
+	return _nature
 
 
 func _ready() -> void:
@@ -52,6 +74,18 @@ func load_area(id: String) -> void:
 		world = outdoor
 		area = OUTDOOR
 	_load_map(world.map)
+
+
+## The outdoor shrine with this "id" (saved as last_shrine, where you wake up after losing), or the
+## "first_shrine" if there is none (a shrine that was removed from the map: owner, 2026-12-08).
+func shrine(id: int) -> Dictionary:
+	var first: Dictionary = {}
+	for sh in outdoor.shrines:
+		if int(sh.id) == id:
+			return sh
+		if int(sh.id) == int(outdoor.get("first_shrine", -1)):
+			first = sh
+	return first if not first.is_empty() else outdoor.shrines[0]
 
 
 func is_indoors() -> bool:

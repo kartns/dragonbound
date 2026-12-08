@@ -12,6 +12,7 @@
   ],
   "floor": "#a97c50",
   "wall": "#eadcbc",
+  "walls": "stone",
   "trim": "#7a4a2e",
   "notes": {
    "k": [
@@ -31,6 +32,15 @@
    ],
    "b": [
     "Neatly made, with a patchwork quilt. Someone stitched a little Budling into one corner."
+   ],
+   "l": [
+    "Candles on the hearth, ready for long evenings of reading town records."
+   ],
+   "c": [
+    "A high-backed chair by the table. Maren's knitting waits on the seat."
+   ],
+   "w": [
+    "An old trunk with a brass lock. 'The Elder's papers. Do not touch,' says a note."
    ]
   },
   "npcs": [
@@ -59,6 +69,7 @@
   ],
   "floor": "#c9b48e",
   "wall": "#e1ecd6",
+  "walls": "timber_clinic",
   "trim": "#3f8a6c",
   "notes": {
    "q": [
@@ -72,6 +83,15 @@
    ],
    "p": [
     "A healing herb in a pot. It smells of mint and honey."
+   ],
+   "l": [
+    "Candles by the counter, so Nyra can work through the night."
+   ],
+   "y": [
+    "A bedside table with a candle and a little bell to call the healer."
+   ],
+   "x": [
+    "Crates of bandages, herbs and clean linen, neatly labelled."
    ]
   },
   "npcs": [
@@ -100,6 +120,7 @@
   ],
   "floor": "#8a6a4a",
   "wall": "#d8cbb2",
+  "walls": "stone",
   "trim": "#5a4a3a",
   "notes": {
    "k": [
@@ -117,11 +138,55 @@
    "t": [
     "A chessboard mid-game. Fen seems to be playing against himself, and losing."
    ],
-   "h": [
-    "A wobbly stool. It creaks just from being looked at."
+   "c": [
+    "Two chairs at the chessboard. Fen sits in one, then walks round and sits in the other."
    ]
   },
   "npcs": [],
-  "fire": false
+  "fire": false,
+  "up": {
+   "to": "fen_up",
+   "spawn": [
+    4,
+    2
+   ],
+   "face": [
+    0,
+    1
+   ]
+  }
+ },
+ "fen_up": {
+  "name": "Old Fen's bedroom",
+  "map": "res://data/maps/fen_up.txt",
+  "spawn": [
+   4,
+   2
+  ],
+  "floor": "#8a6a4a",
+  "wall": "#d8cbb2",
+  "trim": "#5a4a3a",
+  "rug": "#6a4a7a",
+  "walls": "timber",
+  "down": {
+   "to": "fen_house",
+   "spawn": [
+    5,
+    3
+   ],
+   "face": [
+    0,
+    1
+   ]
+  },
+  "notes": {
+   "b": [
+    "An unmade bed. The pillow has a dent shaped exactly like Old Fen's head."
+   ],
+   "k": [
+    "A shelf of keepsakes: a cracked binding stone, a feather, a pebble labelled 'Important'."
+   ]
+  },
+  "npcs": []
  }
 }

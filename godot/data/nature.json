@@ -1,0 +1,7063 @@
+{
+	"cenji/DETAIL_06_Pebbles@0": {
+		"iso": {
+			"ax": 14.1,
+			"ay": 9.5,
+			"file": "res://art/nature/DETAIL_06_Pebbles_r0_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 29
+		},
+		"kind": "pebbles"
+	},
+	"cenji/DETAIL_06_Pebbles@180": {
+		"iso": {
+			"ax": 13.9,
+			"ay": 10.3,
+			"file": "res://art/nature/DETAIL_06_Pebbles_r180_iso.png",
+			"h": 18,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "pebbles"
+	},
+	"cenji/FLOWER_01_WhiteCluster@0": {
+		"iso": {
+			"ax": 16.6,
+			"ay": 22.6,
+			"file": "res://art/nature/FLOWER_01_WhiteCluster_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 33
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_01_WhiteCluster@180": {
+		"iso": {
+			"ax": 15.4,
+			"ay": 24.2,
+			"file": "res://art/nature/FLOWER_01_WhiteCluster_r180_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_02_YellowCluster@0": {
+		"iso": {
+			"ax": 14.0,
+			"ay": 20.9,
+			"file": "res://art/nature/FLOWER_02_YellowCluster_r0_iso.png",
+			"h": 27,
+			"scale": 0.5,
+			"w": 30
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_02_YellowCluster@180": {
+		"iso": {
+			"ax": 16.0,
+			"ay": 21.8,
+			"file": "res://art/nature/FLOWER_02_YellowCluster_r180_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 31
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_03_PurpleSpikes@0": {
+		"iso": {
+			"ax": 16.3,
+			"ay": 35.6,
+			"file": "res://art/nature/FLOWER_03_PurpleSpikes_r0_iso.png",
+			"h": 39,
+			"scale": 0.5,
+			"w": 31
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_03_PurpleSpikes@180": {
+		"iso": {
+			"ax": 15.7,
+			"ay": 34.7,
+			"file": "res://art/nature/FLOWER_03_PurpleSpikes_r180_iso.png",
+			"h": 38,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_04_BlueBells@0": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 28.1,
+			"file": "res://art/nature/FLOWER_04_BlueBells_r0_iso.png",
+			"h": 34,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_04_BlueBells@180": {
+		"iso": {
+			"ax": 20.8,
+			"ay": 27.2,
+			"file": "res://art/nature/FLOWER_04_BlueBells_r180_iso.png",
+			"h": 31,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_05_RedWildflower@0": {
+		"iso": {
+			"ax": 12.1,
+			"ay": 32.6,
+			"file": "res://art/nature/FLOWER_05_RedWildflower_r0_iso.png",
+			"h": 36,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_05_RedWildflower@180": {
+		"iso": {
+			"ax": 10.9,
+			"ay": 33.7,
+			"file": "res://art/nature/FLOWER_05_RedWildflower_r180_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_06_TinyWildflowers@0": {
+		"iso": {
+			"ax": 22.4,
+			"ay": 20.3,
+			"file": "res://art/nature/FLOWER_06_TinyWildflowers_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_06_TinyWildflowers@180": {
+		"iso": {
+			"ax": 23.6,
+			"ay": 17.9,
+			"file": "res://art/nature/FLOWER_06_TinyWildflowers_r180_iso.png",
+			"h": 27,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_08_MixedFlowers@0": {
+		"iso": {
+			"ax": 23.7,
+			"ay": 34.4,
+			"file": "res://art/nature/FLOWER_08_MixedFlowers_r0_iso.png",
+			"h": 42,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "flower"
+	},
+	"cenji/FLOWER_08_MixedFlowers@180": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 31.2,
+			"file": "res://art/nature/FLOWER_08_MixedFlowers_r180_iso.png",
+			"h": 41,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "flower"
+	},
+	"cenji/GROUND_02_MudPatch@0": {
+		"iso": {
+			"ax": 39.0,
+			"ay": 22.1,
+			"file": "res://art/nature/GROUND_02_MudPatch_r0_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 81
+		},
+		"kind": "mud"
+	},
+	"cenji/GROUND_02_MudPatch@180": {
+		"iso": {
+			"ax": 42.0,
+			"ay": 22.1,
+			"file": "res://art/nature/GROUND_02_MudPatch_r180_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 81
+		},
+		"kind": "mud"
+	},
+	"cenji/GROUND_02_MudPatch@270": {
+		"iso": {
+			"ax": 41.0,
+			"ay": 21.1,
+			"file": "res://art/nature/GROUND_02_MudPatch_r270_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 82
+		},
+		"kind": "mud"
+	},
+	"cenji/GROUND_02_MudPatch@90": {
+		"iso": {
+			"ax": 41.0,
+			"ay": 22.1,
+			"file": "res://art/nature/GROUND_02_MudPatch_r90_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 82
+		},
+		"kind": "mud"
+	},
+	"cenji/GROUND_03_GravelPatch@0": {
+		"iso": {
+			"ax": 55.7,
+			"ay": 29.5,
+			"file": "res://art/nature/GROUND_03_GravelPatch_r0_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 111
+		},
+		"kind": "gravel"
+	},
+	"cenji/GROUND_03_GravelPatch@180": {
+		"iso": {
+			"ax": 55.3,
+			"ay": 28.5,
+			"file": "res://art/nature/GROUND_03_GravelPatch_r180_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 111
+		},
+		"kind": "gravel"
+	},
+	"cenji/GROUND_03_GravelPatch@270": {
+		"iso": {
+			"ax": 53.5,
+			"ay": 29.1,
+			"file": "res://art/nature/GROUND_03_GravelPatch_r270_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "gravel"
+	},
+	"cenji/GROUND_03_GravelPatch@90": {
+		"iso": {
+			"ax": 55.5,
+			"ay": 28.9,
+			"file": "res://art/nature/GROUND_03_GravelPatch_r90_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "gravel"
+	},
+	"cenji/GROUND_04_ForestFloor@0": {
+		"iso": {
+			"ax": 80.2,
+			"ay": 39.9,
+			"file": "res://art/nature/GROUND_04_ForestFloor_r0_iso.png",
+			"h": 83,
+			"scale": 0.5,
+			"w": 154
+		},
+		"kind": "forestfloor"
+	},
+	"cenji/GROUND_04_ForestFloor@180": {
+		"iso": {
+			"ax": 73.8,
+			"ay": 41.8,
+			"file": "res://art/nature/GROUND_04_ForestFloor_r180_iso.png",
+			"h": 83,
+			"scale": 0.5,
+			"w": 154
+		},
+		"kind": "forestfloor"
+	},
+	"cenji/GROUND_04_ForestFloor@270": {
+		"iso": {
+			"ax": 81.0,
+			"ay": 41.4,
+			"file": "res://art/nature/GROUND_04_ForestFloor_r270_iso.png",
+			"h": 81,
+			"scale": 0.5,
+			"w": 158
+		},
+		"kind": "forestfloor"
+	},
+	"cenji/GROUND_04_ForestFloor@90": {
+		"iso": {
+			"ax": 77.0,
+			"ay": 38.3,
+			"file": "res://art/nature/GROUND_04_ForestFloor_r90_iso.png",
+			"h": 81,
+			"scale": 0.5,
+			"w": 158
+		},
+		"kind": "forestfloor"
+	},
+	"cenji/GrassClump_Arch@0": {
+		"iso": {
+			"ax": 34.2,
+			"ay": 35.2,
+			"file": "res://art/nature/GrassClump_Arch_r0_iso.png",
+			"h": 39,
+			"scale": 0.5,
+			"w": 66
+		},
+		"kind": "tallgrass",
+		"side": {
+			"ax": 79.5,
+			"ay": 85.4,
+			"file": "res://art/nature/GrassClump_Arch_r0_side.png",
+			"h": 89,
+			"scale": 1.0,
+			"w": 151
+		}
+	},
+	"cenji/GrassClump_Arch@120": {
+		"iso": {
+			"ax": 22.2,
+			"ay": 23.0,
+			"file": "res://art/nature/GrassClump_Arch_r120_iso.png",
+			"h": 26,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "tallgrass",
+		"side": {
+			"ax": 81.7,
+			"ay": 65.8,
+			"file": "res://art/nature/GrassClump_Arch_r120_side.png",
+			"h": 70,
+			"scale": 1.0,
+			"w": 168
+		}
+	},
+	"cenji/GrassClump_Arch@240": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 20.8,
+			"file": "res://art/nature/GrassClump_Arch_r240_iso.png",
+			"h": 23,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "tallgrass",
+		"side": {
+			"ax": 83.3,
+			"ay": 68.3,
+			"file": "res://art/nature/GrassClump_Arch_r240_side.png",
+			"h": 72,
+			"scale": 1.0,
+			"w": 167
+		}
+	},
+	"cenji/HERO_01_AncientTree_White@0": {
+		"iso": {
+			"ax": 187.1,
+			"ay": 373.3,
+			"file": "res://art/nature/HERO_01_AncientTree_White_r0_iso.png",
+			"h": 421,
+			"scale": 0.5,
+			"w": 354
+		},
+		"kind": "whitetree",
+		"side": {
+			"ax": 189.1,
+			"ay": 404.4,
+			"file": "res://art/nature/HERO_01_AncientTree_White_r0_side.png",
+			"h": 427,
+			"scale": 1.0,
+			"w": 354
+		}
+	},
+	"cenji/HERO_06_MultiWaterfall@0": {
+		"iso": {
+			"ax": 109.6,
+			"ay": 251.7,
+			"file": "res://art/nature/HERO_06_MultiWaterfall_r0_iso.png",
+			"h": 309,
+			"scale": 0.5,
+			"w": 301
+		},
+		"kind": "waterfall"
+	},
+	"cenji/HERO_06_MultiWaterfall@180": {
+		"iso": {
+			"ax": 191.4,
+			"ay": 192.2,
+			"file": "res://art/nature/HERO_06_MultiWaterfall_r180_iso.png",
+			"h": 267,
+			"scale": 0.5,
+			"w": 301
+		},
+		"kind": "waterfall"
+	},
+	"cenji/HERO_06_MultiWaterfall@270": {
+		"iso": {
+			"ax": 113.5,
+			"ay": 186.3,
+			"file": "res://art/nature/HERO_06_MultiWaterfall_r270_iso.png",
+			"h": 279,
+			"scale": 0.5,
+			"w": 274
+		},
+		"kind": "waterfall"
+	},
+	"cenji/HERO_06_MultiWaterfall@90": {
+		"iso": {
+			"ax": 160.5,
+			"ay": 255.7,
+			"file": "res://art/nature/HERO_06_MultiWaterfall_r90_iso.png",
+			"h": 311,
+			"scale": 0.5,
+			"w": 274
+		},
+		"kind": "waterfall"
+	},
+	"cenji/MUSH_01_RedSmall@0": {
+		"iso": {
+			"ax": 9.0,
+			"ay": 15.3,
+			"file": "res://art/nature/MUSH_01_RedSmall_r0_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_01_RedSmall@180": {
+		"iso": {
+			"ax": 11.0,
+			"ay": 16.4,
+			"file": "res://art/nature/MUSH_01_RedSmall_r180_iso.png",
+			"h": 18,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_02_BrownSmall@0": {
+		"iso": {
+			"ax": 10.4,
+			"ay": 13.9,
+			"file": "res://art/nature/MUSH_02_BrownSmall_r0_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_02_BrownSmall@180": {
+		"iso": {
+			"ax": 9.6,
+			"ay": 13.5,
+			"file": "res://art/nature/MUSH_02_BrownSmall_r180_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_05_WideCap@0": {
+		"iso": {
+			"ax": 23.8,
+			"ay": 25.5,
+			"file": "res://art/nature/MUSH_05_WideCap_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_05_WideCap@180": {
+		"iso": {
+			"ax": 22.2,
+			"ay": 23.8,
+			"file": "res://art/nature/MUSH_05_WideCap_r180_iso.png",
+			"h": 27,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_06_Cluster@0": {
+		"iso": {
+			"ax": 25.0,
+			"ay": 22.8,
+			"file": "res://art/nature/MUSH_06_Cluster_r0_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_06_Cluster@180": {
+		"iso": {
+			"ax": 26.0,
+			"ay": 20.6,
+			"file": "res://art/nature/MUSH_06_Cluster_r180_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 52
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_07_ForestCluster@0": {
+		"iso": {
+			"ax": 25.7,
+			"ay": 27.8,
+			"file": "res://art/nature/MUSH_07_ForestCluster_r0_iso.png",
+			"h": 35,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "mushroom"
+	},
+	"cenji/MUSH_07_ForestCluster@180": {
+		"iso": {
+			"ax": 29.3,
+			"ay": 26.1,
+			"file": "res://art/nature/MUSH_07_ForestCluster_r180_iso.png",
+			"h": 33,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "mushroom"
+	},
+	"cenji/PATH_01_Straight@0": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				-0.187
+			],
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.312,
+				0.188
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			],
+			[
+				0.313,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_01_Straight_r0_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			],
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_01_Straight@180": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				-0.187
+			],
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.312,
+				0.188
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			],
+			[
+				0.313,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_01_Straight_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			],
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_01_Straight@270": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				-0.312
+			],
+			[
+				-0.187,
+				0.313
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				-0.312
+			],
+			[
+				0.188,
+				0.313
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_01_Straight_r270_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			],
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_01_Straight@90": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				-0.312
+			],
+			[
+				-0.187,
+				0.313
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				-0.312
+			],
+			[
+				0.188,
+				0.313
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_01_Straight_r90_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			],
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_02_Curve@0": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				0.188
+			],
+			[
+				-0.062,
+				0.188
+			],
+			[
+				0.063,
+				0.063
+			],
+			[
+				0.188,
+				-0.187
+			],
+			[
+				0.188,
+				-0.062
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			]
+		],
+		"iso": {
+			"ax": 47.5,
+			"ay": 25.8,
+			"file": "res://art/nature/PATH_02_Curve_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 95
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_02_Curve@180": {
+		"edge": [
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				-0.187,
+				0.063
+			],
+			[
+				-0.187,
+				0.188
+			],
+			[
+				-0.062,
+				-0.062
+			],
+			[
+				0.063,
+				-0.187
+			],
+			[
+				0.188,
+				-0.187
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 47.5,
+			"ay": 3.7,
+			"file": "res://art/nature/PATH_02_Curve_r180_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 95
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			],
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_02_Curve@270": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.187,
+				-0.187
+			],
+			[
+				-0.187,
+				-0.062
+			],
+			[
+				-0.062,
+				0.063
+			],
+			[
+				0.063,
+				0.188
+			],
+			[
+				0.188,
+				0.188
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 4.4,
+			"ay": 25.3,
+			"file": "res://art/nature/PATH_02_Curve_r270_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			],
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_02_Curve@90": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				-0.187,
+				-0.187
+			],
+			[
+				-0.062,
+				-0.187
+			],
+			[
+				0.063,
+				-0.062
+			],
+			[
+				0.188,
+				0.063
+			],
+			[
+				0.188,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 49.6,
+			"ay": 25.3,
+			"file": "res://art/nature/PATH_02_Curve_r90_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			],
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_03_TJunction@0": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				-0.187
+			],
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.312,
+				0.188
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_03_TJunction_r0_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			],
+			[
+				1,
+				0
+			],
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_03_TJunction@180": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			],
+			[
+				0.313,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_03_TJunction_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			],
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_03_TJunction@270": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				-0.187,
+				-0.312
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.188,
+				-0.312
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_03_TJunction_r270_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				1
+			],
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_03_TJunction@90": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				0.313
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				0.313
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_03_TJunction_r90_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			],
+			[
+				0,
+				-1
+			],
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_04_Crossroad@0": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_04_Crossroad_r0_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				1
+			],
+			[
+				0,
+				-1
+			],
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_04_Crossroad@180": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_04_Crossroad_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			],
+			[
+				0,
+				-1
+			],
+			[
+				0,
+				1
+			],
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_04_Crossroad@270": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_04_Crossroad_r270_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			],
+			[
+				-1,
+				0
+			],
+			[
+				1,
+				0
+			],
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_04_Crossroad@90": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_04_Crossroad_r90_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 96
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			],
+			[
+				1,
+				0
+			],
+			[
+				-1,
+				0
+			],
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_05_End@0": {
+		"edge": [
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.312,
+				0.188
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.312,
+				0.438
+			],
+			[
+				-0.187,
+				-0.187
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.188,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			],
+			[
+				0.313,
+				0.188
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.313,
+				0.438
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 12.7,
+			"file": "res://art/nature/PATH_05_End_r0_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 71
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				1
+			]
+		]
+	},
+	"cenji/PATH_05_End@180": {
+		"edge": [
+			[
+				-0.312,
+				-0.437
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				-0.187
+			],
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.187,
+				0.188
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				0.188
+			],
+			[
+				0.313,
+				-0.437
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				-0.187
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			]
+		],
+		"iso": {
+			"ax": 23.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_05_End_r180_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 71
+		},
+		"kind": "road",
+		"links": [
+			[
+				0,
+				-1
+			]
+		]
+	},
+	"cenji/PATH_05_End@270": {
+		"edge": [
+			[
+				-0.437,
+				-0.312
+			],
+			[
+				-0.437,
+				0.313
+			],
+			[
+				-0.312,
+				-0.312
+			],
+			[
+				-0.312,
+				0.313
+			],
+			[
+				-0.187,
+				-0.312
+			],
+			[
+				-0.187,
+				0.313
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				-0.187
+			],
+			[
+				0.188,
+				0.188
+			],
+			[
+				0.313,
+				-0.062
+			],
+			[
+				0.313,
+				0.063
+			]
+		],
+		"iso": {
+			"ax": 48.0,
+			"ay": 25.7,
+			"file": "res://art/nature/PATH_05_End_r270_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 71
+		},
+		"kind": "road",
+		"links": [
+			[
+				-1,
+				0
+			]
+		]
+	},
+	"cenji/PATH_05_End@90": {
+		"edge": [
+			[
+				-0.312,
+				-0.062
+			],
+			[
+				-0.312,
+				0.063
+			],
+			[
+				-0.187,
+				-0.187
+			],
+			[
+				-0.187,
+				0.188
+			],
+			[
+				-0.062,
+				-0.312
+			],
+			[
+				-0.062,
+				0.313
+			],
+			[
+				0.063,
+				-0.312
+			],
+			[
+				0.063,
+				0.313
+			],
+			[
+				0.188,
+				-0.312
+			],
+			[
+				0.188,
+				0.313
+			],
+			[
+				0.313,
+				-0.312
+			],
+			[
+				0.313,
+				0.313
+			],
+			[
+				0.438,
+				-0.312
+			],
+			[
+				0.438,
+				0.313
+			]
+		],
+		"iso": {
+			"ax": 23.0,
+			"ay": 12.7,
+			"file": "res://art/nature/PATH_05_End_r90_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 71
+		},
+		"kind": "road",
+		"links": [
+			[
+				1,
+				0
+			]
+		]
+	},
+	"cenji/PLANT_07_FernSmall@0": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 21.3,
+			"file": "res://art/nature/PLANT_07_FernSmall_r0_iso.png",
+			"h": 24,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "meadow"
+	},
+	"cenji/PLANT_07_FernSmall@180": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 18.5,
+			"file": "res://art/nature/PLANT_07_FernSmall_r180_iso.png",
+			"h": 21,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "meadow"
+	},
+	"cenji/PLANT_08_FernLarge@0": {
+		"iso": {
+			"ax": 56.2,
+			"ay": 51.3,
+			"file": "res://art/nature/PLANT_08_FernLarge_r0_iso.png",
+			"h": 56,
+			"scale": 0.5,
+			"w": 103
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_08_FernLarge@180": {
+		"iso": {
+			"ax": 46.8,
+			"ay": 44.7,
+			"file": "res://art/nature/PLANT_08_FernLarge_r180_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 103
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_09_WoodlandPlant@0": {
+		"iso": {
+			"ax": 9.6,
+			"ay": 34.9,
+			"file": "res://art/nature/PLANT_09_WoodlandPlant_r0_iso.png",
+			"h": 36,
+			"scale": 0.5,
+			"w": 21
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_09_WoodlandPlant@180": {
+		"iso": {
+			"ax": 11.4,
+			"ay": 29.6,
+			"file": "res://art/nature/PLANT_09_WoodlandPlant_r180_iso.png",
+			"h": 31,
+			"scale": 0.5,
+			"w": 21
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_10_BroadleafPlant@0": {
+		"iso": {
+			"ax": 27.6,
+			"ay": 43.9,
+			"file": "res://art/nature/PLANT_10_BroadleafPlant_r0_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_10_BroadleafPlant@180": {
+		"iso": {
+			"ax": 27.4,
+			"ay": 52.3,
+			"file": "res://art/nature/PLANT_10_BroadleafPlant_r180_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "forestplant"
+	},
+	"cenji/PLANT_12_CloverCover@0": {
+		"iso": {
+			"ax": 27.6,
+			"ay": 18.6,
+			"file": "res://art/nature/PLANT_12_CloverCover_r0_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 53
+		},
+		"kind": "meadow"
+	},
+	"cenji/PLANT_12_CloverCover@180": {
+		"iso": {
+			"ax": 25.4,
+			"ay": 20.3,
+			"file": "res://art/nature/PLANT_12_CloverCover_r180_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 53
+		},
+		"kind": "meadow"
+	},
+	"cenji/PROP_03_Signpost@0": {
+		"iso": {
+			"ax": 26.6,
+			"ay": 87.5,
+			"file": "res://art/nature/PROP_03_Signpost_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_03_Signpost@180": {
+		"iso": {
+			"ax": 22.4,
+			"ay": 94.4,
+			"file": "res://art/nature/PROP_03_Signpost_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_03_Signpost@270": {
+		"iso": {
+			"ax": 37.4,
+			"ay": 90.0,
+			"file": "res://art/nature/PROP_03_Signpost_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 52
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_03_Signpost@90": {
+		"iso": {
+			"ax": 14.6,
+			"ay": 88.9,
+			"file": "res://art/nature/PROP_03_Signpost_r90_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 52
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_04_DirectionSign@0": {
+		"iso": {
+			"ax": 28.3,
+			"ay": 87.2,
+			"file": "res://art/nature/PROP_04_DirectionSign_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_04_DirectionSign@180": {
+		"iso": {
+			"ax": 32.7,
+			"ay": 94.4,
+			"file": "res://art/nature/PROP_04_DirectionSign_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_04_DirectionSign@270": {
+		"iso": {
+			"ax": 45.7,
+			"ay": 89.7,
+			"file": "res://art/nature/PROP_04_DirectionSign_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_04_DirectionSign@90": {
+		"iso": {
+			"ax": 15.3,
+			"ay": 88.9,
+			"file": "res://art/nature/PROP_04_DirectionSign_r90_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_05_FenceStraight@0": {
+		"iso": {
+			"ax": 2.2,
+			"ay": 26.7,
+			"file": "res://art/nature/PROP_05_FenceStraight_r0_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_05_FenceStraight@180": {
+		"iso": {
+			"ax": 48.8,
+			"ay": 50.0,
+			"file": "res://art/nature/PROP_05_FenceStraight_r180_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_05_FenceStraight@270": {
+		"iso": {
+			"ax": 48.8,
+			"ay": 26.7,
+			"file": "res://art/nature/PROP_05_FenceStraight_r270_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_05_FenceStraight@90": {
+		"iso": {
+			"ax": 2.2,
+			"ay": 50.0,
+			"file": "res://art/nature/PROP_05_FenceStraight_r90_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 51
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_10_WoodenBench@0": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 40.9,
+			"file": "res://art/nature/PROP_10_WoodenBench_r0_iso.png",
+			"h": 53,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_10_WoodenBench@180": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 34.9,
+			"file": "res://art/nature/PROP_10_WoodenBench_r180_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_10_WoodenBench@270": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 34.9,
+			"file": "res://art/nature/PROP_10_WoodenBench_r270_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_10_WoodenBench@90": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 40.9,
+			"file": "res://art/nature/PROP_10_WoodenBench_r90_iso.png",
+			"h": 53,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_12_LanternPost@0": {
+		"iso": {
+			"ax": 7.4,
+			"ay": 133.0,
+			"file": "res://art/nature/PROP_12_LanternPost_r0_iso.png",
+			"h": 137,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_12_LanternPost@180": {
+		"iso": {
+			"ax": 46.6,
+			"ay": 145.1,
+			"file": "res://art/nature/PROP_12_LanternPost_r180_iso.png",
+			"h": 149,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_12_LanternPost@270": {
+		"iso": {
+			"ax": 46.6,
+			"ay": 133.0,
+			"file": "res://art/nature/PROP_12_LanternPost_r270_iso.png",
+			"h": 137,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"cenji/PROP_12_LanternPost@90": {
+		"iso": {
+			"ax": 7.4,
+			"ay": 145.1,
+			"file": "res://art/nature/PROP_12_LanternPost_r90_iso.png",
+			"h": 149,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"cenji/ROCK_01_Small@0": {
+		"iso": {
+			"ax": 8.9,
+			"ay": 11.7,
+			"file": "res://art/nature/ROCK_01_Small_r0_iso.png",
+			"h": 16,
+			"scale": 0.5,
+			"w": 19
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_01_Small@180": {
+		"iso": {
+			"ax": 10.1,
+			"ay": 11.0,
+			"file": "res://art/nature/ROCK_01_Small_r180_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 19
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_02_Medium@0": {
+		"iso": {
+			"ax": 18.8,
+			"ay": 23.0,
+			"file": "res://art/nature/ROCK_02_Medium_r0_iso.png",
+			"h": 31,
+			"scale": 0.5,
+			"w": 38
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_02_Medium@180": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 21.5,
+			"file": "res://art/nature/ROCK_02_Medium_r180_iso.png",
+			"h": 29,
+			"scale": 0.5,
+			"w": 38
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_03_BoulderLarge@0": {
+		"iso": {
+			"ax": 43.6,
+			"ay": 68.7,
+			"file": "res://art/nature/ROCK_03_BoulderLarge_r0_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 88
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_03_BoulderLarge@180": {
+		"iso": {
+			"ax": 44.4,
+			"ay": 69.4,
+			"file": "res://art/nature/ROCK_03_BoulderLarge_r180_iso.png",
+			"h": 88,
+			"scale": 0.5,
+			"w": 88
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_03_BoulderLarge@270": {
+		"iso": {
+			"ax": 44.2,
+			"ay": 69.1,
+			"file": "res://art/nature/ROCK_03_BoulderLarge_r270_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 84
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_03_BoulderLarge@90": {
+		"iso": {
+			"ax": 39.8,
+			"ay": 63.1,
+			"file": "res://art/nature/ROCK_03_BoulderLarge_r90_iso.png",
+			"h": 83,
+			"scale": 0.5,
+			"w": 84
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_04_BoulderTall@0": {
+		"iso": {
+			"ax": 26.7,
+			"ay": 82.1,
+			"file": "res://art/nature/ROCK_04_BoulderTall_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_04_BoulderTall@180": {
+		"iso": {
+			"ax": 29.3,
+			"ay": 78.0,
+			"file": "res://art/nature/ROCK_04_BoulderTall_r180_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_04_BoulderTall@270": {
+		"iso": {
+			"ax": 24.9,
+			"ay": 79.4,
+			"file": "res://art/nature/ROCK_04_BoulderTall_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_04_BoulderTall@90": {
+		"iso": {
+			"ax": 31.1,
+			"ay": 82.8,
+			"file": "res://art/nature/ROCK_04_BoulderTall_r90_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_06_BoulderMossy@0": {
+		"iso": {
+			"ax": 45.5,
+			"ay": 51.4,
+			"file": "res://art/nature/ROCK_06_BoulderMossy_r0_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 89
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_06_BoulderMossy@180": {
+		"iso": {
+			"ax": 43.5,
+			"ay": 53.8,
+			"file": "res://art/nature/ROCK_06_BoulderMossy_r180_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 89
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_06_BoulderMossy@270": {
+		"iso": {
+			"ax": 47.4,
+			"ay": 49.4,
+			"file": "res://art/nature/ROCK_06_BoulderMossy_r270_iso.png",
+			"h": 66,
+			"scale": 0.5,
+			"w": 91
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_06_BoulderMossy@90": {
+		"iso": {
+			"ax": 43.6,
+			"ay": 50.9,
+			"file": "res://art/nature/ROCK_06_BoulderMossy_r90_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 91
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_07_ClusterSmall@0": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 23.8,
+			"file": "res://art/nature/ROCK_07_ClusterSmall_r0_iso.png",
+			"h": 37,
+			"scale": 0.5,
+			"w": 67
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_07_ClusterSmall@180": {
+		"iso": {
+			"ax": 40.0,
+			"ay": 24.8,
+			"file": "res://art/nature/ROCK_07_ClusterSmall_r180_iso.png",
+			"h": 38,
+			"scale": 0.5,
+			"w": 67
+		},
+		"kind": "pathrock"
+	},
+	"cenji/ROCK_08_ClusterLarge@0": {
+		"iso": {
+			"ax": 64.8,
+			"ay": 49.8,
+			"file": "res://art/nature/ROCK_08_ClusterLarge_r0_iso.png",
+			"h": 76,
+			"scale": 0.5,
+			"w": 110
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_08_ClusterLarge@180": {
+		"iso": {
+			"ax": 45.2,
+			"ay": 45.2,
+			"file": "res://art/nature/ROCK_08_ClusterLarge_r180_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 110
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_08_ClusterLarge@270": {
+		"iso": {
+			"ax": 52.9,
+			"ay": 55.7,
+			"file": "res://art/nature/ROCK_08_ClusterLarge_r270_iso.png",
+			"h": 77,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_08_ClusterLarge@90": {
+		"iso": {
+			"ax": 58.1,
+			"ay": 40.4,
+			"file": "res://art/nature/ROCK_08_ClusterLarge_r90_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 111
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_09_CliffSmall@0": {
+		"iso": {
+			"ax": 55.4,
+			"ay": 66.1,
+			"file": "res://art/nature/ROCK_09_CliffSmall_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 105
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_09_CliffSmall@180": {
+		"iso": {
+			"ax": 49.6,
+			"ay": 62.6,
+			"file": "res://art/nature/ROCK_09_CliffSmall_r180_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 105
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_09_CliffSmall@270": {
+		"iso": {
+			"ax": 55.0,
+			"ay": 61.8,
+			"file": "res://art/nature/ROCK_09_CliffSmall_r270_iso.png",
+			"h": 82,
+			"scale": 0.5,
+			"w": 101
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_09_CliffSmall@90": {
+		"iso": {
+			"ax": 46.0,
+			"ay": 61.9,
+			"file": "res://art/nature/ROCK_09_CliffSmall_r90_iso.png",
+			"h": 88,
+			"scale": 0.5,
+			"w": 101
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_10_CliffMedium@0": {
+		"iso": {
+			"ax": 58.3,
+			"ay": 87.1,
+			"file": "res://art/nature/ROCK_10_CliffMedium_r0_iso.png",
+			"h": 115,
+			"scale": 0.5,
+			"w": 115
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_10_CliffMedium@180": {
+		"iso": {
+			"ax": 56.7,
+			"ay": 88.3,
+			"file": "res://art/nature/ROCK_10_CliffMedium_r180_iso.png",
+			"h": 113,
+			"scale": 0.5,
+			"w": 115
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_10_CliffMedium@270": {
+		"iso": {
+			"ax": 56.7,
+			"ay": 82.6,
+			"file": "res://art/nature/ROCK_10_CliffMedium_r270_iso.png",
+			"h": 110,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_10_CliffMedium@90": {
+		"iso": {
+			"ax": 52.3,
+			"ay": 88.8,
+			"file": "res://art/nature/ROCK_10_CliffMedium_r90_iso.png",
+			"h": 117,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "shrinerock"
+	},
+	"cenji/ROCK_11_CliffLarge@0": {
+		"iso": {
+			"ax": 221.8,
+			"ay": 379.2,
+			"file": "res://art/nature/ROCK_11_CliffLarge_r0_iso.png",
+			"h": 484,
+			"scale": 0.5,
+			"w": 439
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_11_CliffLarge@180": {
+		"iso": {
+			"ax": 217.2,
+			"ay": 357.5,
+			"file": "res://art/nature/ROCK_11_CliffLarge_r180_iso.png",
+			"h": 459,
+			"scale": 0.5,
+			"w": 439
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_11_CliffLarge@270": {
+		"iso": {
+			"ax": 223.3,
+			"ay": 366.3,
+			"file": "res://art/nature/ROCK_11_CliffLarge_r270_iso.png",
+			"h": 461,
+			"scale": 0.5,
+			"w": 443
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_11_CliffLarge@90": {
+		"iso": {
+			"ax": 219.7,
+			"ay": 347.4,
+			"file": "res://art/nature/ROCK_11_CliffLarge_r90_iso.png",
+			"h": 454,
+			"scale": 0.5,
+			"w": 443
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_12_CliffCorner@0": {
+		"iso": {
+			"ax": 161.8,
+			"ay": 300.5,
+			"file": "res://art/nature/ROCK_12_CliffCorner_r0_iso.png",
+			"h": 378,
+			"scale": 0.5,
+			"w": 297
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_12_CliffCorner@180": {
+		"iso": {
+			"ax": 135.2,
+			"ay": 259.2,
+			"file": "res://art/nature/ROCK_12_CliffCorner_r180_iso.png",
+			"h": 370,
+			"scale": 0.5,
+			"w": 297
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_12_CliffCorner@270": {
+		"iso": {
+			"ax": 162.7,
+			"ay": 302.3,
+			"file": "res://art/nature/ROCK_12_CliffCorner_r270_iso.png",
+			"h": 363,
+			"scale": 0.5,
+			"w": 393
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_12_CliffCorner@90": {
+		"iso": {
+			"ax": 230.3,
+			"ay": 270.4,
+			"file": "res://art/nature/ROCK_12_CliffCorner_r90_iso.png",
+			"h": 347,
+			"scale": 0.5,
+			"w": 393
+		},
+		"kind": "mountain"
+	},
+	"cenji/TREE_01_OakLarge@0": {
+		"iso": {
+			"ax": 94.8,
+			"ay": 285.0,
+			"file": "res://art/nature/TREE_01_OakLarge_r0_iso.png",
+			"h": 303,
+			"scale": 0.5,
+			"w": 200
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 128.9,
+			"ay": 343.4,
+			"file": "res://art/nature/TREE_01_OakLarge_r0_side.png",
+			"h": 352,
+			"scale": 1.0,
+			"w": 232
+		}
+	},
+	"cenji/TREE_01_OakLarge@150": {
+		"iso": {
+			"ax": 89.2,
+			"ay": 252.8,
+			"file": "res://art/nature/TREE_01_OakLarge_r150_iso.png",
+			"h": 274,
+			"scale": 0.5,
+			"w": 168
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 110.7,
+			"ay": 345.6,
+			"file": "res://art/nature/TREE_01_OakLarge_r150_side.png",
+			"h": 356,
+			"scale": 1.0,
+			"w": 225
+		}
+	},
+	"cenji/TREE_02_OakMedium@0": {
+		"iso": {
+			"ax": 89.8,
+			"ay": 229.6,
+			"file": "res://art/nature/TREE_02_OakMedium_r0_iso.png",
+			"h": 251,
+			"scale": 0.5,
+			"w": 187
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 97.0,
+			"ay": 282.2,
+			"file": "res://art/nature/TREE_02_OakMedium_r0_side.png",
+			"h": 292,
+			"scale": 1.0,
+			"w": 223
+		}
+	},
+	"cenji/TREE_02_OakMedium@150": {
+		"iso": {
+			"ax": 64.9,
+			"ay": 201.6,
+			"file": "res://art/nature/TREE_02_OakMedium_r150_iso.png",
+			"h": 218,
+			"scale": 0.5,
+			"w": 137
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 119.1,
+			"ay": 284.2,
+			"file": "res://art/nature/TREE_02_OakMedium_r150_side.png",
+			"h": 292,
+			"scale": 1.0,
+			"w": 216
+		}
+	},
+	"cenji/TREE_03_OakSmall@0": {
+		"iso": {
+			"ax": 73.9,
+			"ay": 171.2,
+			"file": "res://art/nature/TREE_03_OakSmall_r0_iso.png",
+			"h": 185,
+			"scale": 0.5,
+			"w": 139
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 71.2,
+			"ay": 201.7,
+			"file": "res://art/nature/TREE_03_OakSmall_r0_side.png",
+			"h": 207,
+			"scale": 1.0,
+			"w": 160
+		}
+	},
+	"cenji/TREE_03_OakSmall@150": {
+		"iso": {
+			"ax": 51.6,
+			"ay": 153.0,
+			"file": "res://art/nature/TREE_03_OakSmall_r150_iso.png",
+			"h": 164,
+			"scale": 0.5,
+			"w": 122
+		},
+		"kind": "tree",
+		"side": {
+			"ax": 80.8,
+			"ay": 203.7,
+			"file": "res://art/nature/TREE_03_OakSmall_r150_side.png",
+			"h": 211,
+			"scale": 1.0,
+			"w": 161
+		}
+	},
+	"cenji/TREE_14_Stump@0": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 24.0,
+			"file": "res://art/nature/TREE_14_Stump_r0_iso.png",
+			"h": 34,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_14_Stump@180": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 23.8,
+			"file": "res://art/nature/TREE_14_Stump_r180_iso.png",
+			"h": 36,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_15_StumpBroken@0": {
+		"iso": {
+			"ax": 25.5,
+			"ay": 38.3,
+			"file": "res://art/nature/TREE_15_StumpBroken_r0_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_15_StumpBroken@180": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 35.6,
+			"file": "res://art/nature/TREE_15_StumpBroken_r180_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_16_FallenLog@0": {
+		"iso": {
+			"ax": 35.0,
+			"ay": 32.2,
+			"file": "res://art/nature/TREE_16_FallenLog_r0_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 70
+		},
+		"kind": "log"
+	},
+	"cenji/TREE_16_FallenLog@90": {
+		"iso": {
+			"ax": 35.0,
+			"ay": 32.2,
+			"file": "res://art/nature/TREE_16_FallenLog_r90_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 70
+		},
+		"kind": "log"
+	},
+	"cenji/TREE_17_FallenLogMossy@0": {
+		"iso": {
+			"ax": 44.0,
+			"ay": 39.9,
+			"file": "res://art/nature/TREE_17_FallenLogMossy_r0_iso.png",
+			"h": 58,
+			"scale": 0.5,
+			"w": 88
+		},
+		"kind": "log"
+	},
+	"cenji/TREE_17_FallenLogMossy@90": {
+		"iso": {
+			"ax": 44.0,
+			"ay": 40.0,
+			"file": "res://art/nature/TREE_17_FallenLogMossy_r90_iso.png",
+			"h": 59,
+			"scale": 0.5,
+			"w": 88
+		},
+		"kind": "log"
+	},
+	"cenji/TREE_19_RootCluster@0": {
+		"iso": {
+			"ax": 36.5,
+			"ay": 25.3,
+			"file": "res://art/nature/TREE_19_RootCluster_r0_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 81
+		},
+		"kind": "stump"
+	},
+	"cenji/TREE_19_RootCluster@180": {
+		"iso": {
+			"ax": 45.5,
+			"ay": 24.0,
+			"file": "res://art/nature/TREE_19_RootCluster_r180_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 83
+		},
+		"kind": "stump"
+	},
+	"chest/GoldChest@0": {
+		"iso": {
+			"ax": 29.7,
+			"ay": 32.1,
+			"file": "res://art/nature/GoldChest_r0_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "chest",
+		"open": [
+			{
+				"ax": 29.7,
+				"ay": 38.1,
+				"file": "res://art/nature/GoldChest_r0_open25.png",
+				"h": 60,
+				"scale": 0.5,
+				"w": 60
+			},
+			{
+				"ax": 29.7,
+				"ay": 45.1,
+				"file": "res://art/nature/GoldChest_r0_open50.png",
+				"h": 67,
+				"scale": 0.5,
+				"w": 62
+			},
+			{
+				"ax": 29.7,
+				"ay": 50.1,
+				"file": "res://art/nature/GoldChest_r0_open78.png",
+				"h": 72,
+				"scale": 0.5,
+				"w": 68
+			},
+			{
+				"ax": 29.7,
+				"ay": 53.1,
+				"file": "res://art/nature/GoldChest_r0_open105.png",
+				"h": 75,
+				"scale": 0.5,
+				"w": 74
+			}
+		],
+		"side": {
+			"ax": 40.0,
+			"ay": 42.0,
+			"file": "res://art/nature/GoldChest_r0_side.png",
+			"h": 61,
+			"scale": 1.0,
+			"w": 80
+		}
+	},
+	"chest/StoneChest@0": {
+		"iso": {
+			"ax": 38.8,
+			"ay": 57.9,
+			"file": "res://art/nature/StoneChest_r0_iso.png",
+			"h": 78,
+			"scale": 0.5,
+			"w": 77
+		},
+		"kind": "chest_locked",
+		"open": [
+			{
+				"ax": 36.3,
+				"ay": 66.4,
+				"file": "res://art/nature/StoneChest_r0_open25.png",
+				"h": 87,
+				"scale": 0.5,
+				"w": 75
+			},
+			{
+				"ax": 36.3,
+				"ay": 71.4,
+				"file": "res://art/nature/StoneChest_r0_open50.png",
+				"h": 92,
+				"scale": 0.5,
+				"w": 75
+			},
+			{
+				"ax": 36.3,
+				"ay": 79.4,
+				"file": "res://art/nature/StoneChest_r0_open78.png",
+				"h": 100,
+				"scale": 0.5,
+				"w": 82
+			},
+			{
+				"ax": 36.3,
+				"ay": 84.4,
+				"file": "res://art/nature/StoneChest_r0_open105.png",
+				"h": 105,
+				"scale": 0.5,
+				"w": 87
+			}
+		],
+		"side": {
+			"ax": 29.6,
+			"ay": 57.1,
+			"file": "res://art/nature/StoneChest_r0_side.png",
+			"h": 67,
+			"scale": 1.0,
+			"w": 59
+		}
+	},
+	"farm/FarmCabbage@0": {
+		"iso": {
+			"ax": 12.5,
+			"ay": 15.2,
+			"file": "res://art/nature/FarmCabbage_r0_iso.png",
+			"h": 18,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "crop"
+	},
+	"farm/FarmCabbage@120": {
+		"iso": {
+			"ax": 12.0,
+			"ay": 14.7,
+			"file": "res://art/nature/FarmCabbage_r120_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "crop"
+	},
+	"farm/FarmCabbage@240": {
+		"iso": {
+			"ax": 12.0,
+			"ay": 14.7,
+			"file": "res://art/nature/FarmCabbage_r240_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "crop"
+	},
+	"farm/FarmHayRound@0": {
+		"iso": {
+			"ax": 36.0,
+			"ay": 59.3,
+			"file": "res://art/nature/FarmHayRound_r0_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 72
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayRound@180": {
+		"iso": {
+			"ax": 36.0,
+			"ay": 59.3,
+			"file": "res://art/nature/FarmHayRound_r180_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 72
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayRound@270": {
+		"iso": {
+			"ax": 36.0,
+			"ay": 59.3,
+			"file": "res://art/nature/FarmHayRound_r270_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 72
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayRound@90": {
+		"iso": {
+			"ax": 36.0,
+			"ay": 59.3,
+			"file": "res://art/nature/FarmHayRound_r90_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 72
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayStack@0": {
+		"iso": {
+			"ax": 38.1,
+			"ay": 53.4,
+			"file": "res://art/nature/FarmHayStack_r0_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 78
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayStack@180": {
+		"iso": {
+			"ax": 39.9,
+			"ay": 54.2,
+			"file": "res://art/nature/FarmHayStack_r180_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 78
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayStack@270": {
+		"iso": {
+			"ax": 38.4,
+			"ay": 53.1,
+			"file": "res://art/nature/FarmHayStack_r270_iso.png",
+			"h": 73,
+			"scale": 0.5,
+			"w": 74
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayStack@90": {
+		"iso": {
+			"ax": 35.6,
+			"ay": 53.5,
+			"file": "res://art/nature/FarmHayStack_r90_iso.png",
+			"h": 73,
+			"scale": 0.5,
+			"w": 74
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmPumpkin@0": {
+		"iso": {
+			"ax": 13.1,
+			"ay": 17.2,
+			"file": "res://art/nature/FarmPumpkin_r0_iso.png",
+			"h": 21,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "crop"
+	},
+	"farm/FarmPumpkin@120": {
+		"iso": {
+			"ax": 13.1,
+			"ay": 17.6,
+			"file": "res://art/nature/FarmPumpkin_r120_iso.png",
+			"h": 21,
+			"scale": 0.5,
+			"w": 26
+		},
+		"kind": "crop"
+	},
+	"farm/FarmPumpkin@240": {
+		"iso": {
+			"ax": 17.3,
+			"ay": 17.4,
+			"file": "res://art/nature/FarmPumpkin_r240_iso.png",
+			"h": 24,
+			"scale": 0.5,
+			"w": 30
+		},
+		"kind": "crop"
+	},
+	"farm/FarmScarecrow@0": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 84.4,
+			"file": "res://art/nature/FarmScarecrow_r0_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmScarecrow@180": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 84.4,
+			"file": "res://art/nature/FarmScarecrow_r180_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmScarecrow@270": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 84.4,
+			"file": "res://art/nature/FarmScarecrow_r270_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmScarecrow@90": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 84.4,
+			"file": "res://art/nature/FarmScarecrow_r90_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmWheat@0": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 53.2,
+			"file": "res://art/nature/FarmWheat_r0_iso.png",
+			"h": 55,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "crop"
+	},
+	"farm/FarmWheat@120": {
+		"iso": {
+			"ax": 12.0,
+			"ay": 51.3,
+			"file": "res://art/nature/FarmWheat_r120_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 27
+		},
+		"kind": "crop"
+	},
+	"farm/FarmWheat@240": {
+		"iso": {
+			"ax": 8.9,
+			"ay": 54.9,
+			"file": "res://art/nature/FarmWheat_r240_iso.png",
+			"h": 57,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "crop"
+	},
+	"kaykit/Stairs@0": {
+		"climb": [
+			-1,
+			0
+		],
+		"iso": {
+			"ax": 62.5,
+			"ay": 89.5,
+			"file": "res://art/nature/Stairs_r0_iso.png",
+			"h": 121,
+			"scale": 0.5,
+			"w": 125
+		},
+		"kind": "stairs"
+	},
+	"kaykit/Stairs@180": {
+		"climb": [
+			1,
+			0
+		],
+		"iso": {
+			"ax": 62.5,
+			"ay": 57.5,
+			"file": "res://art/nature/Stairs_r180_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 125
+		},
+		"kind": "stairs"
+	},
+	"kaykit/Stairs@270": {
+		"climb": [
+			0,
+			-1
+		],
+		"iso": {
+			"ax": 62.5,
+			"ay": 89.5,
+			"file": "res://art/nature/Stairs_r270_iso.png",
+			"h": 121,
+			"scale": 0.5,
+			"w": 125
+		},
+		"kind": "stairs"
+	},
+	"kaykit/Stairs@90": {
+		"climb": [
+			0,
+			1
+		],
+		"iso": {
+			"ax": 62.5,
+			"ay": 57.5,
+			"file": "res://art/nature/Stairs_r90_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 125
+		},
+		"kind": "stairs"
+	},
+	"kaykit/room/banner_patternA_red@0": {
+		"iso": {
+			"ax": 28.6,
+			"ay": 106.0,
+			"file": "res://art/nature/banner_patternA_red_r0_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 37
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/banner_patternA_red@90": {
+		"iso": {
+			"ax": 8.4,
+			"ay": 106.0,
+			"file": "res://art/nature/banner_patternA_red_r90_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 37
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/barrel_large@0": {
+		"iso": {
+			"ax": 30.0,
+			"ay": 65.2,
+			"file": "res://art/nature/barrel_large_r0_iso.png",
+			"h": 76,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "room"
+	},
+	"kaykit/room/barrel_large@90": {
+		"iso": {
+			"ax": 30.0,
+			"ay": 66.2,
+			"file": "res://art/nature/barrel_large_r90_iso.png",
+			"h": 77,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "room"
+	},
+	"kaykit/room/barrel_small_stack@0": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 54.5,
+			"file": "res://art/nature/barrel_small_stack_r0_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "room"
+	},
+	"kaykit/room/barrel_small_stack@90": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 54.5,
+			"file": "res://art/nature/barrel_small_stack_r90_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "room"
+	},
+	"kaykit/room/bed_frame@0": {
+		"iso": {
+			"ax": 51.0,
+			"ay": 48.2,
+			"file": "res://art/nature/bed_frame_r0_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 102
+		},
+		"kind": "room"
+	},
+	"kaykit/room/bed_frame@90": {
+		"iso": {
+			"ax": 51.0,
+			"ay": 48.2,
+			"file": "res://art/nature/bed_frame_r90_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 102
+		},
+		"kind": "room"
+	},
+	"kaykit/room/bottle_A_labeled_green@0": {
+		"iso": {
+			"ax": 6.5,
+			"ay": 25.8,
+			"file": "res://art/nature/bottle_A_labeled_green_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 13
+		},
+		"kind": "room"
+	},
+	"kaykit/room/bottle_A_labeled_green@90": {
+		"iso": {
+			"ax": 6.5,
+			"ay": 25.8,
+			"file": "res://art/nature/bottle_A_labeled_green_r90_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 13
+		},
+		"kind": "room"
+	},
+	"kaykit/room/candle_triple@0": {
+		"iso": {
+			"ax": 5.4,
+			"ay": 22.3,
+			"file": "res://art/nature/candle_triple_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 15
+		},
+		"kind": "room"
+	},
+	"kaykit/room/candle_triple@90": {
+		"iso": {
+			"ax": 5.8,
+			"ay": 28.1,
+			"file": "res://art/nature/candle_triple_r90_iso.png",
+			"h": 31,
+			"scale": 0.5,
+			"w": 17
+		},
+		"kind": "room"
+	},
+	"kaykit/room/chair@0": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 33.5,
+			"file": "res://art/nature/chair_r0_iso.png",
+			"h": 41,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/chair@180": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 39.5,
+			"file": "res://art/nature/chair_r180_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/chair@270": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 33.5,
+			"file": "res://art/nature/chair_r270_iso.png",
+			"h": 41,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/chair@90": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 39.5,
+			"file": "res://art/nature/chair_r90_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/crates_stacked@0": {
+		"iso": {
+			"ax": 30.8,
+			"ay": 71.1,
+			"file": "res://art/nature/crates_stacked_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "room"
+	},
+	"kaykit/room/crates_stacked@90": {
+		"iso": {
+			"ax": 42.3,
+			"ay": 69.0,
+			"file": "res://art/nature/crates_stacked_r90_iso.png",
+			"h": 83,
+			"scale": 0.5,
+			"w": 87
+		},
+		"kind": "room"
+	},
+	"kaykit/room/keg_decorated@0": {
+		"iso": {
+			"ax": 54.4,
+			"ay": 71.8,
+			"file": "res://art/nature/keg_decorated_r0_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "room"
+	},
+	"kaykit/room/keg_decorated@90": {
+		"iso": {
+			"ax": 57.3,
+			"ay": 74.5,
+			"file": "res://art/nature/keg_decorated_r90_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 113
+		},
+		"kind": "room"
+	},
+	"kaykit/room/plate_food_A@0": {
+		"iso": {
+			"ax": 15.6,
+			"ay": 27.7,
+			"file": "res://art/nature/plate_food_A_r0_iso.png",
+			"h": 33,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "room"
+	},
+	"kaykit/room/plate_food_A@90": {
+		"iso": {
+			"ax": 20.6,
+			"ay": 22.1,
+			"file": "res://art/nature/plate_food_A_r90_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "room"
+	},
+	"kaykit/room/shelf_small_candles@0": {
+		"iso": {
+			"ax": 22.7,
+			"ay": 19.1,
+			"file": "res://art/nature/shelf_small_candles_r0_iso.png",
+			"h": 33,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/shelf_small_candles@90": {
+		"iso": {
+			"ax": 11.3,
+			"ay": 16.1,
+			"file": "res://art/nature/shelf_small_candles_r90_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/shelves_stocked@0": {
+		"iso": {
+			"ax": 39.8,
+			"ay": 83.8,
+			"file": "res://art/nature/shelves_stocked_r0_iso.png",
+			"h": 77,
+			"scale": 0.5,
+			"w": 57
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/shelves_stocked@90": {
+		"iso": {
+			"ax": 17.2,
+			"ay": 83.8,
+			"file": "res://art/nature/shelves_stocked_r90_iso.png",
+			"h": 77,
+			"scale": 0.5,
+			"w": 57
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/stairs_wood_decorated@0": {
+		"climb": [
+			0,
+			-1
+		],
+		"iso": {
+			"ax": 170.4,
+			"ay": 129.2,
+			"file": "res://art/nature/stairs_wood_decorated_r0_iso.png",
+			"h": 212,
+			"scale": 0.5,
+			"w": 205
+		},
+		"kind": "roomstairs"
+	},
+	"kaykit/room/stairs_wood_decorated@180": {
+		"climb": [
+			0,
+			1
+		],
+		"iso": {
+			"ax": 34.6,
+			"ay": 140.1,
+			"file": "res://art/nature/stairs_wood_decorated_r180_iso.png",
+			"h": 154,
+			"scale": 0.5,
+			"w": 205
+		},
+		"kind": "roomstairs"
+	},
+	"kaykit/room/stairs_wood_decorated@270": {
+		"climb": [
+			1,
+			0
+		],
+		"iso": {
+			"ax": 170.4,
+			"ay": 140.1,
+			"file": "res://art/nature/stairs_wood_decorated_r270_iso.png",
+			"h": 154,
+			"scale": 0.5,
+			"w": 205
+		},
+		"kind": "roomstairs"
+	},
+	"kaykit/room/stairs_wood_decorated@90": {
+		"climb": [
+			-1,
+			0
+		],
+		"iso": {
+			"ax": 34.6,
+			"ay": 129.2,
+			"file": "res://art/nature/stairs_wood_decorated_r90_iso.png",
+			"h": 212,
+			"scale": 0.5,
+			"w": 205
+		},
+		"kind": "roomstairs"
+	},
+	"kaykit/room/stool@0": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 22.4,
+			"file": "res://art/nature/stool_r0_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/stool@90": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 22.4,
+			"file": "res://art/nature/stool_r90_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/table_medium_tablecloth_decorated_B@0": {
+		"iso": {
+			"ax": 45.5,
+			"ay": 64.1,
+			"file": "res://art/nature/table_medium_tablecloth_decorated_B_r0_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 91
+		},
+		"kind": "room"
+	},
+	"kaykit/room/table_medium_tablecloth_decorated_B@90": {
+		"iso": {
+			"ax": 45.5,
+			"ay": 60.1,
+			"file": "res://art/nature/table_medium_tablecloth_decorated_B_r90_iso.png",
+			"h": 81,
+			"scale": 0.5,
+			"w": 91
+		},
+		"kind": "room"
+	},
+	"kaykit/room/table_small_decorated_A@0": {
+		"iso": {
+			"ax": 22.6,
+			"ay": 43.4,
+			"file": "res://art/nature/table_small_decorated_A_r0_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "room"
+	},
+	"kaykit/room/table_small_decorated_A@90": {
+		"iso": {
+			"ax": 22.3,
+			"ay": 49.9,
+			"file": "res://art/nature/table_small_decorated_A_r90_iso.png",
+			"h": 60,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "room"
+	},
+	"kaykit/room/trunk_medium_A@0": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 25.6,
+			"file": "res://art/nature/trunk_medium_A_r0_iso.png",
+			"h": 35,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "room"
+	},
+	"kaykit/room/trunk_medium_A@90": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 24.6,
+			"file": "res://art/nature/trunk_medium_A_r90_iso.png",
+			"h": 34,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "room"
+	},
+	"kenney/Castle@0": {
+		"iso": {
+			"ax": 493.9,
+			"ay": 648.9,
+			"file": "res://art/nature/Castle_r0_iso.png",
+			"h": 896,
+			"scale": 0.5,
+			"w": 1006
+		},
+		"kind": "castle"
+	},
+	"kenney/TownCorner@0": {
+		"iso": {
+			"ax": 46.0,
+			"ay": 169.9,
+			"file": "res://art/nature/TownCorner_r0_iso.png",
+			"h": 193,
+			"scale": 0.5,
+			"w": 92
+		},
+		"kind": "towncorner"
+	},
+	"kenney/TownGateTower@0": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 288.0,
+			"file": "res://art/nature/TownGateTower_r0_iso.png",
+			"h": 320,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "towngate"
+	},
+	"kenney/TownWall@0": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 165.7,
+			"file": "res://art/nature/TownWall_r0_iso.png",
+			"h": 198,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "townwall",
+		"out": [
+			-1,
+			0
+		]
+	},
+	"kenney/TownWall@180": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 160.7,
+			"file": "res://art/nature/TownWall_r180_iso.png",
+			"h": 193,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "townwall",
+		"out": [
+			1,
+			0
+		]
+	},
+	"kenney/TownWall@270": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 160.7,
+			"file": "res://art/nature/TownWall_r270_iso.png",
+			"h": 193,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "townwall",
+		"out": [
+			0,
+			-1
+		]
+	},
+	"kenney/TownWall@90": {
+		"iso": {
+			"ax": 64.0,
+			"ay": 165.7,
+			"file": "res://art/nature/TownWall_r90_iso.png",
+			"h": 198,
+			"scale": 0.5,
+			"w": 128
+		},
+		"kind": "townwall",
+		"out": [
+			0,
+			1
+		]
+	},
+	"npc/brann_stand@0": {
+		"iso": {
+			"ax": 18.1,
+			"ay": 86.8,
+			"file": "res://art/nature/brann_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stand@180": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 86.4,
+			"file": "res://art/nature/brann_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stand@270": {
+		"iso": {
+			"ax": 18.1,
+			"ay": 86.4,
+			"file": "res://art/nature/brann_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stand@90": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 86.9,
+			"file": "res://art/nature/brann_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepA@0": {
+		"iso": {
+			"ax": 22.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepA@180": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepA@270": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepA@90": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepB@0": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepB@180": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepB@270": {
+		"iso": {
+			"ax": 21.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/brann_stepB@90": {
+		"iso": {
+			"ax": 27.5,
+			"ay": 88.8,
+			"file": "res://art/nature/brann_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stand@0": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 87.0,
+			"file": "res://art/nature/bryn_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stand@180": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 86.2,
+			"file": "res://art/nature/bryn_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stand@270": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 86.2,
+			"file": "res://art/nature/bryn_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stand@90": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 87.0,
+			"file": "res://art/nature/bryn_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.9,
+			"file": "res://art/nature/bryn_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.7,
+			"file": "res://art/nature/bryn_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.7,
+			"file": "res://art/nature/bryn_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.9,
+			"file": "res://art/nature/bryn_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.9,
+			"file": "res://art/nature/bryn_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.7,
+			"file": "res://art/nature/bryn_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.7,
+			"file": "res://art/nature/bryn_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/bryn_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.9,
+			"file": "res://art/nature/bryn_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stand@0": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 89.9,
+			"file": "res://art/nature/elder_stand_r0_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stand@180": {
+		"iso": {
+			"ax": 21.1,
+			"ay": 89.3,
+			"file": "res://art/nature/elder_stand_r180_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stand@270": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 89.3,
+			"file": "res://art/nature/elder_stand_r270_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stand@90": {
+		"iso": {
+			"ax": 21.1,
+			"ay": 89.9,
+			"file": "res://art/nature/elder_stand_r90_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.8,
+			"file": "res://art/nature/elder_stepA_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 91.6,
+			"file": "res://art/nature/elder_stepA_r180_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.6,
+			"file": "res://art/nature/elder_stepA_r270_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 92.8,
+			"file": "res://art/nature/elder_stepA_r90_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.8,
+			"file": "res://art/nature/elder_stepB_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 91.6,
+			"file": "res://art/nature/elder_stepB_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.6,
+			"file": "res://art/nature/elder_stepB_r270_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/elder_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 92.8,
+			"file": "res://art/nature/elder_stepB_r90_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stand@0": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 89.9,
+			"file": "res://art/nature/fen_stand_r0_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stand@180": {
+		"iso": {
+			"ax": 21.1,
+			"ay": 89.3,
+			"file": "res://art/nature/fen_stand_r180_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stand@270": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 89.3,
+			"file": "res://art/nature/fen_stand_r270_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stand@90": {
+		"iso": {
+			"ax": 21.1,
+			"ay": 89.9,
+			"file": "res://art/nature/fen_stand_r90_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 92.8,
+			"file": "res://art/nature/fen_stepA_r0_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 91.6,
+			"file": "res://art/nature/fen_stepA_r180_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.6,
+			"file": "res://art/nature/fen_stepA_r270_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 92.8,
+			"file": "res://art/nature/fen_stepA_r90_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 92.8,
+			"file": "res://art/nature/fen_stepB_r0_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 91.6,
+			"file": "res://art/nature/fen_stepB_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.6,
+			"file": "res://art/nature/fen_stepB_r270_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/fen_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 92.8,
+			"file": "res://art/nature/fen_stepB_r90_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stand@0": {
+		"iso": {
+			"ax": 19.8,
+			"ay": 94.3,
+			"file": "res://art/nature/guard1_stand_r0_iso.png",
+			"h": 103,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stand@180": {
+		"iso": {
+			"ax": 23.2,
+			"ay": 95.1,
+			"file": "res://art/nature/guard1_stand_r180_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stand@270": {
+		"iso": {
+			"ax": 19.8,
+			"ay": 95.1,
+			"file": "res://art/nature/guard1_stand_r270_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stand@90": {
+		"iso": {
+			"ax": 23.2,
+			"ay": 94.3,
+			"file": "res://art/nature/guard1_stand_r90_iso.png",
+			"h": 103,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepA@0": {
+		"iso": {
+			"ax": 26.5,
+			"ay": 92.2,
+			"file": "res://art/nature/guard1_stepA_r0_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepA@180": {
+		"iso": {
+			"ax": 28.5,
+			"ay": 93.2,
+			"file": "res://art/nature/guard1_stepA_r180_iso.png",
+			"h": 106,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepA@270": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 93.2,
+			"file": "res://art/nature/guard1_stepA_r270_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepA@90": {
+		"iso": {
+			"ax": 32.5,
+			"ay": 92.2,
+			"file": "res://art/nature/guard1_stepA_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepB@0": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 92.2,
+			"file": "res://art/nature/guard1_stepB_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepB@180": {
+		"iso": {
+			"ax": 32.5,
+			"ay": 93.2,
+			"file": "res://art/nature/guard1_stepB_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepB@270": {
+		"iso": {
+			"ax": 26.5,
+			"ay": 93.2,
+			"file": "res://art/nature/guard1_stepB_r270_iso.png",
+			"h": 106,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "npc"
+	},
+	"npc/guard1_stepB@90": {
+		"iso": {
+			"ax": 28.5,
+			"ay": 92.2,
+			"file": "res://art/nature/guard1_stepB_r90_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stand@0": {
+		"iso": {
+			"ax": 19.8,
+			"ay": 94.3,
+			"file": "res://art/nature/guard2_stand_r0_iso.png",
+			"h": 103,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stand@180": {
+		"iso": {
+			"ax": 23.2,
+			"ay": 95.1,
+			"file": "res://art/nature/guard2_stand_r180_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stand@270": {
+		"iso": {
+			"ax": 19.8,
+			"ay": 95.1,
+			"file": "res://art/nature/guard2_stand_r270_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stand@90": {
+		"iso": {
+			"ax": 23.2,
+			"ay": 94.3,
+			"file": "res://art/nature/guard2_stand_r90_iso.png",
+			"h": 103,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepA@0": {
+		"iso": {
+			"ax": 26.5,
+			"ay": 92.2,
+			"file": "res://art/nature/guard2_stepA_r0_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepA@180": {
+		"iso": {
+			"ax": 28.5,
+			"ay": 93.2,
+			"file": "res://art/nature/guard2_stepA_r180_iso.png",
+			"h": 106,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepA@270": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 93.2,
+			"file": "res://art/nature/guard2_stepA_r270_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepA@90": {
+		"iso": {
+			"ax": 32.5,
+			"ay": 92.2,
+			"file": "res://art/nature/guard2_stepA_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepB@0": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 92.2,
+			"file": "res://art/nature/guard2_stepB_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepB@180": {
+		"iso": {
+			"ax": 32.5,
+			"ay": 93.2,
+			"file": "res://art/nature/guard2_stepB_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepB@270": {
+		"iso": {
+			"ax": 26.5,
+			"ay": 93.2,
+			"file": "res://art/nature/guard2_stepB_r270_iso.png",
+			"h": 106,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "npc"
+	},
+	"npc/guard2_stepB@90": {
+		"iso": {
+			"ax": 28.5,
+			"ay": 92.2,
+			"file": "res://art/nature/guard2_stepB_r90_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stand@0": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 87.2,
+			"file": "res://art/nature/healer_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stand@180": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 83.2,
+			"file": "res://art/nature/healer_stand_r180_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stand@270": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 83.2,
+			"file": "res://art/nature/healer_stand_r270_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stand@90": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 87.2,
+			"file": "res://art/nature/healer_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepA@0": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 89.6,
+			"file": "res://art/nature/healer_stepA_r0_iso.png",
+			"h": 94,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepA@180": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 86.1,
+			"file": "res://art/nature/healer_stepA_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepA@270": {
+		"iso": {
+			"ax": 30.4,
+			"ay": 86.1,
+			"file": "res://art/nature/healer_stepA_r270_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepA@90": {
+		"iso": {
+			"ax": 31.6,
+			"ay": 89.6,
+			"file": "res://art/nature/healer_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepB@0": {
+		"iso": {
+			"ax": 30.4,
+			"ay": 89.6,
+			"file": "res://art/nature/healer_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepB@180": {
+		"iso": {
+			"ax": 31.6,
+			"ay": 86.1,
+			"file": "res://art/nature/healer_stepB_r180_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepB@270": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 86.1,
+			"file": "res://art/nature/healer_stepB_r270_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/healer_stepB@90": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 89.6,
+			"file": "res://art/nature/healer_stepB_r90_iso.png",
+			"h": 94,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stand@0": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 89.9,
+			"file": "res://art/nature/hob_stand_r0_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stand@180": {
+		"iso": {
+			"ax": 23.1,
+			"ay": 89.2,
+			"file": "res://art/nature/hob_stand_r180_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stand@270": {
+		"iso": {
+			"ax": 21.9,
+			"ay": 89.2,
+			"file": "res://art/nature/hob_stand_r270_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stand@90": {
+		"iso": {
+			"ax": 23.1,
+			"ay": 89.9,
+			"file": "res://art/nature/hob_stand_r90_iso.png",
+			"h": 98,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.3,
+			"file": "res://art/nature/hob_stepA_r0_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 91.1,
+			"file": "res://art/nature/hob_stepA_r180_iso.png",
+			"h": 101,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.1,
+			"file": "res://art/nature/hob_stepA_r270_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 91.3,
+			"file": "res://art/nature/hob_stepA_r90_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 91.3,
+			"file": "res://art/nature/hob_stepB_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 91.1,
+			"file": "res://art/nature/hob_stepB_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 91.1,
+			"file": "res://art/nature/hob_stepB_r270_iso.png",
+			"h": 101,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/hob_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 91.3,
+			"file": "res://art/nature/hob_stepB_r90_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stand@0": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 84.2,
+			"file": "res://art/nature/kira_stand_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stand@180": {
+		"iso": {
+			"ax": 19.6,
+			"ay": 84.6,
+			"file": "res://art/nature/kira_stand_r180_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stand@270": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 84.6,
+			"file": "res://art/nature/kira_stand_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stand@90": {
+		"iso": {
+			"ax": 19.6,
+			"ay": 84.2,
+			"file": "res://art/nature/kira_stand_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepA@0": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 86.4,
+			"file": "res://art/nature/kira_stepA_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepA@180": {
+		"iso": {
+			"ax": 24.5,
+			"ay": 86.8,
+			"file": "res://art/nature/kira_stepA_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepA@270": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 87.8,
+			"file": "res://art/nature/kira_stepA_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepA@90": {
+		"iso": {
+			"ax": 31.5,
+			"ay": 86.4,
+			"file": "res://art/nature/kira_stepA_r90_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepB@0": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 86.4,
+			"file": "res://art/nature/kira_stepB_r0_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepB@180": {
+		"iso": {
+			"ax": 31.5,
+			"ay": 86.8,
+			"file": "res://art/nature/kira_stepB_r180_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepB@270": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 87.8,
+			"file": "res://art/nature/kira_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/kira_stepB@90": {
+		"iso": {
+			"ax": 24.5,
+			"ay": 86.4,
+			"file": "res://art/nature/kira_stepB_r90_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stand@0": {
+		"iso": {
+			"ax": 13.6,
+			"ay": 63.6,
+			"file": "res://art/nature/lia_stand_r0_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stand@180": {
+		"iso": {
+			"ax": 14.4,
+			"ay": 64.2,
+			"file": "res://art/nature/lia_stand_r180_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stand@270": {
+		"iso": {
+			"ax": 13.6,
+			"ay": 64.2,
+			"file": "res://art/nature/lia_stand_r270_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stand@90": {
+		"iso": {
+			"ax": 14.4,
+			"ay": 63.6,
+			"file": "res://art/nature/lia_stand_r90_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepA@0": {
+		"iso": {
+			"ax": 14.1,
+			"ay": 66.0,
+			"file": "res://art/nature/lia_stepA_r0_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepA@180": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 66.5,
+			"file": "res://art/nature/lia_stepA_r180_iso.png",
+			"h": 74,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepA@270": {
+		"iso": {
+			"ax": 22.1,
+			"ay": 66.5,
+			"file": "res://art/nature/lia_stepA_r270_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepA@90": {
+		"iso": {
+			"ax": 22.9,
+			"ay": 66.0,
+			"file": "res://art/nature/lia_stepA_r90_iso.png",
+			"h": 64,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepB@0": {
+		"iso": {
+			"ax": 22.1,
+			"ay": 66.0,
+			"file": "res://art/nature/lia_stepB_r0_iso.png",
+			"h": 64,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepB@180": {
+		"iso": {
+			"ax": 22.9,
+			"ay": 66.5,
+			"file": "res://art/nature/lia_stepB_r180_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepB@270": {
+		"iso": {
+			"ax": 14.1,
+			"ay": 66.5,
+			"file": "res://art/nature/lia_stepB_r270_iso.png",
+			"h": 74,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "npc"
+	},
+	"npc/lia_stepB@90": {
+		"iso": {
+			"ax": 17.9,
+			"ay": 65.0,
+			"file": "res://art/nature/lia_stepB_r90_iso.png",
+			"h": 68,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stand@0": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 84.5,
+			"file": "res://art/nature/mira_stand_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stand@180": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 83.4,
+			"file": "res://art/nature/mira_stand_r180_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stand@270": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 83.4,
+			"file": "res://art/nature/mira_stand_r270_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stand@90": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 84.5,
+			"file": "res://art/nature/mira_stand_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepA@0": {
+		"iso": {
+			"ax": 20.4,
+			"ay": 86.9,
+			"file": "res://art/nature/mira_stepA_r0_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepA@180": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 85.3,
+			"file": "res://art/nature/mira_stepA_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepA@270": {
+		"iso": {
+			"ax": 30.4,
+			"ay": 86.3,
+			"file": "res://art/nature/mira_stepA_r270_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepA@90": {
+		"iso": {
+			"ax": 31.6,
+			"ay": 85.9,
+			"file": "res://art/nature/mira_stepA_r90_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepB@0": {
+		"iso": {
+			"ax": 29.4,
+			"ay": 86.9,
+			"file": "res://art/nature/mira_stepB_r0_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepB@180": {
+		"iso": {
+			"ax": 31.6,
+			"ay": 85.3,
+			"file": "res://art/nature/mira_stepB_r180_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepB@270": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 86.3,
+			"file": "res://art/nature/mira_stepB_r270_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/mira_stepB@90": {
+		"iso": {
+			"ax": 24.6,
+			"ay": 86.9,
+			"file": "res://art/nature/mira_stepB_r90_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stand@0": {
+		"iso": {
+			"ax": 20.9,
+			"ay": 103.0,
+			"file": "res://art/nature/morwen_stand_r0_iso.png",
+			"h": 112,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stand@180": {
+		"iso": {
+			"ax": 22.1,
+			"ay": 99.4,
+			"file": "res://art/nature/morwen_stand_r180_iso.png",
+			"h": 106,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stand@270": {
+		"iso": {
+			"ax": 20.9,
+			"ay": 99.4,
+			"file": "res://art/nature/morwen_stand_r270_iso.png",
+			"h": 106,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stand@90": {
+		"iso": {
+			"ax": 22.1,
+			"ay": 103.0,
+			"file": "res://art/nature/morwen_stand_r90_iso.png",
+			"h": 112,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepA@0": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 105.2,
+			"file": "res://art/nature/morwen_stepA_r0_iso.png",
+			"h": 109,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepA@180": {
+		"iso": {
+			"ax": 25.0,
+			"ay": 101.7,
+			"file": "res://art/nature/morwen_stepA_r180_iso.png",
+			"h": 113,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepA@270": {
+		"iso": {
+			"ax": 30.0,
+			"ay": 101.7,
+			"file": "res://art/nature/morwen_stepA_r270_iso.png",
+			"h": 105,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepA@90": {
+		"iso": {
+			"ax": 31.0,
+			"ay": 105.2,
+			"file": "res://art/nature/morwen_stepA_r90_iso.png",
+			"h": 103,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepB@0": {
+		"iso": {
+			"ax": 30.0,
+			"ay": 105.2,
+			"file": "res://art/nature/morwen_stepB_r0_iso.png",
+			"h": 103,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepB@180": {
+		"iso": {
+			"ax": 31.0,
+			"ay": 101.7,
+			"file": "res://art/nature/morwen_stepB_r180_iso.png",
+			"h": 105,
+			"scale": 0.5,
+			"w": 61
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepB@270": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 101.7,
+			"file": "res://art/nature/morwen_stepB_r270_iso.png",
+			"h": 112,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "npc"
+	},
+	"npc/morwen_stepB@90": {
+		"iso": {
+			"ax": 25.0,
+			"ay": 105.2,
+			"file": "res://art/nature/morwen_stepB_r90_iso.png",
+			"h": 109,
+			"scale": 0.5,
+			"w": 46
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stand@0": {
+		"iso": {
+			"ax": 13.0,
+			"ay": 65.6,
+			"file": "res://art/nature/pip_stand_r0_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stand@180": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 65.6,
+			"file": "res://art/nature/pip_stand_r180_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stand@270": {
+		"iso": {
+			"ax": 13.0,
+			"ay": 65.6,
+			"file": "res://art/nature/pip_stand_r270_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stand@90": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 65.6,
+			"file": "res://art/nature/pip_stand_r90_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepA@0": {
+		"iso": {
+			"ax": 15.8,
+			"ay": 66.5,
+			"file": "res://art/nature/pip_stepA_r0_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepA@180": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 67.4,
+			"file": "res://art/nature/pip_stepA_r180_iso.png",
+			"h": 75,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepA@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 67.4,
+			"file": "res://art/nature/pip_stepA_r270_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepA@90": {
+		"iso": {
+			"ax": 22.2,
+			"ay": 66.5,
+			"file": "res://art/nature/pip_stepA_r90_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepB@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 66.5,
+			"file": "res://art/nature/pip_stepB_r0_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepB@180": {
+		"iso": {
+			"ax": 21.2,
+			"ay": 67.4,
+			"file": "res://art/nature/pip_stepB_r180_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepB@270": {
+		"iso": {
+			"ax": 15.8,
+			"ay": 67.4,
+			"file": "res://art/nature/pip_stepB_r270_iso.png",
+			"h": 75,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/pip_stepB@90": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 66.5,
+			"file": "res://art/nature/pip_stepB_r90_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stand@0": {
+		"iso": {
+			"ax": 19.3,
+			"ay": 84.0,
+			"file": "res://art/nature/selene_stand_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stand@180": {
+		"iso": {
+			"ax": 19.7,
+			"ay": 84.7,
+			"file": "res://art/nature/selene_stand_r180_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stand@270": {
+		"iso": {
+			"ax": 19.3,
+			"ay": 84.7,
+			"file": "res://art/nature/selene_stand_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stand@90": {
+		"iso": {
+			"ax": 19.7,
+			"ay": 84.0,
+			"file": "res://art/nature/selene_stand_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepA@0": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 86.4,
+			"file": "res://art/nature/selene_stepA_r0_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepA@180": {
+		"iso": {
+			"ax": 24.5,
+			"ay": 86.8,
+			"file": "res://art/nature/selene_stepA_r180_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepA@270": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 87.8,
+			"file": "res://art/nature/selene_stepA_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepA@90": {
+		"iso": {
+			"ax": 31.5,
+			"ay": 86.4,
+			"file": "res://art/nature/selene_stepA_r90_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepB@0": {
+		"iso": {
+			"ax": 30.5,
+			"ay": 86.4,
+			"file": "res://art/nature/selene_stepB_r0_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepB@180": {
+		"iso": {
+			"ax": 31.5,
+			"ay": 86.8,
+			"file": "res://art/nature/selene_stepB_r180_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 62
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepB@270": {
+		"iso": {
+			"ax": 19.5,
+			"ay": 87.8,
+			"file": "res://art/nature/selene_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/selene_stepB@90": {
+		"iso": {
+			"ax": 24.5,
+			"ay": 86.4,
+			"file": "res://art/nature/selene_stepB_r90_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stand@0": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 87.0,
+			"file": "res://art/nature/shop_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stand@180": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 86.2,
+			"file": "res://art/nature/shop_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stand@270": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 86.2,
+			"file": "res://art/nature/shop_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stand@90": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 87.0,
+			"file": "res://art/nature/shop_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.9,
+			"file": "res://art/nature/shop_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.7,
+			"file": "res://art/nature/shop_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.7,
+			"file": "res://art/nature/shop_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.9,
+			"file": "res://art/nature/shop_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.9,
+			"file": "res://art/nature/shop_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.7,
+			"file": "res://art/nature/shop_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.7,
+			"file": "res://art/nature/shop_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/shop_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.9,
+			"file": "res://art/nature/shop_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stand@0": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 87.0,
+			"file": "res://art/nature/smith_stand_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stand@180": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 86.2,
+			"file": "res://art/nature/smith_stand_r180_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stand@270": {
+		"iso": {
+			"ax": 17.7,
+			"ay": 86.2,
+			"file": "res://art/nature/smith_stand_r270_iso.png",
+			"h": 92,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stand@90": {
+		"iso": {
+			"ax": 21.3,
+			"ay": 87.0,
+			"file": "res://art/nature/smith_stand_r90_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepA@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.9,
+			"file": "res://art/nature/smith_stepA_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepA@180": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.7,
+			"file": "res://art/nature/smith_stepA_r180_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepA@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.7,
+			"file": "res://art/nature/smith_stepA_r270_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepA@90": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.9,
+			"file": "res://art/nature/smith_stepA_r90_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepB@0": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 88.9,
+			"file": "res://art/nature/smith_stepB_r0_iso.png",
+			"h": 87,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepB@180": {
+		"iso": {
+			"ax": 30.2,
+			"ay": 88.7,
+			"file": "res://art/nature/smith_stepB_r180_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepB@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 88.7,
+			"file": "res://art/nature/smith_stepB_r270_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/smith_stepB@90": {
+		"iso": {
+			"ax": 27.2,
+			"ay": 88.9,
+			"file": "res://art/nature/smith_stepB_r90_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 49
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stand@0": {
+		"iso": {
+			"ax": 13.0,
+			"ay": 64.6,
+			"file": "res://art/nature/tam_stand_r0_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stand@180": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 65.6,
+			"file": "res://art/nature/tam_stand_r180_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stand@270": {
+		"iso": {
+			"ax": 13.0,
+			"ay": 65.6,
+			"file": "res://art/nature/tam_stand_r270_iso.png",
+			"h": 70,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stand@90": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 64.6,
+			"file": "res://art/nature/tam_stand_r90_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepA@0": {
+		"iso": {
+			"ax": 15.8,
+			"ay": 66.5,
+			"file": "res://art/nature/tam_stepA_r0_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepA@180": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 67.4,
+			"file": "res://art/nature/tam_stepA_r180_iso.png",
+			"h": 75,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepA@270": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 67.4,
+			"file": "res://art/nature/tam_stepA_r270_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepA@90": {
+		"iso": {
+			"ax": 22.2,
+			"ay": 66.5,
+			"file": "res://art/nature/tam_stepA_r90_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepB@0": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 66.5,
+			"file": "res://art/nature/tam_stepB_r0_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepB@180": {
+		"iso": {
+			"ax": 21.2,
+			"ay": 67.4,
+			"file": "res://art/nature/tam_stepB_r180_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepB@270": {
+		"iso": {
+			"ax": 15.8,
+			"ay": 67.4,
+			"file": "res://art/nature/tam_stepB_r270_iso.png",
+			"h": 75,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"npc/tam_stepB@90": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 66.5,
+			"file": "res://art/nature/tam_stepB_r90_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "npc"
+	},
+	"shrine/Shrine@45": {
+		"iso": {
+			"ax": 71.0,
+			"ay": 105.5,
+			"file": "res://art/nature/Shrine_r45_iso.png",
+			"h": 124,
+			"scale": 0.5,
+			"w": 142
+		},
+		"kind": "shrine",
+		"side": {
+			"ax": 109.5,
+			"ay": 180.5,
+			"file": "res://art/nature/Shrine_r45_side.png",
+			"h": 202,
+			"scale": 1.0,
+			"w": 225
+		}
+	},
+	"shrine/Shrine@90": {
+		"iso": {
+			"ax": 95.0,
+			"ay": 150.6,
+			"file": "res://art/nature/Shrine_r90_iso.png",
+			"h": 196,
+			"scale": 0.5,
+			"w": 195
+		},
+		"kind": "shrine",
+		"side": {
+			"ax": 64.5,
+			"ay": 175.0,
+			"file": "res://art/nature/Shrine_r90_side.png",
+			"h": 199,
+			"scale": 1.0,
+			"w": 129
+		}
+	},
+	"tavern/Cupboard@0": {
+		"iso": {
+			"ax": 38.5,
+			"ay": 97.5,
+			"file": "res://art/nature/Cupboard_r0_iso.png",
+			"h": 115,
+			"scale": 0.5,
+			"w": 77
+		},
+		"kind": "roomtall"
+	},
+	"tavern/Cupboard@90": {
+		"iso": {
+			"ax": 38.5,
+			"ay": 97.5,
+			"file": "res://art/nature/Cupboard_r90_iso.png",
+			"h": 115,
+			"scale": 0.5,
+			"w": 77
+		},
+		"kind": "roomtall"
+	},
+	"tavern/Fireplace@0": {
+		"iso": {
+			"ax": 53.5,
+			"ay": 188.6,
+			"file": "res://art/nature/Fireplace_r0_iso.png",
+			"h": 213,
+			"scale": 0.5,
+			"w": 108
+		},
+		"kind": "roomtall"
+	},
+	"tavern/Fireplace@90": {
+		"iso": {
+			"ax": 54.5,
+			"ay": 188.6,
+			"file": "res://art/nature/Fireplace_r90_iso.png",
+			"h": 213,
+			"scale": 0.5,
+			"w": 108
+		},
+		"kind": "roomtall"
+	},
+	"town/Anvil@0": {
+		"iso": {
+			"ax": 17.5,
+			"ay": 39.9,
+			"file": "res://art/nature/Anvil_r0_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "townprop"
+	},
+	"town/Anvil@180": {
+		"iso": {
+			"ax": 14.5,
+			"ay": 43.6,
+			"file": "res://art/nature/Anvil_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 32
+		},
+		"kind": "townprop"
+	},
+	"town/Anvil@270": {
+		"iso": {
+			"ax": 16.7,
+			"ay": 40.1,
+			"file": "res://art/nature/Anvil_r270_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "townprop"
+	},
+	"town/Anvil@90": {
+		"iso": {
+			"ax": 17.3,
+			"ay": 40.5,
+			"file": "res://art/nature/Anvil_r90_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "townprop"
+	},
+	"town/FlowerBox@0": {
+		"iso": {
+			"ax": 19.3,
+			"ay": 24.4,
+			"file": "res://art/nature/FlowerBox_r0_iso.png",
+			"h": 34,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/FlowerBox@180": {
+		"iso": {
+			"ax": 19.7,
+			"ay": 28.6,
+			"file": "res://art/nature/FlowerBox_r180_iso.png",
+			"h": 38,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/FlowerBox@270": {
+		"iso": {
+			"ax": 19.2,
+			"ay": 24.1,
+			"file": "res://art/nature/FlowerBox_r270_iso.png",
+			"h": 33,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/FlowerBox@90": {
+		"iso": {
+			"ax": 19.8,
+			"ay": 26.9,
+			"file": "res://art/nature/FlowerBox_r90_iso.png",
+			"h": 36,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/MarketStall@0": {
+		"iso": {
+			"ax": 68.3,
+			"ay": 122.2,
+			"file": "res://art/nature/MarketStall_r0_iso.png",
+			"h": 153,
+			"scale": 0.5,
+			"w": 135
+		},
+		"kind": "townprop"
+	},
+	"town/MarketStall@180": {
+		"iso": {
+			"ax": 66.7,
+			"ay": 126.9,
+			"file": "res://art/nature/MarketStall_r180_iso.png",
+			"h": 158,
+			"scale": 0.5,
+			"w": 135
+		},
+		"kind": "townprop"
+	},
+	"town/MarketStall@270": {
+		"iso": {
+			"ax": 68.3,
+			"ay": 127.9,
+			"file": "res://art/nature/MarketStall_r270_iso.png",
+			"h": 158,
+			"scale": 0.5,
+			"w": 135
+		},
+		"kind": "townprop"
+	},
+	"town/MarketStall@90": {
+		"iso": {
+			"ax": 66.7,
+			"ay": 122.2,
+			"file": "res://art/nature/MarketStall_r90_iso.png",
+			"h": 153,
+			"scale": 0.5,
+			"w": 135
+		},
+		"kind": "townprop"
+	},
+	"town/Town_barrel_large@0": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 38.1,
+			"file": "res://art/nature/Town_barrel_large_r0_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "townprop"
+	},
+	"town/Town_barrel_large@180": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 38.1,
+			"file": "res://art/nature/Town_barrel_large_r180_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "townprop"
+	},
+	"town/Town_barrel_large@270": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 38.1,
+			"file": "res://art/nature/Town_barrel_large_r270_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "townprop"
+	},
+	"town/Town_barrel_large@90": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 38.1,
+			"file": "res://art/nature/Town_barrel_large_r90_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "townprop"
+	},
+	"town/Town_box_stacked@0": {
+		"iso": {
+			"ax": 22.9,
+			"ay": 38.4,
+			"file": "res://art/nature/Town_box_stacked_r0_iso.png",
+			"h": 49,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/Town_box_stacked@180": {
+		"iso": {
+			"ax": 16.1,
+			"ay": 30.7,
+			"file": "res://art/nature/Town_box_stacked_r180_iso.png",
+			"h": 40,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"town/Town_box_stacked@270": {
+		"iso": {
+			"ax": 20.7,
+			"ay": 36.8,
+			"file": "res://art/nature/Town_box_stacked_r270_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "townprop"
+	},
+	"town/Town_box_stacked@90": {
+		"iso": {
+			"ax": 19.3,
+			"ay": 32.3,
+			"file": "res://art/nature/Town_box_stacked_r90_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "townprop"
+	},
+	"town/Town_crates_stacked@0": {
+		"iso": {
+			"ax": 21.2,
+			"ay": 47.3,
+			"file": "res://art/nature/Town_crates_stacked_r0_iso.png",
+			"h": 62,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "townprop"
+	},
+	"town/Town_crates_stacked@180": {
+		"iso": {
+			"ax": 21.8,
+			"ay": 40.1,
+			"file": "res://art/nature/Town_crates_stacked_r180_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "townprop"
+	},
+	"town/Town_crates_stacked@270": {
+		"iso": {
+			"ax": 29.8,
+			"ay": 39.8,
+			"file": "res://art/nature/Town_crates_stacked_r270_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 58
+		},
+		"kind": "townprop"
+	},
+	"town/Town_crates_stacked@90": {
+		"iso": {
+			"ax": 28.2,
+			"ay": 45.6,
+			"file": "res://art/nature/Town_crates_stacked_r90_iso.png",
+			"h": 55,
+			"scale": 0.5,
+			"w": 58
+		},
+		"kind": "townprop"
+	},
+	"town/Town_keg_decorated@0": {
+		"iso": {
+			"ax": 24.3,
+			"ay": 31.1,
+			"file": "res://art/nature/Town_keg_decorated_r0_iso.png",
+			"h": 41,
+			"scale": 0.5,
+			"w": 48
+		},
+		"kind": "townprop"
+	},
+	"town/Town_keg_decorated@180": {
+		"iso": {
+			"ax": 23.7,
+			"ay": 32.8,
+			"file": "res://art/nature/Town_keg_decorated_r180_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"town/Town_keg_decorated@270": {
+		"iso": {
+			"ax": 24.2,
+			"ay": 32.3,
+			"file": "res://art/nature/Town_keg_decorated_r270_iso.png",
+			"h": 43,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "townprop"
+	},
+	"town/Town_keg_decorated@90": {
+		"iso": {
+			"ax": 25.8,
+			"ay": 32.5,
+			"file": "res://art/nature/Town_keg_decorated_r90_iso.png",
+			"h": 44,
+			"scale": 0.5,
+			"w": 50
+		},
+		"kind": "townprop"
+	},
+	"town/Town_sword_shield@0": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 28.7,
+			"file": "res://art/nature/Town_sword_shield_r0_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 42
+		},
+		"kind": "townprop"
+	},
+	"town/Town_sword_shield@180": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 28.2,
+			"file": "res://art/nature/Town_sword_shield_r180_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 42
+		},
+		"kind": "townprop"
+	},
+	"town/Town_sword_shield@270": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 28.2,
+			"file": "res://art/nature/Town_sword_shield_r270_iso.png",
+			"h": 50,
+			"scale": 0.5,
+			"w": 42
+		},
+		"kind": "townprop"
+	},
+	"town/Town_sword_shield@90": {
+		"iso": {
+			"ax": 21.0,
+			"ay": 28.7,
+			"file": "res://art/nature/Town_sword_shield_r90_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 42
+		},
+		"kind": "townprop"
+	},
+	"town/WashingLine@0": {
+		"iso": {
+			"ax": 56.0,
+			"ay": 102.2,
+			"file": "res://art/nature/WashingLine_r0_iso.png",
+			"h": 128,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "townprop"
+	},
+	"town/WashingLine@180": {
+		"iso": {
+			"ax": 56.0,
+			"ay": 102.2,
+			"file": "res://art/nature/WashingLine_r180_iso.png",
+			"h": 128,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "townprop"
+	},
+	"town/WashingLine@270": {
+		"iso": {
+			"ax": 56.0,
+			"ay": 102.2,
+			"file": "res://art/nature/WashingLine_r270_iso.png",
+			"h": 128,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "townprop"
+	},
+	"town/WashingLine@90": {
+		"iso": {
+			"ax": 56.0,
+			"ay": 102.2,
+			"file": "res://art/nature/WashingLine_r90_iso.png",
+			"h": 128,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "townprop"
+	},
+	"village/Cottage_brown@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.2,
+			"file": "res://art/nature/Cottage_brown_r0_iso.png",
+			"h": 325,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Cottage_green@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.2,
+			"file": "res://art/nature/Cottage_green_r0_iso.png",
+			"h": 325,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Forge_slate@0": {
+		"iso": {
+			"ax": 203.0,
+			"ay": 271.8,
+			"file": "res://art/nature/Forge_slate_r0_iso.png",
+			"h": 359,
+			"scale": 0.5,
+			"w": 407
+		},
+		"kind": "house"
+	},
+	"village/Prop_Crate@0": {
+		"iso": {
+			"ax": 20.5,
+			"ay": 34.6,
+			"file": "res://art/nature/Prop_Crate_r0_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Crate@180": {
+		"iso": {
+			"ax": 20.5,
+			"ay": 34.6,
+			"file": "res://art/nature/Prop_Crate_r180_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Crate@270": {
+		"iso": {
+			"ax": 20.5,
+			"ay": 34.6,
+			"file": "res://art/nature/Prop_Crate_r270_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Crate@90": {
+		"iso": {
+			"ax": 20.5,
+			"ay": 34.6,
+			"file": "res://art/nature/Prop_Crate_r90_iso.png",
+			"h": 45,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_MetalFence_Ornament@0": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 74.3,
+			"file": "res://art/nature/Prop_MetalFence_Ornament_r0_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_MetalFence_Ornament@180": {
+		"iso": {
+			"ax": 19.6,
+			"ay": 75.4,
+			"file": "res://art/nature/Prop_MetalFence_Ornament_r180_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_MetalFence_Ornament@270": {
+		"iso": {
+			"ax": 19.6,
+			"ay": 74.3,
+			"file": "res://art/nature/Prop_MetalFence_Ornament_r270_iso.png",
+			"h": 84,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_MetalFence_Ornament@90": {
+		"iso": {
+			"ax": 19.4,
+			"ay": 75.4,
+			"file": "res://art/nature/Prop_MetalFence_Ornament_r90_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 39
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Vine1@0": {
+		"iso": {
+			"ax": 20.4,
+			"ay": 16.1,
+			"file": "res://art/nature/Prop_Vine1_r0_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Vine1@180": {
+		"iso": {
+			"ax": 22.6,
+			"ay": 18.6,
+			"file": "res://art/nature/Prop_Vine1_r180_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 43
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Vine1@270": {
+		"iso": {
+			"ax": 22.5,
+			"ay": 17.0,
+			"file": "res://art/nature/Prop_Vine1_r270_iso.png",
+			"h": 90,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Vine1@90": {
+		"iso": {
+			"ax": 18.5,
+			"ay": 17.7,
+			"file": "res://art/nature/Prop_Vine1_r90_iso.png",
+			"h": 97,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Wagon@0": {
+		"iso": {
+			"ax": 33.6,
+			"ay": 77.7,
+			"file": "res://art/nature/Prop_Wagon_r0_iso.png",
+			"h": 94,
+			"scale": 0.5,
+			"w": 114
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Wagon@180": {
+		"iso": {
+			"ax": 80.4,
+			"ay": 30.1,
+			"file": "res://art/nature/Prop_Wagon_r180_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 114
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Wagon@270": {
+		"iso": {
+			"ax": 33.4,
+			"ay": 30.2,
+			"file": "res://art/nature/Prop_Wagon_r270_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 114
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_Wagon@90": {
+		"iso": {
+			"ax": 80.6,
+			"ay": 77.6,
+			"file": "res://art/nature/Prop_Wagon_r90_iso.png",
+			"h": 94,
+			"scale": 0.5,
+			"w": 114
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_WoodenFence_Single@0": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 37.3,
+			"file": "res://art/nature/Prop_WoodenFence_Single_r0_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_WoodenFence_Single@180": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 38.3,
+			"file": "res://art/nature/Prop_WoodenFence_Single_r180_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_WoodenFence_Single@270": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 37.3,
+			"file": "res://art/nature/Prop_WoodenFence_Single_r270_iso.png",
+			"h": 52,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"village/Prop_WoodenFence_Single@90": {
+		"iso": {
+			"ax": 27.0,
+			"ay": 37.3,
+			"file": "res://art/nature/Prop_WoodenFence_Single_r90_iso.png",
+			"h": 51,
+			"scale": 0.5,
+			"w": 54
+		},
+		"kind": "townprop"
+	},
+	"village/Shop_red@0": {
+		"iso": {
+			"ax": 203.0,
+			"ay": 271.8,
+			"file": "res://art/nature/Shop_red_r0_iso.png",
+			"h": 356,
+			"scale": 0.5,
+			"w": 407
+		},
+		"kind": "house"
+	},
+	"village/Stonehouse_blue@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.1,
+			"file": "res://art/nature/Stonehouse_blue_r0_iso.png",
+			"h": 329,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Stonehouse_brown@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.1,
+			"file": "res://art/nature/Stonehouse_brown_r0_iso.png",
+			"h": 329,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Timber_purple@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.3,
+			"file": "res://art/nature/Timber_purple_r0_iso.png",
+			"h": 325,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/Timber_red@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 257.3,
+			"file": "res://art/nature/Timber_red_r0_iso.png",
+			"h": 325,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/TwoStorey_purple@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 379.3,
+			"file": "res://art/nature/TwoStorey_purple_r0_iso.png",
+			"h": 451,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"village/TwoStorey_red@0": {
+		"iso": {
+			"ax": 169.9,
+			"ay": 379.3,
+			"file": "res://art/nature/TwoStorey_red_r0_iso.png",
+			"h": 451,
+			"scale": 0.5,
+			"w": 340
+		},
+		"kind": "house"
+	},
+	"well/WellTiled@0": {
+		"iso": {
+			"ax": 50.0,
+			"ay": 101.6,
+			"file": "res://art/nature/WellTiled_r0_iso.png",
+			"h": 117,
+			"scale": 0.5,
+			"w": 100
+		},
+		"kind": "well"
+	}
+}

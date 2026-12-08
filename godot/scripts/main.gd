@@ -1,6 +1,7 @@
 extends Node2D
 ## Root scene: title screen and new-game picks, the overworld with its HUD and menus,
 ## and switching to battles and back.
+const Pal := preload("res://scripts/palette.gd")  # the game's colours
 
 const World := preload("res://scripts/world.gd")
 const Battle := preload("res://scripts/battle.gd")
@@ -86,7 +87,7 @@ func _ensure_input_actions() -> void:
 
 # ---------- shared UI helpers ----------
 
-func _style(bg: Color, border := Color(0.21, 0.25, 0.48), radius := 12) -> StyleBoxFlat:
+func _style(bg: Color, border := Pal.EDGE, radius := 12) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = border
@@ -96,13 +97,13 @@ func _style(bg: Color, border := Color(0.21, 0.25, 0.48), radius := 12) -> Style
 	return sb
 
 
-func _btn(text: String, cb: Callable, tint := Color(0.13, 0.16, 0.3), min_h := 44) -> Button:
+func _btn(text: String, cb: Callable, tint := Pal.BUTTON, min_h := 44) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, min_h)
 	b.add_theme_font_size_override("font_size", 15)
 	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var s := _style(tint.lightened(0.12) if st == "hover" else (tint.darkened(0.3) if st == "disabled" else tint), Color(1, 0.82, 0.4) if st == "focus" else Color(0.3, 0.36, 0.65), 10)
+		var s := _style(tint.lightened(0.12) if st == "hover" else (tint.darkened(0.3) if st == "disabled" else tint), Pal.GOLD if st == "focus" else Pal.BUTTON_EDGE, 10)
 		s.set_border_width_all(1)
 		s.set_content_margin_all(8)
 		if st == "focus":
@@ -113,7 +114,7 @@ func _btn(text: String, cb: Callable, tint := Color(0.13, 0.16, 0.3), min_h := 4
 	return b
 
 
-func _label(text: String, size := 15, color := Color("#f3eefc")) -> Label:
+func _label(text: String, size := 15, color := Pal.TEXT) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -126,14 +127,14 @@ func _label(text: String, size := 15, color := Color("#f3eefc")) -> Label:
 func _open_card(title: String, closable := true) -> VBoxContainer:
 	close_overlay()
 	overlay = ColorRect.new()
-	overlay.color = Color(0.03, 0.04, 0.1, 0.72)
+	overlay.color = Color(Pal.SHADE, 0.72)
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(overlay)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.2, 0.98)))
+	card.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.98)))
 	card.custom_minimum_size = Vector2(minf(560, get_viewport_rect().size.x - 24), 0)
 	center.add_child(card)
 	var scroll := ScrollContainer.new()
@@ -146,7 +147,7 @@ func _open_card(title: String, closable := true) -> VBoxContainer:
 	scroll.add_child(vb)
 	var head := HBoxContainer.new()
 	vb.add_child(head)
-	var tl := _label(title, 22, Color("#ffd166"))
+	var tl := _label(title, 22, Pal.GOLD)
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(tl)
 	if closable:
@@ -169,7 +170,7 @@ func show_title() -> void:
 	hud.visible = false
 	var vb := _open_card("Dragonbound", false)
 	world.active = false
-	vb.add_child(_label("An isometric beast-taming adventure. Bind wild beasts, fight beside them, and explore the isle.", 15, Color("#c9c3e0")))
+	vb.add_child(_label("An isometric beast-taming adventure. Bind wild beasts, fight beside them, and explore the isle.", 15, Pal.TEXT_SOFT))
 	if Game.load_game():
 		var lead: Dictionary = Game.lead()
 		vb.add_child(_btn("Continue  (%s, %s Lv %d)" % [Game.hero().name, Rules.dname(lead), int(lead.lv)], _continue))
@@ -203,7 +204,7 @@ func _pick_starter() -> void:
 func _pick_class(starter: String) -> void:
 	var vb := _open_card("Who are you?", false)
 	world.active = false
-	vb.add_child(_label("You fight beside your beasts. Choose your name and class:", 15, Color("#c9c3e0")))
+	vb.add_child(_label("You fight beside your beasts. Choose your name and class:", 15, Pal.TEXT_SOFT))
 	var name_edit := LineEdit.new()
 	name_edit.placeholder_text = "Your name"
 	name_edit.max_length = 12
@@ -214,10 +215,11 @@ func _pick_class(starter: String) -> void:
 		var row := HBoxContainer.new()
 		var pic := Portrait.new()
 		pic.pal = Data.game.hero_palettes[cls]
+		pic.cls = cls  # a class with a 3D model (the Mage) shows the model
 		pic.draw_scale = 1.6
 		pic.custom_minimum_size = Vector2(70, 84)
 		row.add_child(pic)
-		var b := _btn("%s\n%s" % [c.n, c.d], func(): _new_game(starter, cls, name_edit.text), Color(0.22, 0.18, 0.1), 72)
+		var b := _btn("%s\n%s" % [c.n, c.d], func(): _new_game(starter, cls, name_edit.text), Pal.WOOD_LIGHT, 72)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -250,14 +252,14 @@ func _build_hud() -> void:
 	ui.add_child(hud)
 	var top := PanelContainer.new()
 	top.position = Vector2(10, 10)
-	top.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.2, 0.88), Color(0.21, 0.25, 0.48), 12))
+	top.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.9), Pal.EDGE, 12))
 	hud.add_child(top)
 	var tv := VBoxContainer.new()
 	top.add_child(tv)
 	hud_top = _label("", 15)
 	hud_top.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tv.add_child(hud_top)
-	hud_counts = _label("", 13, Color("#c9c3e0"))
+	hud_counts = _label("", 13, Pal.TEXT_SOFT)
 	hud_counts.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tv.add_child(hud_counts)
 	var btns := HBoxContainer.new()
@@ -275,14 +277,14 @@ func _build_hud() -> void:
 	for b in btns.get_children():
 		b.focus_mode = Control.FOCUS_NONE  # so Space / Enter never press them by accident
 	# Big round action button, bottom right (the keyboard uses Space / E / Enter).
-	action_btn = _btn("Talk", _on_action, Color(0.55, 0.36, 0.08), 76)
+	action_btn = _btn("Talk", _on_action, Pal.EMBER, 76)
 	action_btn.focus_mode = Control.FOCUS_NONE
 	action_btn.custom_minimum_size = Vector2(104, 76)
 	action_btn.add_theme_font_size_override("font_size", 19)
 	for st in ["normal", "hover", "pressed"]:
 		var sb: StyleBoxFlat = action_btn.get_theme_stylebox(st).duplicate()
 		sb.set_corner_radius_all(38)
-		sb.border_color = Color(1, 0.82, 0.4)
+		sb.border_color = Pal.GOLD
 		sb.set_border_width_all(3)
 		action_btn.add_theme_stylebox_override(st, sb)
 	action_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -298,7 +300,7 @@ func _build_hud() -> void:
 	panel.offset_left = 12
 	panel.offset_right = -136  # leave room for the action button
 	panel.offset_bottom = -12
-	panel.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.2, 0.92)))
+	panel.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.92)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(panel)
 	hud_msg = _label("", 15)
@@ -341,11 +343,11 @@ func open_party() -> void:
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_child(_label("%s  Lv %d  ·  %s %s%s" % [Rules.dname(d), int(d.lv), Rules.nature_of(d), Rules.type_of(d), "  ·  lead" if i == 0 else ""], 16))
-		info.add_child(_label("HP %d/%d   XP %d/%d   ATK %d  DEF %d  SPD %d" % [int(d.hp), Rules.stat(d, 0), int(d.xp), Rules.need(int(d.lv)), Rules.stat(d, 1), Rules.stat(d, 2), Rules.stat(d, 3)], 13, Color("#c9c3e0")))
+		info.add_child(_label("HP %d/%d   XP %d/%d   ATK %d  DEF %d  SPD %d" % [int(d.hp), Rules.stat(d, 0), int(d.xp), Rules.need(int(d.lv)), Rules.stat(d, 1), Rules.stat(d, 2), Rules.stat(d, 3)], 13, Pal.TEXT_SOFT))
 		var mv: Array = []
 		for k in d.moves:
 			mv.append(Rules.move(k).n)
-		info.add_child(_label("Moves: " + ", ".join(mv), 13, Color("#8fd0ff")))
+		info.add_child(_label("Moves: " + ", ".join(mv), 13, Pal.MANA_SOFT))
 		if i > 0:
 			info.add_child(_btn("Make lead", _make_lead.bind(i)))
 		row.add_child(info)
@@ -372,32 +374,33 @@ func open_hero() -> void:
 	var row := HBoxContainer.new()
 	var pic := Portrait.new()
 	pic.pal = Rules.hero_palette(h)
+	pic.cls = String(h.cls)
 	pic.draw_scale = 2.0
 	pic.custom_minimum_size = Vector2(80, 128)  # room for the mage's tall hat
 	row.add_child(pic)
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # without this the wrapping labels get no width
 	info.add_child(_label("%s  ·  %s  Lv %d" % [h.name, Data.game.classes[h.cls].n, int(h.lv)], 18))
-	info.add_child(_label("HP %d/%d   MP %d/%d   XP %d/%d" % [int(h.hp), Rules.hero_stat(h, 0, bond), int(h.mp), Rules.mp_max(h), int(h.xp), Rules.need(int(h.lv))], 13, Color("#c9c3e0")))
-	info.add_child(_label("ATK %d   DEF %d   SPD %d" % [Rules.hero_stat(h, 1, bond), Rules.hero_stat(h, 2, bond), Rules.hero_stat(h, 3, bond)], 13, Color("#c9c3e0")))
+	info.add_child(_label("HP %d/%d   MP %d/%d   XP %d/%d" % [int(h.hp), Rules.hero_stat(h, 0, bond), int(h.mp), Rules.mp_max(h), int(h.xp), Rules.need(int(h.lv))], 13, Pal.TEXT_SOFT))
+	info.add_child(_label("ATK %d   DEF %d   SPD %d" % [Rules.hero_stat(h, 1, bond), Rules.hero_stat(h, 2, bond), Rules.hero_stat(h, 3, bond)], 13, Pal.TEXT_SOFT))
 	row.add_child(info)
 	vb.add_child(row)
-	vb.add_child(_label("Skills", 16, Color("#ffd166")))
+	vb.add_child(_label("Skills", 16, Pal.GOLD))
 	for k in Data.game.hero_skills:
 		var x: Dictionary = Data.game.hero_skills[k]
 		if x.c != h.cls:
 			continue
 		var locked := int(x.lv) > int(h.lv)
 		var cost := "%d MP" % int(x.mp) if int(x.mp) > 0 else "free"
-		vb.add_child(_label("%s  (%s)  -  %s" % [x.n, "unlocks at Lv %d" % int(x.lv) if locked else cost, x.d], 13, Color("#6b7096") if locked else Color("#f3eefc")))
-	vb.add_child(_label("Gear worn", 16, Color("#ffd166")))
+		vb.add_child(_label("%s  (%s)  -  %s" % [x.n, "unlocks at Lv %d" % int(x.lv) if locked else cost, x.d], 13, Pal.TEXT_DIM if locked else Pal.TEXT))
+	vb.add_child(_label("Gear worn", 16, Pal.GOLD))
 	var worn: Array = []
 	for sl in Data.game.hero_slots:
 		var it: Dictionary = h.get("gear", {}).get(sl, {})
 		if not it.is_empty():
 			worn.append("%s: %s %s" % [Data.game.slot_names[sl], Rules.item_name(it), Rules.stars(it)])
 	vb.add_child(_label("
-".join(worn) if not worn.is_empty() else "Nothing yet.", 13, Color("#c9c3e0")))
+".join(worn) if not worn.is_empty() else "Nothing yet.", 13, Pal.TEXT_SOFT))
 	vb.add_child(_btn("Change gear in the Bag", open_bag))
 
 
@@ -425,9 +428,9 @@ func open_bag() -> void:
 	if int(h.hp) < Rules.hero_stat(h, 0, Game.bond_sp()):
 		hurt.append([h.name, h, true])
 	if int(st.potions) <= 0:
-		vb.add_child(_label("No potions. Wild beasts sometimes carry them, and Nyra hands some out.", 13, Color("#9aa0c8")))
+		vb.add_child(_label("No potions. Wild beasts sometimes carry them, and Nyra hands some out.", 13, Pal.TEXT_DIM))
 	elif hurt.is_empty():
-		vb.add_child(_label("Everyone is at full health.", 13, Color("#9aa0c8")))
+		vb.add_child(_label("Everyone is at full health.", 13, Pal.TEXT_DIM))
 	else:
 		for x in hurt:
 			var who: Dictionary = x[1]
@@ -440,36 +443,36 @@ func open_bag() -> void:
 	for el in st.mats:
 		if int(st.mats[el]) > 0:
 			mats.append("%s x%d" % [Data.game.mat_names[el], int(st.mats[el])])
-	vb.add_child(_label(", ".join(mats) if not mats.is_empty() else "Nothing yet. Explore, or beat wild beasts that carry something.", 13, Color("#c9c3e0") if not mats.is_empty() else Color("#9aa0c8")))
+	vb.add_child(_label(", ".join(mats) if not mats.is_empty() else "Nothing yet. Explore, or beat wild beasts that carry something.", 13, Pal.TEXT_SOFT if not mats.is_empty() else Pal.TEXT_DIM))
 
 	# the hero's gear
 	vb.add_child(_section("Your gear"))
 	var bond := Game.bond_sp()
-	vb.add_child(_label("%s  ·  %s Lv %d   HP %d  ATK %d  DEF %d  SPD %d" % [h.name, Data.game.classes[h.cls].n, int(h.lv), Rules.hero_stat(h, 0, bond), Rules.hero_stat(h, 1, bond), Rules.hero_stat(h, 2, bond), Rules.hero_stat(h, 3, bond)], 13, Color("#c9c3e0")))
+	vb.add_child(_label("%s  ·  %s Lv %d   HP %d  ATK %d  DEF %d  SPD %d" % [h.name, Data.game.classes[h.cls].n, int(h.lv), Rules.hero_stat(h, 0, bond), Rules.hero_stat(h, 1, bond), Rules.hero_stat(h, 2, bond), Rules.hero_stat(h, 3, bond)], 13, Pal.TEXT_SOFT))
 	if bond != "":
-		vb.add_child(_label("Gear matching the nature of the beast at your side (%s) counts x1.5." % Data.game.species[bond].el, 12, Color("#9aa0c8")))
+		vb.add_child(_label("Gear matching the nature of the beast at your side (%s) counts x1.5." % Data.game.species[bond].el, 12, Pal.TEXT_DIM))
 	for line in Rules.set_text(h.get("gear", {})):
-		vb.add_child(_label(line, 12, Color("#5ee08a")))
+		vb.add_child(_label(line, 12, Pal.GOOD))
 	vb.add_child(_slot_grid(h, Data.game.hero_slots, true))
 
 	# each beast's gear
 	vb.add_child(_section("Beast gear"))
 	for d in Game.party():
-		vb.add_child(_label("%s  Lv %d  ·  %s %s   HP %d  ATK %d  DEF %d  SPD %d" % [Rules.dname(d), int(d.lv), Rules.nature_of(d), Rules.type_of(d), Rules.stat(d, 0), Rules.stat(d, 1), Rules.stat(d, 2), Rules.stat(d, 3)], 13, Color("#c9c3e0")))
+		vb.add_child(_label("%s  Lv %d  ·  %s %s   HP %d  ATK %d  DEF %d  SPD %d" % [Rules.dname(d), int(d.lv), Rules.nature_of(d), Rules.type_of(d), Rules.stat(d, 0), Rules.stat(d, 1), Rules.stat(d, 2), Rules.stat(d, 3)], 13, Pal.TEXT_SOFT))
 		for line in Rules.set_text(d.get("gear", {})):
-			vb.add_child(_label(line, 12, Color("#5ee08a")))
+			vb.add_child(_label(line, 12, Pal.GOOD))
 		vb.add_child(_slot_grid(d, Data.game.slots, false))
 
 	# loose gear
 	vb.add_child(_section("Gear in the bag"))
 	if st.items.is_empty():
-		vb.add_child(_label("Empty. Open chests and win duels to find gear.", 13, Color("#9aa0c8")))
+		vb.add_child(_label("Empty. Open chests and win duels to find gear.", 13, Pal.TEXT_DIM))
 	for it in st.items:
 		vb.add_child(_label("%s %s  (%s)\n%s" % [Rules.item_name(it), Rules.stars(it), Data.game.slot_names[it.k], Rules.item_desc(it)], 13, Data.nature_color(it.el).lightened(0.3)))
 
 
 func _section(title: String) -> Label:
-	var l := _label(title, 16, Color("#ffd166"))
+	var l := _label(title, 16, Pal.GOLD)
 	return l
 
 
@@ -482,7 +485,7 @@ func _slot_grid(who: Dictionary, slots: Array, is_hero: bool) -> GridContainer:
 	for sl in slots:
 		var it: Dictionary = who.get("gear", {}).get(sl, {})
 		var text := "%s\n%s" % [Data.game.slot_names[sl], "%s %s" % [Rules.item_name(it), Rules.stars(it)] if not it.is_empty() else "empty"]
-		var tint := Data.nature_color(it.el).darkened(0.6) if not it.is_empty() else Color(0.13, 0.16, 0.3)
+		var tint := Data.nature_color(it.el).darkened(0.6) if not it.is_empty() else Pal.BUTTON
 		var b := _btn(text, _pick_gear.bind(who, sl, is_hero), tint, 52)
 		b.custom_minimum_size.x = SLOT_W
 		b.add_theme_font_size_override("font_size", 13)
@@ -498,13 +501,13 @@ func _pick_gear(who: Dictionary, sl: String, is_hero: bool) -> void:
 	var vb := _open_card("%s for %s" % [Data.game.slot_names[sl], name])
 	world.active = false
 	if is_hero and sp != "":
-		vb.add_child(_label("Gear matching the nature of the beast at your side (%s) counts x1.5." % Data.game.species[sp].el, 12, Color("#9aa0c8")))
+		vb.add_child(_label("Gear matching the nature of the beast at your side (%s) counts x1.5." % Data.game.species[sp].el, 12, Pal.TEXT_DIM))
 	var cur: Dictionary = who.get("gear", {}).get(sl, {})
 	if not cur.is_empty():
 		vb.add_child(_btn("Take off %s %s\n%s" % [Rules.item_name(cur), Rules.stars(cur), Rules.item_desc(cur, sp)], func():
 			Game.equip(who, sl, {}, is_hero)
 			show_message("Took off %s." % Rules.item_name(cur))
-			open_bag(), Color(0.3, 0.14, 0.14), 56))
+			open_bag(), Pal.BAD.darkened(0.6), 56))
 	var found := false
 	for it in Game.state.items:
 		if it.k != sl:
@@ -519,7 +522,7 @@ func _pick_gear(who: Dictionary, sl: String, is_hero: bool) -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		vb.add_child(b)
 	if not found and cur.is_empty():
-		vb.add_child(_label("No %s in your bag yet." % String(Data.game.slot_names[sl]).to_lower(), 13, Color("#9aa0c8")))
+		vb.add_child(_label("No %s in your bag yet." % String(Data.game.slot_names[sl]).to_lower(), 13, Pal.TEXT_DIM))
 	vb.add_child(_btn("Back", open_bag))
 
 
@@ -538,20 +541,20 @@ func _use_potion(who: Dictionary, is_hero: bool) -> void:
 # ---------- NPCs ----------
 
 func _on_npc(n: Dictionary) -> void:
-	if n.has("trainer") and n.trainer is Dictionary:
+	# A trainer you have beaten does not fight again (owner): they just talk, like any villager.
+	if n.has("trainer") and n.trainer is Dictionary and not Game.state.flags.has("won_" + String(n.id)):
 		var lead := Game.lead()
-		var won: bool = Game.state.flags.has("won_" + String(n.id))
 		# Trainers have a fixed level (world.json); "dl" (lead level + dl) is the old scaling rule.
 		var lv: int = int(n.trainer.lv) if n.trainer.has("lv") else clampi(int(lead.lv) + int(n.trainer.get("dl", 0)), 4, 30)
 		var vb := _open_card(n.name)
 		world.active = false
-		var lines: Array = [Data.game.duel_again[n.id]] if won else Data.game.duel_intro[n.id]
+		var lines: Array = Data.game.duel_intro[n.id]
 		for l in lines:
 			vb.add_child(_label(l, 15))
-		vb.add_child(_label("Their beast: %s Lv %d (%s %s)" % [Data.game.species[n.trainer.sp].n, lv, Data.game.species[n.trainer.sp].el, Data.game.species[n.trainer.sp].get("type", "Dragon")], 14, Color("#ffd166")))
-		if not won and n.has("prize"):
+		vb.add_child(_label("Their beast: %s Lv %d (%s %s)" % [Data.game.species[n.trainer.sp].n, lv, Data.game.species[n.trainer.sp].el, Data.game.species[n.trainer.sp].get("type", "Dragon")], 14, Pal.GOLD))
+		if n.has("prize"):
 			var prize: Dictionary = n.prize
-			vb.add_child(_label("Prize: %s %s" % [Rules.item_name(prize), Rules.stars(prize)], 14, Color("#5ee08a")))
+			vb.add_child(_label("Prize: %s %s" % [Rules.item_name(prize), Rules.stars(prize)], 14, Pal.GOOD))
 		vb.add_child(_btn("Duel!", func(): _start_battle_trainer(n, Rules.make_dragon(n.trainer.sp, lv))))
 		vb.add_child(_btn("Not now", close_overlay))
 		return
@@ -589,18 +592,18 @@ func _build_dialogue() -> void:
 	dlg_panel.offset_right = -136
 	dlg_panel.offset_bottom = -12
 	dlg_panel.custom_minimum_size = Vector2(0, 112)
-	dlg_panel.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.2, 0.96), Color(1, 0.82, 0.4), 14))
+	dlg_panel.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.96), Pal.GOLD, 14))
 	dlg_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(dlg_panel)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
 	dlg_panel.add_child(vb)
-	dlg_name = _label("", 16, Color("#ffd166"))
+	dlg_name = _label("", 16, Pal.GOLD)
 	vb.add_child(dlg_name)
 	dlg_text = _label("", 17)
 	dlg_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(dlg_text)
-	dlg_hint = _label("", 12, Color("#9aa0c8"))
+	dlg_hint = _label("", 12, Pal.TEXT_DIM)
 	dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	vb.add_child(dlg_hint)
 	dlg_panel.visible = false
@@ -677,7 +680,7 @@ var fade_rect: ColorRect
 func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
 	if not is_instance_valid(fade_rect):
 		fade_rect = ColorRect.new()
-		fade_rect.color = Color(0.02, 0.02, 0.05)
+		fade_rect.color = Pal.SHADE
 		fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 		fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui.add_child(fade_rect)
@@ -717,6 +720,10 @@ func _on_ambush(n: Dictionary) -> void:
 
 
 func _start_battle_trainer(n: Dictionary, foe: Dictionary) -> void:
+	if Game.state.flags.has("won_" + String(n.id)):  # never the same trainer twice
+		close_overlay()
+		world.active = true
+		return
 	_open_battle()
 	battle.setup_trainer(n, foe)
 
@@ -735,7 +742,7 @@ func _on_battle_end(result: String) -> void:
 	if result == "lose":
 		Game.heal_all()
 		Game.state.area = Data.OUTDOOR  # shrines are outdoors
-		var sh: Dictionary = Data.world.shrines[clampi(int(Game.state.last_shrine), 0, Data.world.shrines.size() - 1)]
+		var sh: Dictionary = Data.shrine(int(Game.state.last_shrine))
 		world.teleport(int(sh.rx), int(sh.ry))
 		camera.position = world.player_screen_pos()
 		camera.reset_smoothing()

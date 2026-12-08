@@ -118,7 +118,7 @@
   ],
   "floor": "#8a6a4a",
   "wall": "#d8cbb2",
-  "stone": true,
+  "walls": "stone",
   "trim": "#5a4a3a",
   "notes": {
    "k": [
@@ -165,6 +165,7 @@
   "wall": "#d8cbb2",
   "trim": "#5a4a3a",
   "rug": "#6a4a7a",
+  "walls": "timber",
   "down": {
    "to": "fen_house",
    "spawn": [

@@ -200,8 +200,17 @@ blender -b --python tools/nature_bake/kaykit_shelves.py -- <repo root>
 ```
 
 `room_stone.py` (plain Python with Pillow) cuts the houses' stone picture into the shape of one tall back-wall
-tile, for both walls of a room and three offsets, into `godot/art/rooms/` (rooms with `"stone": true`):
+tile, for both walls of a room and three offsets, into `godot/art/rooms/` (rooms with `"walls": "stone"`):
 
 ```
 python tools/nature_bake/room_stone.py
+```
+
+`room_timber.py` (Pillow and numpy) makes the half-timbered walls the same way (rooms with
+`"walls": "timber"`, Old Fen's bedroom): a wooden post on every tile edge, a beam along the top, plaster in the
+room's wall colour and a sill beam over a band of grey brick, from the village kit's plaster, brick and
+simplified wood pictures (run `houses_build.py` first). `plain` leaves the brick out:
+
+```
+python tools/nature_bake/room_timber.py [brick|plain] [<wall colour hex>] [<out dir>]
 ```

@@ -1986,7 +1986,7 @@ func paint_iwall(g: Geo, c: Vector2, x: int, y: int) -> void:
 		g.poly([c - ex - ey + lo, c + ex - ey + lo, c + ex + ey + lo, c - ex + ey + lo], trim)
 		return
 	var face := wall.darkened(shade)
-	if not _stone_walls():  # stone walls are pictures under this row (_room_stone)
+	if _wall_pics() == "":  # stone or timbered walls are pictures under this row (_room_stone)
 		g.poly([a, b, b + up, a + up], face)
 	g.poly([a, b, b + Vector2(0, -7), a + Vector2(0, -7)], trim)  # skirting board
 	g.poly([a + up, b + up, b + up + Vector2(0, 6), a + up + Vector2(0, 6)], trim.lightened(0.1))
@@ -2129,15 +2129,19 @@ func _behind_tall(x: int, y: int) -> bool:
 	return Data.tile(front.x, front.y) in [D.T.STAIRS_UP, D.T.FIREPLACE, D.T.SHELF, D.T.POTIONS]
 
 
-## Rooms with "stone": true have stone back walls (owner: "make the walls stone like the outside"):
-## pictures made by tools/nature_bake/room_stone.py from the houses' stone, drawn just behind the wall's
-## row so the windows, pictures and trim go over them.
-func _stone_walls() -> bool:
-	return Data.is_indoors() and bool(Data.world.get("stone", false))
+## Rooms with "walls": "stone" have stone back walls (owner: "make the walls stone like the outside"),
+## pictures made by tools/nature_bake/room_stone.py from the houses' stone; "walls": "timber" have
+## half-timbered ones like the upper floors outside (owner: "make the inside to match"), made by
+## room_timber.py. They are drawn just behind the wall's row so the windows, pictures and trim go over them.
+func _wall_pics() -> String:
+	if not Data.is_indoors():
+		return ""
+	return String(Data.world.get("walls", ""))
 
 
 func _room_stone(s: float, c: Vector2, x: int, y: int) -> void:
-	if not _stone_walls():
+	var kind := _wall_pics()
+	if kind == "":
 		return
 	var side := ""
 	var tl := Vector2.ZERO
@@ -2152,7 +2156,7 @@ func _room_stone(s: float, c: Vector2, x: int, y: int) -> void:
 		n = (2 * y) % 3
 	else:
 		return
-	var path := "res://art/rooms/stone_%s_%d.png" % [side, n]
+	var path := "res://art/rooms/%s_%s_%d.png" % [kind, side, n]
 	if not ResourceLoader.exists(path):
 		return
 	var key := _key(s - 0.1)

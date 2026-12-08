@@ -51,7 +51,8 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call |
 | `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |
 | `shaders/world_anim.gdshader` | Animates water, grass and shrines on the GPU |
-| `art/rooms/stone_*.png` | Stone back walls for rooms with `"stone": true` (Old Fen's ground floor), cut from the houses' stone by `../tools/nature_bake/room_stone.py` |
+| `art/rooms/stone_*.png` | Stone back walls for rooms with `"walls": "stone"` (Old Fen's ground floor), cut from the houses' stone by `../tools/nature_bake/room_stone.py` |
+| `art/rooms/timber_*.png` | Half-timbered back walls (posts, beams, plaster over a brick band) for rooms with `"walls": "timber"` (Old Fen's bedroom), made by `../tools/nature_bake/room_timber.py` |
 | `art/water/water_16x16_5frames.png` | The animated water tile (Super Retro World water animation, 5 frames; credit in `../README.md`) |
 | `shaders/water_tiles.gdshader` | Lays the animated water tile on the water tiles of the map, running on across the whole lake |
 | `shaders/map_fire.gdshader` | The burning campfire in the shrines' stone arches (flames and a flickering glow) |

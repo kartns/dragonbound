@@ -1106,12 +1106,6 @@
    "Beat my beetle, and take what the dead no longer need."
   ]
  },
- "duel_again": {
-  "kira": "Back for more? My Brawlmouse has been training!",
-  "brann": "Again? Its roots run deep, and so do mine.",
-  "selene": "Another match? I knew you would ask.",
-  "morwen": "The spirits grow restless. Again?"
- },
  "forge_cost": {
   "helmet": 2,
   "armor": 3,
@@ -1392,24 +1386,72 @@
    "barks": [
     "Up for a duel?",
     "I'm on a winning streak!"
+   ],
+   "chat": [
+    [
+     "You beat me fair and square. My Brawlmouse is still sulking about it."
+    ],
+    [
+     "I'm training harder than ever. Next time someone challenges me, I'll be ready!"
+    ]
+   ],
+   "beaten_barks": [
+    "Still training!",
+    "Good duel, by the way."
    ]
   },
   "brann": {
    "barks": [
     "Hmph.",
     "The old road is mine to guard."
+   ],
+   "chat": [
+    [
+     "Beaten on my own road. My Budling and I have some growing to do."
+    ],
+    [
+     "Go on, the road is yours to walk. Hmph."
+    ]
+   ],
+   "beaten_barks": [
+    "Hmph. Good duel.",
+    "The road is yours."
    ]
   },
   "selene": {
    "barks": [
     "I sense a visitor...",
     "Your thoughts are loud."
+   ],
+   "chat": [
+    [
+     "I keep replaying our match in my head. You were simply better."
+    ],
+    [
+     "I saw your win before it happened. I still had to try."
+    ]
+   ],
+   "beaten_barks": [
+    "I knew you would pass.",
+    "Your beasts trust you."
    ]
   },
   "morwen": {
    "barks": [
     "...",
     "The shadows whisper."
+   ],
+   "chat": [
+    [
+     "The spirits have spoken: you won. I will not ask them twice."
+    ],
+    [
+     "Walk on. The shadows will not stop you again."
+    ]
+   ],
+   "beaten_barks": [
+    "...",
+    "The shadows let you pass."
    ]
   },
   "sprout": {

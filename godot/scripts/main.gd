@@ -541,18 +541,18 @@ func _use_potion(who: Dictionary, is_hero: bool) -> void:
 # ---------- NPCs ----------
 
 func _on_npc(n: Dictionary) -> void:
-	if n.has("trainer") and n.trainer is Dictionary:
+	# A trainer you have beaten does not fight again (owner): they just talk, like any villager.
+	if n.has("trainer") and n.trainer is Dictionary and not Game.state.flags.has("won_" + String(n.id)):
 		var lead := Game.lead()
-		var won: bool = Game.state.flags.has("won_" + String(n.id))
 		# Trainers have a fixed level (world.json); "dl" (lead level + dl) is the old scaling rule.
 		var lv: int = int(n.trainer.lv) if n.trainer.has("lv") else clampi(int(lead.lv) + int(n.trainer.get("dl", 0)), 4, 30)
 		var vb := _open_card(n.name)
 		world.active = false
-		var lines: Array = [Data.game.duel_again[n.id]] if won else Data.game.duel_intro[n.id]
+		var lines: Array = Data.game.duel_intro[n.id]
 		for l in lines:
 			vb.add_child(_label(l, 15))
 		vb.add_child(_label("Their beast: %s Lv %d (%s %s)" % [Data.game.species[n.trainer.sp].n, lv, Data.game.species[n.trainer.sp].el, Data.game.species[n.trainer.sp].get("type", "Dragon")], 14, Pal.GOLD))
-		if not won and n.has("prize"):
+		if n.has("prize"):
 			var prize: Dictionary = n.prize
 			vb.add_child(_label("Prize: %s %s" % [Rules.item_name(prize), Rules.stars(prize)], 14, Pal.GOOD))
 		vb.add_child(_btn("Duel!", func(): _start_battle_trainer(n, Rules.make_dragon(n.trainer.sp, lv))))
@@ -720,6 +720,10 @@ func _on_ambush(n: Dictionary) -> void:
 
 
 func _start_battle_trainer(n: Dictionary, foe: Dictionary) -> void:
+	if Game.state.flags.has("won_" + String(n.id)):  # never the same trainer twice
+		close_overlay()
+		world.active = true
+		return
 	_open_battle()
 	battle.setup_trainer(n, foe)
 

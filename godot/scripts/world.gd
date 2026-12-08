@@ -555,7 +555,10 @@ func _update_npcs(delta: float) -> void:
 			s.bark_t -= delta
 			if s.bark_t <= 0.0:
 				s.bark_t = rng.randf_range(8.0, 18.0)
-				var barks: Array = Data.game.get("dialogue", {}).get(id, {}).get("barks", [])
+				var dd: Dictionary = Data.game.get("dialogue", {}).get(id, {})
+				var barks: Array = dd.get("barks", [])
+				if dd.has("beaten_barks") and Game.state.flags.has("won_" + String(id)):
+					barks = dd.beaten_barks  # a beaten trainer no longer asks for a duel
 				var dist: int = absi(s.pos.x - hero.x) + absi(s.pos.y - hero.y)
 				if active and not barks.is_empty() and dist <= 8 and showing < 2 and id != talking_id:
 					s.bark = barks[rng.randi() % barks.size()]

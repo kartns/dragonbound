@@ -586,16 +586,15 @@ func do_turn(act: Dictionary) -> void:
 		await gain_xp(cur(), xa)
 		await gain_hero_xp(xa)
 		if trainer != "":
-			var key := "won_" + String(npc.id)
-			if npc.has("prize") and not Game.state.flags.has(key):
-				Game.state.flags[key] = 1
+			# beaten once and for all: the trainer never duels again (main.gd _on_npc, world.gd ambushes)
+			Game.state.flags["won_" + String(npc.id)] = 1
+			if npc.has("prize"):
 				var prize: Dictionary = npc.prize.duplicate()
 				prize.t = int(prize.t)
 				Game.state.items.append(prize)
 				log_msg("You beat %s! You won %s %s!" % [trainer, Rules.item_name(prize), Rules.stars(prize)])
 			else:
-				Game.state.stones = int(Game.state.stones) + 1
-				log_msg("You beat %s again! +1 binding stone." % trainer)
+				log_msg("You beat %s!" % trainer)
 			await sleep(1.8)
 		else:
 			await take_held(enemy)

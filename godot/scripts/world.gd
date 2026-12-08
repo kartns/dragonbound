@@ -27,6 +27,7 @@ const ANIM_SHADER := preload("res://shaders/world_anim.gdshader")
 const GRASS_SHADER := preload("res://shaders/grass_sway.gdshader")
 const WATER_SHADER := preload("res://shaders/water_tiles.gdshader")
 const LAKE_SHADER := preload("res://shaders/lake.gdshader")
+const TOWN_SHADER := preload("res://shaders/town_ground.gdshader")
 const FIRE_SHADER := preload("res://shaders/map_fire.gdshader")
 const WATERFALL_SHADER := preload("res://shaders/waterfall.gdshader")
 const WHITE_TREE := "cenji/HERO_01_AncientTree_White@0"  # the big white tree (world.json "white_tree")
@@ -1153,6 +1154,12 @@ func _build_layers() -> void:
 		if smooth_lake and LAKE_PROPS:
 			_new_layer(self, 0.0, _batched([_paint_lily_pads, _paint_jetty]), false)
 			_add_lake_props()
+	# Emberhold's streets and squares (shaders/town_ground.gdshader).
+	if Data.area == D.OUTDOOR and TOWN_GROUND:
+		var tm := ShaderMaterial.new()
+		tm.shader = TOWN_SHADER
+		tm.set_shader_parameter("paving", Pal.PAVING)
+		_new_layer(self, 0.0, _paint_town_ground, false).material = tm
 	# Road pieces and ground patches lie flat on the ground, under everything else.
 	if not flat_paint.is_empty():
 		_new_layer(self, 0.0, _flat_pictures.bind(flat_paint), false)
@@ -1629,6 +1636,31 @@ func _paint_water_tops(ci: CanvasItem) -> void:
 			var pts := PackedVector2Array([c + Vector2(0, -hh), c + Vector2(hw, 0), c + Vector2(0, hh), c + Vector2(-hw, 0)])
 			var uvs := PackedVector2Array([Vector2(x - 0.5, y - 0.5), Vector2(x + 0.5, y - 0.5), Vector2(x + 0.5, y + 0.5), Vector2(x - 0.5, y + 0.5)])
 			ci.draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs)
+
+
+## Emberhold's ground (VISUAL_IDEAS.md 5, owner's pick F): big flagstones on the squares and cobbled
+## streets, drawn by shaders/town_ground.gdshader. False brings back the plain paving tiles.
+const TOWN_GROUND := true
+
+
+## The town's paving and street tiles (inside world.json "town"), each corner carrying its map position
+## as UV and the street flag in the colour, for shaders/town_ground.gdshader.
+func _paint_town_ground(ci: CanvasItem) -> void:
+	var tw: Dictionary = Data.world.get("town", {})
+	if tw.is_empty():
+		return
+	var hw := TW / 2.0
+	var hh := TH / 2.0
+	for y in range(int(tw.y0), int(tw.y1) + 1):
+		for x in range(int(tw.x0), int(tw.x1) + 1):
+			var tl := Data.tile(x, y)
+			if tl != D.T.TOWN and tl != D.T.PATH:
+				continue
+			var c: Vector2 = iso(x, y) - ci.position
+			var pts := PackedVector2Array([c + Vector2(0, -hh), c + Vector2(hw, 0), c + Vector2(0, hh), c + Vector2(-hw, 0)])
+			var uvs := PackedVector2Array([Vector2(x - 0.5, y - 0.5), Vector2(x + 0.5, y - 0.5), Vector2(x + 0.5, y + 0.5), Vector2(x - 0.5, y + 0.5)])
+			var col := Color(1, 0, 0) if tl == D.T.PATH else Color(0, 0, 0)
+			ci.draw_polygon(pts, PackedColorArray([col, col, col, col]), uvs)
 
 
 ## The lake with a smooth, rounded shore (VISUAL_IDEAS.md 2: the tiles made it blocky). Walking still
@@ -2275,7 +2307,7 @@ func paint_ground(g: Geo, x: int, y: int, tl: int) -> void:
 		g.quad_cols([ct, cr, cb, cl], corners, anim)
 	if levels.has(t0):
 		_paint_cliffs(g, t0, ct, cr, cb, cl, col)
-	if tl == D.T.TOWN:
+	if tl == D.T.TOWN and (not TOWN_GROUND or Data.area != D.OUTDOOR):
 		var line := Color(0.24, 0.2, 0.16, 0.22)
 		for k in [-0.5, 0.0, 0.5]:
 			g.line(c + Vector2(-hw / 2 + k * hw, -hh / 2 + k * hh), c + Vector2(hw / 2 + k * hw, hh / 2 + k * hh), line, 1.0)
@@ -2290,13 +2322,8 @@ func col_tl(x: int, y: int, tl: int) -> int:
 
 ## The cliff walls of a raised tile on its two sides facing the viewer (+x: front right, +y: front left)
 ## where the neighbour is lower: earthy rock with a darker band, a grass lip along the top.
-## How the plateau's cliff walls are drawn (trial): 0 the old flat band, 1 low-poly rock facets with
-## grass hanging over the edge, 2 plus a shadow, pebbles and moss at the foot, 3 like 2 in grey stone.
-var CLIFF_STYLE := 2
-
-
 func _paint_cliffs(g: Geo, t0: Vector2i, ct: Vector2, cr: Vector2, cb: Vector2, cl: Vector2, grass: Color) -> void:
-	var rock := Pal.STONE if CLIFF_STYLE == 3 else Pal.ROCK
+	var rock := Pal.ROCK
 	# [neighbour, from corner, to corner, shade, corner keys (twice the world position) of from / to]
 	var k0 := Vector2i(2 * t0.x + 1, 2 * t0.y - 1)
 	var k1 := Vector2i(2 * t0.x + 1, 2 * t0.y + 1)
@@ -2312,19 +2339,14 @@ func _paint_cliffs(g: Geo, t0: Vector2i, ct: Vector2, cr: Vector2, cb: Vector2, 
 		var b: Vector2 = side[2]
 		var down := Vector2(0, drop)
 		var shade: float = side[3]
-		if CLIFF_STYLE == 0:
-			g.poly([a, b, b + down, a + down], rock.darkened(shade))
-			g.poly([a + down * 0.45, b + down * 0.45, b + down * 0.6, a + down * 0.6], rock.darkened(shade + 0.12))  # a layer in the rock
-			g.poly([a, b, b + Vector2(0, 4), a + Vector2(0, 4)], grass.darkened(0.15 + shade * 0.5))  # grass lip
-			continue
 		_paint_rock_face(g, t0, side[0], a, b, down, shade, rock, grass, side[4], side[5])
 
 
 ## One cliff face from a to b (the top edge, on screen), drop pixels high: low-poly rock in flat-shaded
 ## facets, three columns by two rows, the points between them jittered (the ones on tile corners from
 ## the corner's own hash, so neighbouring faces meet), the middle row pushed out a little so the rock
-## bulges; a grass lip with tufts hanging over the edge; with CLIFF_STYLE 2+ a shadow, pebbles and
-## moss at the foot.
+## bulges; moss hanging from the lip, a grass lip with tufts hanging over the edge, and at the foot a
+## soft shadow and a pebble or two (owner's pick, version C of four).
 func _paint_rock_face(g: Geo, t0: Vector2i, dir: Vector2i, a: Vector2, b: Vector2, down: Vector2, shade: float,
 		rock: Color, grass: Color, ka: Vector2i, kb: Vector2i) -> void:
 	var out := iso_flat(dir.x, dir.y) - iso_flat(0, 0)
@@ -2360,7 +2382,7 @@ func _paint_rock_face(g: Geo, t0: Vector2i, dir: Vector2i, a: Vector2, b: Vector
 		g.poly([mid[c], mid[c + 1], bot[c + 1], bot[c]], tone.call(c * 2 + 1, true))
 		# the lit top edge of the lower stone
 		g.line(mid[c], mid[c + 1], rock.lightened(0.08).darkened(shade * 0.5), 1.0)
-		if CLIFF_STYLE >= 2 and _hash01(t0.x, t0.y, 660 + salt + c) < 0.35:
+		if _hash01(t0.x, t0.y, 660 + salt + c) < 0.35:
 			# moss hanging from the lip over the upper stone
 			var k := 0.35 + 0.35 * _hash01(t0.x, t0.y, 665 + salt + c)
 			var l: Vector2 = top[c].lerp(top[c + 1], 0.1)
@@ -2378,8 +2400,6 @@ func _paint_rock_face(g: Geo, t0: Vector2i, dir: Vector2i, a: Vector2, b: Vector
 		var w := 2.0 + 2.0 * _hash01(t0.x, t0.y, 650 + salt + i)
 		var l := 4.0 + 6.0 * _hash01(t0.x, t0.y, 655 + salt + i)
 		g.tri(p - along * w + Vector2(0, 2), p + along * w + Vector2(0, 2), p + Vector2(along.x * 1.5, l), lip.darkened(0.08))
-	if CLIFF_STYLE < 2:
-		return
 	# at the foot: a soft shadow on the ground, and a pebble or two
 	g.poly([a + down, b + down, b + down + out * 6.0, a + down + out * 6.0], Color(0, 0, 0, 0.14))
 	for i in 2:

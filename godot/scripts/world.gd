@@ -1127,6 +1127,7 @@ func _build_layers() -> void:
 					if tl in D.FURNITURE and not _room_furniture(s, c, x, y, tl):
 						_add_prop(s + 0.2, paint_furniture.bind(c, x, y, tl))
 	_new_layer(self, 0.0, _batched(ground))
+	_add_surroundings()
 	# The animated water tile on top of every water tile (sides stay as drawn).
 	if Data.area == D.OUTDOOR and ResourceLoader.exists(WATER_SHEET):
 		var wm := ShaderMaterial.new()
@@ -1497,6 +1498,99 @@ func _add_decor(depth: float, c: Vector2, x: int, y: int) -> void:
 		sprite_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
 		if it[3] in ["stump", "log", "shrinerock"]:
 			_add_prop(depth + 0.45, func(g: Geo) -> void: g.ell(foot + Vector2(0, 2), 20, 7, Color(0, 0, 0, 0.2)))
+
+
+## The land around the island (owner: it floated in a dark void; a sea was tried and not wanted: "add
+## grass and mountain rocks", then "mountain on the down side and grass with rocks on the up side").
+## Outdoors only. Grass tiles run OUTER_MARGIN tiles past the map on every side (tops only, drawn after
+## the island's ground so they cover its edge faces). Beyond the island's front edges (map x past its
+## last column or y past its last row: the bottom of the screen and both side corners) the Cenji pack's
+## big cliffs (kind "mountain") stand in a range from MOUNTAIN_FROM tiles out, small near the island and
+## bigger further out, with rock clusters (kind "foothill") at their foot; each mountain is its own layer
+## in see_through, so it fades when the hero walks behind it. Beyond the back edges (the top of the
+## screen) lies open grass with scattered boulders and rock clusters, except the section of the back edge
+## behind the lake (world.json "back_mountains": [first x, last x]; owner: "add mountain on this side too
+## ... not all up side ... i want the water in the waterfall to come from the mountain"): mountains stand
+## there from right behind the border trees, big from the start since they hide nothing, and one stands
+## right behind the waterfall (BEHIND_FALLS), so its water seems to pour out of the mountain. Laid out by
+## _hash01, the same every time.
+const OUTER_MARGIN := 40
+const RANGE_DEPTH := 10  # tiles past the edge the mountains reach
+const MOUNTAIN_FROM := 3
+const MOUNTAIN_CHANCE := 0.3
+const BEHIND_FALLS := ["cenji/ROCK_11_CliffLarge@0", 1, 1.1]  # [picture, tiles past the map's back edge, size]
+
+
+func _add_surroundings() -> void:
+	if Data.area != D.OUTDOOR:
+		return
+	var g_paint := func(ci: CanvasItem) -> void:
+		var g := Geo.new(ci.position)
+		var w := Data.map_w
+		var h := Data.map_h
+		for y in range(-OUTER_MARGIN, h + OUTER_MARGIN):
+			for x in range(-OUTER_MARGIN, w + OUTER_MARGIN):
+				if x >= 0 and y >= 0 and x < w and y < h:
+					continue
+				var col := tile_color(D.T.GRASS, x + 1000, y + 1000)  # (its pattern wants positive numbers)
+				g.poly([iso_flat(x - 0.5, y - 0.5), iso_flat(x + 0.5, y - 0.5), iso_flat(x + 0.5, y + 0.5), iso_flat(x - 0.5, y + 0.5)], col)
+		g.commit(ci)
+	_new_layer(self, 0.0, g_paint, false)
+	var mountains := _nature_kind("mountain")
+	var hills := _nature_kind("foothill")
+	if mountains.is_empty() or hills.is_empty():
+		return
+	var w := Data.map_w
+	var h := Data.map_h
+	var back: Array = Data.world.get("back_mountains", [])
+	var falls: Dictionary = Data.world.get("waterfall", {})
+	var fx := int(falls.get("x", -100))
+	if not falls.is_empty() and Data.nature().has(BEHIND_FALLS[0]):
+		var fy := -int(BEHIND_FALLS[1])
+		var fk := float(BEHIND_FALLS[2])
+		_sprite_at(float(fx + fy) + 0.2, BEHIND_FALLS[0], iso_flat(fx, fy), fk)
+	for y in range(-RANGE_DEPTH, h + RANGE_DEPTH):
+		for x in range(-RANGE_DEPTH, w + RANGE_DEPTH):
+			if x >= 0 and y >= 0 and x < w and y < h:
+				continue
+			var dist := maxi(maxi(-x, x - (w - 1)), maxi(-y, y - (h - 1)))  # tiles past the edge
+			var front := x >= w or y >= h  # the mountain side
+			var north := y < 0 and back.size() == 2 and x >= int(back[0]) and x <= int(back[1])
+			if north and not front:
+				if absi(x - fx) <= 2 and y >= -int(BEHIND_FALLS[1]) - 1:
+					continue  # room for the mountain behind the falls
+				var nr := _hash01(x, y, 500)
+				var npick := _hash01(x, y, 501)
+				var nfoot := iso_flat(x, y) + Vector2((_hash01(x, y, 502) - 0.5) * 20.0, (_hash01(x, y, 503) - 0.5) * 10.0)
+				if nr < MOUNTAIN_CHANCE + 0.1:
+					var nname: String = mountains[int(npick * mountains.size()) % mountains.size()]
+					_sprite_at(float(x + y) + 0.2, nname, nfoot, 0.8 + 0.05 * float(dist) + 0.2 * _hash01(x, y, 504))
+				continue
+			var r := _hash01(x, y, 500)
+			var pick := _hash01(x, y, 501)
+			var foot := iso_flat(x, y) + Vector2((_hash01(x, y, 502) - 0.5) * 20.0, (_hash01(x, y, 503) - 0.5) * 10.0)
+			var depth := float(x + y) + 0.2
+			if front and dist >= MOUNTAIN_FROM and r < MOUNTAIN_CHANCE:
+				var name: String = mountains[int(pick * mountains.size()) % mountains.size()]
+				var k := 0.55 + 0.07 * float(dist - MOUNTAIN_FROM) + 0.2 * _hash01(x, y, 504)  # the range rises further out
+				var e: Dictionary = Data.nature()[name].iso
+				var sc: float = float(e.scale) * k
+				_add_prop(depth, func(g: Geo) -> void: g.ell(foot + Vector2(0, 2), 40.0 * k, 16.0 * k, Color(0, 0, 0, 0.16)))
+				wall_pics.append([depth + 0.01, e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])  # fades like the town wall
+				continue
+			var name := ""
+			var k := 1.0
+			if front:
+				if dist >= 2 and dist < MOUNTAIN_FROM + 2 and r < 0.6:  # rocks at the mountains' foot
+					name = hills[int(pick * hills.size()) % hills.size()]
+					k = 0.7 + 0.35 * _hash01(x, y, 504)
+			elif dist >= 2 and r < 0.12:  # open grass with scattered rocks
+				name = hills[int(pick * hills.size()) % hills.size()]
+				k = 0.7 + 0.3 * _hash01(x, y, 504)
+			if name == "":
+				continue
+			_add_prop(depth, func(g: Geo) -> void: g.ell(foot + Vector2(0, 2), 26.0 * k, 10.0 * k, Color(0, 0, 0, 0.16)))
+			_sprite_at(depth, name, foot, k)
 
 
 ## The tops of all water tiles, each corner carrying its tile coordinates as UV (water_tiles.gdshader).
@@ -2662,6 +2756,64 @@ func paint_sign(g: Geo, p: Vector2, icon: String, col: Color) -> void:
 				g.tri(p, pts[i], pts[(i + 1) % 10], ink)
 
 
+## The waterfall's picture with a stream added above it, running down the mountain behind it into the top
+## of the falls (owner: the water should come from the mountain): the picture is made STREAM_H picture
+## pixels taller, and the stream is painted in the model's own teal, so waterfall.gdshader turns it into the
+## lake's colours with the same falling streaks. It starts narrow up on the mountain, jogs left and right
+## down its ledges and widens to the width of the falls' top. Returns [texture, extra height] or [].
+const STREAM_H := 150  # picture px (the picture is drawn at half size: 75 map px up the mountain)
+const STREAM_TEAL := Color8(40, 160, 200)
+
+
+func _falls_with_stream(tex: Texture2D) -> Array:
+	var src := tex.get_image()
+	if src == null:
+		return []
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	var w := src.get_width()
+	var h := src.get_height()
+	# the top of the falls' water: the highest teal pixels, and the water's width a little below them
+	var top := -1
+	for py in h:
+		for px in w:
+			var c := src.get_pixel(px, py)
+			if c.a > 0.8 and c.b - c.r > 0.15 and c.b >= c.g - 0.04:
+				top = py
+				break
+		if top >= 0:
+			break
+	if top < 0:
+		return []
+	var row := mini(top + 10, h - 1)
+	var x0 := w
+	var x1 := -1
+	for px in w:
+		var c := src.get_pixel(px, row)
+		if c.a > 0.8 and c.b - c.r > 0.15 and c.b >= c.g - 0.04:
+			x0 = mini(x0, px)
+			x1 = maxi(x1, px)
+	if x1 < 0:
+		return []
+	var cx := (x0 + x1) / 2.0
+	var half_end := (x1 - x0) / 2.0
+	var img := Image.create(w, h + STREAM_H, false, Image.FORMAT_RGBA8)
+	img.blit_rect(src, Rect2i(0, 0, w, h), Vector2i(0, STREAM_H))
+	var end := STREAM_H + top + 10  # where the stream has the falls' width
+	for py in end:
+		var f := float(py) / float(end)  # 0 at the top of the stream, 1 where it meets the falls
+		var mid := cx + sin(f * 9.0) * 6.0 * (1.0 - f)  # jogs down the ledges, straight at the falls
+		var half := lerpf(3.0, half_end, f * f)
+		for px in range(int(mid - half), int(mid + half) + 1):
+			if px < 0 or px >= w:
+				continue
+			var a := clampf(half - absf(px - mid) + 0.5, 0.0, 1.0)
+			var old := img.get_pixel(px, py)
+			img.set_pixel(px, py, old.blend(Color(STREAM_TEAL, a)))
+	return [ImageTexture.create_from_image(img), STREAM_H]
+
+
 ## The waterfall (world.json "waterfall": x, y, turn; owner: "add a waterfall here", on the lake's north
 ## shore): the Cenji pack's rocky multi-step waterfall, baked at twice the map's scale (about three tiles
 ## wide), its foot at the middle of tile (x, y) and its pool spilling into the lake; the tiles under it are
@@ -2678,13 +2830,20 @@ func _add_waterfall() -> void:
 	var x := int(wf.x)
 	var y := int(wf.y)
 	var sc: float = float(e.scale)
-	var rect := Rect2(iso(x, y) - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)  # on the map
+	var tex: Texture2D = e.tex
+	var extra := 0.0
+	if Data.world.has("back_mountains"):  # the water comes down the mountain behind the falls
+		var st := _falls_with_stream(tex)
+		if not st.is_empty():
+			tex = st[0]
+			extra = float(st[1])
+	var rect := Rect2(iso(x, y) - Vector2(e.ax, e.ay + extra) * sc, Vector2(e.w, e.h + extra) * sc)  # on the map
 	var m := ShaderMaterial.new()
 	m.shader = WATERFALL_SHADER
 	m.set_shader_parameter("deep", Pal.WATER_DEEP)
 	m.set_shader_parameter("light", Pal.WATER_LIGHT)
 	var l := _new_layer(props, x + y + 1.5, func(ci: CanvasItem) -> void:
-		ci.draw_texture_rect(e.tex, Rect2(rect.position - ci.position, rect.size), false), false)
+		ci.draw_texture_rect(tex, Rect2(rect.position - ci.position, rect.size), false), false)
 	l.material = m
 
 

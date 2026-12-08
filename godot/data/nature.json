@@ -2255,6 +2255,138 @@
 		},
 		"kind": "pathrock"
 	},
+	"cenji/ROCK_03_BoulderLarge@0": {
+		"iso": {
+			"ax": 43.6,
+			"ay": 68.7,
+			"file": "res://art/nature/ROCK_03_BoulderLarge_r0_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 88
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_03_BoulderLarge@180": {
+		"iso": {
+			"ax": 44.4,
+			"ay": 69.4,
+			"file": "res://art/nature/ROCK_03_BoulderLarge_r180_iso.png",
+			"h": 88,
+			"scale": 0.5,
+			"w": 88
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_03_BoulderLarge@270": {
+		"iso": {
+			"ax": 44.2,
+			"ay": 69.1,
+			"file": "res://art/nature/ROCK_03_BoulderLarge_r270_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 84
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_03_BoulderLarge@90": {
+		"iso": {
+			"ax": 39.8,
+			"ay": 63.1,
+			"file": "res://art/nature/ROCK_03_BoulderLarge_r90_iso.png",
+			"h": 83,
+			"scale": 0.5,
+			"w": 84
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_04_BoulderTall@0": {
+		"iso": {
+			"ax": 26.7,
+			"ay": 82.1,
+			"file": "res://art/nature/ROCK_04_BoulderTall_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_04_BoulderTall@180": {
+		"iso": {
+			"ax": 29.3,
+			"ay": 78.0,
+			"file": "res://art/nature/ROCK_04_BoulderTall_r180_iso.png",
+			"h": 89,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_04_BoulderTall@270": {
+		"iso": {
+			"ax": 24.9,
+			"ay": 79.4,
+			"file": "res://art/nature/ROCK_04_BoulderTall_r270_iso.png",
+			"h": 91,
+			"scale": 0.5,
+			"w": 55
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_04_BoulderTall@90": {
+		"iso": {
+			"ax": 31.1,
+			"ay": 82.8,
+			"file": "res://art/nature/ROCK_04_BoulderTall_r90_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 56
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_06_BoulderMossy@0": {
+		"iso": {
+			"ax": 45.5,
+			"ay": 51.4,
+			"file": "res://art/nature/ROCK_06_BoulderMossy_r0_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 89
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_06_BoulderMossy@180": {
+		"iso": {
+			"ax": 43.5,
+			"ay": 53.8,
+			"file": "res://art/nature/ROCK_06_BoulderMossy_r180_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 89
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_06_BoulderMossy@270": {
+		"iso": {
+			"ax": 47.4,
+			"ay": 49.4,
+			"file": "res://art/nature/ROCK_06_BoulderMossy_r270_iso.png",
+			"h": 66,
+			"scale": 0.5,
+			"w": 91
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_06_BoulderMossy@90": {
+		"iso": {
+			"ax": 43.6,
+			"ay": 50.9,
+			"file": "res://art/nature/ROCK_06_BoulderMossy_r90_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 91
+		},
+		"kind": "foothill"
+	},
 	"cenji/ROCK_07_ClusterSmall@0": {
 		"iso": {
 			"ax": 27.0,
@@ -2276,6 +2408,50 @@
 			"w": 67
 		},
 		"kind": "pathrock"
+	},
+	"cenji/ROCK_08_ClusterLarge@0": {
+		"iso": {
+			"ax": 64.8,
+			"ay": 49.8,
+			"file": "res://art/nature/ROCK_08_ClusterLarge_r0_iso.png",
+			"h": 76,
+			"scale": 0.5,
+			"w": 110
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_08_ClusterLarge@180": {
+		"iso": {
+			"ax": 45.2,
+			"ay": 45.2,
+			"file": "res://art/nature/ROCK_08_ClusterLarge_r180_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 110
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_08_ClusterLarge@270": {
+		"iso": {
+			"ax": 52.9,
+			"ay": 55.7,
+			"file": "res://art/nature/ROCK_08_ClusterLarge_r270_iso.png",
+			"h": 77,
+			"scale": 0.5,
+			"w": 112
+		},
+		"kind": "foothill"
+	},
+	"cenji/ROCK_08_ClusterLarge@90": {
+		"iso": {
+			"ax": 58.1,
+			"ay": 40.4,
+			"file": "res://art/nature/ROCK_08_ClusterLarge_r90_iso.png",
+			"h": 71,
+			"scale": 0.5,
+			"w": 111
+		},
+		"kind": "foothill"
 	},
 	"cenji/ROCK_09_CliffSmall@0": {
 		"iso": {
@@ -2364,6 +2540,94 @@
 			"w": 109
 		},
 		"kind": "shrinerock"
+	},
+	"cenji/ROCK_11_CliffLarge@0": {
+		"iso": {
+			"ax": 221.8,
+			"ay": 379.2,
+			"file": "res://art/nature/ROCK_11_CliffLarge_r0_iso.png",
+			"h": 484,
+			"scale": 0.5,
+			"w": 439
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_11_CliffLarge@180": {
+		"iso": {
+			"ax": 217.2,
+			"ay": 357.5,
+			"file": "res://art/nature/ROCK_11_CliffLarge_r180_iso.png",
+			"h": 459,
+			"scale": 0.5,
+			"w": 439
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_11_CliffLarge@270": {
+		"iso": {
+			"ax": 223.3,
+			"ay": 366.3,
+			"file": "res://art/nature/ROCK_11_CliffLarge_r270_iso.png",
+			"h": 461,
+			"scale": 0.5,
+			"w": 443
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_11_CliffLarge@90": {
+		"iso": {
+			"ax": 219.7,
+			"ay": 347.4,
+			"file": "res://art/nature/ROCK_11_CliffLarge_r90_iso.png",
+			"h": 454,
+			"scale": 0.5,
+			"w": 443
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_12_CliffCorner@0": {
+		"iso": {
+			"ax": 161.8,
+			"ay": 300.5,
+			"file": "res://art/nature/ROCK_12_CliffCorner_r0_iso.png",
+			"h": 378,
+			"scale": 0.5,
+			"w": 297
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_12_CliffCorner@180": {
+		"iso": {
+			"ax": 135.2,
+			"ay": 259.2,
+			"file": "res://art/nature/ROCK_12_CliffCorner_r180_iso.png",
+			"h": 370,
+			"scale": 0.5,
+			"w": 297
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_12_CliffCorner@270": {
+		"iso": {
+			"ax": 162.7,
+			"ay": 302.3,
+			"file": "res://art/nature/ROCK_12_CliffCorner_r270_iso.png",
+			"h": 363,
+			"scale": 0.5,
+			"w": 393
+		},
+		"kind": "mountain"
+	},
+	"cenji/ROCK_12_CliffCorner@90": {
+		"iso": {
+			"ax": 230.3,
+			"ay": 270.4,
+			"file": "res://art/nature/ROCK_12_CliffCorner_r90_iso.png",
+			"h": 347,
+			"scale": 0.5,
+			"w": 393
+		},
+		"kind": "mountain"
 	},
 	"cenji/TREE_01_OakLarge@0": {
 		"iso": {

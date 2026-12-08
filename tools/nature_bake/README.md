@@ -58,6 +58,14 @@ by `grass_thick.py` in Blender (each blade is one triangle; its wide end is spre
 blender -b --python tools/nature_bake/grass_thick.py -- tools/nature_bake/assets/cenji/PLANT_02_GrassMedium.glb \n    tools/nature_bake/assets/cenji/PLANT_02_GrassMedium_Thick.glb 2.6
 ```
 
+## Mountains and rocks around the island
+
+The land beyond the map (`world.gd` `_add_surroundings`) uses six more Cenji rocks, in `FLAT`: the big cliffs
+`ROCK_11_CliffLarge` and `ROCK_12_CliffCorner` as kind `mountain` at 2.5 times the map's scale, and the rock
+clusters and boulders `ROCK_08_ClusterLarge`, `ROCK_04_BoulderTall`, `ROCK_03_BoulderLarge` and
+`ROCK_06_BoulderMossy` as kind `foothill` at 1.5 times, all from four turns. Re-bake them with
+`-- --only cenji/ROCK_`.
+
 ## The white tree
 
 The big white tree on Emberhold's crossroad is the Cenji pack's ancient tree with its leaves recoloured white by

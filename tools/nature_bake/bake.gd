@@ -82,6 +82,12 @@ const FLAT := {
 	"cenji/ROCK_07_ClusterSmall": ["pathrock", PATH_PPM, R2], "cenji/DETAIL_06_Pebbles": ["pebbles", PATH_PPM, R2],
 	# tall rock groups around the shrines (owner's picture)
 	"cenji/ROCK_09_CliffSmall": ["shrinerock", 11.0, [0, 90, 180, 270]], "cenji/ROCK_10_CliffMedium": ["shrinerock", 9.0, [0, 90, 180, 270]],
+	# mountains and foothills around the island (owner: no sea, "add grass and mountain rocks"): the big
+	# cliffs at 2.5 times the map's scale (the large cliff about 290 px wide and 185 px tall), the boulders
+	# and rock clusters at 1.5 times
+	"cenji/ROCK_11_CliffLarge": ["mountain", MAP_PPM * 2.5, R4], "cenji/ROCK_12_CliffCorner": ["mountain", MAP_PPM * 2.5, R4],
+	"cenji/ROCK_08_ClusterLarge": ["foothill", MAP_PPM * 1.5, R4], "cenji/ROCK_04_BoulderTall": ["foothill", MAP_PPM * 1.5, R4],
+	"cenji/ROCK_03_BoulderLarge": ["foothill", MAP_PPM * 1.5, R4], "cenji/ROCK_06_BoulderMossy": ["foothill", MAP_PPM * 1.5, R4],
 	# the stone staircase up to a raised level: the KayKit Dungeon Pack's "stairs" (CC0), fitted in Blender
 	# to one map tile and one level (assets/kaykit/Stairs.glb climbs toward -x at turn 0)
 	"kaykit/Stairs": ["stairs", MAP_PPM, R4],

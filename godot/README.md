@@ -8,7 +8,7 @@ The Godot 4 version of Dragonbound, now the main version. The original HTML game
 2. In the Godot Project Manager choose **Import**, pick this `godot/project.godot` file, then **Import & Edit**.
 3. Press **F5** (or the ▶ button) to play.
 
-Controls: tap or click a tile to walk there, or use the arrow keys / WASD. To talk to a villager, open a chest, pick something up or pray at a shrine, face it and press the action button: **Space**, **E** or **Enter**, or the round button at the bottom right of the screen (it appears when something is in front of you). Tapping a villager or object walks you up to it.
+Controls: tap or click a tile to walk there, or use the arrow keys / WASD. To talk to a villager, open a chest, pick something up or pray at a shrine, face it and press the action button: **Space**, **E** or **Enter**, or the round button at the bottom right of the screen (it appears when something is in front of you). Tapping a villager or object walks you up to it. On a phone or touchscreen a round **direction pad** sits at the bottom left: hold an arrow to walk that way (its arrows point the way the hero walks on the turned map), slide your thumb to change direction.
 
 ## What is ported so far
 
@@ -39,6 +39,7 @@ Every push that changes the game runs `.github/workflows/build.yml` on GitHub Ac
 | `project.godot` | Project settings (GL Compatibility renderer so it also runs on the web) |
 | `scenes/main.tscn` | Main scene |
 | `scripts/main.gd` | Title and new-game picks, HUD, menus, NPCs, starting and ending battles |
+| `scripts/dpad.gd` | The on-screen direction pad for touchscreens (presses the arrow keys' input actions) |
 | `scripts/battle.gd` | The battle scene: turn logic and drawing |
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |
 | `scripts/art.gd` | Procedural beasts (one body per type: hound, feline, bird, plant, rodent, bug; plus the unused dragon body) and people |

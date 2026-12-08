@@ -7,6 +7,7 @@ const World := preload("res://scripts/world.gd")
 const Battle := preload("res://scripts/battle.gd")
 const Portrait := preload("res://scripts/portrait.gd")
 const Rules := preload("res://scripts/rules.gd")
+const DPad := preload("res://scripts/dpad.gd")
 
 var world
 var camera: Camera2D
@@ -16,6 +17,7 @@ var hud_top: Label
 var hud_counts: Label
 var hud_msg: Label
 var action_btn: Button  # the on-screen action button (Talk / Open / Pick up / Pray / Next)
+var dpad: Control  # the on-screen direction pad (phones and touchscreens only)
 var dlg_panel: PanelContainer  # the dialogue box
 var dlg_name: Label
 var dlg_text: Label
@@ -64,6 +66,8 @@ func _process(delta: float) -> void:
 	# The action button shows only when something usable is right in front of the hero.
 	var label: String = "Next" if dialogue_open() else (world.action_label() if world.active and not is_instance_valid(overlay) else "")
 	action_btn.visible = label != ""
+	if dpad:
+		dpad.visible = world.active and not is_instance_valid(overlay) and not dialogue_open()
 	if label != "" and action_btn.text != label:
 		action_btn.text = label
 	if msg_timer > 0.0:
@@ -294,11 +298,23 @@ func _build_hud() -> void:
 	action_btn.offset_bottom = -16
 	action_btn.visible = false
 	hud.add_child(action_btn)
+	# Direction pad, bottom left, on touchscreens (a phone, or a tablet / touch laptop in the browser).
+	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	if touch:
+		dpad = DPad.new()
+		dpad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		dpad.offset_left = 16
+		dpad.offset_right = 16 + DPad.SIZE
+		dpad.offset_bottom = -16
+		dpad.offset_top = -16 - DPad.SIZE
+		dpad.visible = false
+		hud.add_child(dpad)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_left = 12
-	panel.offset_right = -136  # leave room for the action button
+	panel.offset_left = 12 + (DPad.SIZE + 16 if dpad else 0)  # leave room for the direction pad
+	panel.offset_right = -136  # and for the action button
 	panel.offset_bottom = -12
 	panel.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.92)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE

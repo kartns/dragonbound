@@ -17,6 +17,11 @@ PACK = os.path.join(ROOT, "soiTavern_fbx")
 OUT = os.path.join(ROOT, "tools", "nature_bake", "assets", "tavern")
 WARM = (2.3, 1.9, 1.5)  # multiplies the dark grey pictures toward warm wood and stone
 SAT = 1.15
+# The cupboard's wood in the oaks' bark, like the KayKit furniture (owner: "the wood color (furniture)
+# the same as we have in the trees"; kaykit_wood.py): each pixel keeps its brightness against the
+# picture's average, in this colour (sRGB). Darker than the KayKit target (171, 129, 90): the tavern
+# pieces catch more light in the bake, and this one comes out like the chairs and tables (~163, 113, 76)
+BARK = {"Cupboard": (128, 85, 58)}
 SIZE = 512
 CHIMNEY_Z = 2.0  # the chimney sits on the fireplace's top (the hearth is 2.02 m tall)
 CHIMNEY_N = 3  # 1 m sections stacked, so it reaches the top of the room's back wall (84 px at 20 px/m)
@@ -62,15 +67,20 @@ def albedo_path(matname: str):
     return None
 
 
-def warmed(path: str, name: str, size: int = SIZE):
+def warmed(path: str, name: str, size: int = SIZE, bark=None):
     im = bpy.data.images.load(path)
     im.scale(size, size)
     px = np.empty(size * size * 4, dtype=np.float32)
     im.pixels.foreach_get(px)
     px = px.reshape(-1, 4)
-    rgb = px[:, :3] * np.array(WARM, dtype=np.float32)
-    g = rgb.mean(axis=1, keepdims=True)
-    px[:, :3] = np.clip(g + (rgb - g) * SAT, 0.0, 1.0)
+    if bark:
+        lum = px[:, :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+        k = lum / max(float(lum.mean()), 1e-4)
+        px[:, :3] = np.clip(k[:, None] * (np.array(bark, dtype=np.float32) / 255.0)[None, :], 0.0, 1.0)
+    else:
+        rgb = px[:, :3] * np.array(WARM, dtype=np.float32)
+        g = rgb.mean(axis=1, keepdims=True)
+        px[:, :3] = np.clip(g + (rgb - g) * SAT, 0.0, 1.0)
     px[:, 3] = 1.0
     out = bpy.data.images.new("Tavern_" + name, size, size)
     out.pixels.foreach_set(px.ravel())
@@ -138,7 +148,8 @@ for name, files in MODELS.items():
                 bsdf.inputs["Roughness"].default_value = 0.9
                 if p:
                     t = m.node_tree.nodes.new("ShaderNodeTexImage")
-                    t.image = warmed(p, key.replace("T_trn_", "").replace("trn_", ""), SIZE if o in big else ITEM_SIZE)
+                    t.image = warmed(p, key.replace("T_trn_", "").replace("trn_", ""), SIZE if o in big else ITEM_SIZE,
+                                     BARK.get(name) if o in big else None)
                     m.node_tree.links.new(t.outputs["Color"], bsdf.inputs["Base Color"])
                 else:
                     print("no colour picture for", key)

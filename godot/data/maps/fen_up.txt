@@ -7,7 +7,7 @@
 XXXXXXX
 Xb____X
 X____vX
-Xu____X
-X_rr_yX
+X_____X
+X_rr__X
 Xk____X
 XXXXXXX

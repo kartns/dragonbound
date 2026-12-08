@@ -42,6 +42,14 @@ for name, x, z, turn, k in ITEMS:
     bc = Vector(((min(v.x for v in vs) + max(v.x for v in vs)) / 2, (min(v.y for v in vs) + max(v.y for v in vs)) / 2, min(v.z for v in vs)))
     for o in roots:
         o.location += Vector((x, Y, z)) - bc
+# the pack's picture with the wood in the oaks' bark (kaykit_wood.py writes it; run that first)
+BARK = os.path.join(ROOT, "tools", "nature_bake", "assets", "kaykit", "room", "dungeon_texture.png")
+bark = bpy.data.images.load(BARK)  # (the importer packs the pack's own picture, so it is swapped in the materials)
+for m in bpy.data.materials:
+    if m.node_tree:
+        for n in m.node_tree.nodes:
+            if n.type == 'TEX_IMAGE' and n.image and n.image.name.startswith("dungeon_texture") and n.image != bark:
+                n.image = bark
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True, export_image_format='AUTO',
                           export_vertex_color='NONE')

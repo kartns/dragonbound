@@ -24,6 +24,9 @@ Unused models wait in `unused/` (ignored by git); the downloaded packs sit in th
 This folder's `.gitignore` also leaves out what is regenerated: `.godot/`, `*.import`, `__pycache__/` and the
 pictures Godot extracts from the `.glb` models on import (`Castle_*.png`, `GoldChest_*.png` ...); run the
 import step below after a fresh clone and they come back. The village `T_*.png` pictures are real files.
+Godot does **not** overwrite an extracted picture when the `.glb` changes: after rebuilding a model whose
+pictures changed, delete its extracted `<Model>_*.png`, their `.import` files, the `.glb`'s `.import` and
+`.godot/imported/<Model>*`, then import again, or the bake keeps the old colours.
 
 1. To use another model, copy it from its pack (or from `unused/`) into `assets/`.
 2. Pick the models and their sizes in `LIST` in `bake.gd`: kind, height on the map in pixels, height
@@ -153,13 +156,26 @@ trunk, candles, plate, bottle) from turns 0 and 90 (`R2B`; the chair from four),
 pieces hung on the back walls (shelves, candle shelf, banner) and kind `roomstairs` for the wooden stairs,
 from four turns, each recording its `"climb"` direction. Re-bake just them with `-- --only kaykit/room/`.
 
+**The wood is the oaks' bark** (owner: "change the wood color (furniture) the same as we have in the
+trees"): the pack's texture is a grid of flat colour swatches (128 x 256 px cells), and `kaykit_wood.py`
+(plain Python with Pillow) recolours its two wood swatches to the Cenji oaks' light bark (137, 103, 72) and
+bark (118, 82, 55), each pixel keeping its brightness against the swatch's middle, times `LIFT` 1.25 (the
+owner's pick from a sheet), and writes `assets/kaykit/room/dungeon_texture.png`. It reads the pack's
+original texture from `KayKit_Dungeon_Pack_1.1_FREE/` in the repo root:
+
+```
+python tools/nature_bake/kaykit_wood.py [<out png>] [--lift k]
+```
+
 ## The fireplace and the cupboard (tavern pack)
 
 `assets/tavern/Fireplace.glb` (the stone hearth with three chimney sections on top, so it reaches the top of
 a room's back wall) and `assets/tavern/Cupboard.glb` (in place of the bookshelf) are built by
 `tavern_build.py` in Blender from `soiTavern_fbx/` in the repo root (realistic FBX models; no licence file
 came with them). The pack's dark grey pictures are warmed and brightened (`WARM`, `SAT`) and kept at 512 px
-as PNG (Godot did not extract the JPEG ones, and the bake came out white):
+as PNG (Godot did not extract the JPEG ones, and the bake came out white). The cupboard's wood is the oaks'
+bark like the KayKit furniture (`BARK`, (128, 85, 58): darker than the KayKit target, because the tavern
+pieces catch more light in the bake; each pixel keeps its brightness against the picture's average):
 
 ```
 blender -b --python tools/nature_bake/tavern_build.py -- <repo root>
@@ -175,7 +191,9 @@ They are in `FLAT` as kind `roomtall` at `TAVERN_PPM` (20 px/m), from turns 0 an
 
 `kaykit_shelves.py` (Blender) puts KayKit bottles, a plate stack, a candle, coins and a plate of food on the
 pack's empty wall shelves and writes `assets/kaykit/room/shelves_stocked.glb` (needs
-`KayKit_Dungeon_Pack_1.1_FREE/` in the repo root):
+`KayKit_Dungeon_Pack_1.1_FREE/` in the repo root). Blender's glTF importer packs the pack's own texture
+into the file, so the script swaps the bark-recoloured `dungeon_texture.png` into the materials before
+exporting (run `kaykit_wood.py` first):
 
 ```
 blender -b --python tools/nature_bake/kaykit_shelves.py -- <repo root>

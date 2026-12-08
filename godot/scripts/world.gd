@@ -62,6 +62,7 @@ var prog := 1.0
 var path: Array[Vector2i] = []
 var active := false
 var running := false  # the B button is held: steps take RUN_STEP_TIME
+var tap_walk := true  # tapping a tile walks there (off with the touch pad)
 var pending_face := Vector2i(-1, -1)  # after a tap on a thing: turn to face it on arrival
 var things := {}  # Vector2i -> {kind: npc / chest / gem / find / shrine, ...}; see refresh_things()
 var cooldown := 0
@@ -656,7 +657,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		interact()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if tap_walk and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var target := screen_to_tile(get_global_mouse_position())
 		if things.has(target):
 			# Walk up to it and face it; using it is up to the action button.

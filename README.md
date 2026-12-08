@@ -30,7 +30,7 @@ The HTML game described below is **frozen** as the original prototype and is no 
 
 Open `index.html` in any modern browser (desktop or phone).
 
-- **Move:** tap a tile, use the on-screen arrows, or use the arrow keys / WASD
+- **Move:** the cross pad on a phone (hold B to run), the arrow keys / WASD, or click a tile with a mouse on a computer
 - **Tall grass:** wild dragons appear here
 - **Gold gems:** +2 binding stones each
 - **Shrines (crystals):** four across the isle (start, far north-west, south-west, south-east). Each heals everyone, refills stones to 5 and becomes your return point if your whole flight faints.

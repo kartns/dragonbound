@@ -317,6 +317,7 @@ func _build_hud() -> void:
 	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	if touch:
 		dpad = DPad.new()
+		world.tap_walk = false  # the owner moves with the pad only, not by tapping tiles
 		dpad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		dpad.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN

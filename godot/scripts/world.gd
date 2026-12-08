@@ -981,11 +981,14 @@ func _paint_rustle(ci: CanvasItem, i: int) -> void:
 		# the pack's grass clumps on that tile thrash: bent hard from side to side, a little taller
 		var spots := GRASS_SPOTS
 		for b in spots.size():
+			var look := _clump_look(tile.x, tile.y, b)
+			if float(look[0]) <= 0.0:
+				continue
 			var e: Dictionary = Data.nature()[names[int(_hash01(tile.x, tile.y, 60 + b) * names.size()) % names.size()]].iso
 			var sc: float = _grass_scale(e, tile.x, tile.y, b) * (1.0 + 0.2 * k)
 			var foot: Vector2 = c + spots[b] - ci.position
 			ci.draw_set_transform_matrix(Transform2D(0.0, Vector2(sc, sc), sin(tt * 38.0 + b * 1.7) * 0.55 * k, foot))
-			ci.draw_texture_rect(e.tex, Rect2(-Vector2(e.ax, e.ay), Vector2(e.w, e.h)), false)
+			ci.draw_texture_rect(e.tex, Rect2(-Vector2(e.ax, e.ay), Vector2(e.w, e.h)), false, look[1])
 		ci.draw_set_transform(-ci.position)
 	# thrashing blades, taller and brighter than the still grass (when there are no grass pictures)
 	for b in (0 if not names.is_empty() else 7):
@@ -1117,6 +1120,8 @@ func _build_layers() -> void:
 						sprite_paint[_key(s + 0.3)].append([e.tex, Rect2(c - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
 				D.T.GRASS, D.T.PATH, D.T.SAND:
 					_add_decor(s, c, x, y)
+					if tl == D.T.GRASS:
+						_grass_fringe(s, c, x, y)
 				D.T.TALL:
 					if not _nature_grass(s + 0.6, c, x, y):
 						_add_prop(s + 0.6, paint_blades.bind(c, x, y))
@@ -2025,9 +2030,82 @@ const GRASS_SPOTS := [Vector2(0, -11), Vector2(-12, -6), Vector2(12, -6), Vector
 const GRASS_H := 27.0  # px, a clump's height on the map: the grass in front reaches a little over the middle of a person (about 40 px)
 
 
-## How big clump `i` of a tall-grass tile is drawn: every picture brought to about GRASS_H, +-10%.
+## How big clump `i` of a tall-grass tile is drawn: every picture brought to about GRASS_H, +-10%,
+## times _clump_look's size.
 func _grass_scale(e: Dictionary, x: int, y: int, i: int) -> float:
-	return GRASS_H * (0.9 + _hash01(x, y, 90 + i) * 0.2) / float(e.h)
+	return GRASS_H * (0.9 + _hash01(x, y, 90 + i) * 0.2) / float(e.h) * float(_clump_look(x, y, i)[0])
+
+
+## Tall grass with softer, livelier fields (VISUAL_IDEAS.md 4). TALL_STYLE 1: the fields' edges are
+## ragged (clumps on the outer side are shorter, some missing; short loose clumps stray onto the grass
+## next to them; the darker ground fades out); 2: also taller and shorter patches across a field and
+## some golden, some deeper green; 3: also a few flowers poking out of the grass.
+const TALL_STYLE := 3
+
+
+func _tall(x: int, y: int) -> bool:
+	return x >= 0 and y >= 0 and x < Data.map_w and y < Data.map_h and Data.tile(x, y) == D.T.TALL
+
+
+## How many of the four tiles around corner (x - 0.5, y - 0.5) are tall grass, 0 .. 1.
+func _tall_frac(x: int, y: int) -> float:
+	return (float(_tall(x - 1, y - 1)) + float(_tall(x, y - 1)) + float(_tall(x - 1, y)) + float(_tall(x, y))) / 4.0
+
+
+## Clump `i` of tall-grass tile (x, y): [size factor (0 = left out), tint].
+func _clump_look(x: int, y: int, i: int) -> Array:
+	var k := 1.0
+	var tint := Color.WHITE
+	if TALL_STYLE >= 1:
+		var spot: Vector2 = GRASS_SPOTS[i]
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if _tall(x + d.x, y + d.y):
+				continue
+			var out := iso_flat(d.x, d.y).normalized()
+			if spot.length() > 1.0 and spot.normalized().dot(out) > 0.3:  # on that open side
+				if _hash01(x, y, 900 + i) < 0.4:
+					return [0.0, tint]
+				k = minf(k, 0.62 + 0.2 * _hash01(x, y, 910 + i))
+	if TALL_STYLE >= 2:
+		var u := x + spot_tiles(i).x
+		var v := y + spot_tiles(i).y
+		k *= 0.8 + 0.45 * _vnoise(u / 3.0, v / 3.0, 920)
+		var t := _vnoise(u / 4.5 + 50.0, v / 4.5, 921)
+		if t > 0.62:
+			tint = Color.WHITE.lerp(Color(1.12, 1.03, 0.72), clampf((t - 0.62) * 3.0, 0.0, 1.0))
+		elif t < 0.38:
+			tint = Color.WHITE.lerp(Color(0.8, 0.9, 0.8), clampf((0.38 - t) * 3.0, 0.0, 1.0))
+	return [k, tint]
+
+
+## Where clump `i` stands, in tiles from the tile's centre.
+func spot_tiles(i: int) -> Vector2:
+	var p: Vector2 = GRASS_SPOTS[i]
+	return Vector2(p.x / TW + p.y / TH, p.y / TH - p.x / TW)
+
+
+## Short loose clumps straying from a tall-grass field onto the grass tile (x, y) next to it.
+func _grass_fringe(depth: float, c: Vector2, x: int, y: int) -> void:
+	if TALL_STYLE < 1 or Data.area != D.OUTDOOR or things.has(Vector2i(x, y)) or decor_solid.has(Vector2i(x, y)):
+		return
+	var names := _nature_kind("tallgrass")
+	if names.is_empty():
+		return
+	for i in GRASS_SPOTS.size():
+		var spot: Vector2 = GRASS_SPOTS[i]
+		var near := false
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if _tall(x + d.x, y + d.y) and spot.length() > 1.0 and spot.normalized().dot(iso_flat(d.x, d.y).normalized()) > 0.3:
+				near = true
+		if not near or _hash01(x, y, 930 + i) > 0.45:
+			continue
+		var e: Dictionary = Data.nature()[names[int(_hash01(x, y, 940 + i) * names.size()) % names.size()]].iso
+		var foot: Vector2 = c + spot + Vector2((_hash01(x, y, 950 + i) - 0.5) * 6.0, (_hash01(x, y, 960 + i) - 0.5) * 3.0)
+		var sc := GRASS_H * (0.4 + 0.25 * _hash01(x, y, 970 + i)) / float(e.h)
+		var key := _key(depth + (0.4 if spot.y < -2.0 else 0.6))
+		if not grass_paint.has(key):
+			grass_paint[key] = []
+		grass_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
 
 
 ## A tall-grass tile (where wild beasts hide): nine clumps of the pack's tall grass spread over the
@@ -2049,17 +2127,32 @@ func _nature_grass(depth: float, c: Vector2, x: int, y: int) -> bool:
 		var key := _key(depth - 0.2 if spot.y < -2.0 else depth)
 		if not grass_paint.has(key):
 			grass_paint[key] = []
+		var look := _clump_look(x, y, i)
+		if float(look[0]) <= 0.0:
+			continue
 		var e: Dictionary = Data.nature()[names[int(_hash01(x, y, 60 + i) * names.size()) % names.size()]].iso
 		var foot: Vector2 = c + spot + Vector2((_hash01(x, y, 70 + i) - 0.5) * 6.0, (_hash01(x, y, 80 + i) - 0.5) * 3.0)
 		var sc := _grass_scale(e, x, y, i)
-		grass_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
+		grass_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc), look[1]])
+	if TALL_STYLE >= 3 and not has_chest and _hash01(x, y, 980) < 0.1:  # a flower poking out of the grass
+		var fl: Array = ["cenji/FLOWER_03_PurpleSpikes", "cenji/FLOWER_05_RedWildflower", "cenji/FLOWER_03_PurpleSpikes", "cenji/FLOWER_04_BlueBells"]
+		var fname := _turn_of(fl[int(_hash01(x, y, 981) * fl.size()) % fl.size()], x, y)
+		if fname != "":
+			var i := 4 + int(_hash01(x, y, 982) * 4.0)  # one of the middle and front spots
+			var e: Dictionary = Data.nature()[fname].iso
+			var sc := 29.0 * (0.9 + 0.2 * _hash01(x, y, 983)) / float(e.h)
+			var foot: Vector2 = c + GRASS_SPOTS[i] + Vector2(3, 1)
+			var key := _key(depth + 0.05)
+			if not grass_paint.has(key):
+				grass_paint[key] = []
+			grass_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
 	return true
 
 
 func _sprites(ci: CanvasItem, list: Array) -> void:
 	for sp in list:
 		var r: Rect2 = sp[1]
-		ci.draw_texture_rect(sp[0], Rect2(r.position - ci.position, r.size), false)
+		ci.draw_texture_rect(sp[0], Rect2(r.position - ci.position, r.size), false, sp[2] if sp.size() > 2 else Color.WHITE)
 
 
 # ---------- painters for the cached layers (they add triangles to a Geo) ----------
@@ -2135,7 +2228,10 @@ func paint_ground(g: Geo, x: int, y: int, tl: int) -> void:
 	var corners := []
 	if GRASS_SMOOTH and Data.area == D.OUTDOOR and (col_tl(x, y, tl) in [D.T.GRASS, D.T.TREE, D.T.ROCK, D.T.HOUSE, D.T.WELL] or tl == D.T.TALL):
 		corners = [_grass_at(x, y), _grass_at(x + 1, y), _grass_at(x + 1, y + 1), _grass_at(x, y + 1)]
-		if tl == D.T.TALL:
+		if TALL_STYLE >= 1:  # the tall grass's darker ground fades out over its edge
+			corners = [corners[0].darkened(0.2 * _tall_frac(x, y)), corners[1].darkened(0.2 * _tall_frac(x + 1, y)),
+				corners[2].darkened(0.2 * _tall_frac(x + 1, y + 1)), corners[3].darkened(0.2 * _tall_frac(x, y + 1))]
+		elif tl == D.T.TALL:
 			corners = corners.map(func(k: Color) -> Color: return k.darkened(0.2))
 		col = (corners[0] + corners[1] + corners[2] + corners[3]) / 4.0
 	g.poly([cl, cb, cb + Vector2(0, d), cl + Vector2(0, d)], col.darkened(0.38), anim)

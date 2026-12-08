@@ -12,6 +12,7 @@ const TouchButton := preload("res://scripts/touch_button.gd")
 ## How far the touch controls sit above the bottom edge (owner: raised to where the thumbs rest,
 ## about a sixth of a phone screen up), leaving the bottom free for the message and dialogue boxes.
 const TOUCH_LIFT := 220.0
+const TAP_GUARD := 0.3  # seconds a new card ignores taps after it shows (_guard_taps)
 
 var world
 var camera: Camera2D
@@ -170,7 +171,36 @@ func _open_card(title: String, closable := true) -> VBoxContainer:
 	head.add_child(tl)
 	if closable:
 		head.add_child(_btn("Close", close_overlay))
+	_guard_taps(overlay)
 	return vb
+
+
+## A new card ignores taps for a moment after it first shows. Opening a card can freeze the
+## phone while 3D portraits load; a tap made during the freeze would otherwise land on the new
+## card (the owner tapped New game twice and the second tap picked a beast).
+func _guard_taps(on: Control) -> void:
+	var guard := Control.new()
+	guard.set_anchors_preset(Control.PRESET_FULL_RECT)
+	guard.mouse_filter = Control.MOUSE_FILTER_STOP
+	on.add_child(guard)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().create_timer(TAP_GUARD).timeout
+	if is_instance_valid(guard):
+		guard.queue_free()
+
+
+## Start loading the starters' and classes' 3D models in the background while the title shows,
+## so the next pages open without a freeze.
+func _warm_models() -> void:
+	var paths: Array[String] = []
+	for sp in Data.game.starters:
+		paths.append(str(Data.game.species[sp].get("model", "")))
+	for cls in Data.game.classes:
+		paths.append(str(Data.game.classes[cls].get("model", "")))
+	for p in paths:
+		if p != "" and ResourceLoader.exists(p) and not ResourceLoader.has_cached(p):
+			ResourceLoader.load_threaded_request(p)
 
 
 func close_overlay() -> void:
@@ -193,6 +223,7 @@ func show_title() -> void:
 		var lead: Dictionary = Game.lead()
 		vb.add_child(_btn("Continue  (%s, %s Lv %d)" % [Game.hero().name, Rules.dname(lead), int(lead.lv)], _continue))
 	vb.add_child(_btn("New game", _pick_starter))
+	_warm_models()
 
 
 func _continue() -> void:
@@ -249,7 +280,7 @@ func _new_game(starter: String, cls: String, hero_name: String) -> void:
 	Game.new_game(starter, cls, hero_name)
 	close_overlay()
 	_start_play()
-	show_message("Welcome, %s! Tap a tile or use the arrow keys / WASD to walk. Face a villager, chest, shrine or pickup and press the action button (or Space / E). Emberhold and its castle are down-right of here." % Game.hero().name)
+	show_message("Welcome, %s! Walk with the cross pad or the arrow keys / WASD. Face a villager, chest, shrine or pickup and press A (or Space / E). Emberhold and its castle are down-right of here." % Game.hero().name)
 
 
 func _start_play() -> void:

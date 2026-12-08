@@ -58,7 +58,7 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `shaders/lake.gdshader` | Draws the lake and its beach with a smooth, rounded shore (foam, shallow water, wet sand) from the blurred tile maps `world.gd` `_paint_lake` puts in the vertex colours |
 | `shaders/map_fire.gdshader` | The burning campfire in the shrines' stone arches and the fire in the rooms' fireplaces (flames, a flickering glow, glowing coals, rising sparks) |
 | `shaders/waterfall.gdshader` | The waterfall on the lake's north shore: its water in the lake's two blues, with light streaks running down |
-| `shaders/grass_sway.gdshader` | Sways the tall-grass pictures on the map (the tops move, in waves across the field) |
+| `shaders/grass_sway.gdshader` | Sways the tall-grass pictures on the map (each clump bends as one piece; gusts of wind roll across the field) |
 | `shaders/beast_fire.gdshader` | The animated cartoon flame on a 3D beast (Emberpup's tail tip), added by `beast3d.gd` on nodes named `...Fire` |
 | `scripts/palette.gd` | The game's colour palette (interface, status, world, battles); use its names instead of new colour literals |
 | `scripts/data.gd` | Autoload `Data`: loads the JSON data, nature chart helper |

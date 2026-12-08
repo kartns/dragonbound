@@ -1334,6 +1334,9 @@ const DECOR_SMALL := {"flower": 1.0, "meadow": 0.9, "forestplant": 0.6, "mushroo
 ## - in town (the gardens): flowers;
 ## - under trees (on the tree tiles, not the border): mushrooms, the only place they grow.
 ## Never on chests, pickups, villagers, shrines, the start or in front of doors.
+## Share of the spots along a road's edges that get a pebble, rock or flower (the owner found 0.42, then 0.18, too many).
+const ROAD_EDGE_CHANCE := 0.07
+
 func _plan_decor() -> void:
 	decor.clear()
 	decor_solid.clear()
@@ -1382,14 +1385,14 @@ func _plan_decor() -> void:
 				_decor_put(t, kind, 0)
 				if kind in ["flower", "meadow"] and _hash01(x, y, 112) < 0.3:
 					_decor_put(t, "flower", 1)
-	# the roads are lined with stones (owner's picture): pebbles, small rocks, now and then a bigger
+	# the roads are lined with stones (owner's picture; fewer since, ROAD_EDGE_CHANCE): pebbles, small rocks, now and then a bigger
 	# rock or a rock cluster, and a few flowers and plants, on the spots just beside the dirt
 	for t in road_pieces:
 		if keep.has(t):
 			continue
 		var edge: Array = Data.nature()[road_pieces[t]].get("edge", [])
 		for i in edge.size():
-			if _hash01(t.x, t.y, 160 + i) >= 0.18:
+			if _hash01(t.x, t.y, 160 + i) >= ROAD_EDGE_CHANCE:
 				continue
 			var r := _hash01(t.x, t.y, 180 + i)
 			var kind := "pebbles" if r < 0.4 else ("pathrock" if r < 0.8 else ("flower" if r < 0.9 else "meadow"))
@@ -1750,12 +1753,13 @@ func _add_town_props() -> void:
 		var v := float(p.y) + float(p.get("dy", 0.0))
 		var foot := iso(u, v)
 		var k := float(p.get("k", 1.0))
+		var lift := float(p.get("lift", 0.0))  # pixels up the wall (a vine hangs from under the eaves)
 		var e: Dictionary = Data.nature()[name].iso
-		var depth := u + v + 0.1
+		var depth := u + v + 0.1 + float(p.get("dd", 0.0))  # dd: drawn later (on a wide house's wall)
 		if p.get("shadow", true):
 			var rw: float = float(e.w) * float(e.scale) * k * 0.36
 			_add_prop(depth, func(g: Geo) -> void: g.ell(foot + Vector2(0, 1), rw, rw * 0.42, Color(0, 0, 0, 0.18)))
-		_sprite_at(depth, name, foot, k)
+		_sprite_at(depth, name, foot - Vector2(0, lift), k)
 		if p.get("solid", true):
 			decor_solid[Vector2i(int(p.x), int(p.y))] = true
 			for t in p.get("also", []):
@@ -2286,9 +2290,18 @@ func col_tl(x: int, y: int, tl: int) -> int:
 
 ## The cliff walls of a raised tile on its two sides facing the viewer (+x: front right, +y: front left)
 ## where the neighbour is lower: earthy rock with a darker band, a grass lip along the top.
+## How the plateau's cliff walls are drawn (trial): 0 the old flat band, 1 low-poly rock facets with
+## grass hanging over the edge, 2 plus a shadow, pebbles and moss at the foot, 3 like 2 in grey stone.
+var CLIFF_STYLE := 2
+
+
 func _paint_cliffs(g: Geo, t0: Vector2i, ct: Vector2, cr: Vector2, cb: Vector2, cl: Vector2, grass: Color) -> void:
-	var rock := Color("#8d7b66")
-	for side in [[Vector2i(1, 0), cr, cb, 0.18], [Vector2i(0, 1), cb, cl, 0.36]]:
+	var rock := Pal.STONE if CLIFF_STYLE == 3 else Pal.ROCK
+	# [neighbour, from corner, to corner, shade, corner keys (twice the world position) of from / to]
+	var k0 := Vector2i(2 * t0.x + 1, 2 * t0.y - 1)
+	var k1 := Vector2i(2 * t0.x + 1, 2 * t0.y + 1)
+	var k2 := Vector2i(2 * t0.x - 1, 2 * t0.y + 1)
+	for side in [[Vector2i(1, 0), cr, cb, 0.18, k0, k1], [Vector2i(0, 1), cb, cl, 0.36, k1, k2]]:
 		var n: Vector2i = t0 + side[0]
 		if stairs.has(n) and n + stairs[n] == t0:
 			continue  # a staircase climbs up here
@@ -2299,9 +2312,83 @@ func _paint_cliffs(g: Geo, t0: Vector2i, ct: Vector2, cr: Vector2, cb: Vector2, 
 		var b: Vector2 = side[2]
 		var down := Vector2(0, drop)
 		var shade: float = side[3]
-		g.poly([a, b, b + down, a + down], rock.darkened(shade))
-		g.poly([a + down * 0.45, b + down * 0.45, b + down * 0.6, a + down * 0.6], rock.darkened(shade + 0.12))  # a layer in the rock
-		g.poly([a, b, b + Vector2(0, 4), a + Vector2(0, 4)], grass.darkened(0.15 + shade * 0.5))  # grass lip
+		if CLIFF_STYLE == 0:
+			g.poly([a, b, b + down, a + down], rock.darkened(shade))
+			g.poly([a + down * 0.45, b + down * 0.45, b + down * 0.6, a + down * 0.6], rock.darkened(shade + 0.12))  # a layer in the rock
+			g.poly([a, b, b + Vector2(0, 4), a + Vector2(0, 4)], grass.darkened(0.15 + shade * 0.5))  # grass lip
+			continue
+		_paint_rock_face(g, t0, side[0], a, b, down, shade, rock, grass, side[4], side[5])
+
+
+## One cliff face from a to b (the top edge, on screen), drop pixels high: low-poly rock in flat-shaded
+## facets, three columns by two rows, the points between them jittered (the ones on tile corners from
+## the corner's own hash, so neighbouring faces meet), the middle row pushed out a little so the rock
+## bulges; a grass lip with tufts hanging over the edge; with CLIFF_STYLE 2+ a shadow, pebbles and
+## moss at the foot.
+func _paint_rock_face(g: Geo, t0: Vector2i, dir: Vector2i, a: Vector2, b: Vector2, down: Vector2, shade: float,
+		rock: Color, grass: Color, ka: Vector2i, kb: Vector2i) -> void:
+	var out := iso_flat(dir.x, dir.y) - iso_flat(0, 0)
+	out = out.normalized()
+	var salt := 0 if dir.x == 1 else 50
+	var cols := [0.0, 0.33 + (_hash01(t0.x, t0.y, 600 + salt) - 0.5) * 0.14, 0.67 + (_hash01(t0.x, t0.y, 601 + salt) - 0.5) * 0.14, 1.0]
+	var mids := []  # the middle row: how far down, and how far it bulges out
+	for c in 4:
+		var hv: float
+		var bv: float
+		if c == 0 or c == 3:
+			var k: Vector2i = ka if c == 0 else kb
+			hv = _hash01(k.x, k.y, 610)
+			bv = _hash01(k.x, k.y, 611)
+		else:
+			hv = _hash01(t0.x, t0.y, 612 + salt + c)
+			bv = _hash01(t0.x, t0.y, 615 + salt + c)
+		mids.append([0.38 + 0.26 * hv, 1.0 + 3.0 * bv])
+	var top := []
+	var mid := []
+	var bot := []
+	for c in 4:
+		var p: Vector2 = a.lerp(b, cols[c])
+		top.append(p)
+		mid.append(p + down * float(mids[c][0]) + out * float(mids[c][1]))
+		bot.append(p + down)
+	var tone := func(i: int, lower: bool) -> Color:
+		var t := shade + (_hash01(t0.x, t0.y, 630 + salt + i) - 0.5) * 0.16 + (0.06 if lower else 0.0)
+		return rock.darkened(t) if t > 0.0 else rock.lightened(-t)
+	for c in 3:
+		# each cell is one block of rock in its own shade: an upper and a lower stone
+		g.poly([top[c], top[c + 1], mid[c + 1], mid[c]], tone.call(c * 2, false))
+		g.poly([mid[c], mid[c + 1], bot[c + 1], bot[c]], tone.call(c * 2 + 1, true))
+		# the lit top edge of the lower stone
+		g.line(mid[c], mid[c + 1], rock.lightened(0.08).darkened(shade * 0.5), 1.0)
+		if CLIFF_STYLE >= 2 and _hash01(t0.x, t0.y, 660 + salt + c) < 0.35:
+			# moss hanging from the lip over the upper stone
+			var k := 0.35 + 0.35 * _hash01(t0.x, t0.y, 665 + salt + c)
+			var l: Vector2 = top[c].lerp(top[c + 1], 0.1)
+			var r: Vector2 = top[c].lerp(top[c + 1], 0.9)
+			g.poly([l, r, r.lerp(mid[c + 1], k * 0.7), (l + r) * 0.5 + down * float(mids[c][0]) * k, l.lerp(mid[c], k * 0.8)],
+				grass.darkened(0.2 + shade * 0.4).lerp(rock, 0.2))
+	# the grass lip, and tufts hanging over the edge
+	var lip := grass.darkened(0.1 + shade * 0.4)
+	g.poly([a, b, b + Vector2(0, 3), a + Vector2(0, 3)], lip)
+	var along := (b - a).normalized()
+	for i in 5:
+		if _hash01(t0.x, t0.y, 640 + salt + i) > 0.6:
+			continue
+		var p: Vector2 = a.lerp(b, (i + 0.3 + 0.4 * _hash01(t0.x, t0.y, 645 + salt + i)) / 5.0)
+		var w := 2.0 + 2.0 * _hash01(t0.x, t0.y, 650 + salt + i)
+		var l := 4.0 + 6.0 * _hash01(t0.x, t0.y, 655 + salt + i)
+		g.tri(p - along * w + Vector2(0, 2), p + along * w + Vector2(0, 2), p + Vector2(along.x * 1.5, l), lip.darkened(0.08))
+	if CLIFF_STYLE < 2:
+		return
+	# at the foot: a soft shadow on the ground, and a pebble or two
+	g.poly([a + down, b + down, b + down + out * 6.0, a + down + out * 6.0], Color(0, 0, 0, 0.14))
+	for i in 2:
+		if _hash01(t0.x, t0.y, 670 + salt + i) > 0.45:
+			continue
+		var p: Vector2 = a.lerp(b, 0.15 + 0.7 * _hash01(t0.x, t0.y, 675 + salt + i)) + down + out * (2.5 + 3.0 * _hash01(t0.x, t0.y, 680 + salt + i))
+		var r := 2.0 + 2.0 * _hash01(t0.x, t0.y, 685 + salt + i)
+		g.poly([p + Vector2(-r, 0), p + Vector2(-r * 0.6, -r * 0.7), p + Vector2(r * 0.5, -r * 0.8), p + Vector2(r, -0.1 * r), p + Vector2(r * 0.4, r * 0.4), p + Vector2(-r * 0.5, r * 0.4)], rock.darkened(shade * 0.6))
+		g.poly([p + Vector2(-r * 0.6, -r * 0.7), p + Vector2(r * 0.5, -r * 0.8), p + Vector2(r * 0.6, -r * 0.2), p + Vector2(-r * 0.4, -r * 0.2)], rock.lightened(0.12))
 
 
 ## A stone staircase on tile (x, y) climbing toward stairs[...] (the higher neighbour): the ground

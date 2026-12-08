@@ -6,12 +6,14 @@ const Pal := preload("res://scripts/palette.gd")  # the game's colours
 const World := preload("res://scripts/world.gd")
 const Battle := preload("res://scripts/battle.gd")
 const Portrait := preload("res://scripts/portrait.gd")
+const Beast3D := preload("res://scripts/beast3d.gd")
 const Rules := preload("res://scripts/rules.gd")
 const DPad := preload("res://scripts/dpad.gd")
 const TouchButton := preload("res://scripts/touch_button.gd")
 ## How far the touch controls sit above the bottom edge (owner: raised to where the thumbs rest,
 ## about a sixth of a phone screen up), leaving the bottom free for the message and dialogue boxes.
 const TOUCH_LIFT := 220.0
+var _warmed := false  # the starters 3D views were drawn once (_warm_models)
 const TAP_GUARD := 0.3  # seconds a new card ignores taps after it shows (_guard_taps)
 
 var world
@@ -201,6 +203,26 @@ func _warm_models() -> void:
 	for p in paths:
 		if p != "" and ResourceLoader.exists(p) and not ResourceLoader.has_cached(p):
 			ResourceLoader.load_threaded_request(p)
+	# Loading the files is not the slow part: the first time a 3D beast is drawn, the phone
+	# builds the shaders for it (about 1.5 s on the beast page). Draw the starters once now,
+	# off screen, so that happens on the title (New game says Loading... meanwhile).
+	if _warmed:
+		return
+	await get_tree().process_frame  # let the title show first
+	var views: Array = []
+	for sp in Data.game.starters:
+		var path := str(Data.game.species[sp].get("model", ""))
+		if path == "" or not ResourceLoader.exists(path):
+			continue
+		var v = Beast3D.new()
+		add_child(v)
+		v.setup(sp, path, false, true, {})
+		views.append(v)
+	for i in 3:
+		await get_tree().process_frame
+	for v in views:
+		v.queue_free()
+	_warmed = true
 
 
 func close_overlay() -> void:
@@ -219,11 +241,22 @@ func show_title() -> void:
 	var vb := _open_card("Dragonbound", false)
 	world.active = false
 	vb.add_child(_label("An isometric beast-taming adventure. Bind wild beasts, fight beside them, and explore the isle.", 15, Pal.TEXT_SOFT))
+	var buttons: Array[Button] = []
 	if Game.load_game():
 		var lead: Dictionary = Game.lead()
-		vb.add_child(_btn("Continue  (%s, %s Lv %d)" % [Game.hero().name, Rules.dname(lead), int(lead.lv)], _continue))
-	vb.add_child(_btn("New game", _pick_starter))
-	_warm_models()
+		buttons.append(_btn("Continue  (%s, %s Lv %d)" % [Game.hero().name, Rules.dname(lead), int(lead.lv)], _continue))
+	buttons.append(_btn("New game", _pick_starter))
+	var texts: Array[String] = []
+	for b in buttons:
+		vb.add_child(b)
+		texts.append(b.text)
+		b.disabled = true
+		b.text = "Loading…"
+	await _warm_models()
+	for i in buttons.size():
+		if is_instance_valid(buttons[i]):
+			buttons[i].disabled = false
+			buttons[i].text = texts[i]
 
 
 func _continue() -> void:

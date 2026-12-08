@@ -10,7 +10,7 @@ Status: **done**, **in progress**, or open.
 |---|---|---|
 | 1 | **The island's edge.** It floated in a dark void. | **Done.** A sea was tried and not wanted; now grass runs on past the map, with a mountain range to the south and east, open grass with scattered rocks to the north and west, and mountains behind the lake, where the waterfall pours out of one. |
 | 2 | **The lake looks blocky.** Its sand and water follow the tile grid in a staircase pattern, while everything around it is smooth 3D. A rounded shoreline; reeds, lily pads, rocks at the water's edge, a small wooden jetty. | **Done** (owner picked version 3 of a sheet of four). The lake and beach are one smooth mesh with rounded corners, foam at the water's edge, shallow water and wet sand; lily pads, reeds, mossy rocks and a wooden jetty off the east shore that you can walk onto. |
-| 3 | **Grass is a plain checkerboard.** Two greens in a visible checker pattern. Softer variation: darker patches, a painted grass texture, worn dirt along the roads. | Open |
+| 3 | **Grass is a plain checkerboard.** Two greens in a visible checker pattern. Softer variation: darker patches, a painted grass texture, worn dirt along the roads. | **Done** (owner picked version 1 of four): every tile corner has its own shade from smooth noise, blended across the tiles, so light and dark patches flow across the meadows with no tile edges. Painted tufts and grass worn by the roads were tried and not picked. |
 | 4 | **Tall-grass fields are big and uniform**, with hard straight edges along the tiles. Loose clumps at the edges, a little height variation, a few flowers or bushes mixed in. | Open |
 | 5 | **The town feels empty.** Plain grey paving with small lawn squares. Cobblestone streets; market stalls and crates by Tobin's shop; an anvil and barrels outside Dorn's forge; lamp posts, benches, flower boxes under windows, fenced gardens, washing lines. Many of these are in the Medieval Village and KayKit packs already used. | Open |
 | 6 | **The white tree reads as a cloud.** A white blob without shading. Pale blossom pink with leaf shading, falling petals; the town's centrepiece. | Open |
@@ -19,4 +19,4 @@ Status: **done**, **in progress**, or open.
 | 9 | **Little moves except the grass and water.** Butterflies over flowers, birds that fly off when you come near, drifting cloud shadows, smoke from the forge chimney, fireflies by the lake. | Open |
 | 10 | **The water style clashes a little.** Crisp retro pixel water next to smooth low-poly models. A softer stylised water would match better; the animation itself is good, so this is the smallest issue. | Open |
 
-Suggested order now that 1 and 2 are done: 3 (grass variation) and 5 (town props) make the biggest difference for the effort.
+Suggested next: 5 (town props) makes the biggest difference for the effort.

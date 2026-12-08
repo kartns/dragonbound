@@ -1055,6 +1055,7 @@ func _add_prop(depth: float, painter: Callable) -> void:
 
 func _build_layers() -> void:
 	_load_levels()
+	grass_corner.clear()
 	_load_jetty()
 	campfires.clear()
 	wall_pics.clear()
@@ -1543,8 +1544,11 @@ func _add_surroundings() -> void:
 			for x in range(-OUTER_MARGIN, w + OUTER_MARGIN):
 				if x >= 0 and y >= 0 and x < w and y < h:
 					continue
-				var col := tile_color(D.T.GRASS, x + 1000, y + 1000)  # (its pattern wants positive numbers)
-				g.poly([iso_flat(x - 0.5, y - 0.5), iso_flat(x + 0.5, y - 0.5), iso_flat(x + 0.5, y + 0.5), iso_flat(x - 0.5, y + 0.5)], col)
+				var pts := [iso_flat(x - 0.5, y - 0.5), iso_flat(x + 0.5, y - 0.5), iso_flat(x + 0.5, y + 0.5), iso_flat(x - 0.5, y + 0.5)]
+				if GRASS_SMOOTH:
+					g.quad_cols(pts, [_grass_at(x, y), _grass_at(x + 1, y), _grass_at(x + 1, y + 1), _grass_at(x, y + 1)])
+				else:
+					g.poly(pts, tile_color(D.T.GRASS, x + 1000, y + 1000))  # (its pattern wants positive numbers)
 		g.commit(ci)
 	_new_layer(self, 0.0, g_paint, false)
 	var mountains := _nature_kind("mountain")
@@ -1685,6 +1689,43 @@ func _paint_lake(ci: CanvasItem) -> void:
 				continue  # nothing of the lake here
 			idx.append_array(PackedInt32Array([a, a + 1, a + n.x + 1, a, a + n.x + 1, a + n.x]))
 	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, pts, cols, uvs)
+
+
+## The grass's colour (VISUAL_IDEAS.md 3: the tiles made a two-green checkerboard). Every tile corner
+## gets its own colour from two layers of smooth noise (big patches and smaller ones), and the tile
+## blends between its corners, so the shades flow across tiles with no edges (owner's pick of four:
+## painted tufts, and grass worn by the roads and shaded under trees, were also tried). The tall grass's
+## ground uses the same colours, darker. GRASS_SMOOTH false brings back the old tile pattern.
+const GRASS_SMOOTH := true
+
+var grass_corner := {}  # Vector2i corner -> Color
+
+
+## Smooth value noise, 0 .. 1.
+func _vnoise(u: float, v: float, salt: int) -> float:
+	var i := floori(u)
+	var j := floori(v)
+	var fu := u - i
+	var fv := v - j
+	fu = fu * fu * (3.0 - 2.0 * fu)
+	fv = fv * fv * (3.0 - 2.0 * fv)
+	var a := lerpf(_hash01(i, j, salt), _hash01(i + 1, j, salt), fu)
+	var b := lerpf(_hash01(i, j + 1, salt), _hash01(i + 1, j + 1, salt), fu)
+	return lerpf(a, b, fv)
+
+
+## The grass colour at the corner (i - 0.5, j - 0.5) of the map, the top corner of tile (i, j).
+func _grass_at(i: int, j: int) -> Color:
+	var key := Vector2i(i, j)
+	if grass_corner.has(key):
+		return grass_corner[key]
+	var u := i - 0.5
+	var v := j - 0.5
+	var n1 := _vnoise(u / 6.0, v / 6.0, 801)
+	var n2 := _vnoise(u / 2.2, v / 2.2, 802)
+	var col := hsl(86.0 + 16.0 * n1, 0.33 + 0.08 * n2, 0.395 + 0.075 * n1 + 0.035 * n2)
+	grass_corner[key] = col
+	return col
 
 
 ## Life on the lake (VISUAL_IDEAS.md 2): lily pads on the open water, reeds and a few mossy rocks
@@ -2091,9 +2132,18 @@ func paint_ground(g: Geo, x: int, y: int, tl: int) -> void:
 	var cr: Vector2 = iso_flat(x + 0.5, y - 0.5) + lift
 	var cb: Vector2 = iso_flat(x + 0.5, y + 0.5) + lift
 	var cl: Vector2 = iso_flat(x - 0.5, y + 0.5) + lift
+	var corners := []
+	if GRASS_SMOOTH and Data.area == D.OUTDOOR and (col_tl(x, y, tl) in [D.T.GRASS, D.T.TREE, D.T.ROCK, D.T.HOUSE, D.T.WELL] or tl == D.T.TALL):
+		corners = [_grass_at(x, y), _grass_at(x + 1, y), _grass_at(x + 1, y + 1), _grass_at(x, y + 1)]
+		if tl == D.T.TALL:
+			corners = corners.map(func(k: Color) -> Color: return k.darkened(0.2))
+		col = (corners[0] + corners[1] + corners[2] + corners[3]) / 4.0
 	g.poly([cl, cb, cb + Vector2(0, d), cl + Vector2(0, d)], col.darkened(0.38), anim)
 	g.poly([cr, cb, cb + Vector2(0, d), cr + Vector2(0, d)], col.darkened(0.22), anim)
-	g.poly([ct, cr, cb, cl], col, anim)
+	if corners.is_empty():
+		g.poly([ct, cr, cb, cl], col, anim)
+	else:
+		g.quad_cols([ct, cr, cb, cl], corners, anim)
 	if levels.has(t0):
 		_paint_cliffs(g, t0, ct, cr, cb, cl, col)
 	if tl == D.T.TOWN:
@@ -2102,6 +2152,11 @@ func paint_ground(g: Geo, x: int, y: int, tl: int) -> void:
 			g.line(c + Vector2(-hw / 2 + k * hw, -hh / 2 + k * hh), c + Vector2(hw / 2 + k * hw, hh / 2 + k * hh), line, 1.0)
 	elif water:
 		g.line(c + Vector2(-10, -2), c + Vector2(2, -2), Color(1, 1, 1, 0.35), 1.5, Vector2(A_WAVE, x + y))
+
+
+## The tile type whose colour a ground tile takes (a road piece lies on grass).
+func col_tl(x: int, y: int, tl: int) -> int:
+	return D.T.GRASS if road_pieces.has(Vector2i(x, y)) else tl
 
 
 ## The cliff walls of a raised tile on its two sides facing the viewer (+x: front right, +y: front left)

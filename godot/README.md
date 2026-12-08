@@ -48,7 +48,7 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `models/*.glb` | 3D beast models exported from Blender (named in a species' `model` in `game_data.json`) |
 | `scripts/portrait.gd` | Small animated beast or person for menus (a beast with a 3D model is shown as the model) |
 | `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement, encounters |
-| `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call |
+| `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call (with a colour per corner where the grass blends) |
 | `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |
 | `shaders/world_anim.gdshader` | Animates water, grass and shrines on the GPU |
 | `art/rooms/stone_*.png` | Stone back walls for rooms with `"walls": "stone"` (Old Fen's ground floor, Elder Maren's cottage), cut from the houses' stone by `../tools/nature_bake/room_stone.py` |

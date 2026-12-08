@@ -28,6 +28,15 @@ func tri(a: Vector2, b: Vector2, c: Vector2, col: Color, ua := STILL, ub := STIL
 	uvs.append(uc)
 
 
+## A four-cornered polygon with its own colour at each corner (blended across it).
+func quad_cols(pts: Array, cols: Array, anim := STILL) -> void:
+	for t in [[0, 1, 2], [0, 2, 3]]:
+		for i in t:
+			points.append(pts[i] - offset)
+			colors.append(cols[i])
+			uvs.append(anim)
+
+
 ## A convex polygon (fan triangulated).
 func poly(pts: Array, col: Color, anim := STILL) -> void:
 	for i in range(1, pts.size() - 1):

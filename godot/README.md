@@ -55,6 +55,7 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `art/rooms/timber_*.png` | Half-timbered back walls (posts, beams, plaster over a brick band) for rooms with `"walls": "timber"` (Old Fen's bedroom) and `timber_clinic_*` in green plaster (Nyra's clinic), made by `../tools/nature_bake/room_timber.py` |
 | `art/water/water_16x16_5frames.png` | The animated water tile (Super Retro World water animation, 5 frames; credit in `../README.md`) |
 | `shaders/water_tiles.gdshader` | Lays the animated water tile on the water tiles of the map, running on across the whole lake |
+| `shaders/lake.gdshader` | Draws the lake and its beach with a smooth, rounded shore (foam, shallow water, wet sand) from the blurred tile maps `world.gd` `_paint_lake` puts in the vertex colours |
 | `shaders/map_fire.gdshader` | The burning campfire in the shrines' stone arches and the fire in the rooms' fireplaces (flames, a flickering glow, glowing coals, rising sparks) |
 | `shaders/waterfall.gdshader` | The waterfall on the lake's north shore: its water in the lake's two blues, with light streaks running down |
 | `shaders/grass_sway.gdshader` | Sways the tall-grass pictures on the map (the tops move, in waves across the field) |

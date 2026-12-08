@@ -26,6 +26,7 @@ const Beast3D := preload("res://scripts/beast3d.gd")
 const ANIM_SHADER := preload("res://shaders/world_anim.gdshader")
 const GRASS_SHADER := preload("res://shaders/grass_sway.gdshader")
 const WATER_SHADER := preload("res://shaders/water_tiles.gdshader")
+const LAKE_SHADER := preload("res://shaders/lake.gdshader")
 const FIRE_SHADER := preload("res://shaders/map_fire.gdshader")
 const WATERFALL_SHADER := preload("res://shaders/waterfall.gdshader")
 const WHITE_TREE := "cenji/HERO_01_AncientTree_White@0"  # the big white tree (world.json "white_tree")
@@ -308,9 +309,9 @@ func player_screen_pos() -> Vector2:
 func walkable(x: int, y: int) -> bool:
 	if x < 0 or y < 0 or x >= Data.map_w or y >= Data.map_h:
 		return false
-	if Data.tile(x, y) in BLOCKING:
-		return false
 	var p := Vector2i(x, y)
+	if Data.tile(x, y) in BLOCKING and not jetty.has(p):
+		return false
 	return not things.has(p) and not occupied.has(p) and not decor_solid.has(p)
 
 
@@ -1054,6 +1055,7 @@ func _add_prop(depth: float, painter: Callable) -> void:
 
 func _build_layers() -> void:
 	_load_levels()
+	_load_jetty()
 	campfires.clear()
 	wall_pics.clear()
 	see_through.clear()
@@ -1131,10 +1133,19 @@ func _build_layers() -> void:
 	# The animated water tile on top of every water tile (sides stay as drawn).
 	if Data.area == D.OUTDOOR and ResourceLoader.exists(WATER_SHEET):
 		var wm := ShaderMaterial.new()
-		wm.shader = WATER_SHADER
 		wm.set_shader_parameter("sheet", load(WATER_SHEET))
-		var wl := _new_layer(self, 0.0, _paint_water_tops, false)
+		var wl: Node2D
+		if smooth_lake:  # the lake and its beach with a rounded shore
+			wm.shader = LAKE_SHADER
+			wm.set_shader_parameter("style", LAKE_STYLE)
+			wl = _new_layer(self, 0.0, _paint_lake, false)
+		else:
+			wm.shader = WATER_SHADER
+			wl = _new_layer(self, 0.0, _paint_water_tops, false)
 		wl.material = wm
+		if smooth_lake and LAKE_PROPS:
+			_new_layer(self, 0.0, _batched([_paint_lily_pads, _paint_jetty]), false)
+			_add_lake_props()
 	# Road pieces and ground patches lie flat on the ground, under everything else.
 	if not flat_paint.is_empty():
 		_new_layer(self, 0.0, _flat_pictures.bind(flat_paint), false)
@@ -1607,6 +1618,249 @@ func _paint_water_tops(ci: CanvasItem) -> void:
 			ci.draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs)
 
 
+## The lake with a smooth, rounded shore (VISUAL_IDEAS.md 2: the tiles made it blocky). Walking still
+## follows the tiles; only the drawing changes. Two blurred maps, one of the water tiles and one of the
+## water and sand tiles together, are sampled on a fine mesh (LAKE_SUB cells per tile side) and handed
+## to shaders/lake.gdshader in the vertex colour; it draws water where the first is over 0.5 and sand
+## where the second is, so straight shores stay on the tile edges and the corners round off by about
+## LAKE_SIGMA tiles. The ground under the lake and beach is grass (paint_ground).
+const LAKE_SUB := 4
+const LAKE_SIGMA := 0.6
+const LAKE_STYLE := 1  # 0 the shore only; 1 with foam, shallow water and wet sand
+
+var smooth_lake := true
+
+
+## How much of tile set `ind` lies around point (u, v) of the map (in tiles), 0 .. 1.
+func _lake_field(ind: Dictionary, u: float, v: float) -> float:
+	var sum := 0.0
+	var tot := 0.0
+	var k2 := 2.0 * LAKE_SIGMA * LAKE_SIGMA
+	for ty in range(roundi(v) - 2, roundi(v) + 3):
+		for tx in range(roundi(u) - 2, roundi(u) + 3):
+			var k := exp(-((u - tx) * (u - tx) + (v - ty) * (v - ty)) / k2)
+			tot += k
+			if ind.has(Vector2i(tx, ty)):
+				sum += k
+	return sum / tot
+
+
+func _paint_lake(ci: CanvasItem) -> void:
+	var water := {}
+	var shore := {}
+	var lo := Vector2i(Data.map_w, Data.map_h)
+	var hi := Vector2i(-1, -1)
+	for y in Data.map_h:
+		for x in Data.map_w:
+			var tl := Data.tile(x, y)
+			if tl != D.T.WATER and tl != D.T.SAND:
+				continue
+			var t := Vector2i(x, y)
+			shore[t] = true
+			if tl == D.T.WATER:
+				water[t] = true
+			lo = Vector2i(mini(lo.x, x), mini(lo.y, y))
+			hi = Vector2i(maxi(hi.x, x), maxi(hi.y, y))
+	if hi.x < 0:
+		return
+	lo -= Vector2i.ONE
+	hi += Vector2i.ONE
+	var n := Vector2i((hi.x - lo.x + 1) * LAKE_SUB + 1, (hi.y - lo.y + 1) * LAKE_SUB + 1)
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var uvs := PackedVector2Array()
+	for j in n.y:
+		for i in n.x:
+			var u := lo.x - 0.5 + float(i) / LAKE_SUB
+			var v := lo.y - 0.5 + float(j) / LAKE_SUB
+			pts.append(iso_flat(u, v) - ci.position)
+			cols.append(Color(_lake_field(water, u, v), _lake_field(shore, u, v), 0.0, 1.0))
+			uvs.append(Vector2(u, v))
+	var idx := PackedInt32Array()
+	for j in n.y - 1:
+		for i in n.x - 1:
+			var a := j * n.x + i
+			var quad := [a, a + 1, a + n.x + 1, a + n.x]
+			if quad.all(func(q: int) -> bool: return cols[q].g < 0.3):
+				continue  # nothing of the lake here
+			idx.append_array(PackedInt32Array([a, a + 1, a + n.x + 1, a, a + n.x + 1, a + n.x]))
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, pts, cols, uvs)
+
+
+## Life on the lake (VISUAL_IDEAS.md 2): lily pads on the open water, reeds and a few mossy rocks
+## where the water meets the beach, and a wooden jetty (world.json "jetty": its first tile in the water,
+## the direction it runs out and its length; its tiles can be walked on).
+const LAKE_PROPS := true
+const REED_CHANCE := 0.3
+const LAKE_ROCK_CHANCE := 0.09
+const JETTY_HALF := 0.27  # half its width, in tiles
+
+var jetty := {}
+
+
+func _load_jetty() -> void:
+	jetty.clear()
+	var j: Dictionary = Data.world.get("jetty", {})
+	if j.is_empty() or Data.area != D.OUTDOOR:
+		return
+	var d := Vector2i(int(j.dir[0]), int(j.dir[1]))
+	for i in int(j.len):
+		jetty[Vector2i(int(j.x), int(j.y)) + d * i] = true
+
+
+## Near the waterfall's pool, where nothing floats or grows.
+func _near_falls(u: float, v: float) -> bool:
+	var f: Dictionary = Data.world.get("waterfall", {})
+	return not f.is_empty() and absf(u - float(f.x)) < 3.0 and v < float(f.y) + 2.5
+
+
+func _near_jetty(u: float, v: float) -> bool:
+	for t in jetty:
+		if absf(u - t.x) < 1.6 and absf(v - t.y) < 1.6:
+			return true
+	var j: Dictionary = Data.world.get("jetty", {})
+	if not j.is_empty():  # its foot on the beach
+		var foot := Vector2(float(j.x) - float(j.dir[0]), float(j.y) - float(j.dir[1]))
+		return absf(u - foot.x) < 1.6 and absf(v - foot.y) < 1.6
+	return false
+
+
+func _paint_lily_pads(g: Geo) -> void:
+	for y in Data.map_h:
+		for x in Data.map_w:
+			if Data.tile(x, y) != D.T.WATER or _hash01(x, y, 620) > 0.3 or _near_falls(x, y) or _near_jetty(x, y):
+				continue
+			var open := true
+			for d in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+				if Data.tile(x + d.x, y + d.y) != D.T.WATER:
+					open = false
+			if not open:
+				continue
+			for i in 1 + int(_hash01(x, y, 621) * 3.0):
+				var u := x - 0.35 + 0.7 * _hash01(x, y, 630 + i)
+				var v := y - 0.35 + 0.7 * _hash01(x, y, 640 + i)
+				var r := 5.5 + 3.0 * _hash01(x, y, 650 + i)
+				var notch := TAU * _hash01(x, y, 660 + i)
+				var c := iso_flat(u, v)
+				g.ell(c + Vector2(0, 1.5), r + 1.0, (r + 1.0) * 0.5, Color(0.1, 0.25, 0.3, 0.35))  # its shadow in the water
+				_lily_pad(g, c, r, notch, Color("#3f7a3a"))
+				_lily_pad(g, c + Vector2(-0.6, -0.4), r - 1.4, notch, Color("#64a24a"))
+				if _hash01(x, y, 670 + i) < 0.3:  # a water lily
+					var fc := c + Vector2(r * 0.15, -2.0)
+					var petal := Color("#f4c6d8") if _hash01(x, y, 680 + i) < 0.6 else Color("#f6f1e4")
+					for k in 6:
+						var a := TAU * k / 6.0
+						g.tri(fc, fc + Vector2(cos(a - 0.4), sin(a - 0.4) * 0.6) * 3.2, fc + Vector2(cos(a), sin(a) * 0.6) * 4.2, petal.darkened(0.12 if k % 2 else 0.0))
+						g.tri(fc, fc + Vector2(cos(a), sin(a) * 0.6) * 4.2, fc + Vector2(cos(a + 0.4), sin(a + 0.4) * 0.6) * 3.2, petal)
+					g.ell(fc + Vector2(0, -0.5), 1.3, 0.9, Color("#e8b64c"))
+
+
+## A lily pad: a flat round leaf with a wedge cut out, seen at the map's angle.
+func _lily_pad(g: Geo, c: Vector2, r: float, notch: float, col: Color) -> void:
+	var n := 14
+	var a0 := notch + 0.42
+	var a1 := notch + TAU - 0.42
+	var prev := c + Vector2(cos(a0), sin(a0) * 0.5) * r
+	for i in range(1, n + 1):
+		var a := lerpf(a0, a1, float(i) / n)
+		var p := c + Vector2(cos(a), sin(a) * 0.5) * r
+		g.tri(c, prev, p, col)
+		prev = p
+
+
+## The jetty: planks on two beams, from the beach out over the water, on posts.
+func _paint_jetty(g: Geo) -> void:
+	var j: Dictionary = Data.world.get("jetty", {})
+	if j.is_empty():
+		return
+	var d := Vector2(float(j.dir[0]), float(j.dir[1]))
+	var side := Vector2(-d.y, d.x)
+	var first := Vector2(float(j.x), float(j.y))
+	var a := first - d * 0.85  # on the beach
+	var b := first + d * (float(j.len) - 0.55)  # the far end
+	var lift := Vector2(0, -3)
+	var at := func(p: Vector2, s: float) -> Vector2: return iso_flat(p.x + side.x * s, p.y + side.y * s) + lift
+	var wood := Color("#a77b52")
+	var dark := Color("#5e4330")
+	# posts down into the water, along both sides and at the end
+	var steps := int((b - a).length() / 0.7)
+	for i in range(1, steps + 1):
+		var p := a + (b - a) * float(i) / steps
+		for s in [-1.0, 1.0]:
+			var q: Vector2 = at.call(p, s * (JETTY_HALF - 0.03))
+			g.rect(Rect2(q.x - 1.5, q.y, 3, 9), dark)
+	# the deck's sides facing the viewer (outward normal toward +x or +y)
+	for e in [[a, b, side], [b, a, -side], [b, b, d], [a, a, -d]]:
+		var n: Vector2 = e[2]
+		if n.x + n.y <= 0.0:
+			continue
+		var p0: Vector2
+		var p1: Vector2
+		if e[0] == e[1]:  # an end
+			p0 = at.call(e[0], -JETTY_HALF)
+			p1 = at.call(e[0], JETTY_HALF)
+		else:
+			var s := JETTY_HALF if n == side else -JETTY_HALF
+			p0 = at.call(e[0], s)
+			p1 = at.call(e[1], s)
+		g.poly([p0, p1, p1 + Vector2(0, 4), p0 + Vector2(0, 4)], dark.lightened(0.1))
+	# the planks across it, with thin gaps
+	g.poly([at.call(a, -JETTY_HALF), at.call(a, JETTY_HALF), at.call(b, JETTY_HALF), at.call(b, -JETTY_HALF)], dark)
+	var planks := int((b - a).length() / 0.13)
+	for i in planks:
+		var p0 := a + (b - a) * (float(i) + 0.08) / planks
+		var p1 := a + (b - a) * (float(i) + 0.92) / planks
+		var col := wood.darkened(0.08 * float(int(_hash01(i, 0, 690) * 3.0)))
+		g.poly([at.call(p0, -JETTY_HALF + 0.02), at.call(p0, JETTY_HALF - 0.02), at.call(p1, JETTY_HALF - 0.02), at.call(p1, -JETTY_HALF + 0.02)], col)
+
+
+## Reeds and mossy rocks where the water meets the beach.
+func _add_lake_props() -> void:
+	var rocks := ["cenji/ROCK_06_BoulderMossy", "cenji/ROCK_02_Medium"]
+	for y in Data.map_h:
+		for x in Data.map_w:
+			if Data.tile(x, y) != D.T.SAND:
+				continue
+			for di in 4:
+				var d: Vector2i = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)][di]
+				if Data.tile(x + d.x, y + d.y) != D.T.WATER:
+					continue
+				var along := Vector2(-d.y, d.x) * (_hash01(x, y, 700 + di) - 0.5) * 0.7
+				var spot := Vector2(x, y) + Vector2(d) * 0.45 + along
+				if _near_falls(spot.x, spot.y) or _near_jetty(spot.x, spot.y):
+					continue
+				var r := _hash01(x, y, 710 + di)
+				if r < REED_CHANCE:
+					_add_prop(spot.x + spot.y + 0.1, _paint_reeds.bind(iso_flat(spot.x, spot.y), x * 4 + di + y * 7))
+				elif r < REED_CHANCE + LAKE_ROCK_CHANCE:
+					var base: String = rocks[int(_hash01(x, y, 720 + di) * rocks.size()) % rocks.size()]
+					var name := _turn_of(base, x, y)
+					if name != "":
+						var k := (0.55 if base.ends_with("Mossy") else 0.9) * (0.8 + 0.4 * _hash01(x, y, 730 + di))
+						var foot := iso_flat(spot.x + d.x * 0.15, spot.y + d.y * 0.15)
+						_sprite_at(spot.x + spot.y + 0.1, name, foot, k)
+
+
+## A clump of reeds: thin stems swaying at the tips (A_GRASS), a few with a brown cattail head.
+func _paint_reeds(g: Geo, c: Vector2, seed: int) -> void:
+	g.ell(c + Vector2(0, 1), 9, 3.5, Color(0.1, 0.2, 0.15, 0.22))
+	var n := 6 + seed % 4
+	for i in n:
+		var h := 16.0 + 10.0 * _hash01(seed, i, 740)
+		var bx := c.x - 8.0 + 16.0 * (float(i) + _hash01(seed, i, 741) * 0.6) / n
+		var by := c.y + 1.0 - 3.0 * _hash01(seed, i, 742)
+		var lean := (bx - c.x) * 0.35
+		var col := hsl(95 + 15 * _hash01(seed, i, 743), 0.42, 0.30 + 0.1 * _hash01(seed, i, 744))
+		var tip := Vector2(bx + lean, by - h)
+		var sway := Vector2(A_GRASS, float(seed) + i * 0.7)
+		g.tri(Vector2(bx - 1.3, by), tip, Vector2(bx + 1.3, by), col, Geo.STILL, sway, Geo.STILL)
+		if i % 3 == 1:  # a cattail
+			var t0 := Vector2(bx, by).lerp(tip, 0.62)
+			var t1 := Vector2(bx, by).lerp(tip, 0.84)
+			var w := 1.9
+			g.poly([t0 + Vector2(-w, 0), t1 + Vector2(-w, 0), t1 + Vector2(w, 0), t0 + Vector2(w, 0)], Color("#6b4630"), sway)
+
+
 ## Jagged roads (owner's picture: straight stretches with sharp corners, not round bends). A straight
 ## road piece is drawn as two straight halves meeting at a corner in the middle of its tile, pushed
 ## sideways by up to ROAD_WIND tiles; nothing moves at the tile's ends, so it still meets the next
@@ -1813,6 +2067,8 @@ func paint_ground(g: Geo, x: int, y: int, tl: int) -> void:
 	if tl >= D.T.FLOOR:
 		paint_floor(g, x, y, tl)
 		return
+	if smooth_lake and Data.area == D.OUTDOOR and (tl == D.T.WATER or tl == D.T.SAND):
+		tl = D.T.GRASS  # the lake and its beach are drawn over it (_paint_lake)
 	var c := iso(x, y)
 	var water := tl == D.T.WATER
 	if water:

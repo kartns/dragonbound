@@ -8,6 +8,7 @@ const Battle := preload("res://scripts/battle.gd")
 const Portrait := preload("res://scripts/portrait.gd")
 const Rules := preload("res://scripts/rules.gd")
 const DPad := preload("res://scripts/dpad.gd")
+const TouchButton := preload("res://scripts/touch_button.gd")
 
 var world
 var camera: Camera2D
@@ -17,7 +18,9 @@ var hud_top: Label
 var hud_counts: Label
 var hud_msg: Label
 var action_btn: Button  # the on-screen action button (Talk / Open / Pick up / Pray / Next)
-var dpad: Control  # the on-screen direction pad (phones and touchscreens only)
+var dpad: DPad  # the on-screen cross pad, bottom right (phones and touchscreens only)
+var btn_a: TouchButton  # touch A button, bottom left: the action (Talk / Open / Next ...)
+var btn_b: TouchButton  # touch B button, bottom left: hold to run
 var dlg_panel: PanelContainer  # the dialogue box
 var dlg_name: Label
 var dlg_text: Label
@@ -65,9 +68,17 @@ func _process(delta: float) -> void:
 	camera.position = world.player_screen_pos()
 	# The action button shows only when something usable is right in front of the hero.
 	var label: String = "Next" if dialogue_open() else (world.action_label() if world.active and not is_instance_valid(overlay) else "")
-	action_btn.visible = label != ""
 	if dpad:
-		dpad.visible = world.active and not is_instance_valid(overlay) and not dialogue_open()
+		# Touch controls: the cross pad and B while walking; A also in a conversation (Next).
+		var walking: bool = world.active and not is_instance_valid(overlay) and not dialogue_open()
+		dpad.visible = walking
+		btn_b.visible = walking
+		btn_a.visible = walking or dialogue_open()
+		btn_a.set_caption(label, label == "")
+		action_btn.visible = false
+		world.running = walking and btn_b.held
+	else:
+		action_btn.visible = label != ""
 	if label != "" and action_btn.text != label:
 		action_btn.text = label
 	if msg_timer > 0.0:
@@ -298,23 +309,35 @@ func _build_hud() -> void:
 	action_btn.offset_bottom = -16
 	action_btn.visible = false
 	hud.add_child(action_btn)
-	# Direction pad, bottom left, on touchscreens (a phone, or a tablet / touch laptop in the browser).
+	# Touch controls (a phone, or a touch device in the browser): the classic cross pad on the
+	# right, A (the action) and B (hold to run) on the left, A up and to the right of B.
 	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	if touch:
 		dpad = DPad.new()
-		dpad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		dpad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		dpad.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		dpad.offset_left = 16
-		dpad.offset_right = 16 + DPad.SIZE
+		dpad.offset_right = -16
+		dpad.offset_left = -16 - DPad.SIZE
 		dpad.offset_bottom = -16
 		dpad.offset_top = -16 - DPad.SIZE
 		dpad.visible = false
 		hud.add_child(dpad)
+		btn_b = TouchButton.new()
+		btn_b.setup("B", Pal.BUTTON, 36.0)
+		_place_bottom_left(btn_b, 16.0, 16.0)
+		hud.add_child(btn_b)
+		btn_a = TouchButton.new()
+		btn_a.setup("A", Pal.EMBER, 44.0)
+		_place_bottom_left(btn_a, 16.0 + 76.0, 16.0 + 62.0)
+		btn_a.down.connect(_on_action)
+		hud.add_child(btn_a)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_left = 12 + (DPad.SIZE + 16 if dpad else 0)  # leave room for the direction pad
-	panel.offset_right = -136  # and for the action button
+	# Leave room for the action button, or on touchscreens for A / B (left) and the pad (right).
+	panel.offset_left = 12 + (180.0 if dpad else 0.0)
+	panel.offset_right = -(DPad.SIZE + 28.0) if dpad else -136.0
 	panel.offset_bottom = -12
 	panel.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.92)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -322,6 +345,17 @@ func _build_hud() -> void:
 	hud_msg = _label("", 15)
 	panel.add_child(hud_msg)
 	panel.visible = false
+
+
+## Put a fixed-size control at the bottom left, `left` px from the left edge and `bottom` px up.
+func _place_bottom_left(c: Control, left: float, bottom: float) -> void:
+	c.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	c.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	c.offset_left = left
+	c.offset_right = left + c.size.x
+	c.offset_bottom = -bottom
+	c.offset_top = -bottom - c.size.y
+	c.visible = false
 
 
 func show_message(text: String) -> void:
@@ -604,8 +638,9 @@ func _build_dialogue() -> void:
 	dlg_panel = PanelContainer.new()
 	dlg_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	dlg_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	dlg_panel.offset_left = 12
-	dlg_panel.offset_right = -136
+	# Room for the round action button on the right, or on touchscreens for A on the left.
+	dlg_panel.offset_left = 192 if dpad else 12
+	dlg_panel.offset_right = -12 if dpad else -136
 	dlg_panel.offset_bottom = -12
 	dlg_panel.custom_minimum_size = Vector2(0, 112)
 	dlg_panel.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.96), Pal.GOLD, 14))

@@ -35,6 +35,7 @@ const WATER_SHEET := "res://art/water/water_16x16_5frames.png"  # Super Retro Wo
 const TW := 64.0
 const TH := 32.0
 const STEP_TIME := 0.16
+const RUN_STEP_TIME := 0.09  # while the B button is held (main.gd sets `running`)
 const ENCOUNTER_CHANCE := 0.13
 const BLOCKING := [
 	D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE, D.T.SHRINE,
@@ -60,6 +61,7 @@ var to := Vector2i.ZERO
 var prog := 1.0
 var path: Array[Vector2i] = []
 var active := false
+var running := false  # the B button is held: steps take RUN_STEP_TIME
 var pending_face := Vector2i(-1, -1)  # after a tap on a thing: turn to face it on arrival
 var things := {}  # Vector2i -> {kind: npc / chest / gem / find / shrine, ...}; see refresh_things()
 var cooldown := 0
@@ -715,7 +717,7 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 func _process(delta: float) -> void:
 	t += delta
 	if prog < 1.0:
-		prog = min(1.0, prog + delta / STEP_TIME)
+		prog = min(1.0, prog + delta / (RUN_STEP_TIME if running else STEP_TIME))
 		if prog >= 1.0:
 			_arrive()
 	if prog >= 1.0 and active:

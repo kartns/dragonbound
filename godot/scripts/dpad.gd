@@ -1,24 +1,23 @@
 extends Control
-## On-screen direction pad for phones (bottom left of the HUD). It presses the same input
-## actions as the arrow keys (move_up / move_down / move_left / move_right), so the hero walks
-## exactly as with the keyboard: hold to keep walking, slide your thumb to change direction.
-##
-## The map is turned 45 degrees (tile x runs down-right on screen, tile y down-left), so the
-## four arms point diagonally, each toward where the hero really goes on screen:
-## up-right = move_up (y - 1), down-left = move_down (y + 1),
-## up-left = move_left (x - 1), down-right = move_right (x + 1).
+## On-screen classic cross direction pad for phones (bottom right of the HUD). It presses the same
+## input actions as the arrow keys (move_up / move_down / move_left / move_right), so the hero
+## walks exactly as with the keyboard: hold to keep walking, slide your thumb to change direction.
+## Like the arrow keys on the turned map, up walks up-right on screen (tile y - 1), right walks
+## down-right (tile x + 1), down walks down-left (y + 1) and left walks up-left (x - 1).
+## Touches with any finger work, so the other thumb can press A or B at the same time.
 ## Use with: const DPad := preload("res://scripts/dpad.gd")
 
 const Pal := preload("res://scripts/palette.gd")
-const SIZE := 168.0  # pixels across
-const DEAD := 0.18  # share of the radius in the middle that presses nothing
+const SIZE := 180.0  # pixels across
+const ARM := 0.36  # an arm's width, as a share of SIZE
+const DEAD := 0.16  # share of the radius in the middle that presses nothing
 
-# Screen direction of each arm (unit vectors, y down) and the action it presses.
+# Screen direction of each arm (y down) and the action it presses.
 const ARMS := [
-	[Vector2(0.7071, -0.7071), "move_up"],
-	[Vector2(-0.7071, 0.7071), "move_down"],
-	[Vector2(-0.7071, -0.7071), "move_left"],
-	[Vector2(0.7071, 0.7071), "move_right"],
+	[Vector2(0, -1), "move_up"],
+	[Vector2(0, 1), "move_down"],
+	[Vector2(-1, 0), "move_left"],
+	[Vector2(1, 0), "move_right"],
 ]
 
 var held := ""  # the action pressed now, "" for none
@@ -101,18 +100,26 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	var c := size * 0.5
+	var w := SIZE * ARM
 	var r := SIZE * 0.5
-	draw_circle(c, r, Color(Pal.PANEL, 0.62))
-	draw_arc(c, r - 1.5, 0.0, TAU, 48, Color(Pal.EDGE, 0.9), 3.0, true)
-	draw_circle(c, r * DEAD + 6.0, Color(Pal.BUTTON, 0.85))
+	# soft round shadow behind the cross
+	draw_circle(c, r, Color(Pal.SHADE, 0.28))
+	# the cross: a border, then the body, then the pressed arm lit up
+	var bars := [Rect2(c.x - w * 0.5, 4.0, w, SIZE - 8.0), Rect2(4.0, c.y - w * 0.5, SIZE - 8.0, w)]
+	for rc in bars:
+		draw_rect(rc.grow(3.0), Pal.EDGE)
+	for rc in bars:
+		draw_rect(rc, Color(Pal.BUTTON, 0.95))
 	for arm in ARMS:
 		var dir: Vector2 = arm[0]
 		var on: bool = arm[1] == held
 		var side := Vector2(-dir.y, dir.x)
-		# a round button on the arm with an arrow pointing outward
-		var mid := c + dir * r * 0.6
-		draw_circle(mid, r * 0.3, Color(Pal.EMBER if on else Pal.BUTTON, 0.95 if on else 0.85))
-		draw_arc(mid, r * 0.3, 0.0, TAU, 32, Pal.GOLD if on else Pal.BUTTON_EDGE, 2.0, true)
-		var tip := mid + dir * r * 0.15
-		var base := mid - dir * r * 0.07
-		draw_colored_polygon(PackedVector2Array([tip, base + side * r * 0.14, base - side * r * 0.14]), Pal.TEXT if on else Pal.TEXT_SOFT)
+		var mid := c + dir * (r - w * 0.5 - 6.0)
+		if on:
+			var a := c + dir * (w * 0.5) + side * (w * 0.5)
+			var b := c + dir * (r - 4.0) - side * (w * 0.5)
+			draw_rect(Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (a - b).abs()), Pal.EMBER)
+		var tip := mid + dir * w * 0.26
+		var base := mid - dir * w * 0.14
+		draw_colored_polygon(PackedVector2Array([tip, base + side * w * 0.26, base - side * w * 0.26]), Pal.TEXT if on else Pal.TEXT_SOFT)
+	draw_circle(c, w * 0.22, Color(Pal.SHADE, 0.35))

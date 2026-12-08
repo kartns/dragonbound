@@ -742,7 +742,7 @@ func _on_battle_end(result: String) -> void:
 	if result == "lose":
 		Game.heal_all()
 		Game.state.area = Data.OUTDOOR  # shrines are outdoors
-		var sh: Dictionary = Data.world.shrines[clampi(int(Game.state.last_shrine), 0, Data.world.shrines.size() - 1)]
+		var sh: Dictionary = Data.shrine(int(Game.state.last_shrine))
 		world.teleport(int(sh.rx), int(sh.ry))
 		camera.position = world.player_screen_pos()
 		camera.reset_smoothing()

@@ -76,6 +76,18 @@ func load_area(id: String) -> void:
 	_load_map(world.map)
 
 
+## The outdoor shrine with this "id" (saved as last_shrine, where you wake up after losing), or the
+## "first_shrine" if there is none (a shrine that was removed from the map: owner, 2026-12-08).
+func shrine(id: int) -> Dictionary:
+	var first: Dictionary = {}
+	for sh in outdoor.shrines:
+		if int(sh.id) == id:
+			return sh
+		if int(sh.id) == int(outdoor.get("first_shrine", -1)):
+			first = sh
+	return first if not first.is_empty() else outdoor.shrines[0]
+
+
 func is_indoors() -> bool:
 	return area != OUTDOOR
 

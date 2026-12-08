@@ -337,7 +337,7 @@ func refresh_things() -> void:
 			things[Vector2i(int(f.x), int(f.y))] = {"kind": "find", "find": f}
 	for i in Data.world.shrines.size():
 		var sh: Dictionary = Data.world.shrines[i]
-		things[Vector2i(int(sh.x), int(sh.y))] = {"kind": "shrine", "index": i}
+		things[Vector2i(int(sh.x), int(sh.y))] = {"kind": "shrine", "id": int(sh.id)}
 	# House doors: one tile of the front row (door_tile()); stand right in front of it to use it.
 	door_fronts.clear()
 	for h in Data.world.houses:
@@ -477,7 +477,7 @@ func interact() -> void:
 			st.mats[f.el] = int(st.mats.get(f.el, 0)) + 1
 			message.emit("Found %s!" % Data.game.mat_names[f.el])
 		"shrine":
-			var si: int = th.index
+			var si: int = th.id  # saved by id, so removing a shrine does not move the others
 			Game.heal_all()
 			if int(st.stones) < 5:
 				st.stones = 5

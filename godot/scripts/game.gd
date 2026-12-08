@@ -25,7 +25,7 @@ func new_game(starter: String, cls: String, hero_name: String) -> void:
 		"hero": Rules.new_hero(cls, hero_name, 5, starter),
 		"mats": {}, "items": [], "flags": {}, "quests": {},
 		"found": [], "opened": [], "collected": [],
-		"last_shrine": 0,
+		"last_shrine": int(Data.outdoor.get("first_shrine", 0)),  # a shrine's "id" in world.json
 	}
 	save_game()
 

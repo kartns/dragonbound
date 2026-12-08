@@ -307,6 +307,63 @@
 		},
 		"kind": "forestfloor"
 	},
+	"cenji/GrassClump_Arch@0": {
+		"iso": {
+			"ax": 34.2,
+			"ay": 35.2,
+			"file": "res://art/nature/GrassClump_Arch_r0_iso.png",
+			"h": 39,
+			"scale": 0.5,
+			"w": 66
+		},
+		"kind": "tallgrass",
+		"side": {
+			"ax": 79.5,
+			"ay": 85.4,
+			"file": "res://art/nature/GrassClump_Arch_r0_side.png",
+			"h": 89,
+			"scale": 1.0,
+			"w": 151
+		}
+	},
+	"cenji/GrassClump_Arch@120": {
+		"iso": {
+			"ax": 22.2,
+			"ay": 23.0,
+			"file": "res://art/nature/GrassClump_Arch_r120_iso.png",
+			"h": 26,
+			"scale": 0.5,
+			"w": 44
+		},
+		"kind": "tallgrass",
+		"side": {
+			"ax": 81.7,
+			"ay": 65.8,
+			"file": "res://art/nature/GrassClump_Arch_r120_side.png",
+			"h": 70,
+			"scale": 1.0,
+			"w": 168
+		}
+	},
+	"cenji/GrassClump_Arch@240": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 20.8,
+			"file": "res://art/nature/GrassClump_Arch_r240_iso.png",
+			"h": 23,
+			"scale": 0.5,
+			"w": 41
+		},
+		"kind": "tallgrass",
+		"side": {
+			"ax": 83.3,
+			"ay": 68.3,
+			"file": "res://art/nature/GrassClump_Arch_r240_side.png",
+			"h": 72,
+			"scale": 1.0,
+			"w": 167
+		}
+	},
 	"cenji/HERO_01_AncientTree_White@0": {
 		"iso": {
 			"ax": 187.1,
@@ -2043,63 +2100,6 @@
 				0
 			]
 		]
-	},
-	"cenji/PLANT_02_GrassMedium_Thick@0": {
-		"iso": {
-			"ax": 24.9,
-			"ay": 33.0,
-			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r0_iso.png",
-			"h": 43,
-			"scale": 0.5,
-			"w": 56
-		},
-		"kind": "tallgrass",
-		"side": {
-			"ax": 66.5,
-			"ay": 78.5,
-			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r0_side.png",
-			"h": 87,
-			"scale": 1.0,
-			"w": 130
-		}
-	},
-	"cenji/PLANT_02_GrassMedium_Thick@120": {
-		"iso": {
-			"ax": 21.5,
-			"ay": 31.4,
-			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r120_iso.png",
-			"h": 39,
-			"scale": 0.5,
-			"w": 44
-		},
-		"kind": "tallgrass",
-		"side": {
-			"ax": 64.2,
-			"ay": 79.3,
-			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r120_side.png",
-			"h": 88,
-			"scale": 1.0,
-			"w": 118
-		}
-	},
-	"cenji/PLANT_02_GrassMedium_Thick@240": {
-		"iso": {
-			"ax": 19.1,
-			"ay": 22.7,
-			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r240_iso.png",
-			"h": 29,
-			"scale": 0.5,
-			"w": 42
-		},
-		"kind": "tallgrass",
-		"side": {
-			"ax": 68.8,
-			"ay": 59.7,
-			"file": "res://art/nature/PLANT_02_GrassMedium_Thick_r240_side.png",
-			"h": 70,
-			"scale": 1.0,
-			"w": 141
-		}
 	},
 	"cenji/PLANT_07_FernSmall@0": {
 		"iso": {

@@ -51,12 +51,14 @@ they reach (`links`), so the game can pick the right one for each road tile. The
 The waterfall (`cenji/HERO_06_MultiWaterfall`, kind `waterfall`) is in `FLAT` too, at twice the map's scale
 (`MAP_PPM * 2`) from four turns, so it stands about three tiles wide on the lake's shore.
 
-The tall grass is `PLANT_02_GrassMedium_Thick`: the pack's medium grass with every blade made 2.6x wider
-by `grass_thick.py` in Blender (each blade is one triangle; its wide end is spread apart):
+The tall grass is our own low-poly clump, `cenji/GrassClump_Arch` (kind `tallgrass`): ten flat-shaded
+blades with rounded tips arching outward, in the oaks' greens, built by `grass_build.py` in Blender:
 
 ```
-blender -b --python tools/nature_bake/grass_thick.py -- tools/nature_bake/assets/cenji/PLANT_02_GrassMedium.glb \n    tools/nature_bake/assets/cenji/PLANT_02_GrassMedium_Thick.glb 2.6
+blender -b --python tools/nature_bake/grass_build.py
 ```
+
+(It replaced the pack's `PLANT_02_GrassMedium`, made thicker by `grass_thick.py`; both are in `unused/cenji/` now.)
 
 ## Mountains and rocks around the island
 

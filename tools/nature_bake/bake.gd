@@ -25,10 +25,10 @@ const LIST := {
 	# the big white tree in the town (owner's pick): the pack's ancient tree with white leaves
 	# (white_tree.py), much bigger than the oaks; kind "whitetree", so it is not used as an ordinary tree
 	"cenji/HERO_01_AncientTree_White@0": ["whitetree", 210, 400, 260],
-	# the pack's medium grass for the tall-grass tiles (wild beasts), three sides; its blades made 2.6x
-	# wider by grass_thick.py (owner: "make the leaves of grass a bit thicker")
-	"cenji/PLANT_02_GrassMedium_Thick@0": ["tallgrass", 24, 70, 40], "cenji/PLANT_02_GrassMedium_Thick@120": ["tallgrass", 24, 70, 40],
-	"cenji/PLANT_02_GrassMedium_Thick@240": ["tallgrass", 24, 70, 40],
+	# the tall grass (wild beasts): a chunky low-poly clump in the oaks' greens with rounded tips arching
+	# outward (grass_build.py; owner's pick, it replaced the pack's fine medium grass), three sides
+	"cenji/GrassClump_Arch@0": ["tallgrass", 24, 70, 40], "cenji/GrassClump_Arch@120": ["tallgrass", 24, 70, 40],
+	"cenji/GrassClump_Arch@240": ["tallgrass", 24, 70, 40],
 	# the wooden (unlocked) chests: the "Gold chest" of the owner's Chest folder (a wooden chest with
 	# brass bands), front toward the viewer; converted from FBX to assets/chest/*.glb in Blender
 	"chest/GoldChest@0": ["chest", 30, 80, 48],

@@ -9,6 +9,9 @@ const Portrait := preload("res://scripts/portrait.gd")
 const Rules := preload("res://scripts/rules.gd")
 const DPad := preload("res://scripts/dpad.gd")
 const TouchButton := preload("res://scripts/touch_button.gd")
+## How far the touch controls sit above the bottom edge (owner: raised to where the thumbs rest,
+## about a sixth of a phone screen up), leaving the bottom free for the message and dialogue boxes.
+const TOUCH_LIFT := 220.0
 
 var world
 var camera: Camera2D
@@ -319,25 +322,26 @@ func _build_hud() -> void:
 		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		dpad.offset_right = -16
 		dpad.offset_left = -16 - DPad.SIZE
-		dpad.offset_bottom = -16
-		dpad.offset_top = -16 - DPad.SIZE
+		dpad.offset_bottom = -16 - TOUCH_LIFT
+		dpad.offset_top = -16 - TOUCH_LIFT - DPad.SIZE
 		dpad.visible = false
 		hud.add_child(dpad)
 		btn_b = TouchButton.new()
 		btn_b.setup("B", Pal.BUTTON, 36.0)
-		_place_bottom_left(btn_b, 16.0, 16.0)
+		_place_bottom_left(btn_b, 16.0, 16.0 + TOUCH_LIFT)
 		hud.add_child(btn_b)
 		btn_a = TouchButton.new()
 		btn_a.setup("A", Pal.EMBER, 44.0)
-		_place_bottom_left(btn_a, 16.0 + 76.0, 16.0 + 62.0)
+		_place_bottom_left(btn_a, 16.0 + 76.0, 16.0 + 62.0 + TOUCH_LIFT)
 		btn_a.down.connect(_on_action)
 		hud.add_child(btn_a)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	# Leave room for the action button, or on touchscreens for A / B (left) and the pad (right).
-	panel.offset_left = 12 + (180.0 if dpad else 0.0)
-	panel.offset_right = -(DPad.SIZE + 28.0) if dpad else -136.0
+	# Leave room for the round action button; on touchscreens the controls sit higher up,
+	# so the message box takes the whole width under them.
+	panel.offset_left = 12
+	panel.offset_right = -12 if dpad else -136
 	panel.offset_bottom = -12
 	panel.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.92)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -638,8 +642,9 @@ func _build_dialogue() -> void:
 	dlg_panel = PanelContainer.new()
 	dlg_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	dlg_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	# Room for the round action button on the right, or on touchscreens for A on the left.
-	dlg_panel.offset_left = 192 if dpad else 12
+	# Room for the round action button on the right; on touchscreens the controls sit higher up,
+	# so the dialogue box takes the whole width under them.
+	dlg_panel.offset_left = 12
 	dlg_panel.offset_right = -12 if dpad else -136
 	dlg_panel.offset_bottom = -12
 	dlg_panel.custom_minimum_size = Vector2(0, 112)

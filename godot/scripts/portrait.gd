@@ -42,9 +42,16 @@ func _draw_model(id: String, path: String, opts: Dictionary) -> bool:
 	if model3d == null or model3d.get_meta("key", "") != key:
 		if model3d != null:
 			model3d.queue_free()
-		model3d = Beast3D.new()
-		add_child(model3d)
-		model3d.setup(id, path, false, true, opts)
+		if Beast3D.spare.has(key) and is_instance_valid(Beast3D.spare[key]):
+			model3d = Beast3D.spare[key]  # made ahead on the title
+			Beast3D.spare.erase(key)
+			model3d.get_parent().remove_child(model3d)
+			add_child(model3d)
+			model3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		else:
+			model3d = Beast3D.new()
+			add_child(model3d)
+			model3d.setup(id, path, false, true, opts)
 		model3d.set_meta("key", key)
 	model3d.animate(t, 0.0, 0.0)
 	var k: float = size.y * MODEL_FILL * (Beast3D.VIEW_M / model3d.view_m) / model3d.px_per_m()  # taller models (a hero with a staff) fill less

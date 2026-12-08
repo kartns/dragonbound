@@ -24,6 +24,10 @@ const MAP_VIEW_M := 1.7
 const WALK_SPEED := 14.0  # radians per second of the leg swing (two steps per swing, like the drawn people)
 const LEG_SWING := 0.5  # radians
 
+## Views made ahead (main.gd _warm_models), by key: a portrait takes its own instead of
+## building it, so the menu opens without a freeze.
+static var spare := {}
+
 var sp := ""
 var view_m := VIEW_M  # metres the camera shows; "model_view" in the species (or opts) overrides
 var model: Node3D

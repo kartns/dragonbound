@@ -217,11 +217,14 @@ func _warm_models() -> void:
 		var v = Beast3D.new()
 		add_child(v)
 		v.setup(sp, path, false, true, {})
+		v.set_meta("key", sp)
 		views.append(v)
 	for i in 3:
 		await get_tree().process_frame
+	# keep them for the beast page (portrait.gd takes them), not drawing meanwhile
 	for v in views:
-		v.queue_free()
+		v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		Beast3D.spare[v.sp] = v
 	_warmed = true
 
 
@@ -317,6 +320,10 @@ func _new_game(starter: String, cls: String, hero_name: String) -> void:
 
 
 func _start_play() -> void:
+	for k in Beast3D.spare:  # views made ahead that no menu took (Continue)
+		if is_instance_valid(Beast3D.spare[k]):
+			Beast3D.spare[k].queue_free()
+	Beast3D.spare.clear()
 	world.sync_from_state()
 	camera.position = world.player_screen_pos()
 	camera.reset_smoothing()

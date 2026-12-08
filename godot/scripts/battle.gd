@@ -1,4 +1,4 @@
-extends Control
+	extends Control
 ## Turn-based battle: your dragon and your hero against one wild dragon (or a pack, one after another),
 ## or a trainer's dragon. Ported from the HTML version's battle code.
 const Pal := preload("res://scripts/palette.gd")  # the game's colours

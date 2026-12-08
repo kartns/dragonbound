@@ -55,6 +55,16 @@ by `grass_thick.py` in Blender (each blade is one triangle; its wide end is spre
 blender -b --python tools/nature_bake/grass_thick.py -- tools/nature_bake/assets/cenji/PLANT_02_GrassMedium.glb \n    tools/nature_bake/assets/cenji/PLANT_02_GrassMedium_Thick.glb 2.6
 ```
 
+## The white tree
+
+The big white tree on Emberhold's crossroad is the Cenji pack's ancient tree with its leaves recoloured white by
+`white_tree.py` (kind `whitetree` in `LIST`):
+
+```
+blender -b --python tools/nature_bake/white_tree.py -- <pack>/GLB/HERO_01_AncientTree.glb     tools/nature_bake/assets/cenji/HERO_01_AncientTree_White.glb
+godot --path tools/nature_bake -s bake.gd -- --only cenji/HERO_01_AncientTree_White
+```
+
 ## Villagers
 
 The villagers are built by `npc_build.py` in Blender from the **Modular Character Outfits - Fantasy** pack by
@@ -131,3 +141,47 @@ blender -b --python tools/nature_bake/well_build.py -- <repo root> tools/nature_
 It needs the castle's colour map and the houses' pictures (run `castle_colors.py` and `houses_build.py`
 first). Two other designs are in the script (`WellWooden`, `WellOpen`); pass their names to export them.
 `kit_stone.py` holds the castle's stone treatment, shared by `castle_build.py` and `well_build.py`.
+
+## Room furniture (KayKit Dungeon Pack, CC0)
+
+`assets/kaykit/room/` holds the 17 KayKit Dungeon Pack models used inside the houses (glTF with the
+pack's one shared `dungeon_texture.png`), copied from `KayKit_Dungeon_Pack_1.1_FREE/` in the repo root.
+They are in `FLAT` at `ROOM_PPM` (16 px/m): kind `room` (bed, tables, chair, stool, barrels, keg, crates,
+trunk, candles, plate, bottle) from turns 0 and 90 (`R2B`; the chair from four), kind `roomwall` for the
+pieces hung on the back walls (shelves, candle shelf, banner) and kind `roomstairs` for the wooden stairs,
+from four turns, each recording its `"climb"` direction. Re-bake just them with `-- --only kaykit/room/`.
+
+## The fireplace and the cupboard (tavern pack)
+
+`assets/tavern/Fireplace.glb` (the stone hearth with three chimney sections on top, so it reaches the top of
+a room's back wall) and `assets/tavern/Cupboard.glb` (in place of the bookshelf) are built by
+`tavern_build.py` in Blender from `soiTavern_fbx/` in the repo root (realistic FBX models; no licence file
+came with them). The pack's dark grey pictures are warmed and brightened (`WARM`, `SAT`) and kept at 512 px
+as PNG (Godot did not extract the JPEG ones, and the bake came out white):
+
+```
+blender -b --python tools/nature_bake/tavern_build.py -- <repo root>
+```
+
+`ITEMS` puts the pack's plates, a bowl, cups, cheese, apples, a tomato, a jug and a bottle on the
+cupboard's shelves and counter.
+
+They are in `FLAT` as kind `roomtall` at `TAVERN_PPM` (20 px/m), from turns 0 and 90; re-bake with
+`-- --only tavern/`.
+
+## Stocked wall shelves and stone room walls
+
+`kaykit_shelves.py` (Blender) puts KayKit bottles, a plate stack, a candle, coins and a plate of food on the
+pack's empty wall shelves and writes `assets/kaykit/room/shelves_stocked.glb` (needs
+`KayKit_Dungeon_Pack_1.1_FREE/` in the repo root):
+
+```
+blender -b --python tools/nature_bake/kaykit_shelves.py -- <repo root>
+```
+
+`room_stone.py` (plain Python with Pillow) cuts the houses' stone picture into the shape of one tall back-wall
+tile, for both walls of a room and three offsets, into `godot/art/rooms/` (rooms with `"stone": true`):
+
+```
+python tools/nature_bake/room_stone.py
+```

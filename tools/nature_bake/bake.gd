@@ -22,6 +22,9 @@ const LIST := {
 	"cenji/TREE_01_OakLarge@0": ["tree", 140, 340, 170], "cenji/TREE_01_OakLarge@150": ["tree", 140, 340, 170],
 	"cenji/TREE_02_OakMedium@0": ["tree", 112, 280, 150], "cenji/TREE_02_OakMedium@150": ["tree", 112, 280, 150],
 	"cenji/TREE_03_OakSmall@0": ["tree", 80, 200, 120], "cenji/TREE_03_OakSmall@150": ["tree", 80, 200, 120],
+	# the big white tree in the town (owner's pick): the pack's ancient tree with white leaves
+	# (white_tree.py), much bigger than the oaks; kind "whitetree", so it is not used as an ordinary tree
+	"cenji/HERO_01_AncientTree_White@0": ["whitetree", 210, 400, 260],
 	# the pack's medium grass for the tall-grass tiles (wild beasts), three sides; its blades made 2.6x
 	# wider by grass_thick.py (owner: "make the leaves of grass a bit thicker")
 	"cenji/PLANT_02_GrassMedium_Thick@0": ["tallgrass", 24, 70, 40], "cenji/PLANT_02_GrassMedium_Thick@120": ["tallgrass", 24, 70, 40],
@@ -51,6 +54,9 @@ const WOOD_PPM := 13.0  # stumps, roots and logs: close to the tile scale (a 3 m
 const PATH_PPM := 15.0  # stones along the roads: a little bigger than the road's own scale
 const R4 := [0, 90, 180, 270]
 const R2 := [0, 180]
+const R2B := [0, 90]
+const ROOM_PPM := 16.0  # room furniture: a chair about 20 px tall, a table about 30 px with what stands on it
+const TAVERN_PPM := 20.0  # the tavern pieces: the fireplace about one tile wide, the chimney up to the wall top
 const FLAT := {
 	"cenji/PATH_01_Straight": ["road", MAP_PPM, R4], "cenji/PATH_02_Curve": ["road", MAP_PPM, R4],
 	"cenji/PATH_03_TJunction": ["road", MAP_PPM, R4], "cenji/PATH_04_Crossroad": ["road", MAP_PPM, R4],
@@ -98,6 +104,27 @@ const FLAT := {
 	# the town well (owner's pick of three): the castle kit's round stone base, the village kit's posts,
 	# log and tiled roof, a KayKit barrel as the bucket; put together by well_build.py
 	"well/WellTiled": ["well", MAP_PPM, [0]],
+	# furniture for the rooms (owner: "decorate the place with this pack", the KayKit Dungeon Pack, CC0;
+	# picked from a sheet): assets/kaykit/room/, the pack's glTF files and its one shared picture.
+	# Baked at ROOM_PPM (so a table is about as tall as the drawn ones were) from two turns; the
+	# stairs from four, each recording the tile direction it climbs ("climb").
+	"kaykit/room/stairs_wood_decorated": ["roomstairs", ROOM_PPM, R4],
+	"kaykit/room/bed_frame": ["room", ROOM_PPM, R2B], "kaykit/room/table_medium_tablecloth_decorated_B": ["room", ROOM_PPM, R2B],
+	"kaykit/room/table_small_decorated_A": ["room", ROOM_PPM, R2B], "kaykit/room/chair": ["room", ROOM_PPM, R4],
+	"kaykit/room/stool": ["room", ROOM_PPM, R2B], "kaykit/room/barrel_large": ["room", ROOM_PPM, R2B],
+	"kaykit/room/barrel_small_stack": ["room", ROOM_PPM, R2B], "kaykit/room/keg_decorated": ["room", ROOM_PPM, R2B],
+	"kaykit/room/crates_stacked": ["room", ROOM_PPM, R2B], "kaykit/room/trunk_medium_A": ["room", ROOM_PPM, R2B],
+	"kaykit/room/candle_triple": ["room", ROOM_PPM, R2B], "kaykit/room/plate_food_A": ["room", ROOM_PPM, R2B],
+	"kaykit/room/bottle_A_labeled_green": ["room", ROOM_PPM, R2B],
+	# hung on the back walls: turn 0 faces tile +y (the wall along row 0), 90 faces +x (column 0)
+	"kaykit/room/shelves_stocked": ["roomwall", ROOM_PPM, R2B], "kaykit/room/shelf_small_candles": ["roomwall", ROOM_PPM, R2B],
+	"kaykit/room/banner_patternA_red": ["roomwall", ROOM_PPM, R2B],
+	# the windows on the back walls (room_windows.py): the village kit's frames, the houses' own windows
+	"village/room/WindowRound": ["roomwall", ROOM_PPM, R2B], "village/room/WindowFlat": ["roomwall", ROOM_PPM, R2B],
+	# the tavern pack (soiTavern_fbx, owner's pick from a sheet): the stone fireplace with its chimney and the
+	# cupboard in place of the bookshelf, warmed and fitted by tavern_build.py (assets/tavern/). The pack is
+	# in true metres, smaller than the KayKit pieces, so it is baked a little bigger (TAVERN_PPM).
+	"tavern/Fireplace": ["roomtall", TAVERN_PPM, R2B], "tavern/Cupboard": ["roomtall", TAVERN_PPM, R2B],
 }
 
 # The villagers (npc_build.py: the Modular Character Outfits pack with chibi heads), each as three still
@@ -165,6 +192,9 @@ func _bake_all() -> void:
 			if spec[0] == "stairs" or spec[0] == "townwall":  # the tile direction this turn climbs / faces out
 				var c := Basis(Vector3.UP, deg_to_rad(float(deg))) * Vector3(-1, 0, 0)
 				entry["climb" if spec[0] == "stairs" else "out"] = [roundi(c.x), roundi(c.z)]
+			if spec[0] == "roomstairs":  # the KayKit stairs climb toward -z (tile -y) at turn 0
+				var c := Basis(Vector3.UP, deg_to_rad(float(deg))) * Vector3(0, 0, -1)
+				entry["climb"] = [roundi(c.x), roundi(c.z)]
 			if spec[0] == "road":
 				entry["links"] = _links(name)
 				entry["edge"] = _road_edge(name)

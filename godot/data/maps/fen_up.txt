@@ -1,0 +1,13 @@
+; Old Fen's bedroom, upstairs. Same format as first_area.txt; inside rooms:
+;   _  floor   r  rug (walkable)   X  wall (back walls are drawn tall, front walls low)   D  doorway out
+;   b  bed   t  table   h  stool   c  chair   y  small table   k  bookshelf   q  potion shelf   f  fireplace
+;   u  barrel   g  keg   x  crates   w  trunk   l  candles   p  plant   n  counter
+;   ^  stairs up (two in a row, climbing toward the wall)   v  stairs down (an opening in the floor)
+;   (furniture is solid; notes for it live in interiors.json; most of it is drawn from the KayKit Dungeon Pack)
+XXXXXXX
+Xb____X
+X____vX
+Xu____X
+X_rr_yX
+Xk____X
+XXXXXXX

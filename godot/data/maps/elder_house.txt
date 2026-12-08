@@ -1,11 +1,13 @@
 ; Elder Maren's cottage. Same format as first_area.txt; inside rooms:
 ;   _  floor   r  rug (walkable)   X  wall (back walls are drawn tall, front walls low)   D  doorway out
-;   b  bed   t  table   h  stool   k  bookshelf   q  potion shelf   f  fireplace   u  barrel
-;   x  crate   p  plant   n  counter      (furniture is solid; notes for it live in interiors.json)
+;   b  bed   t  table   h  stool   c  chair   y  small table   k  bookshelf   q  potion shelf   f  fireplace
+;   u  barrel   g  keg   x  crates   w  trunk   l  candles   p  plant   n  counter
+;   ^  stairs up (two in a row, climbing toward the wall)   v  stairs down (an opening in the floor)
+;   (furniture is solid; notes for it live in interiors.json; most of it is drawn from the KayKit Dungeon Pack)
 XXXXXXXX
-Xkk_f_pX
+Xkklf_pX
 X______X
-X_rrr_tX
+X_rrrctX
 Xbrrr_hX
-X______X
+Xw_____X
 XXXXDXXX

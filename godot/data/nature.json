@@ -307,6 +307,25 @@
 		},
 		"kind": "forestfloor"
 	},
+	"cenji/HERO_01_AncientTree_White@0": {
+		"iso": {
+			"ax": 187.1,
+			"ay": 373.3,
+			"file": "res://art/nature/HERO_01_AncientTree_White_r0_iso.png",
+			"h": 421,
+			"scale": 0.5,
+			"w": 354
+		},
+		"kind": "whitetree",
+		"side": {
+			"ax": 189.1,
+			"ay": 404.4,
+			"file": "res://art/nature/HERO_01_AncientTree_White_r0_side.png",
+			"h": 427,
+			"scale": 1.0,
+			"w": 354
+		}
+	},
 	"cenji/HERO_06_MultiWaterfall@0": {
 		"iso": {
 			"ax": 109.6,
@@ -2736,6 +2755,440 @@
 		},
 		"kind": "stairs"
 	},
+	"kaykit/room/banner_patternA_red@0": {
+		"iso": {
+			"ax": 28.6,
+			"ay": 106.0,
+			"file": "res://art/nature/banner_patternA_red_r0_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 37
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/banner_patternA_red@90": {
+		"iso": {
+			"ax": 8.4,
+			"ay": 106.0,
+			"file": "res://art/nature/banner_patternA_red_r90_iso.png",
+			"h": 102,
+			"scale": 0.5,
+			"w": 37
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/barrel_large@0": {
+		"iso": {
+			"ax": 30.0,
+			"ay": 65.2,
+			"file": "res://art/nature/barrel_large_r0_iso.png",
+			"h": 76,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "room"
+	},
+	"kaykit/room/barrel_large@90": {
+		"iso": {
+			"ax": 30.0,
+			"ay": 66.2,
+			"file": "res://art/nature/barrel_large_r90_iso.png",
+			"h": 77,
+			"scale": 0.5,
+			"w": 60
+		},
+		"kind": "room"
+	},
+	"kaykit/room/barrel_small_stack@0": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 54.5,
+			"file": "res://art/nature/barrel_small_stack_r0_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "room"
+	},
+	"kaykit/room/barrel_small_stack@90": {
+		"iso": {
+			"ax": 29.5,
+			"ay": 54.5,
+			"file": "res://art/nature/barrel_small_stack_r90_iso.png",
+			"h": 65,
+			"scale": 0.5,
+			"w": 59
+		},
+		"kind": "room"
+	},
+	"kaykit/room/bed_frame@0": {
+		"iso": {
+			"ax": 51.0,
+			"ay": 48.2,
+			"file": "res://art/nature/bed_frame_r0_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 102
+		},
+		"kind": "room"
+	},
+	"kaykit/room/bed_frame@90": {
+		"iso": {
+			"ax": 51.0,
+			"ay": 48.2,
+			"file": "res://art/nature/bed_frame_r90_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 102
+		},
+		"kind": "room"
+	},
+	"kaykit/room/bottle_A_labeled_green@0": {
+		"iso": {
+			"ax": 6.5,
+			"ay": 25.8,
+			"file": "res://art/nature/bottle_A_labeled_green_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 13
+		},
+		"kind": "room"
+	},
+	"kaykit/room/bottle_A_labeled_green@90": {
+		"iso": {
+			"ax": 6.5,
+			"ay": 25.8,
+			"file": "res://art/nature/bottle_A_labeled_green_r90_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 13
+		},
+		"kind": "room"
+	},
+	"kaykit/room/candle_triple@0": {
+		"iso": {
+			"ax": 5.4,
+			"ay": 22.3,
+			"file": "res://art/nature/candle_triple_r0_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 15
+		},
+		"kind": "room"
+	},
+	"kaykit/room/candle_triple@90": {
+		"iso": {
+			"ax": 5.8,
+			"ay": 28.1,
+			"file": "res://art/nature/candle_triple_r90_iso.png",
+			"h": 31,
+			"scale": 0.5,
+			"w": 17
+		},
+		"kind": "room"
+	},
+	"kaykit/room/chair@0": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 33.5,
+			"file": "res://art/nature/chair_r0_iso.png",
+			"h": 41,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/chair@180": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 39.5,
+			"file": "res://art/nature/chair_r180_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/chair@270": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 33.5,
+			"file": "res://art/nature/chair_r270_iso.png",
+			"h": 41,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/chair@90": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 39.5,
+			"file": "res://art/nature/chair_r90_iso.png",
+			"h": 47,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/crates_stacked@0": {
+		"iso": {
+			"ax": 30.8,
+			"ay": 71.1,
+			"file": "res://art/nature/crates_stacked_r0_iso.png",
+			"h": 93,
+			"scale": 0.5,
+			"w": 63
+		},
+		"kind": "room"
+	},
+	"kaykit/room/crates_stacked@90": {
+		"iso": {
+			"ax": 42.3,
+			"ay": 69.0,
+			"file": "res://art/nature/crates_stacked_r90_iso.png",
+			"h": 83,
+			"scale": 0.5,
+			"w": 87
+		},
+		"kind": "room"
+	},
+	"kaykit/room/keg_decorated@0": {
+		"iso": {
+			"ax": 54.4,
+			"ay": 71.8,
+			"file": "res://art/nature/keg_decorated_r0_iso.png",
+			"h": 95,
+			"scale": 0.5,
+			"w": 109
+		},
+		"kind": "room"
+	},
+	"kaykit/room/keg_decorated@90": {
+		"iso": {
+			"ax": 57.3,
+			"ay": 74.5,
+			"file": "res://art/nature/keg_decorated_r90_iso.png",
+			"h": 99,
+			"scale": 0.5,
+			"w": 113
+		},
+		"kind": "room"
+	},
+	"kaykit/room/plate_food_A@0": {
+		"iso": {
+			"ax": 15.6,
+			"ay": 27.7,
+			"file": "res://art/nature/plate_food_A_r0_iso.png",
+			"h": 33,
+			"scale": 0.5,
+			"w": 35
+		},
+		"kind": "room"
+	},
+	"kaykit/room/plate_food_A@90": {
+		"iso": {
+			"ax": 20.6,
+			"ay": 22.1,
+			"file": "res://art/nature/plate_food_A_r90_iso.png",
+			"h": 28,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "room"
+	},
+	"kaykit/room/shelf_small_candles@0": {
+		"iso": {
+			"ax": 22.7,
+			"ay": 19.1,
+			"file": "res://art/nature/shelf_small_candles_r0_iso.png",
+			"h": 33,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/shelf_small_candles@90": {
+		"iso": {
+			"ax": 11.3,
+			"ay": 16.1,
+			"file": "res://art/nature/shelf_small_candles_r90_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/shelves_stocked@0": {
+		"iso": {
+			"ax": 39.8,
+			"ay": 83.8,
+			"file": "res://art/nature/shelves_stocked_r0_iso.png",
+			"h": 77,
+			"scale": 0.5,
+			"w": 57
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/shelves_stocked@90": {
+		"iso": {
+			"ax": 17.2,
+			"ay": 83.8,
+			"file": "res://art/nature/shelves_stocked_r90_iso.png",
+			"h": 77,
+			"scale": 0.5,
+			"w": 57
+		},
+		"kind": "roomwall"
+	},
+	"kaykit/room/stairs_wood_decorated@0": {
+		"climb": [
+			0,
+			-1
+		],
+		"iso": {
+			"ax": 170.4,
+			"ay": 129.2,
+			"file": "res://art/nature/stairs_wood_decorated_r0_iso.png",
+			"h": 212,
+			"scale": 0.5,
+			"w": 205
+		},
+		"kind": "roomstairs"
+	},
+	"kaykit/room/stairs_wood_decorated@180": {
+		"climb": [
+			0,
+			1
+		],
+		"iso": {
+			"ax": 34.6,
+			"ay": 140.1,
+			"file": "res://art/nature/stairs_wood_decorated_r180_iso.png",
+			"h": 154,
+			"scale": 0.5,
+			"w": 205
+		},
+		"kind": "roomstairs"
+	},
+	"kaykit/room/stairs_wood_decorated@270": {
+		"climb": [
+			1,
+			0
+		],
+		"iso": {
+			"ax": 170.4,
+			"ay": 140.1,
+			"file": "res://art/nature/stairs_wood_decorated_r270_iso.png",
+			"h": 154,
+			"scale": 0.5,
+			"w": 205
+		},
+		"kind": "roomstairs"
+	},
+	"kaykit/room/stairs_wood_decorated@90": {
+		"climb": [
+			-1,
+			0
+		],
+		"iso": {
+			"ax": 34.6,
+			"ay": 129.2,
+			"file": "res://art/nature/stairs_wood_decorated_r90_iso.png",
+			"h": 212,
+			"scale": 0.5,
+			"w": 205
+		},
+		"kind": "roomstairs"
+	},
+	"kaykit/room/stool@0": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 22.4,
+			"file": "res://art/nature/stool_r0_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/stool@90": {
+		"iso": {
+			"ax": 17.0,
+			"ay": 22.4,
+			"file": "res://art/nature/stool_r90_iso.png",
+			"h": 30,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "room"
+	},
+	"kaykit/room/table_medium_tablecloth_decorated_B@0": {
+		"iso": {
+			"ax": 45.5,
+			"ay": 64.1,
+			"file": "res://art/nature/table_medium_tablecloth_decorated_B_r0_iso.png",
+			"h": 85,
+			"scale": 0.5,
+			"w": 91
+		},
+		"kind": "room"
+	},
+	"kaykit/room/table_medium_tablecloth_decorated_B@90": {
+		"iso": {
+			"ax": 45.5,
+			"ay": 60.1,
+			"file": "res://art/nature/table_medium_tablecloth_decorated_B_r90_iso.png",
+			"h": 81,
+			"scale": 0.5,
+			"w": 91
+		},
+		"kind": "room"
+	},
+	"kaykit/room/table_small_decorated_A@0": {
+		"iso": {
+			"ax": 22.6,
+			"ay": 43.4,
+			"file": "res://art/nature/table_small_decorated_A_r0_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "room"
+	},
+	"kaykit/room/table_small_decorated_A@90": {
+		"iso": {
+			"ax": 22.3,
+			"ay": 49.9,
+			"file": "res://art/nature/table_small_decorated_A_r90_iso.png",
+			"h": 60,
+			"scale": 0.5,
+			"w": 45
+		},
+		"kind": "room"
+	},
+	"kaykit/room/trunk_medium_A@0": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 25.6,
+			"file": "res://art/nature/trunk_medium_A_r0_iso.png",
+			"h": 35,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "room"
+	},
+	"kaykit/room/trunk_medium_A@90": {
+		"iso": {
+			"ax": 20.0,
+			"ay": 24.6,
+			"file": "res://art/nature/trunk_medium_A_r90_iso.png",
+			"h": 34,
+			"scale": 0.5,
+			"w": 40
+		},
+		"kind": "room"
+	},
 	"kenney/Castle@0": {
 		"iso": {
 			"ax": 493.9,
@@ -5110,6 +5563,50 @@
 			"scale": 1.0,
 			"w": 129
 		}
+	},
+	"tavern/Cupboard@0": {
+		"iso": {
+			"ax": 38.5,
+			"ay": 97.5,
+			"file": "res://art/nature/Cupboard_r0_iso.png",
+			"h": 115,
+			"scale": 0.5,
+			"w": 77
+		},
+		"kind": "roomtall"
+	},
+	"tavern/Cupboard@90": {
+		"iso": {
+			"ax": 38.5,
+			"ay": 97.5,
+			"file": "res://art/nature/Cupboard_r90_iso.png",
+			"h": 115,
+			"scale": 0.5,
+			"w": 77
+		},
+		"kind": "roomtall"
+	},
+	"tavern/Fireplace@0": {
+		"iso": {
+			"ax": 53.5,
+			"ay": 188.6,
+			"file": "res://art/nature/Fireplace_r0_iso.png",
+			"h": 213,
+			"scale": 0.5,
+			"w": 108
+		},
+		"kind": "roomtall"
+	},
+	"tavern/Fireplace@90": {
+		"iso": {
+			"ax": 54.5,
+			"ay": 188.6,
+			"file": "res://art/nature/Fireplace_r90_iso.png",
+			"h": 213,
+			"scale": 0.5,
+			"w": 108
+		},
+		"kind": "roomtall"
 	},
 	"village/Cottage_brown@0": {
 		"iso": {

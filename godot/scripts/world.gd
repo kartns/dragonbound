@@ -28,6 +28,7 @@ const GRASS_SHADER := preload("res://shaders/grass_sway.gdshader")
 const WATER_SHADER := preload("res://shaders/water_tiles.gdshader")
 const FIRE_SHADER := preload("res://shaders/map_fire.gdshader")
 const WATERFALL_SHADER := preload("res://shaders/waterfall.gdshader")
+const WHITE_TREE := "cenji/HERO_01_AncientTree_White@0"  # the big white tree (world.json "white_tree")
 const WATER_SHEET := "res://art/water/water_16x16_5frames.png"  # Super Retro World water animation (credit in README)
 const TW := 64.0
 const TH := 32.0
@@ -37,6 +38,7 @@ const BLOCKING := [
 	D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE, D.T.SHRINE,
 	D.T.IWALL, D.T.EXIT, D.T.BED, D.T.TABLE, D.T.CHAIR, D.T.SHELF, D.T.POTIONS, D.T.FIREPLACE,
 	D.T.BARREL, D.T.CRATE, D.T.PLANT, D.T.COUNTER,
+	D.T.SEAT, D.T.SMALLTABLE, D.T.KEG, D.T.TRUNK, D.T.CANDLES, D.T.STAIRS_UP, D.T.STAIRS_DOWN,
 ]
 # Animation ids for world_anim.gdshader, stored in UV.x.
 const A_WATER := 2.0
@@ -354,6 +356,10 @@ func refresh_things() -> void:
 				var tl := Data.tile(x, y)
 				if tl == D.T.EXIT:
 					things[Vector2i(x, y)] = {"kind": "exit"}
+				elif tl == D.T.STAIRS_UP and Data.world.has("up"):  # to the room upstairs
+					things[Vector2i(x, y)] = {"kind": "up"}
+				elif tl == D.T.STAIRS_DOWN and Data.world.has("down"):
+					things[Vector2i(x, y)] = {"kind": "down"}
 				elif tl in D.FURNITURE:
 					var ch := _char_of(tl)
 					if notes.has(ch):
@@ -394,6 +400,10 @@ func action_label() -> String:
 			return "Look"
 		"exit":
 			return "Leave"
+		"up":
+			return "Go up"
+		"down":
+			return "Go down"
 		"chest":
 			return "Open"
 		"chest_open":
@@ -435,6 +445,11 @@ func interact() -> void:
 		"exit":
 			var back: Array = Data.world.back
 			travel.emit(D.OUTDOOR, Vector2i(int(back[0]), int(back[1])), Vector2i(0, 1))
+			return
+		"up", "down":  # interiors.json "up" / "down": {to, spawn, face}
+			var link: Dictionary = Data.world[th.kind]
+			var fc: Array = link.get("face", [0, 1])
+			travel.emit(String(link.to), Vector2i(int(link.spawn[0]), int(link.spawn[1])), Vector2i(int(fc[0]), int(fc[1])))
 			return
 		"chest_open":
 			message.emit("The chest is open and empty.")
@@ -1100,9 +1115,13 @@ func _build_layers() -> void:
 					if not _nature_grass(s + 0.6, c, x, y):
 						_add_prop(s + 0.6, paint_blades.bind(c, x, y))
 				D.T.IWALL:
+					_room_stone(s, c, x, y)
 					_add_prop(s, paint_iwall.bind(c, x, y))
+					_room_wall_decor(s, x, y)
+				D.T.STAIRS_UP:
+					_room_stairs(s, x, y)
 				_:
-					if tl in D.FURNITURE:
+					if tl in D.FURNITURE and not _room_furniture(s, c, x, y, tl):
 						_add_prop(s + 0.2, paint_furniture.bind(c, x, y, tl))
 	_new_layer(self, 0.0, _batched(ground))
 	# The animated water tile on top of every water tile (sides stay as drawn).
@@ -1187,6 +1206,8 @@ static func _hash01(x: int, y: int, salt: int) -> float:
 ## A `T` tile: one of the baked trees (the same tree seen from different sides), a little bigger or
 ## smaller and nudged off the tile centre. False if there are no pictures (the drawn tree is used).
 func _nature_tree(depth: float, c: Vector2, x: int, y: int) -> bool:
+	if _white_tree(depth, c, x, y):
+		return true
 	var names: Array = []
 	for n in Data.nature():
 		if Data.nature()[n].kind == "tree" and Data.nature()[n].has("iso"):
@@ -1202,6 +1223,21 @@ func _nature_tree(depth: float, c: Vector2, x: int, y: int) -> bool:
 		sprite_paint[key] = []
 	sprite_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
 	_add_prop(depth, func(g: Geo) -> void: g.ell(foot + Vector2(0, 1), 22, 8, Color(0, 0, 0, 0.22)))
+	return true
+
+
+## The big white tree on the town's crossroad (world.json "white_tree", a `T` tile; owner's pick: the Cenji
+## pack's ancient tree with white leaves, white_tree.py). About 210 px tall, so it has its own layer and
+## turns see-through when the hero walks behind it, like the houses and walls. False on any other tile.
+func _white_tree(depth: float, c: Vector2, x: int, y: int) -> bool:
+	var wt: Dictionary = Data.world.get("white_tree", {})
+	if wt.is_empty() or int(wt.x) != x or int(wt.y) != y or not Data.nature().has(WHITE_TREE):
+		return false
+	var e: Dictionary = Data.nature()[WHITE_TREE].iso
+	var sc: float = float(e.scale)
+	var rect := Rect2(c - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)
+	_add_prop(depth, func(g: Geo) -> void: g.ell(c + Vector2(0, 2), 56, 22, Color(0, 0, 0, 0.22)))
+	wall_pics.append([depth + 0.01, e.tex, rect])  # made into a see-through layer with the town wall's pieces
 	return true
 
 
@@ -1906,6 +1942,15 @@ func paint_floor(g: Geo, x: int, y: int, tl: int) -> void:
 		g.poly(diamond(c, 30, 15), rug)
 		g.poly(diamond(c, 17, 8.5), rug.lightened(0.25))
 		g.poly(diamond(c, 8, 4), rug.darkened(0.2))
+	elif tl == D.T.STAIRS_DOWN:  # the stairwell: an opening in the floor with steps going down
+		g.poly(diamond(c, 28, 14), Color.html("#2b2118"))
+		var wood := WOOD.darkened(0.1)
+		for i in 4:  # steps, lower and darker toward the far end of the opening
+			var k := 0.75 - i * 0.22
+			var o := c + Vector2(0, 2.5 * i)
+			g.poly([o + Vector2(-28 * k, 0), o + Vector2(0, -14 * k), o + Vector2(28 * k, 0), o + Vector2(0, 14 * k)], wood.darkened(0.15 * i))
+		g.poly([c + Vector2(-28, 0), c + Vector2(0, -14), c + Vector2(0, -11), c + Vector2(-22, 0)], fl.darkened(0.3))
+		g.poly([c + Vector2(0, -14), c + Vector2(28, 0), c + Vector2(22, 0), c + Vector2(0, -11)], fl.darkened(0.2))
 	elif tl == D.T.EXIT:
 		g.poly(diamond(c, 30, 15), Color(1, 0.95, 0.7, 0.35))  # daylight through the doorway
 		g.poly(diamond(c + Vector2(0, -2), 16, 8), Color.html("#6b4a2f"))  # door mat
@@ -1938,7 +1983,8 @@ func paint_iwall(g: Geo, c: Vector2, x: int, y: int) -> void:
 		g.poly([c - ex - ey + lo, c + ex - ey + lo, c + ex + ey + lo, c - ex + ey + lo], trim)
 		return
 	var face := wall.darkened(shade)
-	g.poly([a, b, b + up, a + up], face)
+	if not _stone_walls():  # stone walls are pictures under this row (_room_stone)
+		g.poly([a, b, b + up, a + up], face)
 	g.poly([a, b, b + Vector2(0, -7), a + Vector2(0, -7)], trim)  # skirting board
 	g.poly([a + up, b + up, b + up + Vector2(0, 6), a + up + Vector2(0, 6)], trim.lightened(0.1))
 	var m := (a + b) / 2.0
@@ -1949,7 +1995,9 @@ func paint_iwall(g: Geo, c: Vector2, x: int, y: int) -> void:
 			g.poly([w0 + Vector2(0, -60), w1 + Vector2(0, -60), w1 + Vector2(0, -32), w0 + Vector2(0, -32)], trim)
 			g.poly([w0 + Vector2(1.5, -58), w1 + Vector2(-1.5, -58), w1 + Vector2(-1.5, -34), w0 + Vector2(1.5, -34)], Color.html("#bfe6ff"))
 			g.line(m + Vector2(0, -58), m + Vector2(0, -34), trim, 1.5)
-		2:  # a small framed picture
+		2:  # a small framed picture (unless a KayKit shelf or banner hangs there, _room_wall_decor)
+			if _wall_decor_name(x, y) != "" or _behind_tall(x, y):
+				return
 			var p0 := a.lerp(b, 0.36)
 			var p1 := a.lerp(b, 0.64)
 			g.poly([p0 + Vector2(0, -56), p1 + Vector2(0, -56), p1 + Vector2(0, -40), p0 + Vector2(0, -40)], trim)
@@ -1974,12 +2022,205 @@ func _box(g: Geo, c: Vector2, ax: float, ay: float, h0: float, h1: float, top: C
 	g.poly([T + hi, R + hi, B + hi, L + hi], top)
 
 
+# ---------- KayKit furniture (owner: "decorate the place with this pack"; tools/nature_bake bakes
+# assets/kaykit/room/, kinds "room", "roomwall" and "roomstairs") ----------
+
+## Per furniture tile: [picture, drawing scale, lift (px) of an optional piece set on top, its picture].
+func _room_props(tl: int) -> Array:
+	match tl:
+		D.T.BED: return [["kaykit/room/bed_frame", 0.95]]
+		D.T.TABLE: return [["kaykit/room/table_medium_tablecloth_decorated_B", 0.85]]
+		D.T.SMALLTABLE: return [["kaykit/room/table_small_decorated_A", 0.95]]
+		D.T.CHAIR: return [["kaykit/room/stool", 1.0]]
+		D.T.SEAT: return [["kaykit/room/chair", 1.0]]
+		D.T.BARREL: return [["kaykit/room/barrel_large", 0.7, 19.0, "kaykit/room/bottle_A_labeled_green"], ["kaykit/room/barrel_small_stack", 0.8]]
+		D.T.CRATE: return [["kaykit/room/crates_stacked", 0.75]]
+		D.T.KEG: return [["kaykit/room/keg_decorated", 0.7]]
+		D.T.TRUNK: return [["kaykit/room/trunk_medium_A", 1.0, 10.0, "kaykit/room/plate_food_A"]]
+		D.T.CANDLES: return [["kaykit/room/candle_triple", 1.0]]
+		D.T.SHELF: return [["tavern/Cupboard", 1.0]]
+		D.T.FIREPLACE: return [["tavern/Fireplace", 1.0]]
+	return []
+
+
+## One of the baked turns of `base` ("kaykit/room/chair" -> "kaykit/room/chair@90"), picked per tile.
+func _turn_of(base: String, x: int, y: int) -> String:
+	var turns: Array = []
+	for d in [0, 90, 180, 270]:
+		if Data.nature().has("%s@%d" % [base, d]):
+			turns.append(d)
+	if turns.is_empty():
+		return ""
+	return "%s@%d" % [base, turns[int(_hash01(x, y, 140) * turns.size()) % turns.size()]]
+
+
+func _sprite_at(depth: float, name: String, foot: Vector2, k: float) -> void:
+	var e: Dictionary = Data.nature()[name].iso
+	var sc: float = float(e.scale) * k
+	var key := _key(depth)
+	if not sprite_paint.has(key):
+		sprite_paint[key] = []
+	sprite_paint[key].append([e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)])
+
+
+## A furniture tile as a KayKit picture (with its shadow, and what stands on top); false if there is none.
+func _room_furniture(s: float, c: Vector2, x: int, y: int, tl: int) -> bool:
+	var opts := _room_props(tl)
+	if opts.is_empty():
+		return false
+	var p: Array = opts[int(_hash01(x, y, 141) * opts.size()) % opts.size()]
+	var name := _turn_of(String(p[0]), x, y)
+	if name == "":
+		return false
+	if tl == D.T.SEAT:
+		name = _seat_facing_table(String(p[0]), x, y, name)
+	var foot := c
+	if TO_WALL.has(String(p[0])) and (x == 1 or y == 1):
+		# a tall piece against a back wall faces out of it: turn 0 faces +y (wall row 0), 90 faces +x
+		var along_y := y == 1
+		name = "%s@%d" % [p[0], 0 if along_y else 90]
+		if not Data.nature().has(name):
+			return false
+		foot += (Vector2(32, -16) if along_y else Vector2(-32, -16)) * float(TO_WALL[p[0]])
+	_add_prop(s + 0.2, func(g: Geo) -> void: g.ell(foot + Vector2(0, 3), 20, 8, Color(0, 0, 0, 0.2)))
+	_sprite_at(s + 0.2, name, foot, float(p[1]))
+	if tl == D.T.FIREPLACE and Data.world.get("fire", true):
+		var fire := foot + (Vector2(-32, 16) if name.ends_with("@0") else Vector2(32, 16)) * FIRE_OUT
+		_add_prop(s + 0.25, func(g: Geo) -> void: _paint_hearth_fire(g, fire))
+	if p.size() > 3:
+		var top := _turn_of(String(p[3]), x, y)
+		if top != "":
+			_sprite_at(s + 0.21, top, c + Vector2(0, -float(p[2])), 1.0)
+	return true
+
+
+## The tall tavern pieces stand against a back wall, pushed this far toward it (tiles) from the tile's middle.
+const TO_WALL := {"tavern/Cupboard": 0.16, "tavern/Fireplace": 0.0}
+const FIRE_OUT := 0.2  # the hearth's fire, from the fireplace's middle toward its opening (tiles)
+
+
+func _paint_hearth_fire(g: Geo, m: Vector2) -> void:
+	g.ell(m + Vector2(0, -6), 14, 10, Color(1, 0.6, 0.2, 0.3), Vector2(A_GLOW, 0))
+	g.poly([m + Vector2(-7, 0), m + Vector2(0, -16), m + Vector2(7, 0)], Color.html("#ff7a45"), Vector2(A_BOB, 1.0))
+	g.poly([m + Vector2(-4, 0), m + Vector2(0, -10), m + Vector2(4, 0)], Color.html("#ffd166"), Vector2(A_BOB, 2.5))
+
+
+## A chair next to a table is turned to face it. The KayKit chair model faces -X (its backrest is at
+## +X), so its pictures face: turn 0 tile -x, 90 +y, 180 +x, 270 -y.
+func _seat_facing_table(base: String, x: int, y: int, fallback: String) -> String:
+	for d in [[Vector2i(0, 1), 90], [Vector2i(1, 0), 180], [Vector2i(0, -1), 270], [Vector2i(-1, 0), 0]]:
+		var t: Vector2i = Vector2i(x, y) + (d[0] as Vector2i)
+		if t.x < 0 or t.y < 0 or t.x >= Data.map_w or t.y >= Data.map_h:
+			continue
+		if Data.tile(t.x, t.y) in [D.T.TABLE, D.T.SMALLTABLE]:
+			var name := "%s@%d" % [base, d[1]]
+			if Data.nature().has(name):
+				return name
+	return fallback
+
+
+## Back-wall tile (x, y) stands behind a tall piece (stairs, fireplace, shelves) that would cover
+## anything hung on it, so nothing is.
+func _behind_tall(x: int, y: int) -> bool:
+	var front := Vector2i(x, 1) if y == 0 else Vector2i(1, y)
+	return Data.tile(front.x, front.y) in [D.T.STAIRS_UP, D.T.FIREPLACE, D.T.SHELF, D.T.POTIONS]
+
+
+## Rooms with "stone": true have stone back walls (owner: "make the walls stone like the outside"):
+## pictures made by tools/nature_bake/room_stone.py from the houses' stone, drawn just behind the wall's
+## row so the windows, pictures and trim go over them.
+func _stone_walls() -> bool:
+	return Data.is_indoors() and bool(Data.world.get("stone", false))
+
+
+func _room_stone(s: float, c: Vector2, x: int, y: int) -> void:
+	if not _stone_walls():
+		return
+	var side := ""
+	var tl := Vector2.ZERO
+	var n := 0
+	if y == 0 and x > 0 and x < Data.map_w - 1:
+		side = "row"
+		tl = c + Vector2(-32, -ROOM_WALL_H)  # a = c - ex + ey = c + (-32, 0), the face's left end
+		n = (2 * x) % 3  # the stone repeats every 1.5 tiles: the tile's offset into it
+	elif x == 0 and y > 0 and y < Data.map_h - 1:
+		side = "col"
+		tl = c + Vector2(0, -ROOM_WALL_H)  # b = c + ex + ey = c + (0, 16), the face's left end
+		n = (2 * y) % 3
+	else:
+		return
+	var path := "res://art/rooms/stone_%s_%d.png" % [side, n]
+	if not ResourceLoader.exists(path):
+		return
+	var key := _key(s - 0.1)
+	if not sprite_paint.has(key):
+		sprite_paint[key] = []
+	sprite_paint[key].append([load(path), Rect2(tl, Vector2(32, ROOM_WALL_H + 16))])
+
+
+## The KayKit piece hung on back-wall tile (x, y) (where a framed picture would be), or "".
+func _wall_decor_name(x: int, y: int) -> String:
+	if not Data.is_indoors() or (x + y) % 3 != 2:
+		return ""
+	var back := (y == 0 and x > 0 and x < Data.map_w - 1) or (x == 0 and y > 0 and y < Data.map_h - 1)
+	if not back:
+		return ""
+	if _behind_tall(x, y):
+		return ""
+	var base: String = ["kaykit/room/shelves_stocked", "kaykit/room/banner_patternA_red", "kaykit/room/shelf_small_candles"][(x * 5 + y * 3) % 3]
+	var name := "%s@%d" % [base, 0 if y == 0 else 90]  # 0 faces +y (the wall along row 0), 90 faces +x
+	return name if Data.nature().has(name) else ""
+
+
+const WALL_DECOR_LIFT := {"kaykit/room/shelves_stocked": 16.0, "kaykit/room/banner_patternA_red": 12.0, "kaykit/room/shelf_small_candles": 34.0}
+
+
+func _room_wall_decor(s: float, x: int, y: int) -> void:
+	var name := _wall_decor_name(x, y)
+	if name == "":
+		return
+	var face := iso(x, 0.5) if y == 0 else iso(0.5, y)  # the wall's face toward the room, at the floor
+	_sprite_at(s + 0.3, name, face + Vector2(0, -float(WALL_DECOR_LIFT[name.get_slice("@", 0)])), 1.0)
+
+
+const STAIRS_SCALE := 0.85  # the KayKit stairs (6 m long) fill two tiles
+
+
+## Stairs up ("^" tiles, two in a row, climbing toward the wall at their top end): one KayKit picture,
+## drawn with the bottom tile; its foot point is the top end, against the wall.
+func _room_stairs(s: float, x: int, y: int) -> void:
+	var t := Vector2i(x, y)
+	var dir := Vector2i.ZERO
+	for d in DIRS:
+		var n: Vector2i = t + d
+		if Data.tile(n.x, n.y) == D.T.STAIRS_UP:
+			dir = d
+	if dir == Vector2i.ZERO:
+		return
+	var top: Vector2i = t + dir
+	if Data.tile(top.x + dir.x, top.y + dir.y) != D.T.IWALL:
+		return  # this is the top tile; the bottom one draws the stairs
+	var name := ""
+	for d in [0, 90, 180, 270]:
+		var n := "kaykit/room/stairs_wood_decorated@%d" % d
+		var cl: Array = Data.nature().get(n, {}).get("climb", [])
+		if cl.size() == 2 and Vector2i(int(cl[0]), int(cl[1])) == dir:
+			name = n
+	if name == "":
+		return
+	var foot := iso(top.x + dir.x * 0.5, top.y + dir.y * 0.5)
+	_add_prop(s + 0.2, func(g: Geo) -> void: g.ell(iso(x, y), 30, 12, Color(0, 0, 0, 0.18)))
+	_sprite_at(s + 0.2, name, foot, STAIRS_SCALE)
+
+
 func _wood_box(g: Geo, c: Vector2, ax: float, ay: float, h0: float, h1: float, col: Color, off := Vector2.ZERO) -> void:
 	_box(g, c, ax, ay, h0, h1, col.lightened(0.12), col.darkened(0.1), col.darkened(0.3), off)
 
 
 func paint_furniture(g: Geo, c: Vector2, x: int, y: int, tl: int) -> void:
 	var trim := _room_color("trim", "#7a4a2e")
+	# the KayKit-only pieces, drawn like their nearest kin when there are no pictures
+	tl = {D.T.SEAT: D.T.CHAIR, D.T.SMALLTABLE: D.T.TABLE, D.T.KEG: D.T.BARREL, D.T.TRUNK: D.T.CRATE}.get(tl, tl)
 	g.ell(c + Vector2(0, 3), 22, 9, Color(0, 0, 0, 0.18))
 	match tl:
 		D.T.TABLE:

@@ -10,9 +10,11 @@ enum T {
 	GRASS, TALL, WATER, TREE, ROCK, PATH, SHRINE, SAND, HOUSE, WELL, TOWN, WALL, CASTLE,
 	# inside buildings
 	FLOOR, IWALL, EXIT, RUG, BED, TABLE, CHAIR, SHELF, POTIONS, FIREPLACE, BARREL, CRATE, PLANT, COUNTER,
+	SEAT, SMALLTABLE, KEG, TRUNK, CANDLES, STAIRS_UP, STAIRS_DOWN,
 }
 ## Tiles drawn as furniture inside rooms (solid; can have a "note" to look at).
-const FURNITURE := [T.BED, T.TABLE, T.CHAIR, T.SHELF, T.POTIONS, T.FIREPLACE, T.BARREL, T.CRATE, T.PLANT, T.COUNTER]
+const FURNITURE := [T.BED, T.TABLE, T.CHAIR, T.SHELF, T.POTIONS, T.FIREPLACE, T.BARREL, T.CRATE, T.PLANT, T.COUNTER,
+	T.SEAT, T.SMALLTABLE, T.KEG, T.TRUNK, T.CANDLES]
 const OUTDOOR := "first_area"
 ## Characters used in the text maps (data/maps/*.txt).
 const LEGEND := {
@@ -20,6 +22,7 @@ const LEGEND := {
 	"S": T.SHRINE, ":": T.SAND, "H": T.HOUSE, "O": T.WELL, "+": T.TOWN, "#": T.WALL, "C": T.CASTLE,
 	"_": T.FLOOR, "X": T.IWALL, "D": T.EXIT, "r": T.RUG, "b": T.BED, "t": T.TABLE, "h": T.CHAIR,
 	"k": T.SHELF, "q": T.POTIONS, "f": T.FIREPLACE, "u": T.BARREL, "x": T.CRATE, "p": T.PLANT, "n": T.COUNTER,
+	"c": T.SEAT, "y": T.SMALLTABLE, "g": T.KEG, "w": T.TRUNK, "l": T.CANDLES, "^": T.STAIRS_UP, "v": T.STAIRS_DOWN,
 }
 
 var game: Dictionary = {}

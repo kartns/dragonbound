@@ -76,6 +76,18 @@ The KayKit copies in `assets/town/` are named `Town_*` because the pictures are 
 Village kit (`village/Prop_*`) and the Cenji pack (`cenji/PROP_*`). Re-bake them with `-- --only town/`,
 `-- --only village/Prop_` and `-- --only cenji/PROP_`. `world.json` `town_props` places them.
 
+## The farm
+
+The farm's crops (kind `crop`: `farm/FarmWheat`, `FarmCabbage`, `FarmPumpkin`, three turns), its hay
+(`FarmHayRound`, `FarmHayStack`) and the scarecrow (`FarmScarecrow`, kind `townprop`, four turns) are our own
+low-poly models, all baked at `FARM_PPM`, built by `farm_build.py` in Blender:
+
+```
+blender -b --python tools/nature_bake/farm_build.py
+```
+
+Re-bake them with `-- --only farm/`.
+
 ## Mountains and rocks around the island
 
 The land beyond the map (`world.gd` `_add_surroundings`) uses six more Cenji rocks, in `FLAT`: the big cliffs

@@ -55,9 +55,17 @@ const PATH_PPM := 15.0  # stones along the roads: a little bigger than the road'
 const R4 := [0, 90, 180, 270]
 const R2 := [0, 180]
 const R2B := [0, 90]
+const FARM_PPM := 26.0  # the farm: wheat about waist high on a villager, the scarecrow a head taller
 const ROOM_PPM := 16.0  # room furniture: a chair about 20 px tall, a table about 30 px with what stands on it
 const TAVERN_PPM := 20.0  # the tavern pieces: the fireplace about one tile wide, the chimney up to the wall top
 const FLAT := {
+	# the farm in the north-west meadow (farm_build.py): crops in the fields, hay and a scarecrow
+	"farm/FarmWheat": ["crop", FARM_PPM, [0, 120, 240]],
+	"farm/FarmCabbage": ["crop", FARM_PPM, [0, 120, 240]],
+	"farm/FarmPumpkin": ["crop", FARM_PPM, [0, 120, 240]],
+	"farm/FarmHayRound": ["townprop", FARM_PPM, R4],
+	"farm/FarmHayStack": ["townprop", FARM_PPM, R4],
+	"farm/FarmScarecrow": ["townprop", FARM_PPM, R4],
 	# props in the town's streets (VISUAL_IDEAS.md 5): our own (town_props_build.py), Cenji, the village kit and
 	# KayKit; each at its own scale, chosen so they stand right next to the villagers
 	"town/MarketStall": ["townprop", 22.9, R4],

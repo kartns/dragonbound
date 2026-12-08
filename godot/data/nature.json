@@ -3179,6 +3179,237 @@
 			"w": 59
 		}
 	},
+	"farm/FarmCabbage@0": {
+		"iso": {
+			"ax": 12.5,
+			"ay": 15.2,
+			"file": "res://art/nature/FarmCabbage_r0_iso.png",
+			"h": 18,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "crop"
+	},
+	"farm/FarmCabbage@120": {
+		"iso": {
+			"ax": 12.0,
+			"ay": 14.7,
+			"file": "res://art/nature/FarmCabbage_r120_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "crop"
+	},
+	"farm/FarmCabbage@240": {
+		"iso": {
+			"ax": 12.0,
+			"ay": 14.7,
+			"file": "res://art/nature/FarmCabbage_r240_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "crop"
+	},
+	"farm/FarmHayRound@0": {
+		"iso": {
+			"ax": 36.0,
+			"ay": 59.3,
+			"file": "res://art/nature/FarmHayRound_r0_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 72
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayRound@180": {
+		"iso": {
+			"ax": 36.0,
+			"ay": 59.3,
+			"file": "res://art/nature/FarmHayRound_r180_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 72
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayRound@270": {
+		"iso": {
+			"ax": 36.0,
+			"ay": 59.3,
+			"file": "res://art/nature/FarmHayRound_r270_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 72
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayRound@90": {
+		"iso": {
+			"ax": 36.0,
+			"ay": 59.3,
+			"file": "res://art/nature/FarmHayRound_r90_iso.png",
+			"h": 69,
+			"scale": 0.5,
+			"w": 72
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayStack@0": {
+		"iso": {
+			"ax": 38.1,
+			"ay": 53.4,
+			"file": "res://art/nature/FarmHayStack_r0_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 78
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayStack@180": {
+		"iso": {
+			"ax": 39.9,
+			"ay": 54.2,
+			"file": "res://art/nature/FarmHayStack_r180_iso.png",
+			"h": 72,
+			"scale": 0.5,
+			"w": 78
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayStack@270": {
+		"iso": {
+			"ax": 38.4,
+			"ay": 53.1,
+			"file": "res://art/nature/FarmHayStack_r270_iso.png",
+			"h": 73,
+			"scale": 0.5,
+			"w": 74
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmHayStack@90": {
+		"iso": {
+			"ax": 35.6,
+			"ay": 53.5,
+			"file": "res://art/nature/FarmHayStack_r90_iso.png",
+			"h": 73,
+			"scale": 0.5,
+			"w": 74
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmPumpkin@0": {
+		"iso": {
+			"ax": 13.1,
+			"ay": 17.2,
+			"file": "res://art/nature/FarmPumpkin_r0_iso.png",
+			"h": 21,
+			"scale": 0.5,
+			"w": 34
+		},
+		"kind": "crop"
+	},
+	"farm/FarmPumpkin@120": {
+		"iso": {
+			"ax": 13.1,
+			"ay": 17.6,
+			"file": "res://art/nature/FarmPumpkin_r120_iso.png",
+			"h": 21,
+			"scale": 0.5,
+			"w": 26
+		},
+		"kind": "crop"
+	},
+	"farm/FarmPumpkin@240": {
+		"iso": {
+			"ax": 17.3,
+			"ay": 17.4,
+			"file": "res://art/nature/FarmPumpkin_r240_iso.png",
+			"h": 24,
+			"scale": 0.5,
+			"w": 30
+		},
+		"kind": "crop"
+	},
+	"farm/FarmScarecrow@0": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 84.4,
+			"file": "res://art/nature/FarmScarecrow_r0_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmScarecrow@180": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 84.4,
+			"file": "res://art/nature/FarmScarecrow_r180_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmScarecrow@270": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 84.4,
+			"file": "res://art/nature/FarmScarecrow_r270_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmScarecrow@90": {
+		"iso": {
+			"ax": 23.5,
+			"ay": 84.4,
+			"file": "res://art/nature/FarmScarecrow_r90_iso.png",
+			"h": 86,
+			"scale": 0.5,
+			"w": 47
+		},
+		"kind": "townprop"
+	},
+	"farm/FarmWheat@0": {
+		"iso": {
+			"ax": 15.0,
+			"ay": 53.2,
+			"file": "res://art/nature/FarmWheat_r0_iso.png",
+			"h": 55,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "crop"
+	},
+	"farm/FarmWheat@120": {
+		"iso": {
+			"ax": 12.0,
+			"ay": 51.3,
+			"file": "res://art/nature/FarmWheat_r120_iso.png",
+			"h": 54,
+			"scale": 0.5,
+			"w": 27
+		},
+		"kind": "crop"
+	},
+	"farm/FarmWheat@240": {
+		"iso": {
+			"ax": 8.9,
+			"ay": 54.9,
+			"file": "res://art/nature/FarmWheat_r240_iso.png",
+			"h": 57,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "crop"
+	},
 	"kaykit/Stairs@0": {
 		"climb": [
 			-1,

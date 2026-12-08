@@ -19,4 +19,6 @@ Status: **done**, **in progress**, or open.
 | 9 | **Little moves except the grass and water.** Butterflies over flowers, birds that fly off when you come near, drifting cloud shadows, smoke from the forge chimney, fireflies by the lake. | Open |
 | 10 | **The water style clashes a little.** Crisp retro pixel water next to smooth low-poly models. A softer stylised water would match better; the animation itself is good, so this is the smallest issue. | Open |
 
-Suggested next: 7 (other kinds of trees), or filling the empty north-west meadow (a farm).
+Also done: a farm in the empty north-west meadow (fields, a farmhouse, a scarecrow, hay).
+
+Suggested next: 7 (other kinds of trees), or 9 (things that move).

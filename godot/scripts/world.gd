@@ -1067,6 +1067,7 @@ func _build_layers() -> void:
 	_plan_ground_pieces()
 	_plan_decor()
 	_add_town_props()
+	_add_farm()
 	# Ground: every tile in back-to-front order, one batch.
 	var ground: Array = []
 	for s in Data.map_w + Data.map_h - 1:
@@ -1160,6 +1161,8 @@ func _build_layers() -> void:
 		tm.shader = TOWN_SHADER
 		tm.set_shader_parameter("paving", Pal.PAVING)
 		_new_layer(self, 0.0, _paint_town_ground, false).material = tm
+	if Data.area == D.OUTDOOR and not Data.world.get("fields", []).is_empty():
+		_new_layer(self, 0.0, _batched([_paint_fields]), false)
 	# Road pieces and ground patches lie flat on the ground, under everything else.
 	if not flat_paint.is_empty():
 		_new_layer(self, 0.0, _flat_pictures.bind(flat_paint), false)
@@ -1356,6 +1359,12 @@ func _plan_decor() -> void:
 			keep[Vector2i(int(o.x), int(o.y))] = true
 	if w.has("start"):
 		keep[Vector2i(int(w.start.x), int(w.start.y))] = true
+	for p in w.get("town_props", []):
+		keep[Vector2i(int(p.x), int(p.y))] = true
+	for f in w.get("fields", []):
+		for fy in int(f.h):
+			for fx in int(f.w):
+				keep[Vector2i(int(f.x) + fx, int(f.y) + fy)] = true
 	for st in stairs:  # staircases and the tiles at their foot stay clear
 		keep[st] = true
 		keep[st - stairs[st]] = true
@@ -1774,6 +1783,69 @@ func _grass_at(i: int, j: int) -> Color:
 ## picture ("p", a townprop in bake.gd), its tile x, y, "turn" (0, 90, 180, 270), and optionally "dx", "dy"
 ## (an offset in tiles), "k" (size), "solid" (false: it can be walked past, default true), "also" (more
 ## tiles it blocks) and "shadow" (false for things on walls).
+## The farm's fields (world.json "fields": x, y, w, h, crop wheat / cabbage / pumpkin, optional "gate": the
+## [x, y] of a border tile whose fence is left open): crops in rows on tilled soil (_paint_fields), and a
+## village fence round each field. The fields are solid; a town prop standing in one (the scarecrow) keeps
+## its tile free of crops.
+const FARM_FENCE := "village/Prop_WoodenFence_Single"
+const CROP_SPOTS := {
+	"wheat": [Vector2(-0.3, -0.25), Vector2(0.0, -0.25), Vector2(0.3, -0.25), Vector2(-0.3, 0.2), Vector2(0.0, 0.2), Vector2(0.3, 0.2)],
+	"cabbage": [Vector2(-0.24, -0.24), Vector2(0.24, -0.24), Vector2(-0.24, 0.24), Vector2(0.24, 0.24)],
+	"pumpkin": [Vector2(-0.2, -0.18), Vector2(0.22, 0.2)],
+}
+
+
+func _add_farm() -> void:
+	if Data.area != D.OUTDOOR:
+		return
+	var taken := {}
+	for p in Data.world.get("town_props", []):
+		taken[Vector2i(int(p.x), int(p.y))] = true
+	for f in Data.world.get("fields", []):
+		var crop := "Farm" + String(f.crop).capitalize()
+		var spots: Array = CROP_SPOTS.get(String(f.crop), CROP_SPOTS.wheat)
+		var gate := Vector2i(-99, -99)
+		if f.has("gate"):
+			gate = Vector2i(int(f.gate[0]), int(f.gate[1]))
+		var x0 := int(f.x)
+		var y0 := int(f.y)
+		var x1 := x0 + int(f.w) - 1
+		var y1 := y0 + int(f.h) - 1
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				var t := Vector2i(x, y)
+				decor_solid[t] = true
+				# the fence on the field's border, on the edge of its outer tiles
+				for side in [[y == y0, Vector2(0, -0.46), 0], [y == y1, Vector2(0, 0.46), 0], [x == x0, Vector2(-0.46, 0), 90], [x == x1, Vector2(0.46, 0), 90]]:
+					if side[0] and t != gate:
+						var off: Vector2 = side[1]
+						var fname := "%s@%d" % [FARM_FENCE, side[2]]
+						if Data.nature().has(fname):
+							_sprite_at(x + y + off.x + off.y + 0.1, fname, iso(x + off.x, y + off.y), 1.25)
+				if taken.has(t):
+					continue
+				for i in spots.size():
+					var sp: Vector2 = spots[i] + Vector2(_hash01(x, y, 700 + i) - 0.5, _hash01(x, y, 710 + i) - 0.5) * 0.1
+					var turn: int = [0, 120, 240][int(_hash01(x, y, 720 + i) * 3.0) % 3]
+					var name := "farm/%s@%d" % [crop, turn]
+					if Data.nature().has(name):
+						_sprite_at(x + y + sp.x + sp.y + 0.1, name, iso(x + sp.x, y + sp.y), 0.85 + 0.3 * _hash01(x, y, 730 + i))
+
+
+## Tilled soil on the fields: each tile in the soil colour with furrows running along x.
+func _paint_fields(g: Geo) -> void:
+	var soil := Pal.DIRT.darkened(0.35)
+	for f in Data.world.get("fields", []):
+		for y in range(int(f.y), int(f.y) + int(f.h)):
+			for x in range(int(f.x), int(f.x) + int(f.w)):
+				var inset := 0.04
+				g.poly([iso(x - 0.5 + inset, y - 0.5 + inset), iso(x + 0.5 - inset, y - 0.5 + inset), iso(x + 0.5 - inset, y + 0.5 - inset), iso(x - 0.5 + inset, y + 0.5 - inset)], soil)
+				for k in 4:
+					var v := y - 0.5 + (k + 0.5) / 4.0
+					g.line(iso(x - 0.46, v + 0.05), iso(x + 0.46, v + 0.05), soil.darkened(0.3), 2.0)
+					g.line(iso(x - 0.46, v - 0.04), iso(x + 0.46, v - 0.04), soil.lightened(0.12), 1.0)
+
+
 func _add_town_props() -> void:
 	if Data.area != D.OUTDOOR:
 		return

@@ -25,6 +25,7 @@ The HTML game described below is **frozen** as the original prototype and is no 
 - Villagers' clothes and bodies: **Modular Character Outfits - Fantasy** by **Quaternius** (quaternius.com), CC0; their chibi heads were made for this game.
 - Castle guards' armour: **Solus the Knight** by **ManNeko** (manneko.itch.io/solustheknight), free to use in games.
 - 3D beasts and heroes: made for this game in Blender.
+- The heroes' animations (walking, running, battle moves, opening chests, praying): **Universal Animation Library** 1 and 2 by **Quaternius** (quaternius.com), CC0, retargeted onto our heroes.
 
 ## Play
 

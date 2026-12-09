@@ -23,6 +23,15 @@ const MAP_PX := 160  # texture size on the map (drawn smaller, so it stays sharp
 const MAP_VIEW_M := 1.7
 const WALK_SPEED := 14.0  # radians per second of the leg swing (two steps per swing, like the drawn people)
 const LEG_SWING := 0.5  # radians
+## A model with animations (the heroes, rigged by tools/nature_bake/hero_rig.py with clips from the
+## Universal Animation Library) plays them instead: "Idle", "Walk", "Run" on the map, "Talk" while
+## `talking`, and once each "Open", "PickUp", "Pray" (gesture()); in battle
+## "Battle_Idle", and once each "Attack", "Skill", "Hit" and "Death" (act()). In menus the hero keeps
+## the pose he was modelled in. (In Blender the loops end in "_Loop"; Godot's importer drops that and
+## makes them loop.)
+const WALK_ANIM_SPEED := 2.4  # the clips are for a real stride; the hero crosses a tile in 0.16 s
+const RUN_ANIM_SPEED := 2.2
+const ANIM_BLEND := 0.12  # seconds to blend from one clip into the next
 
 ## Views made ahead (main.gd _warm_models), by key: a portrait takes its own instead of
 ## building it, so the menu opens without a freeze.
@@ -49,6 +58,12 @@ var legs: Array[Node3D] = []  # "LegPivotL" / "LegPivotR"
 var stride := 0.0  # 0 standing .. 1 walking (map view)
 var yaw := 0.0  # map view: where the model faces (radians), turned smoothly toward face()
 var yaw_goal := 0.0
+var anim: AnimationPlayer  # the model's clips, if it has any
+var running := false  # map view: the hero runs (B held) instead of walking
+var portrait_view := false
+var talking := false  # map view: a conversation is open
+var gesturing := ""  # map view: a one-time clip playing (gesture()); walking ends it
+var down := false  # battle: knocked out (the Death clip stays on its last frame)
 
 
 ## `flip` = faces left (the enemy side); otherwise faces right. `portrait` = for menus: a
@@ -60,6 +75,7 @@ func setup(species_id: String, path: String, flip: bool, portrait := false, opts
 	var info: Dictionary = Rules.species(species_id).duplicate()
 	info.merge(opts, true)
 	map_view = bool(info.get("map", false))
+	portrait_view = portrait
 	view_m = MAP_VIEW_M if map_view else float(info.get("model_view", VIEW_M))
 	size = Vector2i(MAP_PX, MAP_PX) if map_view else Vector2i(PX, PX)
 	transparent_bg = true
@@ -125,6 +141,56 @@ func setup(species_id: String, path: String, flip: bool, portrait := false, opts
 		flap_amount = float(flap[1])
 	for n in model.find_children("*Fire", "Node3D", true, false):
 		_add_fire(n)
+	anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if anim:
+		if map_view:
+			play("Idle")
+		elif not portrait:
+			play("Battle_Idle")
+
+
+## Map view: play a one-time clip ("Open", "PickUp", "Pray"); idle again when it ends or he walks.
+func gesture(clip: String) -> void:
+	if anim == null or not anim.has_animation(clip):
+		return
+	anim.speed_scale = 1.0
+	anim.play(clip, ANIM_BLEND)
+	gesturing = clip
+
+
+## Battle: play a one-time clip ("Attack", "Skill", "Hit", "Death"), then back to "Battle_Idle"
+## (after "Death" the hero stays down).
+func act(clip: String) -> void:
+	if anim == null or not anim.has_animation(clip):
+		return
+	anim.speed_scale = 1.0
+	anim.play(clip, ANIM_BLEND)
+	anim.clear_queue()
+	down = clip == "Death"
+	if not down:
+		anim.queue("Battle_Idle")
+
+
+## Battle: knocked out or not. Down without having fallen (a battle that starts with the hero
+## knocked out) shows the end of the Death clip; up again, he stands.
+func set_down(is_down: bool) -> void:
+	if anim == null or is_down == down:
+		return
+	down = is_down
+	if down and anim.has_animation("Death"):
+		anim.play("Death")
+		anim.seek(anim.current_animation_length, true)
+	elif not down:
+		play("Battle_Idle")
+
+
+## Play one of the model's clips (if it has it), blending from the one before.
+func play(clip: String, speed := 1.0) -> void:
+	if anim == null or not anim.has_animation(clip):
+		return
+	anim.speed_scale = speed
+	if anim.current_animation != clip:
+		anim.play(clip, ANIM_BLEND)
 
 
 ## A camera-facing flame quad whose bottom sits just below the node, and a few rising embers.
@@ -208,11 +274,23 @@ func animate(t: float, phase: float, flash: float) -> void:
 		# both wings lift together: the left one turns the other way round the body's axis
 		var sgn := -1.0 if wings[i].name.ends_with("L") else 1.0
 		wings[i].rotation.z = wing_base[i] + sgn * (0.5 + 0.5 * sin(t * flap_speed + phase)) * flap_amount
+	if anim and map_view:  # the clips do the walking
+		if gesturing != "" and (stride >= 0.3 or anim.current_animation != gesturing):
+			gesturing = ""
+		if gesturing != "":
+			pass
+		elif stride < 0.3:
+			play("Talk" if talking else "Idle")
+		elif running:
+			play("Run", RUN_ANIM_SPEED)
+		else:
+			play("Walk", WALK_ANIM_SPEED)
 	for i in legs.size():  # walking: the legs swing in turn and the body bobs a little with each step
 		var swing := sin(t * WALK_SPEED) * LEG_SWING * stride
 		legs[i].rotation.x = swing if i == 0 else -swing
-	if map_view:
+	if map_view and anim == null:
 		model.position.y = absf(sin(t * WALK_SPEED)) * 0.03 * stride
+	if map_view:
 		yaw = lerp_angle(yaw, yaw_goal, 0.25)
 		model.rotation.y = yaw
 	light.light_energy = 0.9 + flash * 3.0

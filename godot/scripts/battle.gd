@@ -160,6 +160,8 @@ func log_msg(m: String) -> void:
 
 func fx(who: String, kind: String, dur: float) -> void:
 	fxs.append({"who": who, "kind": kind, "t0": t, "dur": dur})
+	if who == "hero" and models.get("hero") != null:  # the hero's 3D model acts it out (hero_rig.py clips)
+		models["hero"].act({"lunge": "Attack", "hit": "Hit", "faint": "Death", "glow": "Skill"}.get(kind, ""))
 
 
 func an(d: Dictionary, side: String) -> String:
@@ -920,6 +922,7 @@ func _draw_hero_model(h: Dictionary, at: Vector2, sc: float, flash: float, alpha
 		v.setup("", path, false, false, cls)
 		v.sp = "hero_" + String(h.cls)
 		models["hero"] = v
+		v.set_down(int(h.hp) <= 0)  # a battle that starts with the hero knocked out
 	v.animate(t, 1.0, flash)
 	var k: float = MODEL_PX_PER_M * HERO_SCALE * sc / v.px_per_m()
 	draw_texture_rect(v.get_texture(), Rect2(at - v.feet_px() * k, Vector2(v.size) * k), false, Color(1, 1, 1, alpha))

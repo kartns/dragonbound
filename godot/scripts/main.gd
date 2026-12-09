@@ -75,6 +75,7 @@ func _process(delta: float) -> void:
 	camera.position = world.player_screen_pos()
 	# The action button shows only when something usable is right in front of the hero.
 	var label: String = "Next" if dialogue_open() else (world.action_label() if world.active and not is_instance_valid(overlay) else "")
+	world.talking = dialogue_open()
 	if dpad:
 		# Touch controls: the cross pad and B while walking; A also in a conversation (Next).
 		var walking: bool = world.active and not is_instance_valid(overlay) and not dialogue_open()

@@ -61,6 +61,7 @@ MAP_CLIPS = [  # the map (every hero); "+" chains library clips one after anothe
 # Battles, per hero: Battle_Idle loops; the others play once. "kk:" clips are KayKit's (hands that hold
 # a weapon are turned so the source's weapon direction lands on the hero's, see _prepare). Options:
 # mirror (the arms swap sides), free (no HOLD on the Mage's staff arm), move (share of the hips' travel).
+BOOK_HOLD = {"upperarm_r": 0.12, "lowerarm_r": 0.12, "hand_r": 0.08}  # share of the clip's turn kept
 BATTLE_CLIPS = {
     "warrior": [("Battle_Idle_Loop", "Sword_Idle", {}),
                 ("Attack", "kk:Melee_1H_Attack_Chop", {}),  # a one-handed overhead chop
@@ -69,7 +70,8 @@ BATTLE_CLIPS = {
                 ("Throw", "kk:Throw", {"mirror": 1}),  # a binding stone, thrown with the free hand
                 ("UseItem", "kk:Use_Item", {"mirror": 1})],  # drinking a potion
     # the library casts with the left hand, the Mage's staff hand: mirrored, he casts with the book
-    "mage": [("Battle_Idle_Loop", "Spell_Simple_Idle_Loop", {"mirror": 1}),
+    # his battle stance: the book stays open in front of his chest, as modelled (the clip held it up and out)
+    "mage": [("Battle_Idle_Loop", "Spell_Simple_Idle_Loop", {"mirror": 1, "hold": BOOK_HOLD}),
              ("Attack", "kk:Ranged_Magic_Shoot", {"mirror": 1, "free": 1}),  # the staff thrust at the foe
              ("Skill", "kk:Ranged_Magic_Raise", {"mirror": 1, "free": 1}),  # the staff raised, then pointed
              ("Throw", "kk:Throw", {}), ("UseItem", "kk:Use_Item", {})],
@@ -338,7 +340,7 @@ def _prepare(S, tb, ual=None):
             S["R"][name] = _frame(b1, b2) @ _frame(a1, a2).transposed()
 
 
-def _pose_frame(rig, S, tb, damp, holding, frame, mirror=False):
+def _pose_frame(rig, S, tb, damp, holds, frame, mirror=False):
     """Key one frame on the rig from the source's current pose (mirrored: left and right swapped).
     Arms copy the source bone's absolute direction (turned by R, its rest onto ours: the mannequins rest
     in a T-pose, the hero's arms hang); the body and legs copy its turn from its rest."""
@@ -388,8 +390,8 @@ def _pose_frame(rig, S, tb, damp, holding, frame, mirror=False):
                 head = base.translation
             want = Matrix.Translation(head) @ rot.to_4x4()
             basis = base.inverted() @ want
-            if name in HOLD.get(HERO, {}) and holding:  # only part of the way from the modelled pose
-                q = Quaternion().slerp(basis.to_quaternion(), HOLD[HERO][name])
+            if name in holds:  # only part of the way from the modelled pose
+                q = Quaternion().slerp(basis.to_quaternion(), holds[name])
                 basis = Matrix.Translation(basis.translation) @ q.to_matrix().to_4x4()
                 want = base @ basis
             pose[name] = want
@@ -417,7 +419,8 @@ def retarget(rig, srcs, acts):
         mirror = bool(damp.get("mirror"))
         parts = [acts[p] for p in clip.split("+")]
         calm = CALM_HEAD if parts[0][0]["calm"] else {}
-        damp = {**calm, **{b: v for b, v in damp.items() if b not in ("mirror", "free")}}  # "move": share of the hips' travel kept
+        holds = {**(HOLD.get(HERO, {}) if holding else {}), **damp.get("hold", {})}
+        damp = {**calm, **{b: v for b, v in damp.items() if b not in ("mirror", "free", "hold")}}  # "move": share of the hips' travel kept
         act = bpy.data.actions.new(game_name)
         act.use_fake_user = True
         set_action(rig, act)
@@ -427,7 +430,7 @@ def retarget(rig, srcs, acts):
             f0, f1 = int(sa.frame_range[0]), int(round(sa.frame_range[1]))
             for f in range(f0, f1 + 1):
                 scene.frame_set(f)
-                _pose_frame(rig, S, tb, damp, holding, out_f, mirror)
+                _pose_frame(rig, S, tb, damp, holds, out_f, mirror)
                 out_f += 1
             set_action(S["arm"], None)
         # keep it for the exporter as its own NLA strip

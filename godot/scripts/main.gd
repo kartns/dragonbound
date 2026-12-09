@@ -6,7 +6,16 @@ const Pal := preload("res://scripts/palette.gd")  # the game's colours
 const World := preload("res://scripts/world.gd")
 const Battle := preload("res://scripts/battle.gd")
 const Portrait := preload("res://scripts/portrait.gd")
+const Beast3D := preload("res://scripts/beast3d.gd")
 const Rules := preload("res://scripts/rules.gd")
+const DPad := preload("res://scripts/dpad.gd")
+const TouchButton := preload("res://scripts/touch_button.gd")
+## How far the touch controls sit above the bottom edge (owner: raised to where the thumbs rest,
+## about a sixth of a phone screen up), leaving the bottom free for the message and dialogue boxes.
+const TOUCH_LIFT := 220.0
+const MAP_ZOOM_TOUCH := 1.5  # the map camera's zoom on phones (owner: "can we make more zoom?"); 1 on a computer
+var _warmed := false  # the starters 3D views were drawn once (_warm_models)
+const TAP_GUARD := 0.3  # seconds a new card ignores taps after it shows (_guard_taps)
 
 var world
 var camera: Camera2D
@@ -16,6 +25,9 @@ var hud_top: Label
 var hud_counts: Label
 var hud_msg: Label
 var action_btn: Button  # the on-screen action button (Talk / Open / Pick up / Pray / Next)
+var dpad: DPad  # the on-screen cross pad, bottom right (phones and touchscreens only)
+var btn_a: TouchButton  # touch A button, bottom left: the action (Talk / Open / Next ...)
+var btn_b: TouchButton  # touch B button, bottom left: hold to run
 var dlg_panel: PanelContainer  # the dialogue box
 var dlg_name: Label
 var dlg_text: Label
@@ -63,7 +75,18 @@ func _process(delta: float) -> void:
 	camera.position = world.player_screen_pos()
 	# The action button shows only when something usable is right in front of the hero.
 	var label: String = "Next" if dialogue_open() else (world.action_label() if world.active and not is_instance_valid(overlay) else "")
-	action_btn.visible = label != ""
+	world.talking = dialogue_open()
+	if dpad:
+		# Touch controls: the cross pad and B while walking; A also in a conversation (Next).
+		var walking: bool = world.active and not is_instance_valid(overlay) and not dialogue_open()
+		dpad.visible = walking
+		btn_b.visible = walking
+		btn_a.visible = walking or dialogue_open()
+		btn_a.set_caption(label, label == "")
+		action_btn.visible = false
+		world.running = walking and btn_b.held
+	else:
+		action_btn.visible = label != ""
 	if label != "" and action_btn.text != label:
 		action_btn.text = label
 	if msg_timer > 0.0:
@@ -152,7 +175,59 @@ func _open_card(title: String, closable := true) -> VBoxContainer:
 	head.add_child(tl)
 	if closable:
 		head.add_child(_btn("Close", close_overlay))
+	_guard_taps(overlay)
 	return vb
+
+
+## A new card ignores taps for a moment after it first shows. Opening a card can freeze the
+## phone while 3D portraits load; a tap made during the freeze would otherwise land on the new
+## card (the owner tapped New game twice and the second tap picked a beast).
+func _guard_taps(on: Control) -> void:
+	var guard := Control.new()
+	guard.set_anchors_preset(Control.PRESET_FULL_RECT)
+	guard.mouse_filter = Control.MOUSE_FILTER_STOP
+	on.add_child(guard)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().create_timer(TAP_GUARD).timeout
+	if is_instance_valid(guard):
+		guard.queue_free()
+
+
+## Start loading the starters' and classes' 3D models in the background while the title shows,
+## so the next pages open without a freeze.
+func _warm_models() -> void:
+	var paths: Array[String] = []
+	for sp in Data.game.starters:
+		paths.append(str(Data.game.species[sp].get("model", "")))
+	for cls in Data.game.classes:
+		paths.append(str(Data.game.classes[cls].get("model", "")))
+	for p in paths:
+		if p != "" and ResourceLoader.exists(p) and not ResourceLoader.has_cached(p):
+			ResourceLoader.load_threaded_request(p)
+	# Loading the files is not the slow part: the first time a 3D beast is drawn, the phone
+	# builds the shaders for it (about 1.5 s on the beast page). Draw the starters once now,
+	# off screen, so that happens on the title (New game says Loading... meanwhile).
+	if _warmed:
+		return
+	await get_tree().process_frame  # let the title show first
+	var views: Array = []
+	for sp in Data.game.starters:
+		var path := str(Data.game.species[sp].get("model", ""))
+		if path == "" or not ResourceLoader.exists(path):
+			continue
+		var v = Beast3D.new()
+		add_child(v)
+		v.setup(sp, path, false, true, {})
+		v.set_meta("key", sp)
+		views.append(v)
+	for i in 3:
+		await get_tree().process_frame
+	# keep them for the beast page (portrait.gd takes them), not drawing meanwhile
+	for v in views:
+		v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		Beast3D.spare[v.sp] = v
+	_warmed = true
 
 
 func close_overlay() -> void:
@@ -171,10 +246,22 @@ func show_title() -> void:
 	var vb := _open_card("Dragonbound", false)
 	world.active = false
 	vb.add_child(_label("An isometric beast-taming adventure. Bind wild beasts, fight beside them, and explore the isle.", 15, Pal.TEXT_SOFT))
+	var buttons: Array[Button] = []
 	if Game.load_game():
 		var lead: Dictionary = Game.lead()
-		vb.add_child(_btn("Continue  (%s, %s Lv %d)" % [Game.hero().name, Rules.dname(lead), int(lead.lv)], _continue))
-	vb.add_child(_btn("New game", _pick_starter))
+		buttons.append(_btn("Continue  (%s, %s Lv %d)" % [Game.hero().name, Rules.dname(lead), int(lead.lv)], _continue))
+	buttons.append(_btn("New game", _pick_starter))
+	var texts: Array[String] = []
+	for b in buttons:
+		vb.add_child(b)
+		texts.append(b.text)
+		b.disabled = true
+		b.text = "Loading…"
+	await _warm_models()
+	for i in buttons.size():
+		if is_instance_valid(buttons[i]):
+			buttons[i].disabled = false
+			buttons[i].text = texts[i]
 
 
 func _continue() -> void:
@@ -231,10 +318,14 @@ func _new_game(starter: String, cls: String, hero_name: String) -> void:
 	Game.new_game(starter, cls, hero_name)
 	close_overlay()
 	_start_play()
-	show_message("Welcome, %s! Tap a tile or use the arrow keys / WASD to walk. Face a villager, chest, shrine or pickup and press the action button (or Space / E). Emberhold and its castle are down-right of here." % Game.hero().name)
+	show_message("Welcome, %s! Walk with the cross pad or the arrow keys / WASD. Face a villager, chest, shrine or pickup and press A (or Space / E). Emberhold and its castle are down-right of here." % Game.hero().name)
 
 
 func _start_play() -> void:
+	for k in Beast3D.spare:  # views made ahead that no menu took (Continue)
+		if is_instance_valid(Beast3D.spare[k]):
+			Beast3D.spare[k].queue_free()
+	Beast3D.spare.clear()
 	world.sync_from_state()
 	camera.position = world.player_screen_pos()
 	camera.reset_smoothing()
@@ -294,11 +385,38 @@ func _build_hud() -> void:
 	action_btn.offset_bottom = -16
 	action_btn.visible = false
 	hud.add_child(action_btn)
+	# Touch controls (a phone, or a touch device in the browser): the classic cross pad on the
+	# right, A (the action) and B (hold to run) on the left, A up and to the right of B.
+	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	if touch:
+		camera.zoom = Vector2.ONE * MAP_ZOOM_TOUCH
+		dpad = DPad.new()
+		world.tap_walk = false  # the owner moves with the pad only, not by tapping tiles
+		dpad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		dpad.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		dpad.offset_right = -16
+		dpad.offset_left = -16 - DPad.SIZE
+		dpad.offset_bottom = -16 - TOUCH_LIFT
+		dpad.offset_top = -16 - TOUCH_LIFT - DPad.SIZE
+		dpad.visible = false
+		hud.add_child(dpad)
+		btn_b = TouchButton.new()
+		btn_b.setup("B", Pal.BUTTON, 36.0)
+		_place_bottom_left(btn_b, 16.0, 16.0 + TOUCH_LIFT)
+		hud.add_child(btn_b)
+		btn_a = TouchButton.new()
+		btn_a.setup("A", Pal.EMBER, 44.0)
+		_place_bottom_left(btn_a, 16.0 + 76.0, 16.0 + 62.0 + TOUCH_LIFT)
+		btn_a.down.connect(_on_action)
+		hud.add_child(btn_a)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Leave room for the round action button; on touchscreens the controls sit higher up,
+	# so the message box takes the whole width under them.
 	panel.offset_left = 12
-	panel.offset_right = -136  # leave room for the action button
+	panel.offset_right = -12 if dpad else -136
 	panel.offset_bottom = -12
 	panel.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.92)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -306,6 +424,17 @@ func _build_hud() -> void:
 	hud_msg = _label("", 15)
 	panel.add_child(hud_msg)
 	panel.visible = false
+
+
+## Put a fixed-size control at the bottom left, `left` px from the left edge and `bottom` px up.
+func _place_bottom_left(c: Control, left: float, bottom: float) -> void:
+	c.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	c.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	c.offset_left = left
+	c.offset_right = left + c.size.x
+	c.offset_bottom = -bottom
+	c.offset_top = -bottom - c.size.y
+	c.visible = false
 
 
 func show_message(text: String) -> void:
@@ -588,8 +717,10 @@ func _build_dialogue() -> void:
 	dlg_panel = PanelContainer.new()
 	dlg_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	dlg_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Room for the round action button on the right; on touchscreens the controls sit higher up,
+	# so the dialogue box takes the whole width under them.
 	dlg_panel.offset_left = 12
-	dlg_panel.offset_right = -136
+	dlg_panel.offset_right = -12 if dpad else -136
 	dlg_panel.offset_bottom = -12
 	dlg_panel.custom_minimum_size = Vector2(0, 112)
 	dlg_panel.add_theme_stylebox_override("panel", _style(Color(Pal.PANEL, 0.96), Pal.GOLD, 14))

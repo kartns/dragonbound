@@ -24,6 +24,12 @@
 /Modular Character Outfits - Fantasy\[Standard\]/
 # The tavern pack (no licence file came with it); the fireplace and cupboard built from it are in tools/nature_bake/assets/tavern/
 /soiTavern_fbx/
+# The Universal Animation Library 1 and 2 (CC0, Quaternius); the hero clips retargeted from them are in the hero .glb files
+/Universal Animation Library\[Standard\]/
+/Universal Animation Library 2\[Standard\]/
 /Solus the Knight/
 /Godot Engine Ready Model/
 /Godot Engine Ready Model2/
+# CI build output
+build/
+site/

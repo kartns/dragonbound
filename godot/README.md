@@ -8,7 +8,7 @@ The Godot 4 version of Dragonbound, now the main version. The original HTML game
 2. In the Godot Project Manager choose **Import**, pick this `godot/project.godot` file, then **Import & Edit**.
 3. Press **F5** (or the ▶ button) to play.
 
-Controls: tap or click a tile to walk there, or use the arrow keys / WASD. To talk to a villager, open a chest, pick something up or pray at a shrine, face it and press the action button: **Space**, **E** or **Enter**, or the round button at the bottom right of the screen (it appears when something is in front of you). Tapping a villager or object walks you up to it.
+Controls: use the arrow keys / WASD, or click a tile with a mouse to walk there. To talk to a villager, open a chest, pick something up or pray at a shrine, face it and press the action button: **Space**, **E** or **Enter**, or the round button at the bottom right of the screen (it appears when something is in front of you). Clicking a villager or object walks you up to it. On a phone or touchscreen there are game-pad controls: a **cross pad** at the bottom right (it walks like the arrow keys; hold to keep walking, slide your thumb to turn), and on the left **A** (the action: Talk, Open, Pick up, Next...; the word shows over it) and **B** (hold it to run). On a phone, tapping the map does not move you; the pad does.
 
 ## What is ported so far
 
@@ -28,6 +28,10 @@ Controls: tap or click a tile to walk there, or use the arrow keys / WASD. To ta
 
 Not yet ported: Dorn's forge, quests, the nature chart screen.
 
+## Builds (APK and web)
+
+Every push that changes the game runs `.github/workflows/build.yml` on GitHub Actions: it exports an Android APK and a web build with Godot 4.7 and publishes a page with **Download for Android** and **Play in the browser** to the branch `vercel-site`, which Vercel deploys (in Vercel, set the project's Production Branch to `vercel-site`). The newest APK is always at https://github.com/kartns/dragonbound/releases/download/latest-build/dragonbound.apk (open it on your phone to install), and is also attached to each run under Artifacts. See the top of the workflow for the optional secrets (Vercel CLI deploy, APK signing key). Export presets are in `export_presets.cfg`.
+
 ## Layout
 
 | Path | What it is |
@@ -35,6 +39,8 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `project.godot` | Project settings (GL Compatibility renderer so it also runs on the web) |
 | `scenes/main.tscn` | Main scene |
 | `scripts/main.gd` | Title and new-game picks, HUD, menus, NPCs, starting and ending battles |
+| `scripts/dpad.gd` | The on-screen cross pad for touchscreens (presses the arrow keys' input actions) |
+| `scripts/touch_button.gd` | The round A and B touch buttons (A the action, B hold to run) |
 | `scripts/battle.gd` | The battle scene: turn logic and drawing |
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |
 | `scripts/art.gd` | Procedural beasts (one body per type: hound, feline, bird, plant, rodent, bug; plus the unused dragon body) and people |
@@ -44,7 +50,7 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `art/nature/WellTiled_*` | The town well, put together from parts of the castle, village and KayKit packs (`../tools/nature_bake/well_build.py`) |
 | `data/nature.json` | The baked pictures' sizes and foot points (loaded by `Data.nature()`) |
 | `data/maps/first_area_heights.txt` | The heights of the first area: raised levels (digits) and stone staircases (`/`), see CLAUDE.md "Levels and stairs" |
-| `scripts/beast3d.gd` | Renders a beast's 3D model into a small transparent texture that the battle draws (toon shading and outlines, tail wag, head tilt, hit flash, animated fire with embers); in map mode, the walking hero on the island (map angle, turning, swinging legs) |
+| `scripts/beast3d.gd` | Renders a beast's 3D model into a small transparent texture that the battle draws (toon shading and outlines, tail wag, head tilt, hit flash, animated fire with embers); in map mode, the walking hero on the island (map angle, turning); a model with clips (the heroes) plays them: idle, walk, run, talk, open, pick up, pray on the map, and battle idle, attack, skill, hit, death in battles |
 | `models/*.glb` | 3D beast models exported from Blender (named in a species' `model` in `game_data.json`) |
 | `scripts/portrait.gd` | Small animated beast or person for menus (a beast with a 3D model is shown as the model) |
 | `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement, encounters |
@@ -70,4 +76,4 @@ Not yet ported: Dorn's forge, quests, the nature chart screen.
 | `data/world.json` | Which map file to load (`map`), placed objects (houses, NPCs, chests, gems, materials, shrines, start), trainers' beasts and levels, and the wild table (`wild`: species and level range) |
 | `data/game_data.json` | Natures, chart, moves, species (with nature and type), starters, classes, gear names |
 
-Everything is still drawn in code, like the HTML version, except the baked pictures (trees, grass, roads, decorations, chests, shrines, stairs, the castle, town walls and houses; see `art/nature/`) and beasts with a 3D model: in battle and in the menus (the starter picker, Beasts), every beast (the three starters and Budling, Brawlmouse, Breezebeetle) and the three hero classes (Warrior, Mage, Healer) are shown as 3D models made in Blender; the hero walking on the map is the 3D model too (sources in `../models/`, concept art in `../concept/`).
+Everything is still drawn in code, like the HTML version, except the baked pictures (trees, grass, roads, decorations, chests, shrines, stairs, the castle, town walls and houses; see `art/nature/`) and beasts with a 3D model: in battle and in the menus (the starter picker, Beasts), every beast (the three starters and Budling, Brawlmouse, Breezebeetle) and the three hero classes (Warrior, Mage, Healer) are shown as 3D models made in Blender; the hero walking on the map is the 3D model too (sources in `../models/`, concept art in `../concept/`). The heroes are animated with clips from Quaternius's Universal Animation Library, put onto them by `../tools/nature_bake/hero_rig.py`.

@@ -10,6 +10,8 @@ The game now lives in the `godot/` folder (Godot 4.7, see `godot/README.md`), wh
 
 On the island map the hero is the same 3D model, seen from the map's angle, turning toward where he walks and swinging his legs. The trees on the island and on the horizon in battles are large, medium and small low-poly oaks from the free **Cenji LowPoly Nature Forest Mega Pack**, the meadows are drawn in soft patches of green that flow across the tiles, the tall grass where wild beasts hide is a chunky low-poly grass of our own in the oaks' greens (blades with rounded tips arching outward, made in Blender), swaying as gusts of wind roll across it, in fields with ragged edges, golden and deep-green patches and a few flowers poking out, and the roads outside the town are its path pieces (dirt roads that jog in straight stretches with sharp corners, join up at corners and junctions, lined here and there with pebbles, rocks and a few flowers), with gravel under the boulders, forest floor under trees and mud by the water; flowers, clover, ferns, stumps and fallen logs from the same pack decorate the meadows, forest edges and town gardens (stumps and logs are solid), and mushrooms grow at the foot of the trees; a raised hill of tall grass with cliff walls in the island's left corner is reached by the KayKit Dungeon Pack's stone staircase (levels are drawn in `data/maps/first_area_heights.txt`); the shrines are the pack's mossy stone arch over a burning campfire, in a circle of tall rocks with one way in; the lake north of the town uses the animated pixel-art water of the Super Retro World water animation, with a smooth rounded shore, foam and wet sand at the water's edge, lily pads, reeds, mossy rocks and a wooden jetty you can walk out onto; The meadow road leads to Farmer Hob's farm, with wheat, cabbage and pumpkin fields behind wooden fences, a scarecrow, hay bales and a wagon by the farmhouse. Emberhold's squares are paved with big flagstones and its streets cobbled; they have a market with striped stalls, a wagon, crates and barrels by Tobin's shop, an anvil and barrels by Dorn's forge, lamp posts, a washing line, flower boxes under the windows and vines on the walls, and a wooden fence runs along the road to the west gate; the rooms inside the houses are furnished with the KayKit Dungeon Pack's beds, tables, chairs, barrels, kegs, crates, trunks, candles, shelves and banners, their wood recoloured to the oaks' bark, with a stone fireplace and chimney and a wooden cupboard (in the same bark) from a tavern pack, and Old Fen's two-storey house has wooden stairs up to his bedroom, its walls half-timbered like the upper floor outside; each room's walls match its house outside (stone ground floors, half-timbered plaster over a brick band for the bedroom and Nyra's cottage clinic); the wooden chests are a 3D wooden treasure chest with brass bands and the locked ones a dark stone chest with a glowing teal trim (from a chest pack the owner downloaded); turned into pictures by `tools/nature_bake/`.
 
+**Android APK and web build:** GitHub Actions (`.github/workflows/build.yml`) builds an APK and a web version on every push and deploys them to Vercel, with a page to download the APK or play in the browser. See `godot/README.md`.
+
 The HTML game described below is **frozen** as the original prototype and is no longer kept in sync with the Godot version.
 
 ## Credits
@@ -23,12 +25,13 @@ The HTML game described below is **frozen** as the original prototype and is no 
 - Villagers' clothes and bodies: **Modular Character Outfits - Fantasy** by **Quaternius** (quaternius.com), CC0; their chibi heads were made for this game.
 - Castle guards' armour: **Solus the Knight** by **ManNeko** (manneko.itch.io/solustheknight), free to use in games.
 - 3D beasts and heroes: made for this game in Blender.
+- The heroes' animations (walking, running, battle moves, opening chests, praying): **Universal Animation Library** 1 and 2 by **Quaternius** (quaternius.com), CC0, retargeted onto our heroes.
 
 ## Play
 
 Open `index.html` in any modern browser (desktop or phone).
 
-- **Move:** tap a tile, use the on-screen arrows, or use the arrow keys / WASD
+- **Move:** the cross pad on a phone (hold B to run), the arrow keys / WASD, or click a tile with a mouse on a computer
 - **Tall grass:** wild dragons appear here
 - **Gold gems:** +2 binding stones each
 - **Shrines (crystals):** four across the isle (start, far north-west, south-west, south-east). Each heals everyone, refills stones to 5 and becomes your return point if your whole flight faints.

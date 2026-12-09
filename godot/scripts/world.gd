@@ -35,6 +35,7 @@ const WATER_SHEET := "res://art/water/water_16x16_5frames.png"  # Super Retro Wo
 const TW := 64.0
 const TH := 32.0
 const STEP_TIME := 0.16
+const RUN_STEP_TIME := 0.09  # while the B button is held (main.gd sets `running`)
 const ENCOUNTER_CHANCE := 0.13
 const BLOCKING := [
 	D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE, D.T.SHRINE,
@@ -60,6 +61,9 @@ var to := Vector2i.ZERO
 var prog := 1.0
 var path: Array[Vector2i] = []
 var active := false
+var running := false  # the B button is held: steps take RUN_STEP_TIME
+var talking := false  # a conversation is open (main.gd): the hero's model gestures as he talks
+var tap_walk := true  # tapping a tile walks there (off with the touch pad)
 var pending_face := Vector2i(-1, -1)  # after a tap on a thing: turn to face it on arrival
 var things := {}  # Vector2i -> {kind: npc / chest / gem / find / shrine, ...}; see refresh_things()
 var cooldown := 0
@@ -465,6 +469,7 @@ func interact() -> void:
 				st.keys = int(st.keys) - 1
 			st.opened.append(int(b.id))
 			chest_anim[int(b.id)] = 0.0  # the lid swings open (_update_chest_anim)
+			_hero_gesture("Open")
 			var it := {"k": b.k, "el": b.el, "t": int(b.tier)}
 			st.items.append(it)
 			message.emit("%s: %s %s!" % ["Unlocked the chest" if b.lock else "Opened the chest", Rules.item_name(it), Rules.stars(it)])
@@ -473,14 +478,17 @@ func interact() -> void:
 			st.collected.append(int(th.gem.id))
 			st.stones = int(st.stones) + 2
 			message.emit("Found 2 binding stones!")
+			_hero_gesture("PickUp")
 		"find":
 			var f: Dictionary = th.find
 			st.found.append(int(f.id))
 			st.mats[f.el] = int(st.mats.get(f.el, 0)) + 1
 			message.emit("Found %s!" % Data.game.mat_names[f.el])
+			_hero_gesture("PickUp")
 		"shrine":
 			var si: int = th.id  # saved by id, so removing a shrine does not move the others
 			Game.heal_all()
+			_hero_gesture("Pray")
 			if int(st.stones) < 5:
 				st.stones = 5
 			var fresh := int(st.last_shrine) != si
@@ -489,6 +497,12 @@ func interact() -> void:
 	refresh_things()
 	Game.save_game()
 	moved.emit()  # refreshes the HUD counters
+
+
+## The hero's 3D model acts out what he just did (a clip from hero_rig.py; nothing without a model).
+func _hero_gesture(clip: String) -> void:
+	if hero3d:
+		hero3d.gesture(clip)
 
 
 ## Doors answer in turn: the first knock gets the first answer, then the next, and so on.
@@ -654,7 +668,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		interact()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if tap_walk and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var target := screen_to_tile(get_global_mouse_position())
 		if things.has(target):
 			# Walk up to it and face it; using it is up to the action button.
@@ -715,7 +729,7 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 func _process(delta: float) -> void:
 	t += delta
 	if prog < 1.0:
-		prog = min(1.0, prog + delta / STEP_TIME)
+		prog = min(1.0, prog + delta / (RUN_STEP_TIME if running else STEP_TIME))
 		if prog >= 1.0:
 			_arrive()
 	if prog >= 1.0 and active:
@@ -3615,6 +3629,8 @@ func _update_hero3d(delta: float) -> void:
 		hero3d.face(facing, true)
 	hero3d.face(facing)
 	hero3d.stride = move_toward(hero3d.stride, 1.0 if prog < 1.0 else 0.0, delta * 8.0)
+	hero3d.running = running
+	hero3d.talking = talking
 	hero3d.animate(t, 0.0, 0.0)
 
 

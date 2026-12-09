@@ -35,6 +35,10 @@ var shown := {}  # smoothed HP bars
 var panel: PanelContainer
 var log_label: Label
 var menu: GridContainer
+const HORIZON_TALL := 0.4  # where the sky meets the field, as a share of the arena height (tall screens)
+const HORIZON_WIDE := 0.555
+const TALL_ZOOM := 1.25  # beasts and hero drawn bigger on a tall screen, which has room for them
+const BTN_H := 84.0  # the menu buttons' height (owner: "the battle view button bigger")
 var rng := RandomNumberGenerator.new()
 
 
@@ -187,44 +191,77 @@ func _build_ui() -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(Pal.PANEL, 0.97)
 	sb.border_color = Pal.EDGE
-	sb.border_width_top = 2
-	sb.set_content_margin_all(12)
+	sb.border_width_top = 3
+	sb.corner_radius_top_left = 18
+	sb.corner_radius_top_right = 18
+	sb.set_content_margin_all(14)
+	sb.content_margin_bottom = 20
 	panel.add_theme_stylebox_override("panel", sb)
 	add_child(panel)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
+	vb.add_theme_constant_override("separation", 12)
 	panel.add_child(vb)
 	log_label = Label.new()
 	log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	log_label.custom_minimum_size = Vector2(0, 44)
-	log_label.add_theme_font_size_override("font_size", 17)
+	log_label.custom_minimum_size = Vector2(0, 52)
+	log_label.add_theme_font_size_override("font_size", 20)
+	log_label.add_theme_color_override("font_color", Pal.TEXT)
 	vb.add_child(log_label)
 	menu = GridContainer.new()
 	menu.columns = 2
-	menu.add_theme_constant_override("h_separation", 8)
-	menu.add_theme_constant_override("v_separation", 8)
+	menu.add_theme_constant_override("h_separation", 10)
+	menu.add_theme_constant_override("v_separation", 10)
 	vb.add_child(menu)
 
 
+## A big two-line menu button (owner: the battle buttons were too small on a phone): the title
+## large, the detail under it smaller and softer, a darker lip at the bottom that flattens when
+## pressed.
 func _button(title: String, sub: String, cb: Callable, disabled := false, tint := Pal.BUTTON) -> void:
 	var b := Button.new()
-	b.text = title + ("\n" + sub if sub != "" else "")
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 54)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size = Vector2(0, BTN_H if sub != "" else BTN_H - 18)
 	b.disabled = disabled
-	b.add_theme_font_size_override("font_size", 14)
-	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+	b.focus_mode = Control.FOCUS_NONE
+	for st in ["normal", "hover", "pressed", "disabled"]:
 		var s := StyleBoxFlat.new()
-		s.bg_color = tint.lightened(0.12) if st == "hover" else (tint.darkened(0.3) if st == "disabled" else tint)
-		s.border_color = Pal.BUTTON_EDGE if st != "focus" else Pal.GOLD
-		s.set_border_width_all(1 if st != "focus" else 2)
-		s.set_corner_radius_all(10)
-		s.set_content_margin_all(8)
-		if st == "focus":
-			s.draw_center = false
+		s.bg_color = tint.lightened(0.1) if st == "hover" else (tint.darkened(0.35) if st == "disabled" else tint)
+		s.border_color = tint.darkened(0.45) if st != "disabled" else tint.darkened(0.55)
+		s.set_border_width_all(0)
+		s.border_width_bottom = 2 if st == "pressed" else 5
+		s.set_corner_radius_all(14)
+		s.set_content_margin_all(0)
+		if st == "pressed":
+			s.expand_margin_top = -3
 		b.add_theme_stylebox_override(st, s)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 16
+	box.offset_right = -10
+	box.offset_bottom = -4
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 1)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.modulate.a = 0.45 if disabled else 1.0
+	b.add_child(box)
+	var tl := Label.new()
+	tl.text = title
+	tl.add_theme_font_size_override("font_size", 21)
+	tl.add_theme_color_override("font_color", Pal.TEXT)
+	tl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.35))
+	tl.add_theme_constant_override("shadow_offset_y", 2)
+	tl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(tl)
+	if sub != "":
+		var sl := Label.new()
+		sl.text = sub
+		sl.add_theme_font_size_override("font_size", 14)
+		sl.add_theme_color_override("font_color", Pal.TEXT_SOFT)
+		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sl.max_lines_visible = 2
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(sl)
 	b.pressed.connect(cb)
 	menu.add_child(b)
 
@@ -232,13 +269,14 @@ func _button(title: String, sub: String, cb: Callable, disabled := false, tint :
 func set_menu(kind: String) -> void:
 	for c in menu.get_children():
 		c.queue_free()
+	menu.columns = 4 if size.x > 760 and size.x > size.y * 1.2 else 2  # one row on a wide screen
 	if kind == "":
 		return
 	var h := hero()
 	var me := cur()
 	match kind:
 		"main":
-			_button("Fight", "Choose a move", set_menu.bind("fight"))
+			_button("Fight", "Choose a move", set_menu.bind("fight"), false, Pal.EMBER.darkened(0.2))
 			_button("Items", "Stones %d · Potions %d" % [Game.state.stones, Game.state.potions], set_menu.bind("items"))
 			var alive := Game.party().filter(func(d): return int(d.hp) > 0).size()
 			_button("Beasts", "Switch fighter", set_menu.bind("switch"), alive < 2)
@@ -821,12 +859,22 @@ func _bar(r: Rect2, ratio: float, c: Color) -> void:
 		_rrect(Rect2(r.position, Vector2(r.size.x * clampf(ratio, 0, 1), r.size.y)), c, int(r.size.y / 2))
 
 
-func _info_box(d: Dictionary, key: String, pos: Vector2, w: float, wild: bool, with_hero: bool) -> void:
+## An info box drawn `u` times its normal size (`w` is the width on screen).
+func _scaled_box(d: Dictionary, key: String, pos: Vector2, w: float, u: float, wild: bool, with_hero: bool) -> float:
+	draw_set_transform(pos * (1.0 - u), 0.0, Vector2(u, u))
+	var h := _info_box(d, key, pos, w / u, wild, with_hero)
+	draw_set_transform(Vector2.ZERO)
+	return h * u
+
+
+func _info_box(d: Dictionary, key: String, pos: Vector2, w: float, wild: bool, with_hero: bool) -> float:
 	var mx := Rules.stat(d, 0)
 	shown[key] = lerpf(float(shown.get(key, d.hp)), float(d.hp), 0.15)
 	var ratio := float(shown[key]) / mx
 	var dy := 9.0 if with_hero else 0.0  # your own beast's box has an XP bar under the HP bar
-	var h_box := 157.0 if with_hero else 98.0
+	if wild:
+		dy = -14.0  # no HP numbers on a wild beast: the "Weak to" row moves up
+	var h_box := 157.0 if with_hero else 98.0 + dy
 	_rrect(Rect2(pos, Vector2(w, h_box)), Color(Pal.PANEL, 0.92), 12, Pal.EDGE)
 	_text(pos + Vector2(12, 22), ("Wild " if wild else "") + Rules.dname(d), 15, Pal.TEXT)
 	_text(pos + Vector2(12, 22), "Lv %d" % int(d.lv), 15, Pal.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, w - 24)
@@ -860,6 +908,7 @@ func _info_box(d: Dictionary, key: String, pos: Vector2, w: float, wild: bool, w
 		_bar(Rect2(pos.x + 12, yy + 22, w - 24, 6), float(h.hp) / hs(0), Pal.GOOD)
 		_bar(Rect2(pos.x + 12, yy + 31, w - 24, 3), _xp_shown("xp_hero", int(h.xp), Rules.need(int(h.lv))), Pal.XP)  # hero XP
 		_bar(Rect2(pos.x + 12, yy + 37, w - 24, 5), float(h.mp) / Rules.mp_max(h), Pal.MANA)
+	return h_box
 
 
 ## XP bar fill (0..1), eased toward the real value. On a level-up the XP drops, so the bar
@@ -966,14 +1015,14 @@ func _plan_scenery(foe_x: float) -> void:
 	scenery.sort_custom(func(a, b): return a[2] < b[2])  # far first
 
 
-func _draw_scenery(vw: float, avail: float, foe: Vector2) -> void:
+func _draw_scenery(vw: float, avail: float, hz: float, foe: Vector2) -> void:
 	if scenery.is_empty():
 		_plan_scenery(foe.x / maxf(vw, 1.0))
 	var lib := Data.nature()
 	for it in scenery:
 		var e: Dictionary = lib[it[0]].side
-		var k: float = float(it[3]) * avail / 300.0  # a 300 px picture (a full-size tree) gets the planned height; smaller trees stay smaller
-		var foot := Vector2(float(it[1]) * vw, float(it[2]) * avail)
+		var k: float = float(it[3]) * minf(avail, vw * 0.9) / 300.0  # a 300 px picture (a full-size tree) gets the planned height; smaller trees stay smaller
+		var foot := Vector2(float(it[1]) * vw, hz + (float(it[2]) - HORIZON_WIDE) * minf(avail, vw))
 		draw_texture_rect(e.tex, Rect2(foot - Vector2(e.ax, e.ay) * k, Vector2(e.w, e.h) * k), false, it[4])
 
 
@@ -986,14 +1035,18 @@ func _draw() -> void:
 	var day := not Data.nature().is_empty()  # a daytime sky to go with the trees
 	var sky_top := Pal.SKY_TOP if day else Color("#232c5e")
 	var sky_bot := Pal.SKY_HAZE if day else Color("#4a5a8c")
-	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(vw, 0), Vector2(vw, avail * 0.55), Vector2(0, avail * 0.55)]), PackedColorArray([sky_top, sky_top, sky_bot, sky_bot]))
-	draw_rect(Rect2(0, 0, vw, avail * 0.55), Color(Data.nature_color(en_el), 0.18))
-	draw_polygon(PackedVector2Array([Vector2(0, avail * 0.55), Vector2(vw, avail * 0.55), Vector2(vw, size.y), Vector2(0, size.y)]), PackedColorArray([Pal.FIELD, Pal.FIELD, Pal.FIELD_NEAR, Pal.FIELD_NEAR]))
-	var sc := clampf(minf(vw, avail) / 360.0, 0.55, 1.9)
-	var E := Vector2(vw * 0.7, avail * 0.5)
-	var M := Vector2(vw * 0.24, avail * 0.9)
+	# A tall screen (a phone held upright) puts the horizon higher, so the foe stands on the grass
+	# in front of the trees instead of floating on the horizon line.
+	var tall := avail > vw * 1.15
+	var hz := avail * (HORIZON_TALL if tall else HORIZON_WIDE)
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(vw, 0), Vector2(vw, hz), Vector2(0, hz)]), PackedColorArray([sky_top, sky_top, sky_bot, sky_bot]))
+	draw_rect(Rect2(0, 0, vw, hz), Color(Data.nature_color(en_el), 0.18))
+	draw_polygon(PackedVector2Array([Vector2(0, hz), Vector2(vw, hz), Vector2(vw, size.y), Vector2(0, size.y)]), PackedColorArray([Pal.FIELD, Pal.FIELD, Pal.FIELD_NEAR, Pal.FIELD_NEAR]))
+	var sc := clampf(minf(vw, avail) / 360.0, 0.55, 1.9) * (TALL_ZOOM if tall else 1.0)
+	var E := Vector2(vw * 0.7, hz + minf(vw, avail) * 0.09)
+	var M := Vector2(vw * 0.24, avail * (0.89 if tall else 0.9))
 	var H := Vector2(vw * 0.47, avail * 0.93)
-	_draw_scenery(vw, avail, E)
+	_draw_scenery(vw, avail, hz, E)
 	var art := Art.new(self)
 	art.ell(E.x, E.y, 90 * sc, 22 * sc, Color(0.12, 0.27, 0.14, 0.8))
 	art.ell(M.x, M.y, 100 * sc, 24 * sc, Color(0.12, 0.27, 0.14, 0.8))
@@ -1034,17 +1087,26 @@ func _draw() -> void:
 			var c: Color = proj.col
 			for i in 4:
 				draw_circle(Vector2(x, y), (18 - i * 4) * sc, Color(c.lerp(Color.WHITE, i * 0.25), 0.35 + i * 0.15))
-	var bw := minf(250.0, vw * 0.5)
-	var ey := maxf(14.0, avail * 0.08)
-	_info_box(enemy, "en", Vector2(12, ey), bw, trainer == "", false)
-	var ly := ey + 116
+	# The info boxes grow with the screen (a phone's logical width is 640 or more).
+	var u := clampf(minf(vw, avail * 1.2) / 520.0, 1.0, 1.3)
+	var bw := minf(250.0 * u, vw * 0.5 - 16)
+	var ey := maxf(14.0, avail * 0.04 if tall else avail * 0.06)
+	var ly := ey + _scaled_box(enemy, "en", Vector2(12, ey), bw, u, trainer == "", false) + 8
+	var notes: Array = []
 	if enemy.has("held"):
 		var held: Dictionary = enemy.held
-		var txt := "Carrying: a key" if held.t == "key" else ("Carrying: a potion" if held.t == "potion" else "Carrying: %s" % Data.game.mat_names[held.el])
-		_text(Vector2(18, ly), txt, 12, Pal.TEXT_WARM)
-		ly += 17
+		notes.append(["Carrying a key" if held.t == "key" else ("Carrying a potion" if held.t == "potion" else "Carrying %s" % Data.game.mat_names[held.el]), Pal.TEXT_WARM])
 	if not queue.is_empty():
-		_text(Vector2(18, ly), "+%d more wild beast%s waiting" % [queue.size(), "s" if queue.size() > 1 else ""], 12, Pal.GOLD)
-	_info_box(cur(), "me", Vector2(vw - bw - 12, minf(avail * 0.6, avail - 169)), bw, false, true)
+		notes.append(["+%d more wild beast%s waiting" % [queue.size(), "s" if queue.size() > 1 else ""], Pal.GOLD])
+	for n in notes:  # on a dark pill, so they read over the sky and the trees
+		var fs := int(13 * u)
+		var tw := ThemeDB.fallback_font.get_string_size(n[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		_rrect(Rect2(12, ly, tw + 20, fs + 12), Color(Pal.PANEL, 0.88), int((fs + 12) / 2), Pal.EDGE)
+		_text(Vector2(22, ly + fs + 3), n[0], fs, n[1])
+		ly += fs + 18
+	if tall:  # under the foe's platform, on the right
+		_scaled_box(cur(), "me", Vector2(vw - bw - 12, clampf(E.y + 28 * sc, ly, avail - 157.0 * u - 10)), bw, u, false, true)
+	else:  # a wide screen has no room below the foe: top right, across from the foe's box
+		_scaled_box(cur(), "me", Vector2(vw - bw - 12, ey), bw, u, false, true)
 	if fade > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, fade))

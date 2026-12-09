@@ -429,6 +429,7 @@
  "species": {
   "emberpup": {
    "n": "Emberpup",
+   "blurb": "A baby hellhound with a burning tail. Sturdy and steady.",
    "el": "Fire",
    "type": "Hound",
    "model": "res://models/emberpup.glb",
@@ -447,6 +448,7 @@
   },
   "shadepaw": {
    "n": "Shadepaw",
+   "blurb": "A shadow kitten. The fastest and hardest hitter, but frail.",
    "el": "Dark",
    "type": "Feline",
    "model": "res://models/shadepaw.glb",
@@ -472,6 +474,7 @@
   },
   "galefinch": {
    "n": "Galefinch",
+   "blurb": "A heron chick that rides the wind. Quick and balanced.",
    "el": "Wind",
    "type": "Flying",
    "model": "res://models/galefinch.glb",

@@ -14,6 +14,7 @@ var pal: Dictionary = {}
 var draw_scale := 0.6
 var t := 0.6
 var model3d = null
+var glow := Color(0, 0, 0, 0)  # a soft round glow behind the picture (the new-game pages)
 
 
 func _process(delta: float) -> void:
@@ -22,6 +23,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if glow.a > 0:
+		var c := Vector2(size.x * 0.5, size.y * 0.55)
+		for i in 6:  # a soft disc of light, brighter in the middle
+			draw_circle(c, size.y * (0.5 - i * 0.07), Color(glow, 0.07 + i * 0.025))
+		var art := Art.new(self)
+		art.ell(size.x * 0.5, size.y * 0.95, size.x * 0.32, size.y * 0.06, Color(0, 0, 0, 0.3))
 	if sp != "" and _draw_model(sp, Rules.species(sp).get("model", ""), {}):
 		return
 	if cls != "":
@@ -58,3 +65,19 @@ func _draw_model(id: String, path: String, opts: Dictionary) -> bool:
 	var feet := Vector2(size.x * 0.5, size.y * 0.97)
 	draw_texture_rect(model3d.get_texture(), Rect2(feet - model3d.feet_px() * k, Vector2(model3d.size) * k), false)
 	return true
+
+
+## Hand the 3D view back to Beast3D.spare (kept, not drawing) before this picture goes away, so
+## the next page showing the same beast takes it instead of building a new one (main.gd
+## close_overlay; the title's starters go on to the beast page this way).
+func release(keeper: Node) -> void:
+	if model3d == null or not is_instance_valid(model3d):
+		return
+	var key: String = model3d.get_meta("key", "")
+	if key == "" or Beast3D.spare.has(key):
+		return
+	remove_child(model3d)
+	keeper.add_child(model3d)
+	model3d.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	Beast3D.spare[key] = model3d
+	model3d = null

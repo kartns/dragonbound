@@ -161,7 +161,15 @@ func log_msg(m: String) -> void:
 func fx(who: String, kind: String, dur: float) -> void:
 	fxs.append({"who": who, "kind": kind, "t0": t, "dur": dur})
 	if who == "hero" and models.get("hero") != null:  # the hero's 3D model acts it out (hero_rig.py clips)
-		models["hero"].act({"lunge": "Attack", "hit": "Hit", "faint": "Death", "glow": "Skill"}.get(kind, ""))
+		models["hero"].act({"lunge": "Attack", "hit": "Hit", "faint": "Death"}.get(kind, ""))
+
+
+## The hero's 3D model plays a clip (hero_rig.py), or alt if it has no such clip.
+func hero_anim(clip: String, alt := "") -> void:
+	var v = models.get("hero")
+	if v == null or v.anim == null or int(hero().hp) <= 0:
+		return
+	v.act(clip if v.anim.has_animation(clip) or alt == "" else alt)
 
 
 func an(d: Dictionary, side: String) -> String:
@@ -422,6 +430,7 @@ func enemy_act(k: String) -> void:
 		proj = {"from": "en", "to": "hero", "col": Data.nature_color(m.el), "t0": t + 0.12, "dur": 0.32}
 		await sleep(0.47)
 		if rng.randf() * 100.0 > float(m.a):
+			hero_anim("Dodge")
 			log_msg("It missed!")
 			await sleep(0.8)
 			return
@@ -481,6 +490,7 @@ func hero_act(k: String) -> void:
 			await sleep(0.75)
 		return
 	fx("hero", "glow", 0.6)
+	hero_anim("Cheer" if x.k == "cry" else "Skill", "Skill")
 	match x.k:
 		"guard":
 			guard = 1
@@ -549,6 +559,7 @@ func do_turn(act: Dictionary) -> void:
 				var h := hero()
 				h.hp = mini(hs(0), int(h.hp) + ceili(hs(0) * 0.5))
 				fx("hero", "glow", 0.6)
+				hero_anim("UseItem")
 				log_msg("%s drinks a potion." % hname())
 			else:
 				var d := cur()
@@ -717,6 +728,7 @@ func gain_hero_xp(amt: int) -> void:
 func bind() -> bool:
 	Game.state.stones = int(Game.state.stones) - 1
 	log_msg("You hurl a binding stone...")
+	hero_anim("Throw")
 	proj = {"from": "me", "to": "en", "col": Pal.GOLD, "t0": t, "dur": 0.45}
 	await sleep(0.5)
 	captured = true

@@ -32,6 +32,17 @@ SHEET = args[args.index("--sheet") + 1] if "--sheet" in args else ""
 PREVIEW = args[args.index("--preview") + 1].split(",") if "--preview" in args else []  # library clips for the sheet
 UAL = [os.path.join(ROOT, "Universal Animation Library[Standard]", "Unreal-Godot", "UAL1_Standard.glb"),
        os.path.join(ROOT, "Universal Animation Library 2[Standard]", "Unreal-Godot", "UAL2_Standard.glb")]
+# KayKit Character Animations (CC0, Kay Lousberg; `KayKit_Character_Animations_1.1/` in the repo root, in
+# .gitignore): its clips are named "kk:<clip>" here. Its rig has fewer bones; ours -> its (None: the
+# bone keeps its rest turn against its parent).
+KAYKIT_DIR = os.path.join(ROOT, "KayKit_Character_Animations_1.1", "Animations", "gltf", "Rig_Medium")
+KAYKIT = [os.path.join(KAYKIT_DIR, "Rig_Medium_%s.glb" % n) for n in
+          ("CombatMelee", "CombatRanged", "General", "MovementAdvanced", "MovementBasic", "Simulation", "Special", "Tools")]
+KK_BONES = {"pelvis": "hips", "spine_01": "spine", "spine_03": "chest", "Head": "head"}
+for _s in ("l", "r"):
+    KK_BONES.update({"upperarm_" + _s: "upperarm." + _s, "lowerarm_" + _s: "lowerarm." + _s, "hand_" + _s: "hand." + _s,
+                     "thigh_" + _s: "upperleg." + _s, "calf_" + _s: "lowerleg." + _s, "foot_" + _s: "foot." + _s,
+                     "ball_" + _s: "toes." + _s})
 
 # The clips the game uses, as (name in the game, clip in the library, damping). Loops end in
 # "_Loop". Damping: bone -> share of the clip's turn kept (a jog twists and leans the upper body
@@ -47,17 +58,28 @@ MAP_CLIPS = [  # the map (every hero); "+" chains library clips one after anothe
     ("PickUp", "PickUp_Table", {}),  # picking up a gem or a material
     ("Pray", "Fixing_Kneeling", {}),  # kneeling at a shrine
 ]
-BATTLE_CLIPS = {  # battles, per hero: Battle_Idle loops; Attack, Skill, Hit and Death play once
-    "warrior": [("Battle_Idle_Loop", "Sword_Idle", {}), ("Attack", "Sword_Attack", {}),
-                ("Skill", "Sword_Block", {})],
+# Battles, per hero: Battle_Idle loops; the others play once. "kk:" clips are KayKit's (hands that hold
+# a weapon are turned so the source's weapon direction lands on the hero's, see _prepare). Options:
+# mirror (the arms swap sides), free (no HOLD on the Mage's staff arm), move (share of the hips' travel).
+BATTLE_CLIPS = {
+    "warrior": [("Battle_Idle_Loop", "Sword_Idle", {}),
+                ("Attack", "kk:Melee_1H_Attack_Chop", {}),  # a one-handed overhead chop
+                ("Skill", "kk:Melee_Block", {}),  # Guard: the sword across in front
+                ("Cheer", "kk:Cheering", {"mirror": 1}),  # Battle Cry: the free left fist in the air
+                ("Throw", "kk:Throw", {"mirror": 1}),  # a binding stone, thrown with the free hand
+                ("UseItem", "kk:Use_Item", {"mirror": 1})],  # drinking a potion
     # the library casts with the left hand, the Mage's staff hand: mirrored, he casts with the book
     "mage": [("Battle_Idle_Loop", "Spell_Simple_Idle_Loop", {"mirror": 1}),
-             ("Attack", "Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Exit", {"mirror": 1}),
-             ("Skill", "Spell_Simple_Enter+Spell_Simple_Exit", {"mirror": 1})],
-    "healer": [("Battle_Idle_Loop", "Idle_Shield_Loop", {}), ("Attack", "Melee_Hook+Melee_Hook_Rec", {}),
-               ("Skill", "Shield_OneShot", {})],
+             ("Attack", "kk:Ranged_Magic_Shoot", {"mirror": 1, "free": 1}),  # the staff thrust at the foe
+             ("Skill", "kk:Ranged_Magic_Raise", {"mirror": 1, "free": 1}),  # the staff raised, then pointed
+             ("Throw", "kk:Throw", {}), ("UseItem", "kk:Use_Item", {})],
+    "healer": [("Battle_Idle_Loop", "Idle_Shield_Loop", {}),
+               ("Attack", "kk:Melee_1H_Attack_Chop", {}),
+               ("Skill", "kk:Ranged_Magic_Raise", {}),  # the mace raised in a blessing (Mend, Prayer...)
+               ("Throw", "kk:Throw", {}), ("UseItem", "kk:Use_Item", {})],
 }
-SHARED_BATTLE = [("Hit", "Hit_Chest", {}), ("Death", "Death01", {})]
+SHARED_BATTLE = [("Hit", "Hit_Chest", {}), ("Death", "Death01", {}),
+                 ("Dodge", "kk:Dodge_Backward", {"move": 0.3})]  # a hop back when the foe misses him
 CLIPS = MAP_CLIPS + BATTLE_CLIPS.get(HERO, []) + SHARED_BATTLE
 
 # Joints in metres (Blender: the hero faces -Y, +X is his left). Shared by the three heroes (the
@@ -141,29 +163,45 @@ def set_action(ob, act):
         ad.action_slot = act.slots[0]
 
 
-def load_library():
-    """Import both library files; return the first armature and every action by name."""
-    acts = {}
-    src = None
-    for path in UAL:
-        before = set(bpy.data.objects)
+def _import_armature(paths, prefix):
+    """Import the files; keep the first armature, return it and its clips by name (renamed prefix + name,
+    so the hero's clips can take the library's names)."""
+    acts, src = {}, None
+    for path in paths:
+        if not os.path.exists(path):
+            continue
+        before, before_a = set(bpy.data.objects), set(bpy.data.actions)
         bpy.ops.import_scene.gltf(filepath=path)
         new = [o for o in bpy.data.objects if o not in before]
-        for o in new:
-            if o.type == "ARMATURE" and src is None:
-                src = o
+        if src is None:
+            src = next((o for o in new if o.type == "ARMATURE"), None)
         for o in new:
             if o is not src:
                 bpy.data.objects.remove(o, do_unlink=True)
-    for a in bpy.data.actions:  # renamed, so the hero's clips can take the same names
-        acts[a.name] = a
-        a.name = "UAL_" + a.name
-    set_action(src, None)
-    src.data.pose_position = "POSE"
+        for a in [a for a in bpy.data.actions if a not in before_a]:
+            acts[a.name] = a
+            a.name = prefix + a.name
+    if src:
+        set_action(src, None)
+        src.data.pose_position = "POSE"
     return src, acts
 
 
-def build_rig(hero, src):
+def load_library():
+    """Both sources: the Universal Animation Library (clips by their own name) and KayKit ("kk:<name>").
+    Returns {clip key: (source, action)}; a source is a dict: arm, map (our bone -> its bone), k (hips scale)."""
+    ual, ual_acts = _import_armature(UAL, "UAL_")
+    srcs = {"ual": {"arm": ual, "map": {n: n for n in ORDER}, "calm": True}}
+    clips = {n: (srcs["ual"], a) for n, a in ual_acts.items()}
+    kk, kk_acts = _import_armature(KAYKIT, "KK_")
+    if kk:
+        srcs["kk"] = {"arm": kk, "map": KK_BONES, "calm": False,
+                      "slots": {"hand_l": "handslot.l", "hand_r": "handslot.r"}}
+        clips.update({"kk:" + n: (srcs["kk"], a) for n, a in kk_acts.items()})
+    return srcs, clips
+
+
+def build_rig(hero, src):  # src: the UAL mannequin, whose rolls the bones take
     j = joints(hero)
     arm = bpy.data.armatures.new("HeroRig")
     rig = bpy.data.objects.new("HeroRig", arm)
@@ -259,53 +297,102 @@ def other_side(name):
 ARM_BONES = ("clavicle", "upperarm", "lowerarm", "hand")
 
 
-def _pose_frame(rig, src, tb, sb, k, damp, holding, frame, mirror=False):
-    """Key one frame on the rig from the mannequin's current pose (mirrored: left and right swapped)."""
+def _frame(a, b):
+    """An orthonormal frame with a first, b (made square to a) second."""
+    a = a.normalized()
+    b = (b - a * a.dot(b)).normalized()
+    return Matrix((a, b, a.cross(b))).transposed()
+
+
+WEAPON = {"warrior": {"hand_r": "HW_Sword"}, "healer": {"hand_r": "HH_Mace"}, "mage": {"hand_l": "HM_Crystal"}}
+WEAPON_TIPS = {}  # hand bone -> the far end of the weapon it holds (filled in main)
+
+
+def _prepare(S, tb, ual=None):
+    """Per source: the hips scale and, per arm bone, the turn R from its rest onto ours. For the UAL
+    mannequin R is the shortest turn (build_rig took the rolls from it). Another source's arm bones are
+    first turned the shortest way onto the mannequin's (both rest in a T-pose, palms down), then by the
+    mannequin's R, so a hand's twist means the same on both and the hero's weapon points the right way."""
+    src, sb, m = S["arm"], S["arm"].data.bones, S["map"]
+    sw = src.matrix_world.to_3x3()
+    S["k"] = tb["pelvis"].head_local.z / sb[m["pelvis"]].head_local.z  # the hero's hips are this much lower
+    S["R"] = {}
+    for name in ORDER:
+        if name.startswith(ARM_BONES) and m.get(name):
+            sy = (sw @ sb[m[name]].matrix_local.to_3x3()).col[1]
+            if ual is None:
+                d = (tb[name].tail_local - tb[name].head_local).normalized()
+                S["R"][name] = sy.rotation_difference(d).to_matrix()
+            else:
+                uw = ual["arm"].matrix_world.to_3x3() @ ual["arm"].data.bones[name].matrix_local.to_3x3()
+                S["R"][name] = ual["R"][name] @ sy.rotation_difference(uw.col[1]).to_matrix()
+    # a hand holding a weapon: its slot (the way the source's weapons point) turned onto the hero's
+    # weapon, so a chop swings the blade, not the wrist
+    for name, tip in WEAPON_TIPS.items():
+        slot = S.get("slots", {}).get(name)
+        if slot and name in S["R"]:
+            a1 = (sw @ sb[slot].matrix_local.to_3x3()).col[1].normalized()
+            a2 = (sw @ sb[m[name]].matrix_local.to_3x3()).col[1]
+            b1 = (tip - tb[name].head_local).normalized()
+            b2 = tb[name].matrix_local.to_3x3().col[1]
+            S["R"][name] = _frame(b1, b2) @ _frame(a1, a2).transposed()
+
+
+def _pose_frame(rig, S, tb, damp, holding, frame, mirror=False):
+    """Key one frame on the rig from the source's current pose (mirrored: left and right swapped).
+    Arms copy the source bone's absolute direction (turned by R, its rest onto ours: the mannequins rest
+    in a T-pose, the hero's arms hang); the body and legs copy its turn from its rest."""
+    src, sb, smap = S["arm"], S["arm"].data.bones, S["map"]
     sw = src.matrix_world.to_3x3()
 
     # mirrored, only the arms swap sides: the body keeps the clip's stance
-    def srot(n):  # the mannequin bone's world rotation now, and at rest
+    def srot(n, mir=False):  # the source bone's world rotation now, and at rest
         m = (sw @ src.pose.bones[n].matrix.to_3x3()).normalized()
-        return MIRROR @ m @ MIRROR if mirror and n.startswith(ARM_BONES) else m
+        return MIRROR @ m @ MIRROR if mir else m
 
-    def srest(n):
+    def srest(n, mir=False):
         m = sw @ sb[n].matrix_local.to_3x3()
-        return MIRROR @ m @ MIRROR if mirror and n.startswith(ARM_BONES) else m
+        return MIRROR @ m @ MIRROR if mir else m
 
     pose = {}  # armature-space pose matrices of the rig, filled parent first
     for name in ORDER:
-        sn = other_side(name) if mirror and name.startswith(ARM_BONES) else name  # the mannequin bone it follows
-        s = src.pose.bones[sn]
-        rot = srot(sn)
-        if name in damp and not name.startswith(ARM_BONES):  # keep only part of the bone's own turn against its parent's
-            sp = s.parent
-            prot = srot(sp.name) if sp else Matrix.Identity(3)
-            prest = srest(sp.name) if sp else Matrix.Identity(3)
-            own = (prot @ prest.inverted() @ srest(sn)).to_quaternion()
-            rot = own.slerp(rot.to_quaternion(), damp[name]).to_matrix()
-        if not name.startswith(ARM_BONES):
-            # body and legs: both models stand the same way at rest, so the hero's bone turns as much
-            # as the mannequin's turns from its rest (its rest spine and legs are not quite upright,
-            # so copying the direction would tilt the hero)
-            rot = rot @ srest(sn).inverted() @ tb[name].matrix_local.to_3x3()
-        elif mirror:  # an arm: the mirrored direction, with the roll the hero's own bone has
-            rot = rot @ srest(sn).inverted() @ (sw @ sb[name].matrix_local.to_3x3())
+        is_arm = name.startswith(ARM_BONES)
+        mir = mirror and is_arm
+        sn = smap.get(other_side(name) if mir else name)  # the source bone it follows
         rest = tb[name].matrix_local
         par = tb[name].parent
-        if name == "pelvis":
-            moved = (src.matrix_world @ s.head) - (src.matrix_world @ sb["pelvis"].head_local)
-            head = rest.translation + moved * k
-            base = rest
+        base = rest if name == "pelvis" else pose[par.name] @ (par.matrix_local.inverted() @ rest)
+        if sn is None:  # no such bone in the source: keep the rest turn against the parent
+            pose[name] = base
+            basis = Matrix.Identity(4)
         else:
-            base = pose[par.name] @ (par.matrix_local.inverted() @ rest)
-            head = base.translation
-        want = Matrix.Translation(head) @ rot.to_4x4()
-        basis = base.inverted() @ want
-        if name in HOLD.get(HERO, {}) and holding:  # only part of the way from the modelled pose
-            q = Quaternion().slerp(basis.to_quaternion(), HOLD[HERO][name])
-            basis = Matrix.Translation(basis.translation) @ q.to_matrix().to_4x4()
-            want = base @ basis
-        pose[name] = want
+            s = src.pose.bones[sn]
+            rot = srot(sn, mir)
+            if name in damp and not is_arm:  # keep only part of the bone's own turn against its parent's
+                sp = s.parent
+                prot = srot(sp.name) if sp else Matrix.Identity(3)
+                prest = srest(sp.name) if sp else Matrix.Identity(3)
+                own = (prot @ prest.inverted() @ srest(sn)).to_quaternion()
+                rot = own.slerp(rot.to_quaternion(), damp[name]).to_matrix()
+            if not is_arm:
+                # body and legs: both models stand the same way at rest, so the hero's bone turns as much
+                # as the source's turns from its rest (the mannequins' rest spines and legs are not quite
+                # upright, so copying the direction would tilt the hero)
+                rot = rot @ srest(sn).inverted() @ rest.to_3x3()
+            else:
+                rot = rot @ srest(sn, mir).inverted() @ S["R"][name].inverted() @ rest.to_3x3()
+            if name == "pelvis":
+                moved = (src.matrix_world @ s.head) - (src.matrix_world @ sb[sn].head_local)
+                head = rest.translation + moved * S["k"] * damp.get("move", 1.0)
+            else:
+                head = base.translation
+            want = Matrix.Translation(head) @ rot.to_4x4()
+            basis = base.inverted() @ want
+            if name in HOLD.get(HERO, {}) and holding:  # only part of the way from the modelled pose
+                q = Quaternion().slerp(basis.to_quaternion(), HOLD[HERO][name])
+                basis = Matrix.Translation(basis.translation) @ q.to_matrix().to_4x4()
+                want = base @ basis
+            pose[name] = want
         pb = rig.pose.bones[name]
         pb.rotation_quaternion = basis.to_quaternion()
         pb.keyframe_insert("rotation_quaternion", frame=frame)
@@ -314,42 +401,45 @@ def _pose_frame(rig, src, tb, sb, k, damp, holding, frame, mirror=False):
             pb.keyframe_insert("location", frame=frame)
 
 
-def retarget(rig, src, acts):
-    """One action per clip on the rig: each bone takes the mannequin bone's world rotation."""
+def retarget(rig, srcs, acts):
+    """One action per clip on the rig, from either source."""
     scene = bpy.context.scene
     tb = rig.data.bones
-    sb = src.data.bones
-    k = (tb["pelvis"].head_local.z) / (sb["pelvis"].head_local.z)  # the hero's hips are this much lower
+    _prepare(srcs["ual"], tb)
+    for key, S in srcs.items():
+        if key != "ual":
+            _prepare(S, tb, srcs["ual"])
     for pb in rig.pose.bones:
         pb.rotation_mode = "QUATERNION"
     made = []
     for game_name, clip, damp in CLIPS:
-        holding = (game_name, clip, damp) in MAP_CLIPS or HERO == "mage"
+        holding = ((game_name, clip, damp) in MAP_CLIPS or HERO == "mage") and not damp.get("free")
         mirror = bool(damp.get("mirror"))
-        damp = {**CALM_HEAD, **{b: v for b, v in damp.items() if b != "mirror"}}
+        parts = [acts[p] for p in clip.split("+")]
+        calm = CALM_HEAD if parts[0][0]["calm"] else {}
+        damp = {**calm, **{b: v for b, v in damp.items() if b not in ("mirror", "free")}}  # "move": share of the hips' travel kept
         act = bpy.data.actions.new(game_name)
         act.use_fake_user = True
         set_action(rig, act)
         out_f = 0
-        for part in clip.split("+"):
-            sa = acts[part]
-            set_action(src, sa)
-            f0, f1 = int(sa.frame_range[0]), int(sa.frame_range[1])
+        for S, sa in parts:
+            set_action(S["arm"], sa)
+            f0, f1 = int(sa.frame_range[0]), int(round(sa.frame_range[1]))
             for f in range(f0, f1 + 1):
                 scene.frame_set(f)
-                _pose_frame(rig, src, tb, sb, k, damp, holding, out_f, mirror)
+                _pose_frame(rig, S, tb, damp, holding, out_f, mirror)
                 out_f += 1
+            set_action(S["arm"], None)
         # keep it for the exporter as its own NLA strip
         track = rig.animation_data.nla_tracks.new()
         track.name = game_name
         track.strips.new(game_name, 0, act)
         set_action(rig, None)
         made.append(act)
-    set_action(src, None)
     return made
 
 
-def render_sheet(rig, path, clips, cols=6, low=bool(PREVIEW)):
+def render_sheet(rig, path, clips, cols=int(os.environ.get("RIG_COLS", 6)), low=bool(PREVIEW)):
     """Frames of each clip in a row (front three-quarter view), for the owner to look at."""
     import numpy as np
     scene = bpy.context.scene
@@ -402,20 +492,27 @@ def main():
     head = bpy.data.objects.get("HeadPivot")
     for o in head.children_recursive if head else []:
         o["head_part"] = True
-    src, acts = load_library()
-    rig = build_rig(HERO, src)
+    srcs, acts = load_library()
+    rig = build_rig(HERO, srcs["ual"]["arm"])
     skin(rig, meshes)
+    for hand, part in WEAPON.get(HERO, {}).items():
+        head = rig.data.bones[hand].head_local
+        pts = [v.co for o in meshes if o.name.startswith(part) for v in o.data.vertices]
+        if pts:
+            WEAPON_TIPS[hand] = max(pts, key=lambda p: (p - head).length)
     for o in list(hero_root.children_recursive) + [hero_root]:
         if o.type == "EMPTY":
             bpy.data.objects.remove(o, do_unlink=True)
     rig.name = "Hero" + HERO.capitalize()
     if PREVIEW:
-        CLIPS[:] = [(c, c, {}) for c in PREVIEW]
+        opts = {o: 1 for o in os.environ.get("RIG_OPTS", "").split(",") if o}  # e.g. mirror,free
+        CLIPS[:] = [(c, c, dict(opts)) for c in PREVIEW]
     elif os.environ.get("RIG_BATTLE_SHEET"):  # just this hero's battle clips, for a look
         CLIPS[:] = BATTLE_CLIPS.get(HERO, []) + SHARED_BATTLE
         PREVIEW.append("battle")
-    made = retarget(rig, src, acts)
-    bpy.data.objects.remove(src, do_unlink=True)
+    made = retarget(rig, srcs, acts)
+    for S in srcs.values():
+        bpy.data.objects.remove(S["arm"], do_unlink=True)
     if os.environ.get("RIG_DEBUG"):
         for act in made:
             set_action(rig, act)

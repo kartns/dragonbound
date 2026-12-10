@@ -58,7 +58,18 @@ const R2B := [0, 90]
 const FARM_PPM := 26.0  # the farm: wheat about waist high on a villager, the scarecrow a head taller
 const ROOM_PPM := 16.0  # room furniture: a chair about 20 px tall, a table about 30 px with what stands on it
 const TAVERN_PPM := 20.0  # the tavern pieces: the fireplace about one tile wide, the chimney up to the wall top
+const BIRD_PPM := 13.0  # the ambient sparrow (about 1 m long as modelled): a dozen pixels long on the map
+const BUTTERFLY_PPM := 14.0  # the ambient butterfly (about 1 m across as modelled)
 const FLAT := {
+	# ambient life (ambient_build.py, world: ambient.gd)
+	"ambient/AmbientBird_perch": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientBird_peck": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientBird_flyA": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientBird_flyB": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientBird_flyC": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientButterfly_A": ["butterfly", BUTTERFLY_PPM, R4],
+	"ambient/AmbientButterfly_B": ["butterfly", BUTTERFLY_PPM, R4],
+	"ambient/AmbientButterfly_C": ["butterfly", BUTTERFLY_PPM, R4],
 	# the farm in the north-west meadow (farm_build.py): crops in the fields, hay and a scarecrow
 	"farm/FarmWheat": ["crop", FARM_PPM, [0, 120, 240]],
 	"farm/FarmCabbage": ["crop", FARM_PPM, [0, 120, 240]],

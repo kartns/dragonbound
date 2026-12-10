@@ -54,6 +54,7 @@ Every push that changes the game runs `.github/workflows/build.yml` on GitHub Ac
 | `models/*.glb` | 3D beast models exported from Blender (named in a species' `model` in `game_data.json`) |
 | `scripts/portrait.gd` | Small animated beast or person for menus (a beast with a 3D model is shown as the model), with an optional soft glow behind it |
 | `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement, encounters |
+| `scripts/ambient.gd` | Ambient life outdoors: sparrows that fly off when you run past, butterflies at the flowers, chimney and campfire smoke, blowing leaves, ripples on the lake |
 | `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call (with a colour per corner where the grass blends) |
 | `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |
 | `shaders/world_anim.gdshader` | Animates water, grass and shrines on the GPU |

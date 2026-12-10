@@ -20,6 +20,9 @@ const D := preload("res://scripts/data.gd")
 const Art := preload("res://scripts/art.gd")
 const Rules := preload("res://scripts/rules.gd")
 const Pal := preload("res://scripts/palette.gd")  # the game's colours
+const Ambient := preload("res://scripts/ambient.gd")
+const AMBIENT := true  # ambient life outdoors: birds, butterflies, smoke, leaves, rings (false: none)
+var ambient: Node2D = null
 const Geo := preload("res://scripts/geo.gd")
 const Layer := preload("res://scripts/layer.gd")
 const Beast3D := preload("res://scripts/beast3d.gd")
@@ -772,6 +775,8 @@ func _process(delta: float) -> void:
 			pair[0].queue_redraw()
 		bubble_layer.queue_redraw()
 		_update_shines()
+		if ambient:
+			ambient.tick(delta)
 
 
 func _try_step(n: Vector2i) -> void:
@@ -800,6 +805,8 @@ func _arrive() -> void:
 	st.py = py
 	Game.save_soon()
 	moved.emit()
+	if ambient:
+		ambient.on_step(Vector2i(px, py))
 	if _check_ambush():
 		return
 	var tl := Data.tile(px, py)
@@ -1180,6 +1187,11 @@ func _build_layers() -> void:
 	# Road pieces and ground patches lie flat on the ground, under everything else.
 	if not flat_paint.is_empty():
 		_new_layer(self, 0.0, _flat_pictures.bind(flat_paint), false)
+	ambient = null
+	if Data.area == D.OUTDOOR and AMBIENT:  # birds, butterflies, smoke, leaves, rings on the water (ambient.gd)
+		ambient = Ambient.new()
+		ambient.w = self
+		add_child(ambient)  # its own drawing (the rings) lies just above the lake
 	props = Node2D.new()
 	props.y_sort_enabled = true
 	add_child(props)
@@ -1238,6 +1250,8 @@ func _build_layers() -> void:
 	hero_layer = _new_layer(props, 0.0, _paint_hero, false)
 	bubble_layer = _new_layer(self, 0.0, _paint_bubbles, false)
 	bubble_layer.z_index = 10
+	if ambient:
+		ambient.attach()
 	rustle_layers = [_new_layer(props, 0.0, _paint_rustle.bind(0), false), _new_layer(props, 0.0, _paint_rustle.bind(1), false)]
 
 

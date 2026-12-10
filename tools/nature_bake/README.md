@@ -88,6 +88,18 @@ blender -b --python tools/nature_bake/farm_build.py
 
 Re-bake them with `-- --only farm/`.
 
+## Ambient life
+
+The sparrow (`ambient/AmbientBird_perch`, `_peck`, `_flyA`, `_flyB`, `_flyC`, kind `bird`, `BIRD_PPM`) and the
+butterfly (`ambient/AmbientButterfly_A`, `_B`, `_C`, kind `butterfly`, `BUTTERFLY_PPM`, white wings the game tints)
+are our own low-poly models, one model per pose, four turns each, built by `ambient_build.py`:
+
+```
+blender -b --python tools/nature_bake/ambient_build.py
+```
+
+Re-bake them with `-- --only ambient/`. `godot/scripts/ambient.gd` uses them.
+
 ## Mountains and rocks around the island
 
 The land beyond the map (`world.gd` `_add_surroundings`) uses six more Cenji rocks, in `FLAT`: the big cliffs

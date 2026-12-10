@@ -67,8 +67,15 @@ const TURN_SPRING := 90.0  # map view: how hard the body swings toward where it 
 const TURN_DAMP := 17.0  # ... and how much that swing is braked, so it settles without overshooting
 const GOAL_JUMP := 0.35  # radians in one frame: more is a new heading, not a steady turn
 const TURN_MAX := 11.0  # radians a second at most (a half turn in about 0.35 s)
-const LEAN_K := 0.018  # sideways lean per radian a second of turning ...
-const LEAN_MAX := 0.16  # ... up to about 9 degrees
+const LEAN_K := 0.03  # sideways lean of the whole body per radian a second of turning ...
+const LEAN_MAX := 0.22  # ... up to about 13 degrees
+const TWIST_K := 0.8  # the chest, neck and head turn ahead into the turn: this share of the turn left ...
+const TWIST_VEL := 0.06  # ... plus this much per radian a second of turning ...
+const TWIST_MAX := 0.75  # ... up to about 43 degrees in all (most of it in the head)
+const BEND_K := 0.045  # the spine bends sideways into the curve per radian a second of turning ...
+const BEND_MAX := 0.3  # ... up to about 17 degrees over the three spine bones
+const BodyBend := preload("res://scripts/body_bend.gd")
+var bender: BodyBend  # body_bend.gd on the hero's skeleton (map view, rigged heroes only)
 var anim: AnimationPlayer  # the model's clips, if it has any
 var running := false  # map view: the hero runs (B held) instead of walking
 var pace := 1.0  # map view: walk / run clip speed factor (a light push on the stick walks slower)
@@ -154,6 +161,10 @@ func setup(species_id: String, path: String, flip: bool, portrait := false, opts
 	for n in model.find_children("*Fire", "Node3D", true, false):
 		_add_fire(n)
 	anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var sk := _find_skeleton(model)
+	if map_view and sk:
+		bender = BodyBend.new()
+		sk.add_child(bender)
 	if anim:
 		if map_view:
 			play("Idle")
@@ -332,7 +343,19 @@ func _turn(t: float) -> void:
 			yaw_vel = 0.0
 		var lean_goal := clampf(-yaw_vel * LEAN_K * (0.4 + stride), -LEAN_MAX, LEAN_MAX)
 		lean = lerpf(lean, lean_goal, 1.0 - exp(-dt * 14.0))
+		if bender:
+			var tw := clampf(diff * TWIST_K + yaw_vel * TWIST_VEL, -TWIST_MAX, TWIST_MAX)
+			var bd := clampf(-yaw_vel * BEND_K * (0.3 + stride), -BEND_MAX, BEND_MAX)
+			var k := 1.0 - exp(-dt * 12.0)
+			bender.twist = lerpf(bender.twist, tw, k)
+			bender.bend = lerpf(bender.bend, bd, k)
 	model.rotation = Vector3((0.07 if running else 0.025) * stride, yaw, lean)
+
+
+func _find_skeleton(n: Node) -> Skeleton3D:
+	for c in n.find_children("*", "Skeleton3D", true, false):
+		return c as Skeleton3D
+	return null
 
 
 ## How far the body still has to turn to face where it is going (radians, 0 .. PI).

@@ -539,7 +539,14 @@ func _reset_npcs() -> void:
 			"facing": Vector2i(int(n.face[0]), int(n.face[1])) if n.has("face") else Vector2i(0, 1),
 			"radius": int(n.get("wander", 0)), "step": step, "wait": rng.randf_range(0.5, 3.0),
 			"bark_t": rng.randf_range(3.0, 12.0), "bark": "", "bark_left": 0.0,
+			# villager life (see _npc_life): looking around, noticing the hero, chatting with each other
+			"rest_face": Vector2i(int(n.face[0]), int(n.face[1])) if n.has("face") else Vector2i(0, 1),
+			"look_t": rng.randf_range(3.0, 9.0), "look_left": 0.0, "watch_t": 0.0, "noticed": false,
+			"emote": "", "emote_left": 0.0, "emote_cool": 0.0, "hop_left": 0.0,
+			"chat_with": "", "chat_lines": [], "chat_i": 0, "chat_t": 0.0, "chat_first": true,
 		}
+	chat_cool = rng.randf_range(3.0, 8.0)
+	chat_pairs_cool.clear()
 
 
 func _npc_tile_f(s: Dictionary) -> Vector2:
@@ -561,6 +568,7 @@ func end_talk() -> void:
 
 func _update_npcs(delta: float) -> void:
 	var hero := Vector2i(px, py)
+	_update_chats(delta, hero)
 	var showing := 0
 	for id in npcs:
 		if npcs[id].bark_left > 0.0:
@@ -572,7 +580,7 @@ func _update_npcs(delta: float) -> void:
 			s.bark_left -= delta
 		else:
 			s.bark_t -= delta
-			if s.bark_t <= 0.0:
+			if s.bark_t <= 0.0 and s.chat_with == "":
 				s.bark_t = rng.randf_range(8.0, 18.0)
 				var dd: Dictionary = Data.game.get("dialogue", {}).get(id, {})
 				var barks: Array = dd.get("barks", [])
@@ -597,10 +605,13 @@ func _update_npcs(delta: float) -> void:
 			if next_to_hero:
 				s.facing = d
 			s.wait = maxf(s.wait, 1.0)
+			if s.chat_with != "":
+				_end_chat(id)
+			continue
+		if _npc_life(id, s, hero, delta):
+			s.wait = maxf(s.wait, 0.6)  # busy looking at the hero or chatting: no wandering
 			continue
 		if s.radius <= 0:
-			if s.npc.has("face") and ambush.get("id", "") != id:
-				s.facing = _watch_dir(s)  # look back at the road once the hero has gone
 			continue
 		s.wait -= delta
 		if s.wait > 0.0:
@@ -616,6 +627,215 @@ func _update_npcs(delta: float) -> void:
 			s.pos = n
 			s.prog = 0.0
 			things[n] = {"kind": "npc", "npc": s.npc}
+
+
+# ---------- villager life: idle looks, noticing the hero, emotes, chatting with each other ----------
+# (owner: "the NPCs are not too live"). All in code on top of the baked stand / stride pictures:
+# a slow breathing in _paint_npc, glances around, turning to watch the hero for a moment when he
+# comes near (now and then with a little emote bubble: "!", a note, dots or a heart; children hop),
+# and two villagers who stand near each other now and then turn to each other and chat in speech
+# bubbles (game_data.json "chatter").
+
+const NOTICE_RANGE := 3  # tiles: villagers turn to look at a hero this close
+const CHAT_RANGE := 4  # tiles apart two villagers can chat
+const CHAT_LINE_T := 2.6  # seconds a chat line shows
+const CHAT_GAP := 0.5  # pause between two lines
+const EMOTE_T := 1.6
+var chat_cool := 5.0  # seconds until the next chat may start
+var chat_pairs_cool := {}  # "a|b" -> seconds before that pair chats again
+
+
+static func _toward(d: Vector2i) -> Vector2i:
+	if d == Vector2i.ZERO:
+		return Vector2i(0, 1)
+	if absi(d.x) >= absi(d.y):
+		return Vector2i(signi(d.x), 0)
+	return Vector2i(0, signi(d.y))
+
+
+## A trainer who has not been beaten keeps watching the road (its line of sight).
+func _on_watch(id: String, s: Dictionary) -> bool:
+	return s.npc.has("trainer") and s.npc.has("sight") and not Game.state.flags.has("won_" + id)
+
+
+## Looks, noticing and chatting for a villager standing on its tile. True while it is busy
+## (watching the hero or chatting) and should not wander off.
+func _npc_life(id: String, s: Dictionary, hero: Vector2i, delta: float) -> bool:
+	s.emote_left = maxf(0.0, s.emote_left - delta)
+	s.emote_cool = maxf(0.0, s.emote_cool - delta)
+	s.hop_left = maxf(0.0, s.hop_left - delta)
+	if ambush.get("id", "") == id:
+		return true
+	var watching := _on_watch(id, s)
+	if watching:
+		s.facing = _watch_dir(s)  # eyes on the road
+		return false
+	if s.chat_with != "":
+		return true
+	var d: Vector2i = hero - s.pos
+	var dist := absi(d.x) + absi(d.y)
+	# the hero comes near: turn and watch him for a moment, now and then with an emote
+	if dist <= NOTICE_RANGE and active:
+		if not s.noticed:
+			s.noticed = true
+			s.watch_t = rng.randf_range(2.0, 4.0)
+			if s.emote_cool <= 0.0 and s.bark_left <= 0.0 and rng.randf() < 0.5:
+				_npc_emote(id, s)
+		if s.watch_t > 0.0:
+			s.watch_t -= delta
+			s.facing = _toward(d)
+			s.look_left = 0.0
+			if s.watch_t <= 0.0:
+				s.look_left = rng.randf_range(0.8, 2.0)  # keep looking a little, then turn back
+			return true
+	elif dist > NOTICE_RANGE + 2:
+		s.noticed = false
+	# glance around now and then, then back to the way they stand
+	if s.radius <= 0 or s.wait > 0.5:
+		if s.look_left > 0.0:
+			s.look_left -= delta
+			if s.look_left <= 0.0 and s.radius <= 0:
+				s.facing = s.rest_face
+		else:
+			s.look_t -= delta
+			if s.look_t <= 0.0:
+				s.look_t = rng.randf_range(4.0, 10.0)
+				var dirs: Array = DIRS.filter(func(v): return v != s.facing)
+				s.facing = dirs[rng.randi() % dirs.size()]
+				s.look_left = rng.randf_range(1.2, 2.8)
+	return false
+
+
+func _npc_emote(id: String, s: Dictionary) -> void:
+	var child := float(s.npc.get("pal", {}).get("k", 1.0)) < 0.9
+	var kind := "note"
+	if not Game.state.flags.has("met_" + id):
+		kind = "!"
+	elif child:
+		kind = ["note", "heart", "!"][rng.randi() % 3]
+	else:
+		kind = ["note", "dots", "dots", "heart"][rng.randi() % 4]
+	s.emote = kind
+	s.emote_left = EMOTE_T
+	s.emote_cool = rng.randf_range(20.0, 35.0)
+	if child:
+		s.hop_left = 0.6  # children hop with excitement
+
+
+func _chat_free(id: String, s: Dictionary, hero: Vector2i) -> bool:
+	if s.prog < 1.0 or s.chat_with != "" or id == talking_id or s.bark_left > 0.0 or s.watch_t > 0.0:
+		return false
+	if _on_watch(id, s) or ambush.get("id", "") == id or s.npc.has("beast"):
+		return false
+	return absi(hero.x - s.pos.x) + absi(hero.y - s.pos.y) > 1
+
+
+## Now and then two villagers standing near each other (and near enough the hero to be seen)
+## turn to each other and talk, one bubble after the other.
+func _update_chats(delta: float, hero: Vector2i) -> void:
+	for k in chat_pairs_cool.keys():
+		chat_pairs_cool[k] -= delta
+		if chat_pairs_cool[k] <= 0.0:
+			chat_pairs_cool.erase(k)
+	# running chats: next line
+	for id in npcs:
+		var s: Dictionary = npcs[id]
+		if s.chat_with == "" or not s.chat_first:
+			continue
+		s.chat_t -= delta
+		if s.chat_t > 0.0:
+			continue
+		var lines: Array = s.chat_lines
+		if s.chat_i >= lines.size():
+			_end_chat(id)
+			continue
+		var who: String = id if s.chat_i % 2 == 0 else s.chat_with
+		var w: Dictionary = npcs[who]
+		w.bark = lines[s.chat_i]
+		w.bark_left = CHAT_LINE_T
+		s.chat_i += 1
+		s.chat_t = CHAT_LINE_T + CHAT_GAP
+	if not active:
+		return
+	for id in npcs:
+		if npcs[id].chat_with != "":
+			return  # one chat at a time, or the town is all bubbles
+	chat_cool -= delta
+	if chat_cool > 0.0:
+		return
+	chat_cool = rng.randf_range(4.0, 9.0)
+	var pairs: Array = []
+	var ids: Array = npcs.keys()
+	for i in ids.size():
+		var a: Dictionary = npcs[ids[i]]
+		if absi(hero.x - a.pos.x) + absi(hero.y - a.pos.y) > 12 or not _chat_free(ids[i], a, hero):
+			continue
+		for j in range(i + 1, ids.size()):
+			var b: Dictionary = npcs[ids[j]]
+			var dd: Vector2i = b.pos - a.pos
+			if absi(dd.x) + absi(dd.y) > CHAT_RANGE or not _chat_free(ids[j], b, hero):
+				continue
+			var key := _pair_key(ids[i], ids[j])
+			if not chat_pairs_cool.has(key):
+				pairs.append([ids[i], ids[j]])
+	if pairs.is_empty():
+		return
+	var pick: Array = pairs[rng.randi() % pairs.size()]
+	_start_chat(pick[0], pick[1])
+
+
+static func _pair_key(a: String, b: String) -> String:
+	return a + "|" + b if a < b else b + "|" + a
+
+
+func _start_chat(a: String, b: String) -> void:
+	var chatter: Dictionary = Data.game.get("chatter", {})
+	var key := _pair_key(a, b)
+	var first := a if a < b else b
+	var sets: Array = chatter.get(key, [])
+	if sets.is_empty():
+		var ca := float(npcs[a].npc.get("pal", {}).get("k", 1.0)) < 0.9
+		var cb := float(npcs[b].npc.get("pal", {}).get("k", 1.0)) < 0.9
+		var group := "kids" if ca and cb else ("kid_grown" if ca or cb else "grown")
+		sets = chatter.get(group, [])
+		if group == "kid_grown":
+			first = a if ca else b  # the child speaks first in these
+		else:
+			first = [a, b][rng.randi() % 2]
+	if sets.is_empty():
+		return
+	var other := b if first == a else a
+	var sa: Dictionary = npcs[first]
+	var sb: Dictionary = npcs[other]
+	sa.chat_with = other
+	sb.chat_with = first
+	sa.chat_first = true
+	sb.chat_first = false
+	sa.chat_lines = sets[rng.randi() % sets.size()]
+	sa.chat_i = 0
+	sa.chat_t = 0.4
+	sa.look_left = 0.0
+	sb.look_left = 0.0
+	sa.facing = _toward(sb.pos - sa.pos)
+	sb.facing = _toward(sa.pos - sb.pos)
+	chat_pairs_cool[key] = rng.randf_range(40.0, 70.0)
+
+
+func _end_chat(id: String) -> void:
+	var s: Dictionary = npcs.get(id, {})
+	if s.is_empty() or s.chat_with == "":
+		return
+	var o: Dictionary = npcs.get(s.chat_with, {})
+	s.chat_with = ""
+	s.chat_lines = []
+	s.look_left = rng.randf_range(0.6, 1.5)
+	s.bark_t = maxf(s.bark_t, 8.0)  # no bark right after a chat
+	if not o.is_empty():
+		o.chat_with = ""
+		o.chat_lines = []
+		o.look_left = rng.randf_range(0.6, 1.5)
+		o.bark_t = maxf(o.bark_t, 8.0)
+	chat_cool = maxf(chat_cool, rng.randf_range(3.0, 7.0))
 
 
 func _npc_can_step(s: Dictionary, n: Vector2i) -> bool:
@@ -645,6 +865,12 @@ func _paint_bubbles(ci: CanvasItem) -> void:
 	var font := ThemeDB.fallback_font
 	for id in npcs:
 		var s: Dictionary = npcs[id]
+		if s.bark_left <= 0.0 and s.get("emote_left", 0.0) > 0.0:
+			var ep := _npc_tile_f(s)
+			var ek := float(s.npc.get("pal", {}).get("k", 0.75 if s.npc.has("beast") else 1.0))
+			var hop := absf(sin(s.hop_left / 0.6 * TAU)) * 7.0 * ek if s.hop_left > 0.0 else 0.0
+			_paint_emote(ci, iso(ep.x, ep.y) + Vector2(0, -42.0 * ek - 8.0 - hop), s.emote, EMOTE_T - s.emote_left, s.emote_left)
+			continue
 		if s.bark_left <= 0.0:
 			continue
 		var p := _npc_tile_f(s)
@@ -660,6 +886,40 @@ func _paint_bubbles(ci: CanvasItem) -> void:
 		ci.draw_colored_polygon(PackedVector2Array([head + Vector2(-5, 1), head + Vector2(5, 1), head + Vector2(0, 8)]), white)
 		ci.draw_style_box(_bubble_sb, box)
 		ci.draw_string(font, Vector2(box.position.x + 8.0, box.position.y + 17.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.12, 0.1, 0.16, fade))
+
+
+## A small round bubble over a villager's head with "!", a music note, three dots or a heart.
+## `age` seconds since it popped up, `left` seconds before it goes.
+func _paint_emote(ci: CanvasItem, at: Vector2, kind: String, age: float, left: float) -> void:
+	var pop := clampf(age / 0.18, 0.0, 1.0)
+	var k := pop * (1.0 + 0.25 * sin(pop * PI))  # a little overshoot as it pops up
+	var a := clampf(left / 0.25, 0.0, 1.0)
+	var c := at + Vector2(0, -12.0 * k)
+	var white := Color(1, 1, 1, 0.95 * a)
+	var ink := Color(0.12, 0.1, 0.16, a)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-4, 8) * k, c + Vector2(4, 8) * k, c + Vector2(0, 14) * k]), white)
+	ci.draw_circle(c, 12.0 * k, white)
+	if k < 0.3:
+		return
+	match kind:
+		"!":
+			var red := Color(Pal.BAD, a)
+			ci.draw_rect(Rect2(c + Vector2(-1.8, -8) * k, Vector2(3.6, 10) * k), red)
+			ci.draw_circle(c + Vector2(0, 6) * k, 2.0 * k, red)
+		"dots":
+			for i in 3:
+				ci.draw_circle(c + Vector2(-6 + i * 6, 1) * k, 1.8 * k, ink)
+		"heart":
+			var red := Color(Pal.BAD, a)
+			ci.draw_circle(c + Vector2(-3, -2) * k, 3.6 * k, red)
+			ci.draw_circle(c + Vector2(3, -2) * k, 3.6 * k, red)
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-6.4, -0.6) * k, c + Vector2(6.4, -0.6) * k, c + Vector2(0, 7) * k]), red)
+		_:  # a music note
+			ci.draw_set_transform(c + Vector2(-2.5, 4) * k - ci.position, -0.35, Vector2(1.25, 0.9) * k)
+			ci.draw_circle(Vector2.ZERO, 3.0, ink)
+			ci.draw_set_transform(-ci.position)
+			ci.draw_line(c + Vector2(0.8, 4) * k, c + Vector2(0.8, -7) * k, ink, 1.8 * k)
+			ci.draw_line(c + Vector2(0.8, -7) * k, c + Vector2(5, -3.5) * k, ink, 2.0 * k)
 
 
 # ---------- movement ----------
@@ -3597,8 +3857,19 @@ func _paint_npc(ci: CanvasItem, n: Dictionary) -> void:
 	var pic := _npc_picture(n.id, f, s)
 	if not pic.is_empty():
 		var k := 0.72 if float(n.pal.get("k", 1.0)) < 0.9 else 1.0
-		Art.new(ci).ell(sp.x, sp.y, 10.0 * k, 4.0 * k, Color(0, 0, 0, 0.3))
-		ci.draw_texture_rect(pic[0], pic[1], false)
+		var hop := 0.0
+		if s.get("hop_left", 0.0) > 0.0:  # two little hops
+			hop = absf(sin(s.hop_left / 0.6 * TAU)) * 7.0 * k
+		Art.new(ci).ell(sp.x, sp.y, 10.0 * k * (1.0 - hop * 0.03), 4.0 * k, Color(0, 0, 0, 0.3))
+		var r: Rect2 = pic[1]
+		if s.prog >= 1.0:
+			# breathing: a slow stretch from the feet up (children a little quicker)
+			var ph := _hash01(s.home.x, s.home.y, 77) * TAU
+			var b := sin(t * (2.0 if k == 1.0 else 2.8) + ph) * 0.016
+			r = Rect2(sp.x - (sp.x - r.position.x) * (1.0 - b * 0.5), sp.y - (sp.y - r.position.y) * (1.0 + b),
+				r.size.x * (1.0 - b * 0.5), r.size.y * (1.0 + b))
+		r.position.y -= hop
+		ci.draw_texture_rect(pic[0], r, false)
 		return
 	Art.new(ci).person(sp.x, sp.y, t, n.pal, f.x + f.y > 0, s.prog < 1.0, float(s.home.x), float(n.pal.get("k", 1.0)))
 

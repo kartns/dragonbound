@@ -289,6 +289,19 @@ def skin(rig, meshes):
 # the Mage's long staff would swing like a pendulum with a walking arm.
 HOLD = {"mage": {"upperarm_l": 0.3, "lowerarm_l": 0.3, "hand_l": 0.2}}
 MIRROR = Matrix.Diagonal((-1.0, 1.0, 1.0))  # left <-> right
+# The free arm held a little away from the body on the map (degrees, per hero and arm): the clips' arms
+# hang close to a slim body, and on the chibi hero's thick tunic the Warrior's off hand swung hidden
+# inside it (owner: "the off hand miss movement"). The whole arm is turned out round the body's
+# front-back axis, so its swing shows beside the tunic.
+SPREAD = {"warrior": {"l": 20.0}}
+# ... and its swing made wider while walking and running (how many times the clip's forward-back swing
+# of the upper arm, about the arm's middle position SWING_MID radians behind straight down): on the
+# short chibi arm with its bent elbow the clip's swing kept the hand by the belly, while the sword
+# made the other arm's swing look big.
+SWING = {"warrior": {"l": 1.0}}  # per arm: a share of the clip's own factor (SWING_CLIPS)
+SWING_MID = 0.15
+SWING_CLIPS = {"Walk_Loop": 1.9}  # the jog swings its arms far back already (more would lift them up behind)
+SWING_MAX = 0.55  # radians at most added
 
 
 def other_side(name):
@@ -340,7 +353,7 @@ def _prepare(S, tb, ual=None):
             S["R"][name] = _frame(b1, b2) @ _frame(a1, a2).transposed()
 
 
-def _pose_frame(rig, S, tb, damp, holds, frame, mirror=False):
+def _pose_frame(rig, S, tb, damp, holds, frame, mirror=False, spread=None, swing=None):
     """Key one frame on the rig from the source's current pose (mirrored: left and right swapped).
     Arms copy the source bone's absolute direction (turned by R, its rest onto ours: the mannequins rest
     in a T-pose, the hero's arms hang); the body and legs copy its turn from its rest."""
@@ -357,6 +370,7 @@ def _pose_frame(rig, S, tb, damp, holds, frame, mirror=False):
         return MIRROR @ m @ MIRROR if mir else m
 
     pose = {}  # armature-space pose matrices of the rig, filled parent first
+    extra = {}  # side -> the extra forward-back turn of that arm (swing), found on its upper arm
     for name in ORDER:
         is_arm = name.startswith(ARM_BONES)
         mir = mirror and is_arm
@@ -383,6 +397,15 @@ def _pose_frame(rig, S, tb, damp, holds, frame, mirror=False):
                 rot = rot @ srest(sn).inverted() @ rest.to_3x3()
             else:
                 rot = rot @ srest(sn, mir).inverted() @ S["R"][name].inverted() @ rest.to_3x3()
+                if spread and name[-1] in spread and not name.startswith("clavicle"):
+                    side = 1.0 if tb["upperarm_" + name[-1]].tail_local.x > 0 else -1.0
+                    rot = Matrix.Rotation(math.radians(-side * spread[name[-1]]), 3, "Y") @ rot
+                if swing and name[-1] in swing and name[-1] != "k" and not name.startswith("clavicle"):
+                    if name.startswith("upperarm"):
+                        d = rot.col[1]
+                        k = swing[name[-1]] * swing["k"] - 1.0
+                        extra[name[-1]] = max(-SWING_MAX, min(SWING_MAX, k * (math.atan2(d.y, -d.z) - SWING_MID)))
+                    rot = Matrix.Rotation(extra.get(name[-1], 0.0), 3, "X") @ rot
             if name == "pelvis":
                 moved = (src.matrix_world @ s.head) - (src.matrix_world @ sb[sn].head_local)
                 head = rest.translation + moved * S["k"] * damp.get("move", 1.0)
@@ -417,6 +440,10 @@ def retarget(rig, srcs, acts):
     for game_name, clip, damp in CLIPS:
         holding = ((game_name, clip, damp) in MAP_CLIPS or HERO == "mage") and not damp.get("free")
         mirror = bool(damp.get("mirror"))
+        spread = SPREAD.get(HERO) if (game_name, clip, damp) in MAP_CLIPS or os.environ.get("RIG_SPREAD") else None
+        swing = SWING.get(HERO)
+        k = SWING_CLIPS.get(game_name, float(os.environ.get("RIG_SWING", 0)))
+        swing = {**swing, "k": k} if swing and k else None
         parts = [acts[p] for p in clip.split("+")]
         calm = CALM_HEAD if parts[0][0]["calm"] else {}
         holds = {**(HOLD.get(HERO, {}) if holding else {}), **damp.get("hold", {})}
@@ -430,7 +457,7 @@ def retarget(rig, srcs, acts):
             f0, f1 = int(sa.frame_range[0]), int(round(sa.frame_range[1]))
             for f in range(f0, f1 + 1):
                 scene.frame_set(f)
-                _pose_frame(rig, S, tb, damp, holds, out_f, mirror)
+                _pose_frame(rig, S, tb, damp, holds, out_f, mirror, spread, swing)
                 out_f += 1
             set_action(S["arm"], None)
         # keep it for the exporter as its own NLA strip
@@ -462,6 +489,8 @@ def render_sheet(rig, path, clips, cols=int(os.environ.get("RIG_COLS", 6)), low=
     cam.data.ortho_scale = 1.3
     # the map's angle (30 degrees down), or a low three-quarter view from the front for battle clips
     cam.rotation_euler = (math.radians(80), 0, math.radians(-40)) if low else (math.radians(60), 0, math.radians(-45))
+    if os.environ.get("RIG_CAMZ"):  # look from another side (degrees round the hero)
+        cam.rotation_euler.z = math.radians(float(os.environ["RIG_CAMZ"]))
     cam.location = Vector((0, 0, 0.5)) + cam.rotation_euler.to_matrix() @ Vector((0, 0, 4))
     scene.camera = cam
     tiles = []
@@ -527,6 +556,17 @@ def main():
                     d = (pb.matrix.to_3x3() @ rig.data.bones[n].matrix_local.to_3x3().inverted()).to_euler()
                     out.append(n + " " + ",".join("%d" % math.degrees(x) for x in d))
                 print("DBG", act.name, f, " | ".join(out))
+    if os.environ.get("RIG_ARMS"):
+        for act in made:
+            set_action(rig, act)
+            for f in range(0, int(act.frame_range[1]) + 1, 4):
+                bpy.context.scene.frame_set(f)
+                out = []
+                for n in ("upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r"):
+                    pb = rig.pose.bones[n]
+                    d = (pb.tail - pb.head).normalized()
+                    out.append("%s %+.2f %+.2f %+.2f" % (n, d.x, d.y, d.z))
+                print("ARM", act.name, f, " | ".join(out))
     if SHEET:
         render_sheet(rig, SHEET, made)
         return

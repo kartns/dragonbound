@@ -13,8 +13,7 @@ const TouchButton := preload("res://scripts/touch_button.gd")
 ## How far the touch controls sit above the bottom edge (owner: raised to where the thumbs rest,
 ## about a sixth of a phone screen up), leaving the bottom free for the message and dialogue boxes.
 const TOUCH_LIFT := 220.0
-const STICK_ZONE_LEFT := 0.45  # the floating stick's zone: from this share of the screen width to the right edge ...
-const STICK_ZONE_TOP := 0.3  # ... and from this share of its height down to TOUCH_LIFT above the bottom
+const STICK_ZONE := 300.0  # the stick's touch zone (a square at the bottom right; the base rests in its corner)
 const MAP_ZOOM_TOUCH := 1.5  # the map camera's zoom on phones (owner: "can we make more zoom?"); 1 on a computer
 var _warmed := false  # the starters 3D views were drawn once (_warm_models)
 const TAP_GUARD := 0.3  # seconds a new card ignores taps after it shows (_guard_taps)
@@ -704,18 +703,14 @@ func _build_hud() -> void:
 		dpad = Joystick.new()
 		world.tap_walk = false  # the owner moves with the stick only, not by tapping tiles
 		world.stick = dpad  # the stick walks the hero freely (world.gd _free_move)
-		# a floating stick: its zone is the lower right of the screen (right of A and B, under the
-		# HUD buttons); the base appears where the thumb lands and rests in the zone's corner
-		dpad.anchor_left = STICK_ZONE_LEFT
-		dpad.anchor_top = STICK_ZONE_TOP
-		dpad.anchor_right = 1.0
-		dpad.anchor_bottom = 1.0
+		# the stick floats a little: its zone is a square round its resting spot at the bottom right
+		dpad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		dpad.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		dpad.offset_left = 0.0
-		dpad.offset_top = 0.0
 		dpad.offset_right = -16
+		dpad.offset_left = -16 - STICK_ZONE
 		dpad.offset_bottom = -16 - TOUCH_LIFT
+		dpad.offset_top = -16 - TOUCH_LIFT - STICK_ZONE
 		dpad.visible = false
 		hud.add_child(dpad)
 		btn_b = TouchButton.new()

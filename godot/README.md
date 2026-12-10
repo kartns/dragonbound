@@ -40,7 +40,7 @@ Every push that changes the game runs `.github/workflows/build.yml` on GitHub Ac
 | `scenes/main.tscn` | Main scene |
 | `scripts/main.gd` | Title screen and new-game pages (big choice cards, pill buttons), HUD, menus, NPCs, starting and ending battles |
 | `scripts/body_bend.gd` | Map view: a skeleton modifier that turns the hero's chest and head ahead into a turn and bends his spine into the curve, on top of the walk clips (set by `beast3d.gd`) |
-| `scripts/joystick.gd` | The on-screen floating analogue stick for touchscreens (it appears where the thumb lands in the lower right; its `vec`, a screen direction and curved push 0..1, walks the hero freely through `world.gd` `_free_move`) |
+| `scripts/joystick.gd` | The on-screen analogue stick for touchscreens (its base moves at most 50 px to meet the thumb, then stays put; its `vec`, a screen direction and curved push 0..1, walks the hero freely through `world.gd` `_free_move`) |
 | `scripts/touch_button.gd` | The round A and B touch buttons (A the action, B hold to run) |
 | `scripts/battle.gd` | The battle scene: turn logic and drawing |
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |

@@ -6,10 +6,10 @@ extends Control
 ## the dead zone up to 1 at the rim, and world.gd (`stick`, `_free_move`) walks the hero freely that
 ## way on screen, at any angle, slower for a light push. Hold to keep walking, slide the thumb round to
 ## turn. Touches with any finger work, so the other thumb can press A or B at the same time.
-## It floats (like most mobile games; Apple's guidelines suggest it): the control covers a wide zone
-## of the lower right of the screen, and the stick's base appears wherever the thumb lands in it, so
-## it is never missed; if the thumb slides past the rim the base follows it. Let go and it goes back
-## to its resting spot in the zone's bottom-right corner. The push goes through a curve (`CURVE`),
+## It floats a little: the control covers a zone around its resting spot, and the base moves to
+## where the thumb lands, but at most `FLOAT_R` from that spot (owner: the fully floating stick, which
+## appeared anywhere in the lower right and followed the thumb, "moves too much"), and then stays put
+## while the thumb is down. Let go and it goes back to its resting spot. The push goes through a curve (`CURVE`),
 ## so a light push is fine and slow and the rim is full speed.
 ## Use with: const Joystick := preload("res://scripts/joystick.gd")
 
@@ -18,6 +18,7 @@ const SIZE := 180.0  # pixels across (the base)
 const KNOB := 0.34  # the knob's radius, as a share of the base's radius
 const DEAD := 0.18  # share of the reach in the middle that does nothing
 const REST_ALPHA := 0.6  # resting, the stick is a little faded: a hint of where to put the thumb
+const FLOAT_R := 50.0  # the base moves at most this many pixels from its resting spot to meet the thumb
 const CURVE := 1.6  # the push past the dead zone is raised to this power: finer control on a light push
 
 var vec := Vector2.ZERO  # the push: a screen direction with a length 0..1 (0 in the dead zone)
@@ -69,18 +70,15 @@ func rest() -> Vector2:
 
 ## A thumb lands: the base appears under it.
 func _land(p: Vector2) -> void:
-	center = p  # right under the thumb (near the zone's edge the base may stick out of it a little)
+	var off := p - rest()
+	center = rest() + off.limit_length(FLOAT_R)  # under the thumb, or as near as it may go
 	modulate.a = 1.0
 	_point(p)
 
 
-## Move the knob under the point (in the zone's coordinates) and set the push; past the rim the base
-## follows the thumb.
+## Move the knob under the point (in the zone's coordinates) and set the push; the base stays put.
 func _point(p: Vector2) -> void:
 	var reach := SIZE * 0.5 * (1.0 - KNOB)  # the knob stays on the base
-	var d := p - center
-	if d.length() > reach:
-		center += d - d.normalized() * reach
 	knob = (p - center).limit_length(reach)
 	var k := knob.length() / reach
 	vec = knob.normalized() * pow(clampf((k - DEAD) / (1.0 - DEAD), 0.0, 1.0), CURVE) if k > DEAD else Vector2.ZERO

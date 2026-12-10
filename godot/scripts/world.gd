@@ -315,6 +315,31 @@ func can_step(a: Vector2i, b: Vector2i) -> bool:
 	return walkable(b.x, b.y) and level_ok(a, b)
 
 
+# ---------- the prologue: no beast yet ----------
+# Until he has a beast of his own the hero keeps out of the tall grass outside the town (the wild
+# beasts live there). Only his own steps check this, so the map's layout (which uses can_step) is
+# the same before and after.
+var grass_note_t := -99.0
+
+
+func barred(b: Vector2i) -> bool:
+	if not Game.state.has("party") or not Game.party().is_empty():
+		return false
+	return Data.area == D.OUTDOOR and Data.tile(b.x, b.y) == D.T.TALL and not Data.in_town(b.x, b.y)
+
+
+## can_step for the hero himself; `note` says why when the tall grass stops him.
+func hero_can_step(a: Vector2i, b: Vector2i, note := true) -> bool:
+	if not can_step(a, b):
+		return false
+	if barred(b):
+		if note and t - grass_note_t > 5.0:
+			grass_note_t = t
+			message.emit("The tall grass rustles with wild beasts. Better not go in without a beast of your own.")
+		return false
+	return true
+
+
 func screen_to_tile(p: Vector2) -> Vector2i:
 	var a := p.x / (TW / 2.0)
 	var b := p.y / (TH / 2.0)
@@ -517,7 +542,10 @@ func interact() -> void:
 				st.stones = 5
 			var fresh := int(st.last_shrine) != si
 			st.last_shrine = si
-			message.emit("The shrine restores your beasts. You will return here if all of them faint." if fresh else "The shrine restores your beasts.")
+			if Game.party().is_empty():
+				message.emit("The fire's warmth settles over you. You feel rested.")
+			else:
+				message.emit("The shrine restores your beasts. You will return here if all of them faint." if fresh else "The shrine restores your beasts.")
 	refresh_things()
 	Game.save_game()
 	moved.emit()  # refreshes the HUD counters
@@ -554,6 +582,8 @@ func _reset_npcs() -> void:
 		if int(n.x) < 0:
 			continue
 		var home := Vector2i(int(n.x), int(n.y))
+		if n.has("prologue_at") and Game.state.get("flags", {}).has("prologue"):
+			home = Vector2i(int(n.prologue_at[0]), int(n.prologue_at[1]))  # Elder Maren waits at the shrine
 		var step := float(n.get("step", 0.5))
 		npcs[n.id] = {
 			"npc": n, "pos": home, "from": home, "prog": 1.0, "home": home,
@@ -598,11 +628,13 @@ func _update_npcs(delta: float) -> void:
 				s.bark_t = rng.randf_range(8.0, 18.0)
 				var dd: Dictionary = Data.game.get("dialogue", {}).get(id, {})
 				var barks: Array = dd.get("barks", [])
+				if dd.has("prologue_barks") and Game.state.flags.has("prologue"):
+					barks = dd.prologue_barks  # before the blessing: they greet him as one of their own
 				if dd.has("beaten_barks") and Game.state.flags.has("won_" + String(id)):
 					barks = dd.beaten_barks  # a beaten trainer no longer asks for a duel
 				var dist: int = absi(s.pos.x - hero.x) + absi(s.pos.y - hero.y)
 				if active and not barks.is_empty() and dist <= 8 and showing < 2 and id != talking_id:
-					s.bark = barks[rng.randi() % barks.size()]
+					s.bark = String(barks[rng.randi() % barks.size()]).replace("{name}", String(Game.hero().get("name", "")))
 					s.bark_left = 2.8
 					showing += 1
 		# walking
@@ -716,7 +748,7 @@ var _bubble_sb := StyleBoxFlat.new()
 func _paint_bubbles(ci: CanvasItem) -> void:
 	if not rustle.is_empty() and rustle.t > 0.55:
 		_paint_alert(ci, player_screen_pos() + Vector2(0, -62), rustle.t - 0.55)
-	if not ambush.is_empty() and npcs.has(ambush.id):
+	if not ambush.is_empty() and npcs.has(ambush.id) and not ambush.get("quiet", false):
 		var tp := _npc_tile_f(npcs[ambush.id])
 		_paint_alert(ci, iso(tp.x, tp.y) + Vector2(0, -62), ambush.t)
 	if not active:
@@ -796,7 +828,7 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 			break
 		for d in dirs:
 			var n: Vector2i = c + d
-			if not came.has(n) and can_step(c, n):
+			if not came.has(n) and hero_can_step(c, n, false):
 				came[n] = c
 				queue.append(n)
 	if not came.has(goal):
@@ -868,6 +900,10 @@ func _process(delta: float) -> void:
 
 
 func _try_step(n: Vector2i) -> void:
+	if can_step(Vector2i(px, py), n) and not hero_can_step(Vector2i(px, py), n):
+		facing = n - Vector2i(px, py)  # the tall grass, with no beast yet: only turn toward it
+		path.clear()
+		return
 	if walkable(n.x, n.y) and not level_ok(Vector2i(px, py), n):
 		facing = n - Vector2i(px, py)  # a cliff: only turn toward it
 		path.clear()
@@ -898,9 +934,9 @@ func _try_diagonal(dir: Vector2i) -> void:
 	var n := p + dir
 	var a := p + Vector2i(dir.x, 0)
 	var b := p + Vector2i(0, dir.y)
-	var ok_a := can_step(p, a)
-	var ok_b := can_step(p, b)
-	if ok_a and ok_b and can_step(a, n) and can_step(b, n) and not stairs.has(p) and not stairs.has(n):
+	var ok_a := hero_can_step(p, a)
+	var ok_b := hero_can_step(p, b)
+	if ok_a and ok_b and hero_can_step(a, n) and hero_can_step(b, n) and not stairs.has(p) and not stairs.has(n):
 		_try_step(n)
 		facing = Vector2i(0, dir.y)
 		look = Vector2(dir)
@@ -969,10 +1005,10 @@ func _free_ok(q: Vector2) -> bool:
 	var cur := Vector2i(roundi(hero_f.x), roundi(hero_f.y))
 	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		var t := Vector2i(roundi(q.x + c.x * HERO_R), roundi(q.y + c.y * HERO_R))
-		if t != cur and not can_step(cur, t):
+		if t != cur and not hero_can_step(cur, t):
 			return false
 	var mid := Vector2i(roundi(q.x), roundi(q.y))
-	return mid == cur or can_step(cur, mid)
+	return mid == cur or hero_can_step(cur, mid)
 
 
 ## The tiles the hero's footprint overlaps (villagers keep off them).
@@ -1063,7 +1099,7 @@ func _check_ambush() -> bool:
 	for id in npcs:
 		var s: Dictionary = npcs[id]
 		var n: Dictionary = s.npc
-		if int(n.get("sight", 0)) <= 0 or Game.state.flags.has("won_" + String(id)):
+		if int(n.get("sight", 0)) <= 0 or Game.state.flags.has("won_" + String(id)) or Game.party().is_empty():
 			continue
 		var f := _watch_dir(s)  # always their own direction, even if they turned to greet the hero
 		var p: Vector2i = s.pos
@@ -1113,6 +1149,47 @@ func _update_ambush(delta: float) -> void:
 	var n2: Dictionary = s.npc
 	ambush = {}
 	ambushed.emit(n2)
+
+
+## A villager comes up to the hero to talk (the prologue's messenger): they appear a few tiles away
+## along a clear line and walk up, like a trainer's ambush; then `ambushed` fires. False if there is
+## no clear line.
+func summon(id: String, dist := 4) -> bool:
+	if not npcs.has(id) or not ambush.is_empty():
+		return false
+	var hero := Vector2i(px, py)
+	for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
+		var ok := true
+		for k in range(1, dist + 1):
+			var p: Vector2i = hero + d * k
+			if not walkable(p.x, p.y) or Data.tile(p.x, p.y) == D.T.TALL or not level_ok(p - d, p):
+				ok = false
+				break
+		if not ok:
+			continue
+		var s: Dictionary = npcs[id]
+		things.erase(s.pos)
+		occupied.erase(s.from)
+		var start: Vector2i = hero + d * dist
+		s.pos = start
+		s.from = start
+		s.prog = 1.0
+		s.route = []
+		s.wait = 999.0
+		things[start] = {"kind": "npc", "npc": s.npc}
+		_start_ambush(id, dist - 1, -d)
+		ambush.t = AMBUSH_ALERT  # no "!": they come to talk
+		ambush.quiet = true
+		return true
+	return false
+
+
+## The messenger stays near where they stopped and strolls about there.
+func settle(id: String) -> void:
+	if npcs.has(id):
+		npcs[id].home = npcs[id].pos
+		npcs[id].wait = 2.0
+		npcs[id].step = float(npcs[id].npc.get("step", 0.5))
 
 
 ## After a duel the trainer walks back to where they stand (snaps there, out of sight).

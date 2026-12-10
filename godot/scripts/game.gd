@@ -30,6 +30,39 @@ func new_game(starter: String, cls: String, hero_name: String) -> void:
 	save_game()
 
 
+## The story's new game (owner): no class and no beast yet. The hero wakes in his own new house in
+## Emberhold remembering nothing, in plain villager clothes; Elder Maren gives him a blessing (a
+## class) at the town shrine, and his first beast comes later. The flag "prologue" lasts until the
+## blessing. `new_game` (a starter and a class at once) stays as the title's debug quick start.
+func new_story(hero_name: String) -> void:
+	var room: Dictionary = Data.interiors[HOME]
+	state = {
+		"area": HOME, "px": int(room.spawn[0]), "py": int(room.spawn[1]),
+		"stones": 0, "potions": 1, "keys": 0,
+		"party": [],
+		"hero": Rules.new_hero("villager", hero_name, 5, ""),
+		"mats": {}, "items": [], "flags": {"prologue": true}, "quests": {},
+		"found": [], "opened": [], "collected": [],
+		"last_shrine": int(Data.outdoor.get("first_shrine", 0)),
+	}
+	save_game()
+
+
+const HOME := "hero_house"  # the hero's own house (interiors.json)
+
+
+## The blessing: the hero takes a class (warrior, mage, healer), at full health.
+func bless(cls: String) -> void:
+	var h := hero()
+	h.cls = cls
+	h.hp = Rules.hero_stat(h, 0, bond_sp())
+	h.mp = Rules.mp_max(h)
+	state.flags.erase("prologue")
+	state.flags["blessed"] = true
+	state.stones = maxi(int(state.stones), 5)
+	save_game()
+
+
 func party() -> Array:
 	return state.party
 
@@ -53,7 +86,7 @@ func lead() -> Dictionary:
 	for d in party():
 		if int(d.hp) > 0:
 			return d
-	return party()[0]
+	return party()[0] if not party().is_empty() else {}
 
 
 ## Put `it` (an item from the bag, or {} to take off) in slot `sl` of `who` (a beast, or the

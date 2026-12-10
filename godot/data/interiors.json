@@ -188,5 +188,44 @@
    ]
   },
   "npcs": []
+ },
+ "hero_house": {
+  "name": "Your house",
+  "map": "res://data/maps/hero_house.txt",
+  "spawn": [
+   2,
+   2
+  ],
+  "back": [
+   40,
+   32
+  ],
+  "floor": "#8a6a4a",
+  "wall": "#d8cbb2",
+  "trim": "#5a4a3a",
+  "rug": "#5a7a4a",
+  "walls": "timber",
+  "fire": false,
+  "notes": {
+   "b": [
+    "Your bed. You woke up here, and you can't remember lying down."
+   ],
+   "l": [
+    "Three candles, burnt half way down. Someone has been living here."
+   ],
+   "k": [
+    "Plates, cups, a jar of honey. Everything a home needs, and nothing that tells you who you are."
+   ],
+   "t": [
+    "A little table with a folded note: 'Today's the day! Don't be late. - M.'"
+   ],
+   "c": [
+    "A wooden chair, pushed in neatly."
+   ],
+   "p": [
+    "A potted plant. Someone has watered it."
+   ]
+  },
+  "npcs": []
  }
 }

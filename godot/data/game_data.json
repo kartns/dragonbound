@@ -637,6 +637,22 @@
    "model_turn": 150,
    "model_look_up": 5,
    "model_view": 1.9
+  },
+  "villager": {
+   "n": "Villager",
+   "b": [
+    62,
+    52,
+    52,
+    52
+   ],
+   "d": "No blessing yet: plain clothes and empty hands.",
+   "model": "res://models/hero_villager.glb",
+   "portrait_turn": -35,
+   "model_turn": 150,
+   "model_look_up": 5,
+   "model_view": 1.9,
+   "hidden": true
   }
  },
  "hero_skills": {
@@ -958,6 +974,14 @@
    "trim": "#6b4a33",
    "pants": "#2e3a4e",
    "cls": "healer"
+  },
+  "villager": {
+   "skin": "#f1c9a0",
+   "hair": "#1f1d26",
+   "shirt": "#8a9468",
+   "trim": "#6b4a33",
+   "pants": "#6a5038",
+   "cls": "villager"
   }
  },
  "quests": {
@@ -1148,6 +1172,10 @@
     "Mind the tall grass!",
     "Ah, a fine day.",
     "The old roads are safe enough."
+   ],
+   "prologue_barks": [
+    "Over here, {name}!",
+    "By the fire, {name}."
    ]
   },
   "healer": {
@@ -1169,6 +1197,15 @@
    "barks": [
     "Stay safe out there!",
     "Anyone hurt?"
+   ],
+   "prologue": [
+    [
+     "Good morning, {name}! Sleep well? You look a little pale.",
+     "Nerves before the Blessing, I'd wager. Everyone gets them."
+    ],
+    [
+     "Don't keep Elder Maren waiting. She's at the shrine by the west wall."
+    ]
    ]
   },
   "shop": {
@@ -1188,6 +1225,12 @@
    "barks": [
     "Fresh stock soon!",
     "Potions! Stones! ...Soon!"
+   ],
+   "prologue": [
+    [
+     "{name}! Big day! Once you're blessed, come by the shop. I'll give you the good price.",
+     "...Well. A better price."
+    ]
    ]
   },
   "smith": {
@@ -1209,6 +1252,12 @@
    "barks": [
     "*clang* *clang*",
     "Hot work today."
+   ],
+   "prologue": [
+    [
+     "Hah! {name}, up already? Last week you couldn't lift my smallest hammer.",
+     "Get yourself blessed and come back. We'll see about that arm."
+    ]
    ]
   },
   "pip": {
@@ -1231,6 +1280,18 @@
     "Wheee!",
     "Can't catch me!",
     "Look, a beast!"
+   ],
+   "prologue": [
+    [
+     "Go on, the shrine! By the west wall! Elder Maren's waiting!"
+    ],
+    [
+     "You're gonna get blessed! I'm so jealous!"
+    ]
+   ],
+   "prologue_barks": [
+    "{name}! Hurry!",
+    "Blessing day!"
    ]
   },
   "mira": {
@@ -1252,6 +1313,15 @@
    "barks": [
     "Bread's almost ready!",
     "Mmm, cinnamon."
+   ],
+   "prologue": [
+    [
+     "Morning, {name}! I baked you a honey roll for your Blessing.",
+     "...Then I ate it. Sorry! I'll bake another."
+    ]
+   ],
+   "prologue_barks": [
+    "Good luck today, {name}!"
    ]
   },
   "bryn": {
@@ -1272,6 +1342,15 @@
    "barks": [
     "These weeds...",
     "Lovely flowers this year."
+   ],
+   "prologue": [
+    [
+     "Ah, {name}. Mind the seedlings this time, eh?",
+     "Off to the shrine? Good luck, lad."
+    ]
+   ],
+   "prologue_barks": [
+    "Big day, {name}!"
    ]
   },
   "fen": {
@@ -1294,6 +1373,12 @@
     "Hmph.",
     "Eh? What's that?",
     "My old bones..."
+   ],
+   "prologue": [
+    [
+     "Eh? Who's that... oh, it's you, {name}. For a moment I took you for your father. Hah! Never mind an old man.",
+     "Off you go. Maren's waiting."
+    ]
    ]
   },
   "guard1": {
@@ -1312,6 +1397,14 @@
    "barks": [
     "All quiet.",
     "Move along."
+   ],
+   "prologue": [
+    [
+     "Morning, {name}. Elder Maren went by an hour ago, heading for the shrine. She looked pleased about something."
+    ]
+   ],
+   "prologue_barks": [
+    "Morning, {name}."
    ]
   },
   "guard2": {
@@ -1329,6 +1422,11 @@
    "barks": [
     "Halt! ...Never mind.",
     "Lovely weather for guarding."
+   ],
+   "prologue": [
+    [
+     "Halt! ...Ha, only joking, {name}. The castle's closed today, but the shrine isn't."
+    ]
    ]
   },
   "tam": {
@@ -1347,6 +1445,14 @@
     "Tag! You're it!",
     "Hehe!",
     "Too slow!"
+   ],
+   "prologue": [
+    [
+     "{name}! Are you gonna be a Mage? Be a Mage! Mages are the best!"
+    ]
+   ],
+   "prologue_barks": [
+    "Be a Mage!"
    ]
   },
   "lia": {
@@ -1365,6 +1471,14 @@
     "Shh!",
     "Over here!",
     "Can't find me!"
+   ],
+   "prologue": [
+    [
+     "{name}, when you're blessed, can you show me a trick? Please?"
+    ]
+   ],
+   "prologue_barks": [
+    "Blessing day!"
    ]
   },
   "hob": {
@@ -1383,6 +1497,11 @@
    "barks": [
     "Shoo, shoo!",
     "Good soil this year."
+   ],
+   "prologue": [
+    [
+     "Mornin', {name}. Shouldn't you be at the shrine today?"
+    ]
    ]
   },
   "kira": {
@@ -1401,6 +1520,12 @@
    "beaten_barks": [
     "Still training!",
     "Good duel, by the way."
+   ],
+   "prologue": [
+    [
+     "{name}! Blessing day, right?",
+     "Once you've got a beast, you and me are having a duel. No excuses!"
+    ]
    ]
   },
   "brann": {
@@ -1508,6 +1633,53 @@
   "morwen": [
    "You walk the shadowed road alone...",
    "Then you will face my beetle. Now."
+  ]
+ },
+ "prologue": {
+  "wake": [
+   "...",
+   "(Light through the shutters. A narrow bed. A quiet little room.)",
+   "Where... am I?",
+   "I can't remember anything. Not this room... not even how I got here.",
+   "(Plain clothes lie folded by the bed. They fit you perfectly.)",
+   "(Voices outside. Someone out there might know who you are.)"
+  ],
+  "messenger": [
+   "{name}! {name}! There you are!",
+   "Did you forget? Today's your Blessing day! The whole town's talking about it!",
+   "Elder Maren's waiting for you at the shrine, by the west wall. Hurry, hurry!",
+   "(He talks to you like an old friend. You nod, as if you remembered.)"
+  ],
+  "ceremony": [
+   "There you are, {name}. For a moment I feared you would sleep through your own Blessing day.",
+   "...You look at me as if you had never seen me before. Hm. The night before a Blessing does that to some.",
+   "Every child of Emberhold, when the time comes, kneels by this fire and chooses the gift they will carry for life.",
+   "The strength of arm and shield. The old words of the mage. Or the light that mends.",
+   "Choose with your heart, not your head. Kneel, and choose."
+  ],
+  "blessed": {
+   "warrior": [
+    "The fire burns red and steady.",
+    "The Warrior's blessing. May your arm be strong, and your shield never fail your friends."
+   ],
+   "mage": [
+    "The flames turn blue and dance.",
+    "The Mage's blessing. The old words will come to you when you need them."
+   ],
+   "healer": [
+    "The fire glows white and warm.",
+    "The Healer's blessing. What is broken, you will help to mend."
+   ]
+  },
+  "after": [
+   "(When you rise, you are dressed for the road. The blessing has given you what you need.)",
+   "One more thing, {name}. The blessed never walk alone for long. A beast will find you, when the time is right.",
+   "Until then, keep out of the tall grass beyond the walls. Take these binding stones, just in case.",
+   "Now go on. Half the town will want to see you."
+  ],
+  "no_beast_duel": [
+   "No beast at your side? Then there's nothing to duel with.",
+   "Come back when you've found one, and we'll see what you're made of!"
   ]
  }
 }

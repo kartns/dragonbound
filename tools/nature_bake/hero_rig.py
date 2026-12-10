@@ -293,12 +293,12 @@ MIRROR = Matrix.Diagonal((-1.0, 1.0, 1.0))  # left <-> right
 # hang close to a slim body, and on the chibi hero's thick tunic the Warrior's off hand swung hidden
 # inside it (owner: "the off hand miss movement"). The whole arm is turned out round the body's
 # front-back axis, so its swing shows beside the tunic.
-SPREAD = {"warrior": {"l": 20.0}}
+SPREAD = {"warrior": {"l": 20.0}, "villager": {"l": 20.0, "r": 20.0}}  # the villager holds nothing
 # ... and its swing made wider while walking and running (how many times the clip's forward-back swing
 # of the upper arm, about the arm's middle position SWING_MID radians behind straight down): on the
 # short chibi arm with its bent elbow the clip's swing kept the hand by the belly, while the sword
 # made the other arm's swing look big.
-SWING = {"warrior": {"l": 1.0}}  # per arm: a share of the clip's own factor (SWING_CLIPS)
+SWING = {"warrior": {"l": 1.0}, "villager": {"l": 1.0, "r": 1.0}}  # per arm: a share of the clip's own factor (SWING_CLIPS)
 SWING_MID = 0.15
 SWING_CLIPS = {"Walk_Loop": 1.9}  # the jog swings its arms far back already (more would lift them up behind)
 SWING_MAX = 0.55  # radians at most added

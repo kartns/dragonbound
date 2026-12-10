@@ -287,16 +287,24 @@ func show_title() -> void:
 	var texts: Array[String] = []
 	if Game.load_game():
 		var lead: Dictionary = Game.lead()
-		var cont := _cta("Continue", _continue, "%s · %s Lv %d" % [Game.hero().name, Rules.dname(lead), int(lead.lv)])
+		var sub := "%s · %s Lv %d" % [Game.hero().name, Rules.dname(lead), int(lead.lv)] if not lead.is_empty() \
+			else "%s · %s" % [Game.hero().name, Data.game.classes[Game.hero().cls].n]
+		var cont := _cta("Continue", _continue, sub)
 		col.box.add_child(cont)
 		buttons.append(cont)
-		var ng := _cta("New game", _pick_starter, "", false)
+		var ng := _cta("New game", _pick_name, "", false)
 		col.box.add_child(ng)
 		buttons.append(ng)
 	else:
-		var ng := _cta("New game", _pick_starter)
+		var ng := _cta("New game", _pick_name)
 		col.box.add_child(ng)
 		buttons.append(ng)
+	# the old new game (a starter and a class at once), kept for testing (owner)
+	var quick := _btn("Quick start (debug)", _pick_starter, Pal.BUTTON, 40)
+	quick.focus_mode = Control.FOCUS_NONE
+	quick.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.box.add_child(quick)
+	quick.disabled = true
 	for btn in buttons:
 		texts.append(btn.get_meta("title").text)
 		btn.disabled = true
@@ -306,6 +314,8 @@ func show_title() -> void:
 	vb.add_child(foot)
 	vb.add_child(_spacer(0.25))
 	await _warm_models()
+	if is_instance_valid(quick):
+		quick.disabled = false
 	for i in buttons.size():
 		if is_instance_valid(buttons[i]):
 			buttons[i].disabled = false
@@ -344,8 +354,24 @@ func _pick_starter() -> void:
 	page.foot.add_child(go)
 
 
-func _pick_class(starter: String) -> void:
-	var page := _open_page("Who are you?", "You fight beside your beasts", _pick_starter)
+## The story's new game: only a name, then the hero wakes up in his house (see _prologue_tick).
+func _pick_name() -> void:
+	var page := _open_page("Who are you?", "A new day in Emberhold", show_title)
+	var name_edit := _name_edit()
+	page.list.add_child(name_edit)
+	var intro := _label("You wake in a small room you do not remember, in a town that seems to remember you.", 16, Pal.TEXT_SOFT)
+	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page.list.add_child(intro)
+	page.foot.add_child(_cta("Begin", func(): _new_story(name_edit.text)))
+
+
+func _new_story(hero_name: String) -> void:
+	Game.new_story(hero_name)
+	close_overlay(false)
+	_start_play()
+
+
+func _name_edit() -> LineEdit:
 	var name_edit := LineEdit.new()
 	name_edit.placeholder_text = "Your name"
 	name_edit.max_length = 12
@@ -358,6 +384,12 @@ func _pick_class(starter: String) -> void:
 		var sb := _style(Color(Pal.SHADE, 0.85), Pal.GOLD if st == "focus" else Pal.EDGE, 16)
 		sb.set_border_width_all(2)
 		name_edit.add_theme_stylebox_override(st, sb)
+	return name_edit
+
+
+func _pick_class(starter: String) -> void:
+	var page := _open_page("Who are you?", "You fight beside your beasts", _pick_starter)
+	var name_edit := _name_edit()
 	page.list.add_child(name_edit)
 	var group := ButtonGroup.new()
 	var go := _cta("Choose a class", func(): pass)
@@ -368,6 +400,8 @@ func _pick_class(starter: String) -> void:
 			_new_game(starter, chosen[0], name_edit.text))
 	for cls in Data.game.classes:
 		var c: Dictionary = Data.game.classes[cls]
+		if c.get("hidden", false):  # the villager (no class yet) is not a choice
+			continue
 		var pic := Portrait.new()
 		pic.pal = Data.game.hero_palettes[cls]
 		pic.cls = cls
@@ -646,6 +680,116 @@ func _start_play() -> void:
 	hud.visible = true
 	world.active = true
 	refresh_hud()
+	_prologue_tick()
+
+
+# ---------- the story's opening (the prologue) ----------
+# New game: the hero wakes in his own house remembering nothing (flag "woke"); stepping outside,
+# Pip runs up and tells him it is his Blessing day (flag "told"); Elder Maren waits by the town
+# shrine and gives him his blessing, a class (Game.bless ends the flag "prologue"). Until he has a
+# beast he keeps out of the tall grass and nobody duels him. Lines: game_data.json "prologue", and
+# each villager's "prologue" / "prologue_barks" in "dialogue".
+
+func _prologue_tick() -> void:
+	var f: Dictionary = Game.state.get("flags", {})
+	if not f.has("prologue"):
+		return
+	if not f.has("woke") and Data.area == Game.HOME:
+		f["woke"] = true
+		_wake_up()
+	elif Data.area == Data.OUTDOOR and not f.has("told"):
+		world.summon("pip")  # Pip runs up; main.gd _on_ambush gives his news
+
+
+func _prologue(key: String) -> Array:
+	return _named(Data.game.get("prologue", {}).get(key, []))
+
+
+## The lines with {name} turned into the hero's name.
+func _named(lines: Array) -> Array:
+	var out: Array = []
+	for l in lines:
+		out.append(String(l).replace("{name}", String(Game.hero().get("name", ""))))
+	return out
+
+
+func _wake_up() -> void:
+	world.active = false
+	var fr := _fade()
+	fr.modulate.a = 1.0
+	fr.visible = true
+	var tw := create_tween()
+	tw.tween_interval(0.6)
+	tw.tween_property(fr, "modulate:a", 0.0, 1.8)
+	await tw.finished
+	fr.visible = false
+	dlg_after = func():
+		show_message("The doorway out is at the front of the room. Face it and press A.")
+		if not is_instance_valid(overlay):
+			world.active = true
+	open_dialogue({"id": "", "name": Game.hero().name}, _prologue("wake"))
+
+
+## Pip came up to the hero outside: his news, then he stays about there.
+func _messenger(n: Dictionary) -> void:
+	Game.state.flags["told"] = true
+	Game.save_soon()
+	dlg_after = func():
+		world.settle(n.id)
+		if not is_instance_valid(overlay) and not is_instance_valid(battle):
+			world.active = true
+	open_dialogue(n, _prologue("messenger"))
+
+
+## Elder Maren by the shrine: the ceremony, then the choice of blessing.
+func _ceremony(n: Dictionary) -> void:
+	dlg_after = func(): _blessing_page(n)
+	open_dialogue(n, _prologue("ceremony"))
+
+
+func _blessing_page(elder: Dictionary) -> void:
+	var page := _open_page("Choose your blessing", "The gift you will carry for life", func(): close_overlay())
+	var group := ButtonGroup.new()
+	var go := _cta("Choose a blessing", func(): pass)
+	go.disabled = true
+	var chosen := [""]
+	go.pressed.connect(func():
+		if chosen[0] != "":
+			_bless(chosen[0], elder))
+	for cls in Data.game.classes:
+		var c: Dictionary = Data.game.classes[cls]
+		if c.get("hidden", false):
+			continue
+		var pic := Portrait.new()
+		pic.pal = Data.game.hero_palettes[cls]
+		pic.cls = cls
+		pic.glow = Pal.GOLD
+		var card := _choice_card(pic, c.n, [], str(c.d), c.b, Pal.GOLD, group)
+		card.get_meta("btn").pressed.connect(func():
+			chosen[0] = cls
+			go.disabled = false
+			go.get_meta("title").text = "Be blessed as %s" % c.n)
+		page.list.add_child(card)
+	page.foot.add_child(go)
+
+
+func _bless(cls: String, elder: Dictionary) -> void:
+	Game.bless(cls)
+	# everyone in town knows him: nobody greets him as a stranger afterwards
+	for id in Data.game.get("dialogue", {}):
+		if Data.game.dialogue[id].has("prologue"):
+			Game.state.flags["met_" + String(id)] = true
+	Game.state.flags["met_" + String(elder.id)] = true
+	Game.save_game()
+	close_overlay(false)
+	refresh_hud()
+	var lines: Array = _named(Data.game.prologue.blessed.get(cls, []))
+	lines.append_array(_prologue("after"))
+	dlg_after = func():
+		show_message("You received the %s's blessing! Binding stones: %d." % [Data.game.classes[cls].n, int(Game.state.stones)])
+		if not is_instance_valid(overlay) and not is_instance_valid(battle):
+			world.active = true
+	open_dialogue(elder, lines)
 
 
 # ---------- HUD ----------
@@ -819,7 +963,11 @@ func refresh_hud() -> void:
 		return
 	var s: Dictionary = Game.state
 	var lead: Dictionary = Game.lead()
-	hud_top.text = "%s  Lv %d   HP %d/%d" % [Rules.dname(lead), int(lead.lv), int(lead.hp), Rules.stat(lead, 0)]
+	if lead.is_empty():  # no beast yet: the hero himself
+		var h := Game.hero()
+		hud_top.text = "%s  ·  %s   HP %d/%d" % [h.name, Data.game.classes[h.cls].n, int(h.hp), Rules.hero_stat(h, 0, "")]
+	else:
+		hud_top.text = "%s  Lv %d   HP %d/%d" % [Rules.dname(lead), int(lead.lv), int(lead.hp), Rules.stat(lead, 0)]
 	hud_counts.text = "Stones %d   Potions %d   Keys %d" % [int(s.stones), int(s.potions), int(s.keys)]
 
 
@@ -831,6 +979,8 @@ func open_party() -> void:
 	var vb := _open_card("Your beasts")
 	world.active = false
 	var p := Game.party()
+	if p.is_empty():
+		vb.add_child(_label("No beasts yet. Elder Maren says one will find you when the time is right.", 15, Pal.TEXT_SOFT))
 	for i in p.size():
 		var d: Dictionary = p[i]
 		var row := HBoxContainer.new()
@@ -886,6 +1036,8 @@ func open_hero() -> void:
 	row.add_child(info)
 	vb.add_child(row)
 	vb.add_child(_label("Skills", 16, Pal.GOLD))
+	if not Data.game.hero_skills.values().any(func(x): return x.c == h.cls):
+		vb.add_child(_label("None yet: you have not been blessed.", 13, Pal.TEXT_DIM))
 	for k in Data.game.hero_skills:
 		var x: Dictionary = Data.game.hero_skills[k]
 		if x.c != h.cls:
@@ -1041,6 +1193,13 @@ func _use_potion(who: Dictionary, is_hero: bool) -> void:
 # ---------- NPCs ----------
 
 func _on_npc(n: Dictionary) -> void:
+	if Game.state.flags.has("prologue") and n.get("prologue_at") != null:
+		_ceremony(n)  # Elder Maren by the shrine
+		return
+	if n.has("trainer") and n.trainer is Dictionary and Game.party().is_empty():
+		var d: Dictionary = Data.game.get("dialogue", {}).get(n.id, {})
+		open_dialogue(n, _named(d.prologue[randi() % d.prologue.size()]) if d.has("prologue") else _prologue("no_beast_duel"))
+		return
 	# A trainer you have beaten does not fight again (owner): they just talk, like any villager.
 	if n.has("trainer") and n.trainer is Dictionary and not Game.state.flags.has("won_" + String(n.id)):
 		var lead := Game.lead()
@@ -1064,8 +1223,14 @@ func _on_npc(n: Dictionary) -> void:
 ## What a villager says this time: their first-meeting lines once, then one of their chats
 ## (never the same one twice in a row). Lines live in game_data.json "dialogue".
 func _lines_for(n: Dictionary) -> Array:
+	return _named(_lines_pick(n))
+
+
+func _lines_pick(n: Dictionary) -> Array:
 	var d: Dictionary = Data.game.get("dialogue", {}).get(n.id, {})
 	var flags: Dictionary = Game.state.flags
+	if flags.has("prologue") and d.has("prologue"):  # before the blessing everyone knows him
+		return d.prologue[randi() % d.prologue.size()]
 	if d.has("first") and not flags.has("met_" + String(n.id)):
 		flags["met_" + String(n.id)] = true
 		Game.save_soon()
@@ -1179,7 +1344,7 @@ var fade_rect: ColorRect
 
 
 ## Fade to black, switch area, fade back in.
-func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
+func _fade() -> ColorRect:
 	if not is_instance_valid(fade_rect):
 		fade_rect = ColorRect.new()
 		fade_rect.color = Pal.SHADE
@@ -1187,6 +1352,11 @@ func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
 		fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui.add_child(fade_rect)
 	ui.move_child(fade_rect, -1)
+	return fade_rect
+
+
+func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
+	_fade()
 	world.active = false
 	fade_rect.modulate.a = 0.0
 	fade_rect.visible = true
@@ -1203,6 +1373,7 @@ func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
 	fade_rect.visible = false
 	if not is_instance_valid(overlay) and not dialogue_open() and not is_instance_valid(battle):
 		world.active = true
+	_prologue_tick()
 
 
 # ---------- battles ----------
@@ -1214,6 +1385,9 @@ func _on_encounter() -> void:
 
 ## A trainer spotted the hero and walked up: their challenge, then the duel, no way out.
 func _on_ambush(n: Dictionary) -> void:
+	if not (n.has("trainer") and n.trainer is Dictionary):
+		_messenger(n)
+		return
 	var lv: int = int(n.trainer.lv) if n.trainer.has("lv") else clampi(int(Game.lead().lv) + int(n.trainer.get("dl", 0)), 4, 30)
 	var lines: Array = Data.game.get("duel_ambush", {}).get(n.id, Data.game.duel_intro[n.id]).duplicate()
 	lines.append("(%s sends out %s, Lv %d!)" % [n.name, Data.game.species[n.trainer.sp].n, lv])

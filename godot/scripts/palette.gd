@@ -56,3 +56,14 @@ const FIELD_NEAR := Color("#3f6b35")
 const SMOKE := Color("#d9d4cb")  # chimney smoke and campfire wisps
 const BLOSSOM := Color("#e39ab4")  # a pink butterfly
 const LEAF := Color("#7fa64a")  # a leaf blowing off an oak
+
+# Day and night (daynight.gd): the light over the map through the day, the shadows, lamplight.
+const NIGHT := Color("#5d66a0")  # moonlight: the whole map at night
+const DAWN := Color("#d9b3bf")  # the first pink light
+const MORNING_SUN := Color("#ffe2c4")  # low warm sun after sunrise
+const GOLDEN := Color("#ffd2a0")  # the golden hour before sunset
+const SUNSET := Color("#e0957e")  # the sun going down
+const DUSK := Color("#7a6f9e")  # just after sunset
+const SHADOW := Color("#241c33")  # shadows cast by the sun and the moon
+const LAMPLIGHT := Color("#ffbe6a")  # lamps, doors and windows at night
+const FIRELIGHT := Color("#ff8a3a")  # campfires, the forge, the fallen star

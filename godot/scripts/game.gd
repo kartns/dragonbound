@@ -26,6 +26,7 @@ func new_game(starter: String, cls: String, hero_name: String) -> void:
 		"mats": {}, "items": [], "flags": {}, "quests": {},
 		"found": [], "opened": [], "collected": [],
 		"last_shrine": int(Data.outdoor.get("first_shrine", 0)),  # a shrine's "id" in world.json
+		"time": MORNING,  # minutes since midnight (daynight.gd)
 	}
 	save_game()
 
@@ -44,10 +45,12 @@ func new_story(hero_name: String) -> void:
 		"mats": {}, "items": [], "flags": {"prologue": true}, "quests": {},
 		"found": [], "opened": [], "collected": [],
 		"last_shrine": int(Data.outdoor.get("first_shrine", 0)),
+		"time": 7.0 * 60.0,  # he wakes early in the morning
 	}
 	save_game()
 
 
+const MORNING := 8.0 * 60.0  # a new game's time of day, in minutes since midnight
 const HOME := "hero_house"  # the hero's own house (interiors.json)
 
 

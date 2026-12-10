@@ -14,6 +14,7 @@ const TouchButton := preload("res://scripts/touch_button.gd")
 ## about a sixth of a phone screen up), leaving the bottom free for the message and dialogue boxes.
 const TOUCH_LIFT := 220.0
 const STICK_ZONE := 300.0  # the stick's touch zone (a square at the bottom right; the base rests in its corner)
+const DayNight := preload("res://scripts/daynight.gd")
 const MAP_ZOOM_TOUCH := 1.5  # the map camera's zoom on phones (owner: "can we make more zoom?"); 1 on a computer
 var _warmed := false  # the starters 3D views were drawn once (_warm_models)
 const SETTINGS_PATH := "user://settings.cfg"  # the player's settings (not part of the save game)
@@ -57,6 +58,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	ui = CanvasLayer.new()
+	ui.layer = 2  # over the lamps and speech bubbles (daynight.gd `over`, layer 1)
 	add_child(ui)
 	battle_layer = CanvasLayer.new()
 	battle_layer.layer = 5
@@ -1025,6 +1027,19 @@ func open_settings() -> void:
 		row.add_child(b)
 	if not dpad:
 		vb.add_child(_label("The stick and buttons show on phones and tablets.", 13, Pal.TEXT_DIM))
+	# Day and night (daynight.gd): the clock runs on its own; these jump to a time of day.
+	vb.add_child(_label("Time of day", 16, Pal.GOLD))
+	vb.add_child(_label("It is %s. A whole day takes about 16 minutes; jump to:" % DayNight.clock_text(), 13, Pal.TEXT_SOFT))
+	var times := HBoxContainer.new()
+	times.add_theme_constant_override("separation", 8)
+	vb.add_child(times)
+	for pick in [["Morning", 8.0], ["Noon", 12.5], ["Evening", 18.6], ["Night", 22.5]]:
+		var tb := _btn(pick[0], func():
+			DayNight.set_hour(pick[1])
+			Game.save_soon()
+			open_settings(), Pal.BUTTON, 48)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		times.add_child(tb)
 
 
 func show_message(text: String) -> void:

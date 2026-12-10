@@ -23,8 +23,11 @@ const Art := preload("res://scripts/art.gd")
 const Rules := preload("res://scripts/rules.gd")
 const Pal := preload("res://scripts/palette.gd")  # the game's colours
 const Ambient := preload("res://scripts/ambient.gd")
+const DayNight := preload("res://scripts/daynight.gd")
 const AMBIENT := true  # ambient life outdoors: birds, butterflies, smoke, leaves, rings (false: none)
 var ambient: Node2D = null
+var daynight = null  # the clock, the light over the map, the shadows and the lamps (daynight.gd)
+var shadow_pics: Array = []  # [texture, Rect2, foot y]: big pictures that cast a shadow (houses, the castle)
 const Geo := preload("res://scripts/geo.gd")
 const Layer := preload("res://scripts/layer.gd")
 const Beast3D := preload("res://scripts/beast3d.gd")
@@ -1360,6 +1363,7 @@ func _build_layers() -> void:
 	grass_corner.clear()
 	_load_jetty()
 	campfires.clear()
+	shadow_pics.clear()
 	wall_pics.clear()
 	see_through.clear()
 	_plan_ground_pieces()
@@ -1469,6 +1473,9 @@ func _build_layers() -> void:
 		ambient = Ambient.new()
 		ambient.w = self
 		add_child(ambient)  # its own drawing (the rings) lies just above the lake
+	daynight = DayNight.new()  # its shadows lie on the ground, under everything that stands
+	daynight.w = self
+	add_child(daynight)
 	props = Node2D.new()
 	props.y_sort_enabled = true
 	add_child(props)
@@ -1521,6 +1528,7 @@ func _build_layers() -> void:
 			_new_layer(props, hd, _batched([paint_house.bind(h)]))
 		else:  # a house from the Medieval Village MegaKit; it turns see-through when the hero is behind it
 			see_through.append([_new_layer(props, hd, _paint_house_picture.bind(h, hp), false), hp.rect, hd])
+			shadow_pics.append([hp.tex, hp.rect, hp.foot.y])
 	for wp in wall_pics:  # the town wall: one layer per tile, so it can turn see-through
 		var wl := _new_layer(props, wp[0], _paint_region.bind(wp[1], wp[2], Rect2(Vector2.ZERO, wp[1].get_size())), false)
 		see_through.append([wl, wp[2], wp[0]])
@@ -1531,10 +1539,11 @@ func _build_layers() -> void:
 		if int(n.x) >= 0:
 			npc_layers.append([_new_layer(props, float(n.x) + float(n.y) + 0.5, _paint_npc.bind(n), false), n])
 	hero_layer = _new_layer(props, 0.0, _paint_hero, false)
-	bubble_layer = _new_layer(self, 0.0, _paint_bubbles, false)
+	bubble_layer = _new_layer(daynight.over, 0.0, _paint_bubbles, false)  # not darkened at night
 	bubble_layer.z_index = 10
 	if ambient:
 		ambient.attach()
+	daynight.attach()
 	rustle_layers = [_new_layer(props, 0.0, _paint_rustle.bind(0), false), _new_layer(props, 0.0, _paint_rustle.bind(1), false)]
 
 
@@ -3415,6 +3424,7 @@ func _castle_picture(cs: Dictionary) -> bool:
 	var y1 := y0 + int(cs.d) - 1
 	var foot := iso((x0 + x1) / 2.0, (y0 + y1) / 2.0)
 	var rect := Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)
+	shadow_pics.append([e.tex, rect, foot.y])
 	var half := TW / 2.0
 	var mid := (x0 + x1 - y0 - y1) / 2.0  # the footprint's middle column (x - y)
 	var k0 := floori((rect.position.x - foot.x) / half)
@@ -3637,7 +3647,7 @@ func _house_picture(h: Dictionary) -> Dictionary:
 	var sc: float = float(e.scale)
 	var hw := float(h.get("w", 2))
 	var foot := iso(float(h.x) + (hw - 1.0) / 2.0, float(h.y) + 0.5)
-	return {"tex": e.tex, "rect": Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc)}
+	return {"tex": e.tex, "rect": Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc), "foot": foot}
 
 
 ## A pictured house: its shadow, the picture, and the shop sign (if any) beside the door.
@@ -4027,6 +4037,15 @@ func _update_hero3d(delta: float) -> void:
 	hero3d.pace = clampf(hero_vel.length() * (RUN_STEP_TIME if running else STEP_TIME), STICK_SLOW, 1.0) if free_moving else 1.0
 	hero3d.talking = talking
 	hero3d.animate(t, 0.0, 0.0)
+
+
+## The hero's picture on the map as [texture, Rect2, foot y] (for his shadow), [] if he is drawn in code.
+func hero_picture() -> Array:
+	if not hero3d or not Game.state.has("hero"):
+		return []
+	var pp := player_screen_pos()
+	var k := HERO_PX_PER_M / hero3d.px_per_m()
+	return [hero3d.get_texture(), Rect2(pp - hero3d.feet_px() * k, Vector2(hero3d.size) * k), pp.y]
 
 
 func _paint_hero(ci: CanvasItem) -> void:

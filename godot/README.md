@@ -57,6 +57,7 @@ Every push that changes the game runs `.github/workflows/build.yml` on GitHub Ac
 | `scripts/portrait.gd` | Small animated beast or person for menus (a beast with a 3D model is shown as the model), with an optional soft glow behind it |
 | `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement (tile steps on the keyboard, free analogue walking with the stick), encounters, villagers (strolls with a stride-and-bob walk) |
 | `scripts/ambient.gd` | Ambient life outdoors: sparrows that fly off when you run past, butterflies at the flowers, chimney and campfire smoke, blowing leaves, ripples on the lake |
+| `scripts/daynight.gd` | Day and night: the clock (`Game.state.time`, a day in about 16 minutes), the map's tint through the day, shadows cast away from the sun (and faint ones from the moon) by every picture and person outdoors (`shaders/sun_shadow.gdshader`), and lamplight at night |
 | `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call (with a colour per corner where the grass blends) |
 | `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |
 | `shaders/world_anim.gdshader` | Animates water, grass and shrines on the GPU |

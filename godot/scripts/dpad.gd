@@ -4,6 +4,8 @@ extends Control
 ## walks exactly as with the keyboard: hold to keep walking, slide your thumb to change direction.
 ## Like the arrow keys on the turned map, up walks up-right on screen (tile y - 1), right walks
 ## down-right (tile x + 1), down walks down-left (y + 1) and left walks up-left (x - 1).
+## Between two arms (a corner of the cross) it presses both, so the hero walks diagonally: up + right
+## walks straight right on screen, up + left straight up, down + left straight left, down + right straight down.
 ## Touches with any finger work, so the other thumb can press A or B at the same time.
 ## Use with: const DPad := preload("res://scripts/dpad.gd")
 
@@ -20,7 +22,9 @@ const ARMS := [
 	[Vector2(1, 0), "move_right"],
 ]
 
-var held := ""  # the action pressed now, "" for none
+const CORNER := 22.5  # degrees either side of a corner that press both arms
+
+var held: Array[String] = []  # the actions pressed now (one arm, or two at a corner)
 var touch_id := -1  # the touch holding the pad, -1 for none
 var mouse_down := false  # held with the mouse (or a mouse event made from a touch)
 
@@ -63,29 +67,29 @@ func _gui_input(event: InputEvent) -> void:
 ## Press the arm under the point (in the pad's own coordinates), or none in the middle.
 func _point(p: Vector2) -> void:
 	var v := (p - size * 0.5) / (SIZE * 0.5)
-	var want := ""
+	var want: Array[String] = []
 	if v.length() > DEAD:
-		var best := -2.0
+		# every arm within 45 + CORNER degrees of the thumb: one arm, or the two beside a corner
 		for arm in ARMS:
-			var d: float = v.normalized().dot(arm[0])
-			if d > best:
-				best = d
-				want = arm[1]
+			if v.normalized().dot(arm[0]) > cos(deg_to_rad(45.0 + CORNER)):
+				want.append(arm[1])
 	if want == held:
 		return
-	if held != "":
-		Input.action_release(held)
+	for a in held:
+		if not a in want:
+			Input.action_release(a)
+	for a in want:
+		if not a in held:
+			Input.action_press(a)
 	held = want
-	if held != "":
-		Input.action_press(held)
 	queue_redraw()
 
 
 ## Let go of everything (finger lifted, or the pad hidden while held).
 func release() -> void:
-	if held != "":
-		Input.action_release(held)
-	held = ""
+	for a in held:
+		Input.action_release(a)
+	held.clear()
 	touch_id = -1
 	mouse_down = false
 	queue_redraw()
@@ -112,7 +116,7 @@ func _draw() -> void:
 		draw_rect(rc, Color(Pal.BUTTON, 0.95))
 	for arm in ARMS:
 		var dir: Vector2 = arm[0]
-		var on: bool = arm[1] == held
+		var on: bool = arm[1] in held
 		var side := Vector2(-dir.y, dir.x)
 		var mid := c + dir * (r - w * 0.5 - 6.0)
 		if on:

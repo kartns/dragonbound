@@ -39,7 +39,7 @@ Every push that changes the game runs `.github/workflows/build.yml` on GitHub Ac
 | `project.godot` | Project settings (GL Compatibility renderer so it also runs on the web) |
 | `scenes/main.tscn` | Main scene |
 | `scripts/main.gd` | Title screen and new-game pages (big choice cards, pill buttons), HUD, menus, NPCs, starting and ending battles |
-| `scripts/dpad.gd` | The on-screen cross pad for touchscreens (presses the arrow keys' input actions) |
+| `scripts/dpad.gd` | The on-screen cross pad for touchscreens (presses the arrow keys' input actions; its corners press two at once to walk diagonally) |
 | `scripts/touch_button.gd` | The round A and B touch buttons (A the action, B hold to run) |
 | `scripts/battle.gd` | The battle scene: turn logic and drawing |
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |

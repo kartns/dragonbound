@@ -70,7 +70,13 @@ var tap_walk := true  # tapping a tile walks there (off with the touch pad)
 var pending_face := Vector2i(-1, -1)  # after a tap on a thing: turn to face it on arrival
 var things := {}  # Vector2i -> {kind: npc / chest / gem / find / shrine, ...}; see refresh_things()
 var cooldown := 0
-var facing := Vector2i(0, 1)
+## The tile in front of the hero, for the action button and talking: always one of the four sides.
+var facing := Vector2i(0, 1):
+	set(v):
+		facing = v
+		look = v
+var look := Vector2i(0, 1)  # the way the hero's body points: also a diagonal while he walks one
+var step_k := 1.0  # this step's length in tiles (1.41 for a diagonal), so diagonal steps are not faster
 
 # Cached drawing
 var anim_mat := ShaderMaterial.new()
@@ -790,20 +796,20 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 func _process(delta: float) -> void:
 	t += delta
 	if prog < 1.0:
-		prog = min(1.0, prog + delta / (RUN_STEP_TIME if running else STEP_TIME))
+		prog = min(1.0, prog + delta / ((RUN_STEP_TIME if running else STEP_TIME) * step_k))
 		if prog >= 1.0:
 			_arrive()
 	if prog >= 1.0 and active:
-		var dir := Vector2i.ZERO
-		if Input.is_action_pressed("move_up"):
-			dir = Vector2i(0, -1)
-		elif Input.is_action_pressed("move_down"):
-			dir = Vector2i(0, 1)
-		elif Input.is_action_pressed("move_left"):
-			dir = Vector2i(-1, 0)
-		elif Input.is_action_pressed("move_right"):
-			dir = Vector2i(1, 0)
-		if dir != Vector2i.ZERO:
+		# two keys (or the pad's corners) at once walk diagonally: on the turned map that is straight
+		# up, down, left or right on screen
+		var dir := Vector2i(
+			int(Input.is_action_pressed("move_right")) - int(Input.is_action_pressed("move_left")),
+			int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("move_up")))
+		if dir.x != 0 and dir.y != 0:
+			path.clear()
+			pending_face = Vector2i(-1, -1)
+			_try_diagonal(dir)
+		elif dir != Vector2i.ZERO:
 			path.clear()
 			pending_face = Vector2i(-1, -1)
 			facing = dir  # walking into something just turns you toward it
@@ -855,6 +861,31 @@ func _try_step(n: Vector2i) -> void:
 	px = n.x
 	py = n.y
 	prog = 0.0
+	step_k = 1.0
+
+
+## A diagonal step (`dir` has both x and y). Only when both tiles beside the corner are free too, so the
+## hero never squeezes between two things or cuts round a wall's corner; when just one of them is free he
+## slides along that side instead, so he can walk along a wall or a fence. He keeps facing one of the four
+## sides (`facing`, for the action button) while his body turns to the diagonal (`look`).
+func _try_diagonal(dir: Vector2i) -> void:
+	var p := Vector2i(px, py)
+	var n := p + dir
+	var a := p + Vector2i(dir.x, 0)
+	var b := p + Vector2i(0, dir.y)
+	var ok_a := can_step(p, a)
+	var ok_b := can_step(p, b)
+	if ok_a and ok_b and can_step(a, n) and can_step(b, n) and not stairs.has(p) and not stairs.has(n):
+		_try_step(n)
+		facing = Vector2i(0, dir.y)
+		look = dir
+		step_k = 1.41
+	elif ok_a != ok_b:
+		facing = a - p if ok_a else b - p
+		_try_step(a if ok_a else b)
+	else:
+		facing = Vector2i(0, dir.y)
+		look = dir  # blocked: only turn that way
 
 
 func _arrive() -> void:
@@ -3714,8 +3745,8 @@ func _update_hero3d(delta: float) -> void:
 		opts["map"] = true
 		hero3d.setup("", path, false, false, opts)
 		hero3d.sp = "hero_" + cls
-		hero3d.face(facing, true)
-	hero3d.face(facing)
+		hero3d.face(look, true)
+	hero3d.face(look)
 	hero3d.stride = move_toward(hero3d.stride, 1.0 if prog < 1.0 else 0.0, delta * 8.0)
 	hero3d.running = running
 	hero3d.talking = talking
@@ -3733,4 +3764,4 @@ func _paint_hero(ci: CanvasItem) -> void:
 		var k := HERO_PX_PER_M / hero3d.px_per_m()
 		ci.draw_texture_rect(hero3d.get_texture(), Rect2(pp - hero3d.feet_px() * k, Vector2(hero3d.size) * k), false)
 		return
-	Art.new(ci).person(pp.x, pp.y, t, Rules.hero_palette(Game.hero()), facing.x + facing.y > 0, prog < 1.0)
+	Art.new(ci).person(pp.x, pp.y, t, Rules.hero_palette(Game.hero()), look.x + look.y > 0, prog < 1.0)

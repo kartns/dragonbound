@@ -63,17 +63,18 @@ var lean := 0.0  # map view: the sideways lean into a turn (radians)
 var last_t := -1.0  # animate(): the time of the last frame, for a frame-rate-free turn
 var last_goal := 0.0  # yaw_goal on the last frame ...
 var goal_vel := 0.0  # ... and how fast it is turning (a steady turn, such as walking in a circle)
-const TURN_SPRING := 90.0  # map view: how hard the body swings toward where it is going (a damped spring)
-const TURN_DAMP := 17.0  # ... and how much that swing is braked, so it settles without overshooting
+const TURN_SPRING := 70.0  # map view: how hard the body swings toward where it is going (a damped spring)
+const TURN_DAMP := 16.7  # ... and how much that swing is braked (critically: it settles without overshooting)
 const GOAL_JUMP := 0.35  # radians in one frame: more is a new heading, not a steady turn
+const TURN_ACCEL := 70.0  # radians a second, per second, at most: the turn starts and stops softly
 const TURN_MAX := 11.0  # radians a second at most (a half turn in about 0.35 s)
-const LEAN_K := 0.03  # sideways lean of the whole body per radian a second of turning ...
-const LEAN_MAX := 0.22  # ... up to about 13 degrees
-const TWIST_K := 0.8  # the chest, neck and head turn ahead into the turn: this share of the turn left ...
-const TWIST_VEL := 0.06  # ... plus this much per radian a second of turning ...
-const TWIST_MAX := 0.75  # ... up to about 43 degrees in all (most of it in the head)
-const BEND_K := 0.045  # the spine bends sideways into the curve per radian a second of turning ...
-const BEND_MAX := 0.3  # ... up to about 17 degrees over the three spine bones
+const LEAN_K := 0.018  # sideways lean of the whole body per radian a second of turning ...
+const LEAN_MAX := 0.12  # ... up to about 7 degrees
+const TWIST_VEL := 0.045  # the chest, neck and head turn a little ahead into the turn, per radian a second ...
+const TWIST_MAX := 0.3  # ... up to about 17 degrees in all (most of it in the head)
+const BEND_K := 0.02  # the spine bends sideways into the curve per radian a second of turning ...
+const BEND_MAX := 0.1  # ... up to about 6 degrees over the three spine bones
+const POSE_EASE := 6.0  # how fast the lean, twist and bend follow (per second): slow, so they never jerk
 const BodyBend := preload("res://scripts/body_bend.gd")
 var bender: BodyBend  # body_bend.gd on the hero's skeleton (map view, rigged heroes only)
 var anim: AnimationPlayer  # the model's clips, if it has any
@@ -334,19 +335,20 @@ func _turn(t: float) -> void:
 		var step := wrapf(yaw_goal - last_goal, -PI, PI)
 		last_goal = yaw_goal
 		var gv := step / dt if absf(step) < GOAL_JUMP else 0.0
-		goal_vel = lerpf(goal_vel, clampf(gv, -TURN_MAX, TURN_MAX), 1.0 - exp(-dt * 12.0))
-		yaw_vel += (diff * TURN_SPRING + (goal_vel - yaw_vel) * TURN_DAMP) * dt
+		goal_vel = lerpf(goal_vel, clampf(gv, -TURN_MAX, TURN_MAX), 1.0 - exp(-dt * 6.0))
+		var acc := clampf(diff * TURN_SPRING + (goal_vel - yaw_vel) * TURN_DAMP, -TURN_ACCEL, TURN_ACCEL)
+		yaw_vel += acc * dt
 		yaw_vel = clampf(yaw_vel, -TURN_MAX, TURN_MAX)
 		yaw = wrapf(yaw + yaw_vel * dt, -PI, PI)
 		if absf(diff) < 0.002 and absf(yaw_vel) < 0.02:
 			yaw = yaw_goal
 			yaw_vel = 0.0
 		var lean_goal := clampf(-yaw_vel * LEAN_K * (0.4 + stride), -LEAN_MAX, LEAN_MAX)
-		lean = lerpf(lean, lean_goal, 1.0 - exp(-dt * 14.0))
+		lean = lerpf(lean, lean_goal, 1.0 - exp(-dt * POSE_EASE))
 		if bender:
-			var tw := clampf(diff * TWIST_K + yaw_vel * TWIST_VEL, -TWIST_MAX, TWIST_MAX)
-			var bd := clampf(-yaw_vel * BEND_K * (0.3 + stride), -BEND_MAX, BEND_MAX)
-			var k := 1.0 - exp(-dt * 12.0)
+			var tw := clampf(yaw_vel * TWIST_VEL, -TWIST_MAX, TWIST_MAX)
+			var bd := clampf(-yaw_vel * BEND_K * stride, -BEND_MAX, BEND_MAX)
+			var k := 1.0 - exp(-dt * POSE_EASE)
 			bender.twist = lerpf(bender.twist, tw, k)
 			bender.bend = lerpf(bender.bend, bd, k)
 	model.rotation = Vector3((0.07 if running else 0.025) * stride, yaw, lean)

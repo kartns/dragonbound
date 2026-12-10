@@ -8,7 +8,7 @@ const Battle := preload("res://scripts/battle.gd")
 const Portrait := preload("res://scripts/portrait.gd")
 const Beast3D := preload("res://scripts/beast3d.gd")
 const Rules := preload("res://scripts/rules.gd")
-const DPad := preload("res://scripts/dpad.gd")
+const Joystick := preload("res://scripts/joystick.gd")
 const TouchButton := preload("res://scripts/touch_button.gd")
 ## How far the touch controls sit above the bottom edge (owner: raised to where the thumbs rest,
 ## about a sixth of a phone screen up), leaving the bottom free for the message and dialogue boxes.
@@ -25,7 +25,7 @@ var hud_top: Label
 var hud_counts: Label
 var hud_msg: Label
 var action_btn: Button  # the on-screen action button (Talk / Open / Pick up / Pray / Next)
-var dpad: DPad  # the on-screen cross pad, bottom right (phones and touchscreens only)
+var dpad: Joystick  # the on-screen analogue stick, bottom right (phones and touchscreens only)
 var btn_a: TouchButton  # touch A button, bottom left: the action (Talk / Open / Next ...)
 var btn_b: TouchButton  # touch B button, bottom left: hold to run
 var dlg_panel: PanelContainer  # the dialogue box
@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 	var label: String = "Next" if dialogue_open() else (world.action_label() if world.active and not is_instance_valid(overlay) else "")
 	world.talking = dialogue_open()
 	if dpad:
-		# Touch controls: the cross pad and B while walking; A also in a conversation (Next).
+		# Touch controls: the stick and B while walking; A also in a conversation (Next).
 		var walking: bool = world.active and not is_instance_valid(overlay) and not dialogue_open()
 		dpad.visible = walking
 		btn_b.visible = walking
@@ -627,7 +627,7 @@ func _new_game(starter: String, cls: String, hero_name: String) -> void:
 	Game.new_game(starter, cls, hero_name)
 	close_overlay(false)
 	_start_play()
-	show_message("Welcome, %s! Walk with the cross pad or the arrow keys / WASD. Face a villager, chest, shrine or pickup and press A (or Space / E). Emberhold and its castle are down-right of here." % Game.hero().name)
+	show_message("Welcome, %s! Walk with the stick or the arrow keys / WASD. Face a villager, chest, shrine or pickup and press A (or Space / E). Emberhold and its castle are down-right of here." % Game.hero().name)
 
 
 func _start_play() -> void:
@@ -694,20 +694,20 @@ func _build_hud() -> void:
 	action_btn.offset_bottom = -16
 	action_btn.visible = false
 	hud.add_child(action_btn)
-	# Touch controls (a phone, or a touch device in the browser): the classic cross pad on the
+	# Touch controls (a phone, or a touch device in the browser): an analogue stick on the
 	# right, A (the action) and B (hold to run) on the left, A up and to the right of B.
 	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	if touch:
 		camera.zoom = Vector2.ONE * MAP_ZOOM_TOUCH
-		dpad = DPad.new()
-		world.tap_walk = false  # the owner moves with the pad only, not by tapping tiles
+		dpad = Joystick.new()
+		world.tap_walk = false  # the owner moves with the stick only, not by tapping tiles
 		dpad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		dpad.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		dpad.offset_right = -16
-		dpad.offset_left = -16 - DPad.SIZE
+		dpad.offset_left = -16 - Joystick.SIZE
 		dpad.offset_bottom = -16 - TOUCH_LIFT
-		dpad.offset_top = -16 - TOUCH_LIFT - DPad.SIZE
+		dpad.offset_top = -16 - TOUCH_LIFT - Joystick.SIZE
 		dpad.visible = false
 		hud.add_child(dpad)
 		btn_b = TouchButton.new()

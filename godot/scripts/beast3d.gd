@@ -30,7 +30,7 @@ const LEG_SWING := 0.5  # radians
 ## the pose he was modelled in. (In Blender the loops end in "_Loop"; Godot's importer drops that and
 ## makes them loop.)
 const WALK_ANIM_SPEED := 2.4  # the clips are for a real stride; the hero crosses a tile in 0.16 s
-const RUN_ANIM_SPEED := 2.2
+const RUN_ANIM_SPEED := 1.65  # the run slowed from 0.09 to 0.12 s a tile, the clip with it (2.2 x 0.09 / 0.12)
 const ANIM_BLEND := 0.12  # seconds to blend from one clip into the next
 
 ## Views made ahead (main.gd _warm_models), by key: a portrait takes its own instead of

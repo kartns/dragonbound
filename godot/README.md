@@ -40,8 +40,9 @@ Every push that changes the game runs `.github/workflows/build.yml` on GitHub Ac
 | `scenes/main.tscn` | Main scene |
 | `scripts/main.gd` | Title screen and new-game pages (big choice cards, pill buttons), HUD, menus, NPCs, starting and ending battles |
 | `scripts/body_bend.gd` | Map view: a skeleton modifier that turns the hero's chest and head ahead into a turn and bends his spine into the curve, on top of the walk clips (set by `beast3d.gd`) |
-| `scripts/joystick.gd` | The on-screen analogue stick for touchscreens (its base moves at most 50 px to meet the thumb, then stays put; its `vec`, a screen direction and curved push 0..1, walks the hero freely through `world.gd` `_free_move`) |
-| `scripts/touch_button.gd` | The round A and B touch buttons (A the action, B hold to run) |
+| `scripts/joystick.gd` | The on-screen analogue stick for touchscreens (liquid glass; on the right or the left, Settings; its base moves at most 50 px to meet the thumb, then stays put; its `vec`, a screen direction and curved push 0..1, walks the hero freely through `world.gd` `_free_move`) |
+| `scripts/touch_button.gd` | The round A and B touch buttons (A the action, B hold to run), drawn as liquid glass |
+| `scripts/glass.gd` | A disc of "liquid glass" (`shaders/liquid_glass.gdshader`) for the touch stick and buttons |
 | `scripts/battle.gd` | The battle scene: turn logic and drawing |
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |
 | `scripts/art.gd` | Procedural beasts (one body per type: hound, feline, bird, plant, rodent, bug; plus the unused dragon body) and people |
@@ -68,6 +69,7 @@ Every push that changes the game runs `.github/workflows/build.yml` on GitHub Ac
 | `shaders/waterfall.gdshader` | The waterfall on the lake's north shore: its water in the lake's two blues, with light streaks running down |
 | `shaders/town_ground.gdshader` | Emberhold's ground: big flagstones on the squares, cobbles on the streets (`world.gd` `_paint_town_ground`) |
 | `shaders/grass_sway.gdshader` | Sways the tall-grass pictures on the map (each clump bends as one piece; gusts of wind roll across the field) |
+| `shaders/liquid_glass.gdshader` | The touch controls' liquid glass: a clear lens that blurs, bends and tints the map behind it, with a lit rim and a soft shadow |
 | `shaders/beast_fire.gdshader` | The animated cartoon flame on a 3D beast (Emberpup's tail tip), added by `beast3d.gd` on nodes named `...Fire` |
 | `scripts/palette.gd` | The game's colour palette (interface, status, world, battles); use its names instead of new colour literals |
 | `scripts/data.gd` | Autoload `Data`: loads the JSON data, nature chart helper |

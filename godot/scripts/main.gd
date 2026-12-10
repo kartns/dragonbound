@@ -16,6 +16,8 @@ const TOUCH_LIFT := 220.0
 const STICK_ZONE := 300.0  # the stick's touch zone (a square at the bottom right; the base rests in its corner)
 const MAP_ZOOM_TOUCH := 1.5  # the map camera's zoom on phones (owner: "can we make more zoom?"); 1 on a computer
 var _warmed := false  # the starters 3D views were drawn once (_warm_models)
+const SETTINGS_PATH := "user://settings.cfg"  # the player's settings (not part of the save game)
+var stick_left := false  # Settings: the stick on the left and A / B on the right
 const TAP_GUARD := 0.3  # seconds a new card ignores taps after it shows (_guard_taps)
 
 var world
@@ -46,6 +48,7 @@ var battle: Control
 
 func _ready() -> void:
 	_ensure_input_actions()
+	_load_settings()
 	world = World.new()
 	add_child(world)
 	camera = Camera2D.new()
@@ -183,6 +186,7 @@ func _open_card(title: String, closable := true) -> VBoxContainer:
 ## A card is as tall as what is in it, and scrolls only when that does not fit the screen
 ## (it used to be 560 px tall whatever it held, mostly empty on a phone).
 func _fit_card(scroll: ScrollContainer, vb: VBoxContainer) -> void:
+	await get_tree().process_frame  # wrapping labels report their real height once they have a width
 	if is_instance_valid(scroll):
 		scroll.custom_minimum_size.y = minf(vb.get_combined_minimum_size().y, get_viewport_rect().size.y - 60)
 
@@ -675,6 +679,7 @@ func _build_hud() -> void:
 	btns.add_child(_btn("Bag", open_bag))
 	btns.add_child(_btn("Hero", open_hero))
 	btns.add_child(_btn("Save", func(): Game.save_game(); show_message("Saved ✓")))
+	btns.add_child(_btn("Settings", open_settings))
 	for b in btns.get_children():
 		b.focus_mode = Control.FOCUS_NONE  # so Space / Enter never press them by accident
 	# Big round action button, bottom right (the keyboard uses Space / E / Enter).
@@ -703,25 +708,18 @@ func _build_hud() -> void:
 		dpad = Joystick.new()
 		world.tap_walk = false  # the owner moves with the stick only, not by tapping tiles
 		world.stick = dpad  # the stick walks the hero freely (world.gd _free_move)
-		# the stick floats a little: its zone is a square round its resting spot at the bottom right
-		dpad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		dpad.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		dpad.offset_right = -16
-		dpad.offset_left = -16 - STICK_ZONE
-		dpad.offset_bottom = -16 - TOUCH_LIFT
-		dpad.offset_top = -16 - TOUCH_LIFT - STICK_ZONE
 		dpad.visible = false
 		hud.add_child(dpad)
 		btn_b = TouchButton.new()
 		btn_b.setup("B", Pal.BUTTON, 36.0)
-		_place_bottom_left(btn_b, 16.0, 16.0 + TOUCH_LIFT)
+		btn_b.visible = false
 		hud.add_child(btn_b)
 		btn_a = TouchButton.new()
 		btn_a.setup("A", Pal.EMBER, 44.0)
-		_place_bottom_left(btn_a, 16.0 + 76.0, 16.0 + 62.0 + TOUCH_LIFT)
+		btn_a.visible = false
 		btn_a.down.connect(_on_action)
 		hud.add_child(btn_a)
+		_layout_touch()
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -739,14 +737,75 @@ func _build_hud() -> void:
 
 
 ## Put a fixed-size control at the bottom left, `left` px from the left edge and `bottom` px up.
-func _place_bottom_left(c: Control, left: float, bottom: float) -> void:
-	c.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+## Place the stick and the A and B buttons for the side chosen in Settings: by default the stick
+## at the bottom right and the buttons at the bottom left (B in the corner, A up and in from it);
+## with `stick_left` the other way round. The stick floats a little: its zone is a square round its
+## resting spot in the corner.
+func _layout_touch() -> void:
+	if not dpad:
+		return
+	dpad.release()
+	dpad.left = stick_left
+	_place_bottom(dpad, Vector2(STICK_ZONE, STICK_ZONE), 16.0, 16.0 + TOUCH_LIFT, not stick_left)
+	_place_bottom(btn_b, btn_b.size, 16.0, 16.0 + TOUCH_LIFT, stick_left)
+	_place_bottom(btn_a, btn_a.size, 16.0 + 76.0, 16.0 + 62.0 + TOUCH_LIFT, stick_left)
+
+
+## Anchor `c` (of size `sz`) at the bottom left, `side` px from the left edge, or at the bottom
+## right, `side` px from the right edge; `bottom` px above the bottom edge.
+func _place_bottom(c: Control, sz: Vector2, side: float, bottom: float, right: bool) -> void:
+	c.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT if right else Control.PRESET_BOTTOM_LEFT)
+	c.grow_horizontal = Control.GROW_DIRECTION_BEGIN if right else Control.GROW_DIRECTION_END
 	c.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	c.offset_left = left
-	c.offset_right = left + c.size.x
+	if right:
+		c.offset_right = -side
+		c.offset_left = -side - sz.x
+	else:
+		c.offset_left = side
+		c.offset_right = side + sz.x
 	c.offset_bottom = -bottom
-	c.offset_top = -bottom - c.size.y
-	c.visible = false
+	c.offset_top = -bottom - sz.y
+
+
+# ---------- Settings ----------
+
+func _load_settings() -> void:
+	var cf := ConfigFile.new()
+	if cf.load(SETTINGS_PATH) == OK:
+		stick_left = bool(cf.get_value("controls", "stick_left", false))
+
+
+func _save_settings() -> void:
+	var cf := ConfigFile.new()
+	cf.set_value("controls", "stick_left", stick_left)
+	cf.save(SETTINGS_PATH)
+
+
+## The Settings card (HUD button): which side the stick and the A / B buttons go on
+## (owner: "settings that can change the sides of joystick and buttons").
+func open_settings() -> void:
+	if is_instance_valid(battle):
+		return
+	var vb := _open_card("Settings")
+	world.active = false
+	vb.add_child(_label("Touch controls", 16, Pal.GOLD))
+	vb.add_child(_label("Which side the stick goes on; the A and B buttons go on the other side.", 13, Pal.TEXT_SOFT))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	vb.add_child(row)
+	for left in [false, true]:
+		var on: bool = left == stick_left
+		var b := _btn(("Stick left · A B right" if left else "Stick right · A B left") + ("  ✓" if on else ""),
+			func():
+				stick_left = left
+				_save_settings()
+				_layout_touch()
+				open_settings(),
+			Pal.EMBER if on else Pal.BUTTON, 56)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(b)
+	if not dpad:
+		vb.add_child(_label("The stick and buttons show on phones and tablets.", 13, Pal.TEXT_DIM))
 
 
 func show_message(text: String) -> void:

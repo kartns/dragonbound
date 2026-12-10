@@ -38,7 +38,7 @@ const WATER_SHEET := "res://art/water/water_16x16_5frames.png"  # Super Retro Wo
 const TW := 64.0
 const TH := 32.0
 const STEP_TIME := 0.16
-const RUN_STEP_TIME := 0.09  # while the B button is held (main.gd sets `running`)
+const RUN_STEP_TIME := 0.12  # while the B button is held (main.gd sets `running`; owner: 0.09 was "too quick")
 const ENCOUNTER_CHANCE := 0.13
 const BLOCKING := [
 	D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE, D.T.SHRINE,

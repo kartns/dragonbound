@@ -63,6 +63,14 @@ var from := Vector2i.ZERO
 var to := Vector2i.ZERO
 var prog := 1.0
 var path: Array[Vector2i] = []
+var hero_f := Vector2.ZERO  # where the hero is, in tiles: between two tiles during a step, anywhere with the stick
+var step_from := Vector2.ZERO  # where the current step started (hero_f), so a step can begin off a tile's middle
+## main.gd's analogue stick (phones): its `vec` (a screen direction, length 0..1) walks the hero freely,
+## at any angle and at a speed that follows how far it is pushed (`_free_move`); null without one.
+var stick: Node = null
+var free_moving := false  # walking with the stick this frame
+const HERO_R := 0.28  # half the hero's footprint, in tiles, for walking with the stick
+const STICK_SLOW := 0.35  # the walking speed just past the stick's dead zone, as a share of full speed
 var active := false
 var running := false  # the B button is held: steps take RUN_STEP_TIME
 var talking := false  # a conversation is open (main.gd): the hero's model gestures as he talks
@@ -74,8 +82,8 @@ var cooldown := 0
 var facing := Vector2i(0, 1):
 	set(v):
 		facing = v
-		look = v
-var look := Vector2i(0, 1)  # the way the hero's body points: also a diagonal while he walks one
+		look = Vector2(v)
+var look := Vector2(0, 1)  # the way the hero's body points: a diagonal, or any angle with the stick
 var step_k := 1.0  # this step's length in tiles (1.41 for a diagonal), so diagonal steps are not faster
 
 # Cached drawing
@@ -156,6 +164,9 @@ func sync_from_state() -> void:
 	from = Vector2i(px, py)
 	to = from
 	prog = 1.0
+	hero_f = Vector2(px, py)
+	step_from = hero_f
+	free_moving = false
 	path.clear()
 	pending_face = Vector2i(-1, -1)
 	# A loaded or new game has its own opened chests and collected pickups.
@@ -312,7 +323,7 @@ func screen_to_tile(p: Vector2) -> Vector2i:
 
 
 func player_tile_f() -> Vector2:
-	return Vector2(from).lerp(Vector2(to), prog)
+	return hero_f
 
 
 func player_screen_pos() -> Vector2:
@@ -688,7 +699,7 @@ func _npc_can_step(s: Dictionary, n: Vector2i) -> bool:
 		return false
 	if not can_step(s.pos, n) or Data.tile(n.x, n.y) == D.T.PATH:  # villagers keep off the roads
 		return false
-	if n == Vector2i(px, py) or n == from or (not path.is_empty() and path[0] == n):
+	if n in hero_tiles() or n == from or (not path.is_empty() and path[0] == n):
 		return false
 	if door_fronts.has(n):  # never stand in a doorway
 		return false
@@ -797,9 +808,16 @@ func _process(delta: float) -> void:
 	t += delta
 	if prog < 1.0:
 		prog = min(1.0, prog + delta / ((RUN_STEP_TIME if running else STEP_TIME) * step_k))
+		hero_f = step_from.lerp(Vector2(to), prog)
 		if prog >= 1.0:
 			_arrive()
-	if prog >= 1.0 and active:
+	free_moving = false
+	var sv: Vector2 = stick.vec if stick and active and prog >= 1.0 else Vector2.ZERO
+	if sv != Vector2.ZERO:
+		path.clear()
+		pending_face = Vector2i(-1, -1)
+		_free_move(sv, delta)
+	elif prog >= 1.0 and active:
 		# two keys (or the pad's corners) at once walk diagonally: on the turned map that is straight
 		# up, down, left or right on screen
 		var dir := Vector2i(
@@ -861,7 +879,8 @@ func _try_step(n: Vector2i) -> void:
 	px = n.x
 	py = n.y
 	prog = 0.0
-	step_k = 1.0
+	step_from = hero_f
+	step_k = maxf(0.3, hero_f.distance_to(Vector2(n)))  # a step from off a tile's middle is shorter or longer
 
 
 ## A diagonal step (`dir` has both x and y). Only when both tiles beside the corner are free too, so the
@@ -878,14 +897,76 @@ func _try_diagonal(dir: Vector2i) -> void:
 	if ok_a and ok_b and can_step(a, n) and can_step(b, n) and not stairs.has(p) and not stairs.has(n):
 		_try_step(n)
 		facing = Vector2i(0, dir.y)
-		look = dir
-		step_k = 1.41
+		look = Vector2(dir)
 	elif ok_a != ok_b:
 		facing = a - p if ok_a else b - p
 		_try_step(a if ok_a else b)
 	else:
 		facing = Vector2i(0, dir.y)
-		look = dir  # blocked: only turn that way
+		look = Vector2(dir)  # blocked: only turn that way
+
+
+## Walking with the analogue stick: the hero moves freely, not tile by tile. `sv` is the stick's
+## screen direction (y down) with its length, 0..1 past the dead zone; he walks that way on screen at
+## up to a tile per STEP_TIME (RUN_STEP_TIME with B held). His footprint (HERO_R each side) may only
+## overlap tiles he could step onto from the tile he is on, so he stops at walls, water, cliffs and
+## things and slides along them, and is nudged toward a tile's middle to slip into a gap he is pushing
+## into. Reaching a new tile counts as a step (encounters, trainers, saving: `_arrive`).
+func _free_move(sv: Vector2, delta: float) -> void:
+	# a screen direction -> a direction in tiles (x runs down-right, y down-left)
+	var g := Vector2(sv.x / (TW / 2.0) + sv.y / (TH / 2.0), sv.y / (TH / 2.0) - sv.x / (TW / 2.0)).normalized()
+	var speed := 1.0 / (RUN_STEP_TIME if running else STEP_TIME)
+	var v := g * speed * lerpf(STICK_SLOW, 1.0, clampf(sv.length(), 0.0, 1.0)) * delta
+	v = v.limit_length(0.2)  # a long frame never jumps through a thin wall
+	look = g
+	facing = Vector2i(signi(roundi(g.x * 10)), 0) if absf(g.x) >= absf(g.y) else Vector2i(0, signi(roundi(g.y * 10)))
+	var p := hero_f
+	for axis in 2:
+		var q := p
+		q[axis] += v[axis]
+		if _free_ok(q):
+			p = q
+		elif absf(v[axis]) > absf(v[1 - axis]) * 0.5:
+			# blocked: slide toward the middle of the row or column, into a gap if there is one
+			var mid := roundf(p[1 - axis])
+			var r := p
+			r[1 - axis] = move_toward(p[1 - axis], mid, absf(v[axis]))
+			var ahead := r
+			ahead[axis] += signf(v[axis]) * (HERO_R + 0.1)
+			if r != p and _free_ok(r) and _free_ok(ahead):
+				p = r
+	free_moving = p != hero_f
+	hero_f = p
+	step_from = p
+	var tile := Vector2i(roundi(p.x), roundi(p.y))
+	if tile != Vector2i(px, py):
+		from = Vector2i(px, py)
+		to = tile
+		px = tile.x
+		py = tile.y
+		_arrive()
+
+
+## May the hero stand at `q` (in tiles)? Every tile his footprint overlaps must be his own tile or one
+## he could step onto from it.
+func _free_ok(q: Vector2) -> bool:
+	var cur := Vector2i(roundi(hero_f.x), roundi(hero_f.y))
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var t := Vector2i(roundi(q.x + c.x * HERO_R), roundi(q.y + c.y * HERO_R))
+		if t != cur and not can_step(cur, t):
+			return false
+	var mid := Vector2i(roundi(q.x), roundi(q.y))
+	return mid == cur or can_step(cur, mid)
+
+
+## The tiles the hero's footprint overlaps (villagers keep off them).
+func hero_tiles() -> Array:
+	var out := [Vector2i(px, py)]
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var t := Vector2i(roundi(hero_f.x + c.x * HERO_R), roundi(hero_f.y + c.y * HERO_R))
+		if not t in out:
+			out.append(t)
+	return out
 
 
 func _arrive() -> void:
@@ -3747,8 +3828,10 @@ func _update_hero3d(delta: float) -> void:
 		hero3d.sp = "hero_" + cls
 		hero3d.face(look, true)
 	hero3d.face(look)
-	hero3d.stride = move_toward(hero3d.stride, 1.0 if prog < 1.0 else 0.0, delta * 8.0)
+	hero3d.stride = move_toward(hero3d.stride, 1.0 if prog < 1.0 or free_moving else 0.0, delta * 8.0)
 	hero3d.running = running
+	# with the stick the legs keep pace with the walk (a light push, a slow stroll)
+	hero3d.pace = lerpf(STICK_SLOW, 1.0, clampf(stick.vec.length(), 0.0, 1.0)) if free_moving else 1.0
 	hero3d.talking = talking
 	hero3d.animate(t, 0.0, 0.0)
 
@@ -3764,4 +3847,4 @@ func _paint_hero(ci: CanvasItem) -> void:
 		var k := HERO_PX_PER_M / hero3d.px_per_m()
 		ci.draw_texture_rect(hero3d.get_texture(), Rect2(pp - hero3d.feet_px() * k, Vector2(hero3d.size) * k), false)
 		return
-	Art.new(ci).person(pp.x, pp.y, t, Rules.hero_palette(Game.hero()), look.x + look.y > 0, prog < 1.0)
+	Art.new(ci).person(pp.x, pp.y, t, Rules.hero_palette(Game.hero()), look.x + look.y > 0, prog < 1.0 or free_moving)

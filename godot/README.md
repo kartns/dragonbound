@@ -39,7 +39,7 @@ Every push that changes the game runs `.github/workflows/build.yml` on GitHub Ac
 | `project.godot` | Project settings (GL Compatibility renderer so it also runs on the web) |
 | `scenes/main.tscn` | Main scene |
 | `scripts/main.gd` | Title screen and new-game pages (big choice cards, pill buttons), HUD, menus, NPCs, starting and ending battles |
-| `scripts/joystick.gd` | The on-screen analogue stick for touchscreens (presses the arrow keys' input actions by screen direction, two at once for the map's diagonals) |
+| `scripts/joystick.gd` | The on-screen analogue stick for touchscreens (its `vec`, a screen direction and push 0..1, walks the hero freely through `world.gd` `_free_move`) |
 | `scripts/touch_button.gd` | The round A and B touch buttons (A the action, B hold to run) |
 | `scripts/battle.gd` | The battle scene: turn logic and drawing |
 | `scripts/rules.gd` | Stats, gear bonuses, levels, learnsets, hero formulas |
@@ -53,7 +53,7 @@ Every push that changes the game runs `.github/workflows/build.yml` on GitHub Ac
 | `scripts/beast3d.gd` | Renders a beast's 3D model into a small transparent texture that the battle draws (toon shading and outlines, tail wag, head tilt, hit flash, animated fire with embers); in map mode, the walking hero on the island (map angle, turning); a model with clips (the heroes) plays them: idle, walk, run, talk, open, pick up, pray on the map, and battle idle, attack, skill, cheer, throw, use item, dodge, hit, death in battles (`battle.gd` `hero_anim`) |
 | `models/*.glb` | 3D beast models exported from Blender (named in a species' `model` in `game_data.json`) |
 | `scripts/portrait.gd` | Small animated beast or person for menus (a beast with a 3D model is shown as the model), with an optional soft glow behind it |
-| `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement, encounters, villagers (strolls with a stride-and-bob walk) |
+| `scripts/world.gd` | Isometric map drawing (cached layers, Y-sorted props), movement (tile steps on the keyboard, free analogue walking with the stick), encounters, villagers (strolls with a stride-and-bob walk) |
 | `scripts/ambient.gd` | Ambient life outdoors: sparrows that fly off when you run past, butterflies at the flowers, chimney and campfire smoke, blowing leaves, ripples on the lake |
 | `scripts/geo.gd` | Collects triangles so a whole map layer is one draw call (with a colour per corner where the grass blends) |
 | `scripts/layer.gd` | A map layer node whose drawing is cached until it is redrawn |

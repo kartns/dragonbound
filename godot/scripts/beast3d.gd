@@ -60,6 +60,7 @@ var yaw := 0.0  # map view: where the model faces (radians), turned smoothly tow
 var yaw_goal := 0.0
 var anim: AnimationPlayer  # the model's clips, if it has any
 var running := false  # map view: the hero runs (B held) instead of walking
+var pace := 1.0  # map view: walk / run clip speed factor (a light push on the stick walks slower)
 var portrait_view := false
 var talking := false  # map view: a conversation is open
 var gesturing := ""  # map view: a one-time clip playing (gesture()); walking ends it
@@ -282,9 +283,9 @@ func animate(t: float, phase: float, flash: float) -> void:
 		elif stride < 0.3:
 			play("Talk" if talking else "Idle")
 		elif running:
-			play("Run", RUN_ANIM_SPEED)
+			play("Run", RUN_ANIM_SPEED * pace)
 		else:
-			play("Walk", WALK_ANIM_SPEED)
+			play("Walk", WALK_ANIM_SPEED * pace)
 	for i in legs.size():  # walking: the legs swing in turn and the body bobs a little with each step
 		var swing := sin(t * WALK_SPEED) * LEG_SWING * stride
 		legs[i].rotation.x = swing if i == 0 else -swing
@@ -300,7 +301,7 @@ func animate(t: float, phase: float, flash: float) -> void:
 
 
 ## Map view: face along a tile direction (x runs down-right on screen, y down-left).
-func face(dir: Vector2i, instant := false) -> void:
+func face(dir: Vector2, instant := false) -> void:
 	yaw_goal = atan2(float(dir.x), float(dir.y))
 	if instant:
 		yaw = yaw_goal

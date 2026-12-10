@@ -1,34 +1,19 @@
 extends Control
 ## On-screen analogue stick for phones (bottom right of the HUD), in place of the old cross pad
-## (2026-12-10, owner: "add analogue instead of arrows for movement"). Put a thumb on it and push the
-## knob the way you want to go: it presses the same input actions as the arrow keys (move_up /
-## move_down / move_left / move_right), one or two at a time, so the hero walks exactly as with the
-## keyboard. The stick works in screen directions: it is cut into eight equal slices, and each slice
-## walks the hero that way on screen. On the turned map straight right, down, left and up are the
-## diagonals (two actions), and the slices between them are the tile directions (one action).
-## Hold to keep walking, slide the thumb round to turn. Touches with any finger work, so the other thumb
-## can press A or B at the same time.
+## (2026-12-10, owner: "add analogue instead of arrows for movement", then "is not really analog ...
+## the directions are certain and the movement doesn't feel smooth"). Put a thumb on it and push the
+## knob the way you want to go: `vec` is that screen direction (y down) and how far it is pushed, 0 in
+## the dead zone up to 1 at the rim, and world.gd (`stick`, `_free_move`) walks the hero freely that
+## way on screen, at any angle, slower for a light push. Hold to keep walking, slide the thumb round to
+## turn. Touches with any finger work, so the other thumb can press A or B at the same time.
 ## Use with: const Joystick := preload("res://scripts/joystick.gd")
 
 const Pal := preload("res://scripts/palette.gd")
 const SIZE := 180.0  # pixels across (the base)
 const KNOB := 0.34  # the knob's radius, as a share of the base's radius
-const DEAD := 0.22  # share of the radius in the middle that presses nothing
+const DEAD := 0.18  # share of the reach in the middle that does nothing
 
-# The eight screen directions, clockwise from straight right (y down), and the actions each presses.
-# Screen right is tile (+1, -1), down-right tile x + 1, down tile (+1, +1), down-left tile y + 1 ...
-const SLICES := [
-	["move_up", "move_right"],  # right
-	["move_right"],  # down-right
-	["move_down", "move_right"],  # down
-	["move_down"],  # down-left
-	["move_down", "move_left"],  # left
-	["move_left"],  # up-left
-	["move_up", "move_left"],  # up
-	["move_up"],  # up-right
-]
-
-var held: Array = []  # the actions pressed now
+var vec := Vector2.ZERO  # the push: a screen direction with a length 0..1 (0 in the dead zone)
 var knob := Vector2.ZERO  # where the knob sits, from the middle, in pixels
 var touch_id := -1  # the touch holding the stick, -1 for none
 var mouse_down := false  # held with the mouse (or a mouse event made from a touch)
@@ -69,31 +54,18 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
-## Move the knob under the point (in the stick's own coordinates) and press that slice's actions.
+## Move the knob under the point (in the stick's own coordinates) and set the push.
 func _point(p: Vector2) -> void:
-	var r := SIZE * 0.5
-	var v := p - size * 0.5
-	knob = v.limit_length(r * (1.0 - KNOB))  # the knob stays on the base
-	var want: Array = []
-	if v.length() > DEAD * r:
-		var slice := posmod(roundi(v.angle() / (PI / 4.0)), 8)
-		want = SLICES[slice]
-	if want != held:
-		for a in held:
-			if not a in want:
-				Input.action_release(a)
-		for a in want:
-			if not a in held:
-				Input.action_press(a)
-		held = want
+	var reach := SIZE * 0.5 * (1.0 - KNOB)  # the knob stays on the base
+	knob = (p - size * 0.5).limit_length(reach)
+	var k := knob.length() / reach
+	vec = knob.normalized() * clampf((k - DEAD) / (1.0 - DEAD), 0.0, 1.0) if k > DEAD else Vector2.ZERO
 	queue_redraw()
 
 
 ## Let go of everything (thumb lifted, or the stick hidden while held): the knob springs back.
 func release() -> void:
-	for a in held:
-		Input.action_release(a)
-	held = []
+	vec = Vector2.ZERO
 	knob = Vector2.ZERO
 	touch_id = -1
 	mouse_down = false
@@ -110,17 +82,20 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	var c := size * 0.5
 	var r := SIZE * 0.5
-	var on := not held.is_empty()
+	var on := vec != Vector2.ZERO
 	# the base: a soft shadow, a bronze ring and a dark well
 	draw_circle(c + Vector2(0, 3), r, Color(Pal.SHADE, 0.3))
 	draw_circle(c, r - 2.0, Color(Pal.EDGE, 0.9))
 	draw_circle(c, r - 6.0, Color(Pal.PANEL, 0.82))
 	draw_circle(c, r * 0.62, Color(Pal.BUTTON, 0.45))
-	# eight small notches round the rim; the one being pushed toward lights up
+	# eight small notches round the rim; the ones nearest the push light up
 	for i in 8:
 		var d := Vector2.RIGHT.rotated(i * PI / 4.0)
-		var lit: bool = on and SLICES[i] == held
-		draw_circle(c + d * (r - 16.0), 4.5 if lit else 3.0, Pal.GOLD if lit else Color(Pal.TEXT_SOFT, 0.55))
+		var lit := clampf(vec.dot(d) * 1.6 - 0.6, 0.0, 1.0) if on else 0.0
+		draw_circle(c + d * (r - 16.0), 3.0 + 1.5 * lit, Color(Pal.TEXT_SOFT, 0.55).lerp(Pal.GOLD, lit))
+	# a soft trail from the middle to the knob
+	if on:
+		draw_line(c, c + knob, Color(Pal.GOLD, 0.25), r * KNOB * 0.9)
 	# the knob: a shadow, a rim and a domed top
 	var k := c + knob
 	var kr := r * KNOB

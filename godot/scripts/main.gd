@@ -701,6 +701,7 @@ func _build_hud() -> void:
 		camera.zoom = Vector2.ONE * MAP_ZOOM_TOUCH
 		dpad = Joystick.new()
 		world.tap_walk = false  # the owner moves with the stick only, not by tapping tiles
+		world.stick = dpad  # the stick walks the hero freely (world.gd _free_move)
 		dpad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		dpad.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN

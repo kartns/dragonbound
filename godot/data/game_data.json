@@ -1547,21 +1547,35 @@
    ]
   },
   "selene": {
-   "barks": [
-    "I sense a visitor...",
-    "Your thoughts are loud."
+   "first": [
+    "Oh! It's you, {name}. Did you see it too? Last night, the light that fell from the sky?",
+    "It came down right here. I've been watching it ever since."
    ],
    "chat": [
     [
-     "I keep replaying our match in my head. You were simply better."
+     "The stone has gone quiet now. Whatever was inside it chose you, I think."
     ],
     [
-     "I saw your win before it happened. I still had to try."
+     "I'm keeping the other two eggs warm. They're safe with me, I promise."
+    ],
+    [
+     "My grandmother said stars fall when a bond is about to be made. I never believed her. Until now."
     ]
    ],
-   "beaten_barks": [
-    "I knew you would pass.",
-    "Your beasts trust you."
+   "barks": [
+    "The stone is still warm...",
+    "Something fell from the sky!"
+   ],
+   "prologue": [
+    [
+     "{name}! Last night something fell from the sky, right here by the road!",
+     "It's still warm, and it hums when I put my ear to it. I daren't touch it.",
+     "Elder Maren would know what it is. Isn't today your Blessing day? Ask her!"
+    ]
+   ],
+   "prologue_barks": [
+    "It fell from the sky!",
+    "It's still warm..."
    ]
   },
   "morwen": {
@@ -1673,13 +1687,40 @@
   },
   "after": [
    "(When you rise, you are dressed for the road. The blessing has given you what you need.)",
-   "One more thing, {name}. The blessed never walk alone for long. A beast will find you, when the time is right.",
-   "Until then, keep out of the tall grass beyond the walls. Take these binding stones, just in case.",
-   "Now go on. Half the town will want to see you."
+   "One more thing, {name}. The blessed never walk alone for long.",
+   "Last night a light fell from the sky, beyond the west gate. Selene went out to look at it, and she has not come back.",
+   "Go and see what she found. Take these binding stones, just in case, and keep out of the tall grass until a beast walks beside you."
   ],
   "no_beast_duel": [
    "No beast at your side? Then there's nothing to duel with.",
    "Come back when you've found one, and we'll see what you're made of!"
+  ],
+  "meteor_look": [
+   "(A dark stone the size of a cart sits in a scorched hollow. Orange light glows in its cracks.)",
+   "(It is warm, and it seems to hum. Better ask Elder Maren about it first.)"
+  ],
+  "meteor_found": [
+   "{name}! You came! Elder Maren sent you, didn't she?",
+   "It fell last night, right in front of me. A ball of fire across the whole sky!",
+   "It's been humming all morning... and listen. It's louder now that you're here.",
+   "Touch it, {name}. I think it's been waiting for you."
+  ],
+  "meteor_open": [
+   "Eggs! Three of them! Look, they're still warm!",
+   "One of them is yours, {name}. I can feel it. Choose the one that calls to you."
+  ],
+  "eggs": {
+   "emberpup": "A charcoal egg with ember-orange spots and a warm golden band. It is hot to the touch, and something inside it kicks.",
+   "shadepaw": "A smooth egg as dark as night, with a gold crescent moon on its shell. It is very still, as if listening.",
+   "galefinch": "A sky-blue egg with white speckles and a lavender band. It feels light as a feather, and it rocks in the breeze."
+  },
+  "hatched": [
+   "(The shell cracks, and out tumbles a little {beast}! It blinks at you, then climbs into your arms.)",
+   "Oh, {name}! It knows you already!",
+   "I'll keep the other two eggs safe and warm. Go on, the two of you. The tall grass won't scare you now!"
+  ],
+  "meteor_after": [
+   "(The cracked stone is cold now. Only a faint warmth is left where the eggs lay.)"
   ]
  }
 }

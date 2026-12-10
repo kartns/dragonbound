@@ -14,6 +14,8 @@ signal encounter
 signal npc_talk(npc: Dictionary)  # the action button was pressed facing a villager
 signal say(who: String, lines: Array)  # show these lines in the dialogue box (doors, notes, the castle gate)
 signal travel(area: String, spawn: Vector2i, face: Vector2i)
+signal meteor_touch  # the action button was pressed facing the fallen star (main.gd runs the scene)
+signal meteor_cracked  # the fallen star has split open and the eggs are showing
 signal ambushed(npc: Dictionary)  # a trainer saw the hero, walked up and wants to fight now  # go through a door; main.gd fades and calls enter_area()
 
 const D := preload("res://scripts/data.gd")
@@ -101,6 +103,12 @@ var road_pieces := {}  # Vector2i -> picture name: road tiles drawn with the pac
 var flat_paint: Array = []  # [Texture2D, Rect2]: ground patches, then road pieces, flat on the ground
 var decor := {}  # Vector2i -> Array of [picture name, foot offset, scale]: flowers, plants, mushrooms, stumps, logs
 var campfires: Array = []  # [depth, screen point, seed] of each shrine's campfire; + [out] for a room's hearth
+var meteor_layer: Node2D = null  # the fallen star outside the west gate (world.json "meteor")
+var meteor_crack := -1.0  # seconds since it began to crack open (crack_meteor), -1 when not cracking
+const METEOR_CRACK_T := 1.4  # it shakes harder and glows brighter, then splits open
+const METEOR_SHOW_T := 0.8  # the flash fades and the eggs show before main.gd's egg page opens
+## Where each egg lies in the open meteor (map px from its foot), back one first; species -> picture.
+const EGGS := [["shadepaw", "meteor/EggDark@0", Vector2(0, -5)], ["emberpup", "meteor/EggFire@0", Vector2(-12, 1)], ["galefinch", "meteor/EggWind@0", Vector2(12, 1)]]
 var chest_layers: Array = []  # layers drawing the chests' pictures (redrawn when one is opened)
 var chest_layer_of := {}  # chest id -> its picture layer
 var chest_anim := {}  # chest id -> seconds since it was opened, while its lid swings open
@@ -400,6 +408,8 @@ func refresh_things() -> void:
 		door_fronts[dt + Vector2i(0, 1)] = true
 		if h.has("entry"):
 			things[dt] = {"kind": "door", "house": h}
+	if Data.world.has("meteor"):
+		things[meteor_tile()] = {"kind": "meteor"}
 	if Data.world.has("castle") and Data.world.castle.has("gate"):
 		var cs: Dictionary = Data.world.castle
 		things[Vector2i(int(cs.x) + int(cs.w) / 2, int(cs.y) + int(cs.d) - 1)] = {"kind": "gate", "gate": cs.gate}
@@ -461,7 +471,7 @@ func action_label() -> String:
 			return "Go down"
 		"chest":
 			return "Open"
-		"chest_open":
+		"chest_open", "meteor":
 			return "Look"
 		"gem", "find":
 			return "Pick up"
@@ -508,6 +518,9 @@ func interact() -> void:
 			return
 		"chest_open":
 			message.emit("The chest is open and empty.")
+			return
+		"meteor":
+			meteor_touch.emit()
 			return
 		"chest":
 			var b: Dictionary = th.box
@@ -888,6 +901,7 @@ func _process(delta: float) -> void:
 		_update_hero3d(delta)
 		_update_see_through(pf)
 		_update_chest_anim(delta)
+		_update_meteor(delta)
 		hero_layer.queue_redraw()
 		for pair in npc_layers:
 			var p := _npc_tile_f(npcs.get(pair[1].id, {}))
@@ -1467,6 +1481,12 @@ func _build_layers() -> void:
 		var fl := _new_layer(props, float(cf[0]) + 0.05, paint, false)
 		fl.material = fm
 	_add_waterfall()
+	meteor_layer = null
+	meteor_crack = -1.0
+	if Data.world.has("meteor") and Data.nature().has("meteor/MeteorClosed@0"):
+		var mt := meteor_tile()
+		_add_prop(float(mt.x + mt.y) + 0.3, func(g: Geo) -> void: g.ell(iso(mt.x, mt.y) + Vector2(0, 2), 30, 12, Color(0.08, 0.05, 0.03, 0.35)))
+		meteor_layer = _new_layer(props, float(mt.x + mt.y) + 0.31, _paint_meteor, false)
 	chest_layers.clear()
 	chest_layer_of.clear()
 	chest_anim.clear()
@@ -1645,6 +1665,10 @@ func _plan_decor() -> void:
 		return
 	var w: Dictionary = Data.world
 	var keep := {}  # tiles kept clear
+	if w.has("meteor"):  # the fallen star's hollow is wider than its tile
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				keep[Vector2i(int(w.meteor.x) + dx, int(w.meteor.y) + dy)] = true
 	for key in ["boxes", "gems", "finds", "npcs", "shrines"]:
 		for o in w.get(key, []):
 			keep[Vector2i(int(o.x), int(o.y))] = true
@@ -3832,6 +3856,82 @@ func _paint_chest_picture(ci: CanvasItem, b: Dictionary) -> void:
 	var sc: float = float(e.scale)
 	var foot: Vector2 = iso(int(b.x), int(b.y)) + Vector2(0, 2) - ci.position
 	ci.draw_texture_rect(e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc), false)
+
+
+# ---------- the fallen star (the meteor scene, main.gd _egg_scene) ----------
+
+func meteor_tile() -> Vector2i:
+	var m: Dictionary = Data.world.get("meteor", {})
+	return Vector2i(int(m.get("x", -1)), int(m.get("y", -1)))
+
+
+## Shake the fallen star until it splits open (sets the flag "meteor_open"); meteor_cracked is
+## emitted once the eggs show.
+func crack_meteor() -> void:
+	meteor_crack = 0.0
+
+
+func _update_meteor(delta: float) -> void:
+	if meteor_layer == null:
+		return
+	if meteor_crack >= 0.0:
+		var before := meteor_crack
+		meteor_crack += delta
+		if before < METEOR_CRACK_T and meteor_crack >= METEOR_CRACK_T:
+			Game.state.flags["meteor_open"] = true
+			Game.save_soon()
+		if meteor_crack >= METEOR_CRACK_T + METEOR_SHOW_T:
+			meteor_crack = -1.0
+			meteor_cracked.emit()
+		meteor_layer.queue_redraw()
+	elif Vector2(meteor_tile()).distance_to(player_tile_f()) < 14.0:
+		meteor_layer.queue_redraw()  # it glows and hums, the eggs rock
+
+
+## The fallen star: closed, glowing in its cracks and humming (a slight wobble) until the hero has
+## his blessing; then shaking harder while it cracks, a flash, and the open shell with the eggs
+## left in it (the hatched one gone).
+func _paint_meteor(ci: CanvasItem) -> void:
+	var mt := meteor_tile()
+	var foot: Vector2 = iso(mt.x, mt.y) + Vector2(0, 2) - ci.position
+	var fl: Dictionary = Game.state.get("flags", {})
+	var open := bool(fl.get("meteor_open", false))
+	var cracking := meteor_crack >= 0.0 and meteor_crack < METEOR_CRACK_T
+	var hum := not open and not fl.has("prologue")
+	var glow := 0.5 + 0.5 * sin(t * (9.0 if cracking else 2.4))
+	if not open:  # an ember glow on the scorched ground round it
+		var k := 0.35 + 0.15 * glow + (meteor_crack / METEOR_CRACK_T * 0.5 if cracking else 0.0)
+		ci.draw_colored_polygon(_ellipse(foot + Vector2(0, -2), 40, 16), Color(Pal.EMBER, 0.18 * k))
+	var rot := 0.0
+	var off := Vector2.ZERO
+	if cracking:
+		var a := meteor_crack / METEOR_CRACK_T
+		rot = sin(t * 47.0) * 0.05 * a
+		off = Vector2(sin(t * 61.0), cos(t * 53.0)) * 2.2 * a
+	elif hum:
+		rot = sin(t * 3.1) * 0.012 * (0.4 + 0.6 * glow)
+	var pic: Array = _flat("meteor/MeteorOpen@0" if open else "meteor/MeteorClosed@0", Vector2.ZERO, 1.0)
+	ci.draw_set_transform(foot + off, rot)
+	ci.draw_texture_rect(pic[0], pic[1], false)
+	if cracking:  # light pours out of the cracks
+		var a2 := meteor_crack / METEOR_CRACK_T
+		ci.draw_colored_polygon(_ellipse(Vector2(0, -22), 30 * a2 + 6, 18 * a2 + 4), Color(Pal.WARN, 0.45 * a2 * (0.6 + 0.4 * glow)))
+	ci.draw_set_transform(Vector2.ZERO)
+	if open:
+		var hatched := String(fl.get("hatched", ""))
+		for e in EGGS:
+			if e[0] == hatched or not Data.nature().has(e[1]):
+				continue
+			var ep: Vector2 = foot + e[2] + Vector2(0, -6)
+			var er: float = sin(t * 2.6 + float(e[2].x) * 0.3) * 0.08 if hatched == "" else 0.0
+			var ept: Array = _flat(e[1], Vector2.ZERO, 1.0)
+			ci.draw_set_transform(ep, er)
+			ci.draw_texture_rect(ept[0], ept[1], false)
+		ci.draw_set_transform(Vector2.ZERO)
+		if meteor_crack >= METEOR_CRACK_T:  # the flash as it splits: a white burst and a ring
+			var f := (meteor_crack - METEOR_CRACK_T) / METEOR_SHOW_T
+			ci.draw_colored_polygon(_ellipse(foot + Vector2(0, -20), 30 + 30 * f, 20 + 16 * f), Color(1, 0.97, 0.85, 0.75 * (1.0 - f)))
+			ci.draw_arc(foot + Vector2(0, -10), 20 + 70 * f, 0, TAU, 40, Color(Pal.WARN, 0.8 * (1.0 - f)), 3.0)
 
 
 ## Moves the opening lids on; each opening chest's layer is redrawn until its lid is fully open.

@@ -4349,6 +4349,61 @@
 			1
 		]
 	},
+	"meteor/EggDark@0": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 39.6,
+			"file": "res://art/nature/EggDark_r0_iso.png",
+			"h": 42,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "egg"
+	},
+	"meteor/EggFire@0": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 39.9,
+			"file": "res://art/nature/EggFire_r0_iso.png",
+			"h": 42,
+			"scale": 0.5,
+			"w": 38
+		},
+		"kind": "egg"
+	},
+	"meteor/EggWind@0": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 39.9,
+			"file": "res://art/nature/EggWind_r0_iso.png",
+			"h": 42,
+			"scale": 0.5,
+			"w": 38
+		},
+		"kind": "egg"
+	},
+	"meteor/MeteorClosed@0": {
+		"iso": {
+			"ax": 77.2,
+			"ay": 50.6,
+			"file": "res://art/nature/MeteorClosed_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 168
+		},
+		"kind": "meteor"
+	},
+	"meteor/MeteorOpen@0": {
+		"iso": {
+			"ax": 77.2,
+			"ay": 50.7,
+			"file": "res://art/nature/MeteorOpen_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 168
+		},
+		"kind": "meteor"
+	},
 	"npc/brann_stand@0": {
 		"iso": {
 			"ax": 18.1,

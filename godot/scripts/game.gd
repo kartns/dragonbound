@@ -63,6 +63,16 @@ func bless(cls: String) -> void:
 	save_game()
 
 
+## The meteor scene (owner): the hero picks one of the three eggs from the fallen star, and it
+## hatches into his first beast at Lv 5. The flag "hatched" holds the species.
+func hatch(sp: String) -> void:
+	state.party = [Rules.make_dragon(sp, 5)]
+	state.flags["hatched"] = sp
+	var h := hero()
+	h.hp = Rules.hero_stat(h, 0, sp)
+	save_game()
+
+
 func party() -> Array:
 	return state.party
 

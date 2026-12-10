@@ -92,6 +92,18 @@ blender -b --python tools/nature_bake/farm_build.py
 
 Re-bake them with `-- --only farm/`.
 
+## The fallen star
+
+The meteor of the story's egg scene (kind `meteor`: `meteor/MeteorClosed`, `MeteorOpen`, at `METEOR_PPM`) and
+its three eggs (kind `egg`: `EggFire`, `EggDark`, `EggWind`, at `EGG_PPM`), one turn each, are our own models,
+built by `meteor_build.py` with the `bpy` module (from the repo root):
+
+```
+python3.13 tools/nature_bake/meteor_build.py
+```
+
+Re-bake them with `-- --only meteor/`.
+
 ## Ambient life
 
 The sparrow (`ambient/AmbientBird_perch`, `_peck`, `_flyA`, `_flyB`, `_flyC`, kind `bird`, `BIRD_PPM`) and the

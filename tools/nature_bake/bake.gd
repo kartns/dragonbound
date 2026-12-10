@@ -60,7 +60,15 @@ const ROOM_PPM := 16.0  # room furniture: a chair about 20 px tall, a table abou
 const TAVERN_PPM := 20.0  # the tavern pieces: the fireplace about one tile wide, the chimney up to the wall top
 const BIRD_PPM := 13.0  # the ambient sparrow (about 1 m long as modelled): a dozen pixels long on the map
 const BUTTERFLY_PPM := 14.0  # the ambient butterfly (about 1 m across as modelled)
+const METEOR_PPM := 20.0  # the meteor's crater (3.4 m) about a tile wide
+const EGG_PPM := 26.0  # an egg (0.85 m) about 22 px tall, under half the hero's height
 const FLAT := {
+	# the story's meteor and its three eggs (meteor_build.py; world.gd _add_meteor)
+	"meteor/MeteorClosed": ["meteor", METEOR_PPM, [0]],
+	"meteor/MeteorOpen": ["meteor", METEOR_PPM, [0]],
+	"meteor/EggFire": ["egg", EGG_PPM, [0]],
+	"meteor/EggDark": ["egg", EGG_PPM, [0]],
+	"meteor/EggWind": ["egg", EGG_PPM, [0]],
 	# ambient life (ambient_build.py, world: ambient.gd)
 	"ambient/AmbientBird_perch": ["bird", BIRD_PPM, R4],
 	"ambient/AmbientBird_peck": ["bird", BIRD_PPM, R4],

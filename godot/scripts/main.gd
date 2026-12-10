@@ -70,6 +70,7 @@ func _ready() -> void:
 	world.say.connect(func(who: String, lines: Array): open_dialogue({"name": who, "id": ""}, lines))
 	world.travel.connect(_travel)
 	world.ambushed.connect(_on_ambush)
+	world.meteor_touch.connect(_on_meteor)
 	camera.position = world.player_screen_pos()
 	camera.reset_smoothing()
 	show_title()
@@ -792,6 +793,80 @@ func _bless(cls: String, elder: Dictionary) -> void:
 	open_dialogue(elder, lines)
 
 
+# ---------- the fallen star (after the blessing) ----------
+# Elder Maren sends the hero beyond the west gate, where Selene found a star that fell in the
+# night (world.json "meteor", drawn by world.gd _paint_meteor). Talking to her, or touching the
+# stone, cracks it open (world.crack_meteor; flag "meteor_open"), three eggs lie inside, one per
+# starter, and the one he picks hatches into his first beast (Game.hatch; flag "hatched").
+
+func _meteor_who() -> String:
+	return String(Data.outdoor.get("meteor", {}).get("who", ""))
+
+
+func _on_meteor() -> void:
+	var f: Dictionary = Game.state.flags
+	if not Game.party().is_empty():
+		open_dialogue({"id": "", "name": ""}, _prologue("meteor_after"))
+	elif not f.has("blessed"):
+		open_dialogue({"id": "", "name": ""}, _prologue("meteor_look"))
+	elif world.npcs.has(_meteor_who()):
+		_egg_scene(world.npcs[_meteor_who()].npc)
+
+
+func _egg_scene(n: Dictionary) -> void:
+	world.active = false
+	if Game.state.flags.has("meteor_open"):  # it is already open: straight to the eggs
+		dlg_after = func(): _egg_page(n)
+		open_dialogue(n, _prologue("meteor_open"))
+		return
+	dlg_after = func():
+		world.crack_meteor()
+		await world.meteor_cracked
+		dlg_after = func(): _egg_page(n)
+		open_dialogue(n, _prologue("meteor_open"))
+	open_dialogue(n, _prologue("meteor_found"))
+
+
+func _egg_page(n: Dictionary) -> void:
+	var page := _open_page("Choose your egg", "One of them is calling to you", func(): close_overlay())
+	var group := ButtonGroup.new()
+	var go := _cta("Choose an egg", func(): pass)
+	go.disabled = true
+	var chosen := [""]
+	go.pressed.connect(func():
+		if chosen[0] != "":
+			_hatch(chosen[0], n))
+	var eggs: Dictionary = Data.game.prologue.get("eggs", {})
+	for sp in Data.game.starters:
+		var info: Dictionary = Data.game.species[sp]
+		var col := Data.nature_color(info.el)
+		var pic := Portrait.new()
+		pic.sp = sp
+		pic.glow = col
+		var card := _choice_card(pic, info.n, [[info.el, col, true], [info.get("type", ""), Pal.BUTTON, false]], str(eggs.get(sp, info.get("blurb", ""))), info.b, col, group)
+		card.get_meta("btn").pressed.connect(func():
+			chosen[0] = sp
+			go.disabled = false
+			go.get_meta("title").text = "Hatch %s" % info.n)
+		page.list.add_child(card)
+	page.foot.add_child(go)
+
+
+func _hatch(sp: String, n: Dictionary) -> void:
+	Game.hatch(sp)
+	close_overlay(false)
+	refresh_hud()
+	var beast := String(Data.game.species[sp].n)
+	var lines: Array = []
+	for l in _prologue("hatched"):
+		lines.append(String(l).replace("{beast}", beast))
+	dlg_after = func():
+		show_message("%s joined you! Wild beasts in the tall grass can fight you now." % beast)
+		if not is_instance_valid(overlay) and not is_instance_valid(battle):
+			world.active = true
+	open_dialogue(n, lines)
+
+
 # ---------- HUD ----------
 
 func _build_hud() -> void:
@@ -1195,6 +1270,9 @@ func _use_potion(who: Dictionary, is_hero: bool) -> void:
 func _on_npc(n: Dictionary) -> void:
 	if Game.state.flags.has("prologue") and n.get("prologue_at") != null:
 		_ceremony(n)  # Elder Maren by the shrine
+		return
+	if n.id == _meteor_who() and Game.state.flags.has("blessed") and Game.party().is_empty():
+		_egg_scene(n)  # Selene by the fallen star: the eggs
 		return
 	if n.has("trainer") and n.trainer is Dictionary and Game.party().is_empty():
 		var d: Dictionary = Data.game.get("dialogue", {}).get(n.id, {})

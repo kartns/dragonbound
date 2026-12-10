@@ -71,6 +71,7 @@ var stick: Node = null
 var free_moving := false  # walking with the stick this frame
 const HERO_R := 0.28  # half the hero's footprint, in tiles, for walking with the stick
 const STICK_SLOW := 0.35  # the walking speed just past the stick's dead zone, as a share of full speed
+const TURN_SLOW := 0.3  # stick walking: the speed left while the hero turns round (body still facing sideways or back)
 var active := false
 var running := false  # the B button is held: steps take RUN_STEP_TIME
 var talking := false  # a conversation is open (main.gd): the hero's model gestures as he talks
@@ -917,6 +918,8 @@ func _free_move(sv: Vector2, delta: float) -> void:
 	var g := Vector2(sv.x / (TW / 2.0) + sv.y / (TH / 2.0), sv.y / (TH / 2.0) - sv.x / (TW / 2.0)).normalized()
 	var speed := 1.0 / (RUN_STEP_TIME if running else STEP_TIME)
 	var v := g * speed * lerpf(STICK_SLOW, 1.0, clampf(sv.length(), 0.0, 1.0)) * delta
+	if hero3d:  # while the body is still swinging round to a new heading he slows down, so he never slides sideways or backwards
+		v *= lerpf(TURN_SLOW, 1.0, maxf(0.0, cos(hero3d.turn_left())))
 	v = v.limit_length(0.2)  # a long frame never jumps through a thin wall
 	look = g
 	facing = Vector2i(signi(roundi(g.x * 10)), 0) if absf(g.x) >= absf(g.y) else Vector2i(0, signi(roundi(g.y * 10)))

@@ -58,6 +58,14 @@ var legs: Array[Node3D] = []  # "LegPivotL" / "LegPivotR"
 var stride := 0.0  # 0 standing .. 1 walking (map view)
 var yaw := 0.0  # map view: where the model faces (radians), turned smoothly toward face()
 var yaw_goal := 0.0
+var yaw_vel := 0.0  # map view: how fast the body is turning (radians a second)
+var lean := 0.0  # map view: the sideways lean into a turn (radians)
+var last_t := -1.0  # animate(): the time of the last frame, for a frame-rate-free turn
+const TURN_SPRING := 90.0  # map view: how hard the body swings toward where it is going (a damped spring)
+const TURN_DAMP := 17.0  # ... and how much that swing is braked, so it settles without overshooting
+const TURN_MAX := 11.0  # radians a second at most (a half turn in about 0.35 s)
+const LEAN_K := 0.018  # sideways lean per radian a second of turning ...
+const LEAN_MAX := 0.16  # ... up to about 9 degrees
 var anim: AnimationPlayer  # the model's clips, if it has any
 var running := false  # map view: the hero runs (B held) instead of walking
 var pace := 1.0  # map view: walk / run clip speed factor (a light push on the stick walks slower)
@@ -292,12 +300,35 @@ func animate(t: float, phase: float, flash: float) -> void:
 	if map_view and anim == null:
 		model.position.y = absf(sin(t * WALK_SPEED)) * 0.03 * stride
 	if map_view:
-		yaw = lerp_angle(yaw, yaw_goal, 0.25)
-		model.rotation.y = yaw
+		_turn(t)
 	light.light_energy = 0.9 + flash * 3.0
 	env.ambient_light_energy = 0.4 + flash * 2.0
 	for m in fires:
 		m.set_shader_parameter("flash", flash)
+
+
+## Map view: the whole body swings round toward yaw_goal like a damped spring (it starts the turn
+## quickly, eases into the new direction and never snaps), leaning into the turn while it walks and a
+## little forward while it runs. Time-based, so it turns the same at any frame rate.
+func _turn(t: float) -> void:
+	var dt := clampf(t - last_t, 0.0, 0.05) if last_t >= 0.0 else 0.0
+	last_t = t
+	if dt > 0.0:
+		var diff := wrapf(yaw_goal - yaw, -PI, PI)
+		yaw_vel += (diff * TURN_SPRING - yaw_vel * TURN_DAMP) * dt
+		yaw_vel = clampf(yaw_vel, -TURN_MAX, TURN_MAX)
+		yaw = wrapf(yaw + yaw_vel * dt, -PI, PI)
+		if absf(diff) < 0.002 and absf(yaw_vel) < 0.02:
+			yaw = yaw_goal
+			yaw_vel = 0.0
+		var lean_goal := clampf(-yaw_vel * LEAN_K * (0.4 + stride), -LEAN_MAX, LEAN_MAX)
+		lean = lerpf(lean, lean_goal, 1.0 - exp(-dt * 14.0))
+	model.rotation = Vector3((0.07 if running else 0.025) * stride, yaw, lean)
+
+
+## How far the body still has to turn to face where it is going (radians, 0 .. PI).
+func turn_left() -> float:
+	return absf(wrapf(yaw_goal - yaw, -PI, PI))
 
 
 ## Map view: face along a tile direction (x runs down-right on screen, y down-left).
@@ -305,6 +336,7 @@ func face(dir: Vector2, instant := false) -> void:
 	yaw_goal = atan2(float(dir.x), float(dir.y))
 	if instant:
 		yaw = yaw_goal
+		yaw_vel = 0.0
 
 
 func px_per_m() -> float:

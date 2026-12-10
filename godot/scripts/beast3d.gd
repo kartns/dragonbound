@@ -61,13 +61,9 @@ var yaw_goal := 0.0
 var yaw_vel := 0.0  # map view: how fast the body is turning (radians a second)
 var lean := 0.0  # map view: the sideways lean into a turn (radians)
 var last_t := -1.0  # animate(): the time of the last frame, for a frame-rate-free turn
-var last_goal := 0.0  # yaw_goal on the last frame ...
-var goal_vel := 0.0  # ... and how fast it is turning (a steady turn, such as walking in a circle)
-const TURN_SPRING := 70.0  # map view: how hard the body swings toward where it is going (a damped spring)
-const TURN_DAMP := 16.7  # ... and how much that swing is braked (critically: it settles without overshooting)
-const GOAL_JUMP := 0.35  # radians in one frame: more is a new heading, not a steady turn
-const TURN_ACCEL := 70.0  # radians a second, per second, at most: the turn starts and stops softly
-const TURN_MAX := 11.0  # radians a second at most (a half turn in about 0.35 s)
+const TURN_RATE := 12.5  # map view: the body turns toward where he is going at up to this many radians a second (about 720 degrees) ...
+const TURN_GAIN := 14.0  # ... slowing down over the last few degrees (radians a second per radian left) ...
+const TURN_ACCEL := 160.0  # ... and starts and stops turning this quickly (radians a second, per second), so it never jerks
 const LEAN_K := 0.018  # sideways lean of the whole body per radian a second of turning ...
 const LEAN_MAX := 0.12  # ... up to about 7 degrees
 const TWIST_VEL := 0.045  # the chest, neck and head turn a little ahead into the turn, per radian a second ...
@@ -322,23 +318,18 @@ func animate(t: float, phase: float, flash: float) -> void:
 		m.set_shader_parameter("flash", flash)
 
 
-## Map view: the whole body swings round toward yaw_goal like a damped spring (it starts the turn
-## quickly, eases into the new direction and never snaps), leaning into the turn while it walks and a
+## Map view: the whole body turns toward yaw_goal (the way he walks) at a steady rate, easing in and
+## out so it never snaps or jerks, leaning into the turn while it walks and a
 ## little forward while it runs. Time-based, so it turns the same at any frame rate.
 func _turn(t: float) -> void:
 	var dt := clampf(t - last_t, 0.0, 0.05) if last_t >= 0.0 else 0.0
 	last_t = t
 	if dt > 0.0:
 		var diff := wrapf(yaw_goal - yaw, -PI, PI)
-		# the heading's own steady turn is followed too (the spring alone lagged behind it, so walking
-		# in a circle he went a little sideways); a sudden new heading (a key press) is just a jump
-		var step := wrapf(yaw_goal - last_goal, -PI, PI)
-		last_goal = yaw_goal
-		var gv := step / dt if absf(step) < GOAL_JUMP else 0.0
-		goal_vel = lerpf(goal_vel, clampf(gv, -TURN_MAX, TURN_MAX), 1.0 - exp(-dt * 6.0))
-		var acc := clampf(diff * TURN_SPRING + (goal_vel - yaw_vel) * TURN_DAMP, -TURN_ACCEL, TURN_ACCEL)
-		yaw_vel += acc * dt
-		yaw_vel = clampf(yaw_vel, -TURN_MAX, TURN_MAX)
+		# like the "orient rotation to movement" of production character controllers: a steady turn
+		# rate toward the way he walks, eased at both ends
+		var want := clampf(diff * TURN_GAIN, -TURN_RATE, TURN_RATE)
+		yaw_vel = move_toward(yaw_vel, want, TURN_ACCEL * dt)
 		yaw = wrapf(yaw + yaw_vel * dt, -PI, PI)
 		if absf(diff) < 0.002 and absf(yaw_vel) < 0.02:
 			yaw = yaw_goal
@@ -360,19 +351,12 @@ func _find_skeleton(n: Node) -> Skeleton3D:
 	return null
 
 
-## How far the body still has to turn to face where it is going (radians, 0 .. PI).
-func turn_left() -> float:
-	return absf(wrapf(yaw_goal - yaw, -PI, PI))
-
-
 ## Map view: face along a tile direction (x runs down-right on screen, y down-left).
 func face(dir: Vector2, instant := false) -> void:
 	yaw_goal = atan2(float(dir.x), float(dir.y))
 	if instant:
 		yaw = yaw_goal
 		yaw_vel = 0.0
-		last_goal = yaw_goal
-		goal_vel = 0.0
 
 
 func px_per_m() -> float:

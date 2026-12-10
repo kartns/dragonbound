@@ -71,7 +71,9 @@ var stick: Node = null
 var free_moving := false  # walking with the stick this frame
 const HERO_R := 0.28  # half the hero's footprint, in tiles, for walking with the stick
 const STICK_SLOW := 0.35  # the walking speed just past the stick's dead zone, as a share of full speed
-const TURN_SLOW := 0.3  # stick walking: the speed left while the hero turns round (body still facing sideways or back)
+const MOVE_ACCEL := 0.12  # stick walking: seconds from standing to full speed (and to swing round to a new way) ...
+const MOVE_BRAKE := 0.09  # ... and from full speed to a stop when the stick is let go
+var hero_vel := Vector2.ZERO  # stick walking: the hero's velocity, in tiles a second
 var active := false
 var running := false  # the B button is held: steps take RUN_STEP_TIME
 var talking := false  # a conversation is open (main.gd): the hero's model gestures as he talks
@@ -168,6 +170,7 @@ func sync_from_state() -> void:
 	hero_f = Vector2(px, py)
 	step_from = hero_f
 	free_moving = false
+	hero_vel = Vector2.ZERO
 	path.clear()
 	pending_face = Vector2i(-1, -1)
 	# A loaded or new game has its own opened chests and collected pickups.
@@ -814,7 +817,9 @@ func _process(delta: float) -> void:
 			_arrive()
 	free_moving = false
 	var sv: Vector2 = stick.vec if stick and active and prog >= 1.0 else Vector2.ZERO
-	if sv != Vector2.ZERO:
+	if not active or prog < 1.0:
+		hero_vel = Vector2.ZERO
+	if sv != Vector2.ZERO or hero_vel != Vector2.ZERO:
 		path.clear()
 		pending_face = Vector2i(-1, -1)
 		_free_move(sv, delta)
@@ -914,29 +919,29 @@ func _try_diagonal(dir: Vector2i) -> void:
 ## things and slides along them, and is nudged toward a tile's middle to slip into a gap he is pushing
 ## into. Reaching a new tile counts as a step (encounters, trainers, saving: `_arrive`).
 func _free_move(sv: Vector2, delta: float) -> void:
-	# a screen direction -> a direction in tiles (x runs down-right, y down-left)
-	var g := Vector2(sv.x / (TW / 2.0) + sv.y / (TH / 2.0), sv.y / (TH / 2.0) - sv.x / (TW / 2.0)).normalized()
 	var speed := 1.0 / (RUN_STEP_TIME if running else STEP_TIME)
-	var go := g
-	var k := 1.0
-	if hero3d:
-		# he walks the way his body faces, so a curve or a circle is walked body first, never sideways;
-		# while the body is still swinging round to a heading far off (a sharp turn) he goes slowly
-		# toward it instead, so he never slides sideways or backwards
-		var off := hero3d.turn_left()
-		var body := Vector2(sin(hero3d.yaw), cos(hero3d.yaw))
-		go = g.lerp(body, clampf((1.2 - off) / 0.6, 0.0, 1.0)).normalized()
-		k = lerpf(TURN_SLOW, 1.0, maxf(0.0, cos(off)))
-	var v := go * speed * lerpf(STICK_SLOW, 1.0, clampf(sv.length(), 0.0, 1.0)) * delta * k
-	v = v.limit_length(0.2)  # a long frame never jumps through a thin wall
-	look = g
-	facing = Vector2i(signi(roundi(g.x * 10)), 0) if absf(g.x) >= absf(g.y) else Vector2i(0, signi(roundi(g.y * 10)))
+	# Like production character controllers: the hero moves the way the stick points, his velocity
+	# speeding up toward it (or braking to a stop when the stick is let go) in a fraction of a second,
+	# and his body turns to face the way he moves on its own (beast3d.gd `_turn`).
+	var want := Vector2.ZERO
+	if sv != Vector2.ZERO:
+		# a screen direction -> a direction in tiles (x runs down-right, y down-left)
+		var g := Vector2(sv.x / (TW / 2.0) + sv.y / (TH / 2.0), sv.y / (TH / 2.0) - sv.x / (TW / 2.0)).normalized()
+		want = g * speed * lerpf(STICK_SLOW, 1.0, clampf(sv.length(), 0.0, 1.0))
+		facing = Vector2i(signi(roundi(g.x * 10)), 0) if absf(g.x) >= absf(g.y) else Vector2i(0, signi(roundi(g.y * 10)))
+	var rate := speed / (MOVE_ACCEL if want != Vector2.ZERO else MOVE_BRAKE)
+	hero_vel = hero_vel.move_toward(want, rate * delta)
+	if hero_vel.length() > 0.05:
+		look = hero_vel.normalized()
+	var v := (hero_vel * delta).limit_length(0.2)  # a long frame never jumps through a thin wall
 	var p := hero_f
 	for axis in 2:
 		var q := p
 		q[axis] += v[axis]
 		if _free_ok(q):
 			p = q
+		elif sv == Vector2.ZERO:
+			hero_vel[axis] = 0.0  # braking into a wall: just stop
 		elif absf(v[axis]) > absf(v[1 - axis]) * 0.5:
 			# blocked: slide toward the middle of the row or column, into a gap if there is one
 			var mid := roundf(p[1 - axis])
@@ -3842,7 +3847,7 @@ func _update_hero3d(delta: float) -> void:
 	hero3d.stride = move_toward(hero3d.stride, 1.0 if prog < 1.0 or free_moving else 0.0, delta * 8.0)
 	hero3d.running = running
 	# with the stick the legs keep pace with the walk (a light push, a slow stroll)
-	hero3d.pace = lerpf(STICK_SLOW, 1.0, clampf(stick.vec.length(), 0.0, 1.0)) if free_moving else 1.0
+	hero3d.pace = clampf(hero_vel.length() * (RUN_STEP_TIME if running else STEP_TIME), STICK_SLOW, 1.0) if free_moving else 1.0
 	hero3d.talking = talking
 	hero3d.animate(t, 0.0, 0.0)
 

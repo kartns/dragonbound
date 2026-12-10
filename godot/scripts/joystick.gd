@@ -6,22 +6,30 @@ extends Control
 ## the dead zone up to 1 at the rim, and world.gd (`stick`, `_free_move`) walks the hero freely that
 ## way on screen, at any angle, slower for a light push. Hold to keep walking, slide the thumb round to
 ## turn. Touches with any finger work, so the other thumb can press A or B at the same time.
+## It floats (like most mobile games; Apple's guidelines suggest it): the control covers a wide zone
+## of the lower right of the screen, and the stick's base appears wherever the thumb lands in it, so
+## it is never missed; if the thumb slides past the rim the base follows it. Let go and it goes back
+## to its resting spot in the zone's bottom-right corner. The push goes through a curve (`CURVE`),
+## so a light push is fine and slow and the rim is full speed.
 ## Use with: const Joystick := preload("res://scripts/joystick.gd")
 
 const Pal := preload("res://scripts/palette.gd")
 const SIZE := 180.0  # pixels across (the base)
 const KNOB := 0.34  # the knob's radius, as a share of the base's radius
 const DEAD := 0.18  # share of the reach in the middle that does nothing
+const REST_ALPHA := 0.6  # resting, the stick is a little faded: a hint of where to put the thumb
+const CURVE := 1.6  # the push past the dead zone is raised to this power: finer control on a light push
 
 var vec := Vector2.ZERO  # the push: a screen direction with a length 0..1 (0 in the dead zone)
-var knob := Vector2.ZERO  # where the knob sits, from the middle, in pixels
+var knob := Vector2.ZERO  # where the knob sits, from the base's middle, in pixels
+var center := Vector2.ZERO  # where the base sits in the zone (its resting spot until a thumb lands)
 var touch_id := -1  # the touch holding the stick, -1 for none
 var mouse_down := false  # held with the mouse (or a mouse event made from a touch)
 
 
 func _init() -> void:
 	custom_minimum_size = Vector2(SIZE, SIZE)
-	size = Vector2(SIZE, SIZE)
+	modulate.a = REST_ALPHA
 	mouse_filter = Control.MOUSE_FILTER_STOP  # touches on the stick never reach the map
 	focus_mode = Control.FOCUS_NONE
 
@@ -32,7 +40,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and touch_id == -1:
 			touch_id = event.index
-			_point(event.position)
+			_land(event.position)
 		elif not event.pressed and event.index == touch_id:
 			release()
 		accept_event()
@@ -44,7 +52,7 @@ func _gui_input(event: InputEvent) -> void:
 		if touch_id == -1:
 			if event.pressed:
 				mouse_down = true
-				_point(event.position)
+				_land(event.position)
 			elif mouse_down:
 				release()
 		accept_event()
@@ -54,12 +62,28 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
-## Move the knob under the point (in the stick's own coordinates) and set the push.
+## The base's resting spot: the zone's bottom-right corner.
+func rest() -> Vector2:
+	return size - Vector2(SIZE, SIZE) * 0.5
+
+
+## A thumb lands: the base appears under it.
+func _land(p: Vector2) -> void:
+	center = p  # right under the thumb (near the zone's edge the base may stick out of it a little)
+	modulate.a = 1.0
+	_point(p)
+
+
+## Move the knob under the point (in the zone's coordinates) and set the push; past the rim the base
+## follows the thumb.
 func _point(p: Vector2) -> void:
 	var reach := SIZE * 0.5 * (1.0 - KNOB)  # the knob stays on the base
-	knob = (p - size * 0.5).limit_length(reach)
+	var d := p - center
+	if d.length() > reach:
+		center += d - d.normalized() * reach
+	knob = (p - center).limit_length(reach)
 	var k := knob.length() / reach
-	vec = knob.normalized() * clampf((k - DEAD) / (1.0 - DEAD), 0.0, 1.0) if k > DEAD else Vector2.ZERO
+	vec = knob.normalized() * pow(clampf((k - DEAD) / (1.0 - DEAD), 0.0, 1.0), CURVE) if k > DEAD else Vector2.ZERO
 	queue_redraw()
 
 
@@ -67,22 +91,29 @@ func _point(p: Vector2) -> void:
 func release() -> void:
 	vec = Vector2.ZERO
 	knob = Vector2.ZERO
+	center = rest()
+	modulate.a = REST_ALPHA
 	touch_id = -1
 	mouse_down = false
 	queue_redraw()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+	if what == NOTIFICATION_RESIZED and touch_id == -1 and not mouse_down:
+		center = rest()
+		queue_redraw()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 		release()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		release()
 
 
 func _draw() -> void:
-	var c := size * 0.5
+	var held := touch_id != -1 or mouse_down
+	var c := center if held else rest()
 	var r := SIZE * 0.5
 	var on := vec != Vector2.ZERO
+
 	# the base: a soft shadow, a bronze ring and a dark well
 	draw_circle(c + Vector2(0, 3), r, Color(Pal.SHADE, 0.3))
 	draw_circle(c, r - 2.0, Color(Pal.EDGE, 0.9))

@@ -1,4 +1,356 @@
 {
+	"ambient/AmbientBird_flyA@0": {
+		"iso": {
+			"ax": 12.1,
+			"ay": 25.2,
+			"file": "res://art/nature/AmbientBird_flyA_r0_iso.png",
+			"h": 22,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyA@180": {
+		"iso": {
+			"ax": 7.9,
+			"ay": 27.8,
+			"file": "res://art/nature/AmbientBird_flyA_r180_iso.png",
+			"h": 25,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyA@270": {
+		"iso": {
+			"ax": 12.1,
+			"ay": 28.8,
+			"file": "res://art/nature/AmbientBird_flyA_r270_iso.png",
+			"h": 25,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyA@90": {
+		"iso": {
+			"ax": 7.9,
+			"ay": 25.2,
+			"file": "res://art/nature/AmbientBird_flyA_r90_iso.png",
+			"h": 22,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyB@0": {
+		"iso": {
+			"ax": 16.6,
+			"ay": 18.2,
+			"file": "res://art/nature/AmbientBird_flyB_r0_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyB@180": {
+		"iso": {
+			"ax": 11.4,
+			"ay": 21.9,
+			"file": "res://art/nature/AmbientBird_flyB_r180_iso.png",
+			"h": 19,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyB@270": {
+		"iso": {
+			"ax": 16.6,
+			"ay": 21.9,
+			"file": "res://art/nature/AmbientBird_flyB_r270_iso.png",
+			"h": 19,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyB@90": {
+		"iso": {
+			"ax": 11.4,
+			"ay": 18.2,
+			"file": "res://art/nature/AmbientBird_flyB_r90_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyC@0": {
+		"iso": {
+			"ax": 14.1,
+			"ay": 15.3,
+			"file": "res://art/nature/AmbientBird_flyC_r0_iso.png",
+			"h": 19,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyC@180": {
+		"iso": {
+			"ax": 8.9,
+			"ay": 21.9,
+			"file": "res://art/nature/AmbientBird_flyC_r180_iso.png",
+			"h": 23,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyC@270": {
+		"iso": {
+			"ax": 14.1,
+			"ay": 21.9,
+			"file": "res://art/nature/AmbientBird_flyC_r270_iso.png",
+			"h": 23,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_flyC@90": {
+		"iso": {
+			"ax": 8.9,
+			"ay": 15.3,
+			"file": "res://art/nature/AmbientBird_flyC_r90_iso.png",
+			"h": 19,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_peck@0": {
+		"iso": {
+			"ax": 13.2,
+			"ay": 16.5,
+			"file": "res://art/nature/AmbientBird_peck_r0_iso.png",
+			"h": 19,
+			"scale": 0.5,
+			"w": 22
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_peck@180": {
+		"iso": {
+			"ax": 8.8,
+			"ay": 18.2,
+			"file": "res://art/nature/AmbientBird_peck_r180_iso.png",
+			"h": 20,
+			"scale": 0.5,
+			"w": 22
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_peck@270": {
+		"iso": {
+			"ax": 14.2,
+			"ay": 18.2,
+			"file": "res://art/nature/AmbientBird_peck_r270_iso.png",
+			"h": 20,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_peck@90": {
+		"iso": {
+			"ax": 8.8,
+			"ay": 16.5,
+			"file": "res://art/nature/AmbientBird_peck_r90_iso.png",
+			"h": 19,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_perch@0": {
+		"iso": {
+			"ax": 11.2,
+			"ay": 16.3,
+			"file": "res://art/nature/AmbientBird_perch_r0_iso.png",
+			"h": 19,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_perch@180": {
+		"iso": {
+			"ax": 8.8,
+			"ay": 22.0,
+			"file": "res://art/nature/AmbientBird_perch_r180_iso.png",
+			"h": 23,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_perch@270": {
+		"iso": {
+			"ax": 11.2,
+			"ay": 22.0,
+			"file": "res://art/nature/AmbientBird_perch_r270_iso.png",
+			"h": 23,
+			"scale": 0.5,
+			"w": 20
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientBird_perch@90": {
+		"iso": {
+			"ax": 8.8,
+			"ay": 16.3,
+			"file": "res://art/nature/AmbientBird_perch_r90_iso.png",
+			"h": 19,
+			"scale": 0.5,
+			"w": 21
+		},
+		"kind": "bird"
+	},
+	"ambient/AmbientButterfly_A@0": {
+		"iso": {
+			"ax": 14.6,
+			"ay": 14.1,
+			"file": "res://art/nature/AmbientButterfly_A_r0_iso.png",
+			"h": 14,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_A@180": {
+		"iso": {
+			"ax": 13.4,
+			"ay": 15.2,
+			"file": "res://art/nature/AmbientButterfly_A_r180_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_A@270": {
+		"iso": {
+			"ax": 14.6,
+			"ay": 15.2,
+			"file": "res://art/nature/AmbientButterfly_A_r270_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_A@90": {
+		"iso": {
+			"ax": 13.4,
+			"ay": 14.1,
+			"file": "res://art/nature/AmbientButterfly_A_r90_iso.png",
+			"h": 14,
+			"scale": 0.5,
+			"w": 28
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_B@0": {
+		"iso": {
+			"ax": 12.1,
+			"ay": 18.2,
+			"file": "res://art/nature/AmbientButterfly_B_r0_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_B@180": {
+		"iso": {
+			"ax": 11.9,
+			"ay": 20.4,
+			"file": "res://art/nature/AmbientButterfly_B_r180_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_B@270": {
+		"iso": {
+			"ax": 12.1,
+			"ay": 20.4,
+			"file": "res://art/nature/AmbientButterfly_B_r270_iso.png",
+			"h": 17,
+			"scale": 0.5,
+			"w": 24
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_B@90": {
+		"iso": {
+			"ax": 10.9,
+			"ay": 18.2,
+			"file": "res://art/nature/AmbientButterfly_B_r90_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 23
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_C@0": {
+		"iso": {
+			"ax": 8.1,
+			"ay": 17.9,
+			"file": "res://art/nature/AmbientButterfly_C_r0_iso.png",
+			"h": 15,
+			"scale": 0.5,
+			"w": 17
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_C@180": {
+		"iso": {
+			"ax": 8.9,
+			"ay": 21.1,
+			"file": "res://art/nature/AmbientButterfly_C_r180_iso.png",
+			"h": 18,
+			"scale": 0.5,
+			"w": 17
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_C@270": {
+		"iso": {
+			"ax": 9.1,
+			"ay": 21.1,
+			"file": "res://art/nature/AmbientButterfly_C_r270_iso.png",
+			"h": 18,
+			"scale": 0.5,
+			"w": 18
+		},
+		"kind": "butterfly"
+	},
+	"ambient/AmbientButterfly_C@90": {
+		"iso": {
+			"ax": 8.9,
+			"ay": 18.9,
+			"file": "res://art/nature/AmbientButterfly_C_r90_iso.png",
+			"h": 16,
+			"scale": 0.5,
+			"w": 17
+		},
+		"kind": "butterfly"
+	},
 	"cenji/DETAIL_06_Pebbles@0": {
 		"iso": {
 			"ax": 14.1,
@@ -3996,6 +4348,61 @@
 			0,
 			1
 		]
+	},
+	"meteor/EggDark@0": {
+		"iso": {
+			"ax": 18.0,
+			"ay": 39.6,
+			"file": "res://art/nature/EggDark_r0_iso.png",
+			"h": 42,
+			"scale": 0.5,
+			"w": 36
+		},
+		"kind": "egg"
+	},
+	"meteor/EggFire@0": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 39.9,
+			"file": "res://art/nature/EggFire_r0_iso.png",
+			"h": 42,
+			"scale": 0.5,
+			"w": 38
+		},
+		"kind": "egg"
+	},
+	"meteor/EggWind@0": {
+		"iso": {
+			"ax": 19.0,
+			"ay": 39.9,
+			"file": "res://art/nature/EggWind_r0_iso.png",
+			"h": 42,
+			"scale": 0.5,
+			"w": 38
+		},
+		"kind": "egg"
+	},
+	"meteor/MeteorClosed@0": {
+		"iso": {
+			"ax": 77.2,
+			"ay": 50.6,
+			"file": "res://art/nature/MeteorClosed_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 168
+		},
+		"kind": "meteor"
+	},
+	"meteor/MeteorOpen@0": {
+		"iso": {
+			"ax": 77.2,
+			"ay": 50.7,
+			"file": "res://art/nature/MeteorOpen_r0_iso.png",
+			"h": 96,
+			"scale": 0.5,
+			"w": 168
+		},
+		"kind": "meteor"
 	},
 	"npc/brann_stand@0": {
 		"iso": {

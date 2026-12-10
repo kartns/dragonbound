@@ -14,12 +14,17 @@ signal encounter
 signal npc_talk(npc: Dictionary)  # the action button was pressed facing a villager
 signal say(who: String, lines: Array)  # show these lines in the dialogue box (doors, notes, the castle gate)
 signal travel(area: String, spawn: Vector2i, face: Vector2i)
+signal meteor_touch  # the action button was pressed facing the fallen star (main.gd runs the scene)
+signal meteor_cracked  # the fallen star has split open and the eggs are showing
 signal ambushed(npc: Dictionary)  # a trainer saw the hero, walked up and wants to fight now  # go through a door; main.gd fades and calls enter_area()
 
 const D := preload("res://scripts/data.gd")
 const Art := preload("res://scripts/art.gd")
 const Rules := preload("res://scripts/rules.gd")
 const Pal := preload("res://scripts/palette.gd")  # the game's colours
+const Ambient := preload("res://scripts/ambient.gd")
+const AMBIENT := true  # ambient life outdoors: birds, butterflies, smoke, leaves, rings (false: none)
+var ambient: Node2D = null
 const Geo := preload("res://scripts/geo.gd")
 const Layer := preload("res://scripts/layer.gd")
 const Beast3D := preload("res://scripts/beast3d.gd")
@@ -35,7 +40,7 @@ const WATER_SHEET := "res://art/water/water_16x16_5frames.png"  # Super Retro Wo
 const TW := 64.0
 const TH := 32.0
 const STEP_TIME := 0.16
-const RUN_STEP_TIME := 0.09  # while the B button is held (main.gd sets `running`)
+const RUN_STEP_TIME := 0.12  # while the B button is held (main.gd sets `running`; owner: 0.09 was "too quick")
 const ENCOUNTER_CHANCE := 0.13
 const BLOCKING := [
 	D.T.TREE, D.T.ROCK, D.T.WATER, D.T.HOUSE, D.T.WELL, D.T.WALL, D.T.CASTLE, D.T.SHRINE,
@@ -60,6 +65,17 @@ var from := Vector2i.ZERO
 var to := Vector2i.ZERO
 var prog := 1.0
 var path: Array[Vector2i] = []
+var hero_f := Vector2.ZERO  # where the hero is, in tiles: between two tiles during a step, anywhere with the stick
+var step_from := Vector2.ZERO  # where the current step started (hero_f), so a step can begin off a tile's middle
+## main.gd's analogue stick (phones): its `vec` (a screen direction, length 0..1) walks the hero freely,
+## at any angle and at a speed that follows how far it is pushed (`_free_move`); null without one.
+var stick: Node = null
+var free_moving := false  # walking with the stick this frame
+const HERO_R := 0.28  # half the hero's footprint, in tiles, for walking with the stick
+const STICK_SLOW := 0.35  # the walking speed just past the stick's dead zone, as a share of full speed
+const MOVE_ACCEL := 0.12  # stick walking: seconds from standing to full speed (and to swing round to a new way) ...
+const MOVE_BRAKE := 0.09  # ... and from full speed to a stop when the stick is let go
+var hero_vel := Vector2.ZERO  # stick walking: the hero's velocity, in tiles a second
 var active := false
 var running := false  # the B button is held: steps take RUN_STEP_TIME
 var talking := false  # a conversation is open (main.gd): the hero's model gestures as he talks
@@ -67,7 +83,13 @@ var tap_walk := true  # tapping a tile walks there (off with the touch pad)
 var pending_face := Vector2i(-1, -1)  # after a tap on a thing: turn to face it on arrival
 var things := {}  # Vector2i -> {kind: npc / chest / gem / find / shrine, ...}; see refresh_things()
 var cooldown := 0
-var facing := Vector2i(0, 1)
+## The tile in front of the hero, for the action button and talking: always one of the four sides.
+var facing := Vector2i(0, 1):
+	set(v):
+		facing = v
+		look = Vector2(v)
+var look := Vector2(0, 1)  # the way the hero's body points: a diagonal, or any angle with the stick
+var step_k := 1.0  # this step's length in tiles (1.41 for a diagonal), so diagonal steps are not faster
 
 # Cached drawing
 var anim_mat := ShaderMaterial.new()
@@ -81,6 +103,12 @@ var road_pieces := {}  # Vector2i -> picture name: road tiles drawn with the pac
 var flat_paint: Array = []  # [Texture2D, Rect2]: ground patches, then road pieces, flat on the ground
 var decor := {}  # Vector2i -> Array of [picture name, foot offset, scale]: flowers, plants, mushrooms, stumps, logs
 var campfires: Array = []  # [depth, screen point, seed] of each shrine's campfire; + [out] for a room's hearth
+var meteor_layer: Node2D = null  # the fallen star outside the west gate (world.json "meteor")
+var meteor_crack := -1.0  # seconds since it began to crack open (crack_meteor), -1 when not cracking
+const METEOR_CRACK_T := 1.4  # it shakes harder and glows brighter, then splits open
+const METEOR_SHOW_T := 0.8  # the flash fades and the eggs show before main.gd's egg page opens
+## Where each egg lies in the open meteor (map px from its foot), back one first; species -> picture.
+const EGGS := [["shadepaw", "meteor/EggDark@0", Vector2(0, -5)], ["emberpup", "meteor/EggFire@0", Vector2(-12, 1)], ["galefinch", "meteor/EggWind@0", Vector2(12, 1)]]
 var chest_layers: Array = []  # layers drawing the chests' pictures (redrawn when one is opened)
 var chest_layer_of := {}  # chest id -> its picture layer
 var chest_anim := {}  # chest id -> seconds since it was opened, while its lid swings open
@@ -147,6 +175,10 @@ func sync_from_state() -> void:
 	from = Vector2i(px, py)
 	to = from
 	prog = 1.0
+	hero_f = Vector2(px, py)
+	step_from = hero_f
+	free_moving = false
+	hero_vel = Vector2.ZERO
 	path.clear()
 	pending_face = Vector2i(-1, -1)
 	# A loaded or new game has its own opened chests and collected pickups.
@@ -291,6 +323,31 @@ func can_step(a: Vector2i, b: Vector2i) -> bool:
 	return walkable(b.x, b.y) and level_ok(a, b)
 
 
+# ---------- the prologue: no beast yet ----------
+# Until he has a beast of his own the hero keeps out of the tall grass outside the town (the wild
+# beasts live there). Only his own steps check this, so the map's layout (which uses can_step) is
+# the same before and after.
+var grass_note_t := -99.0
+
+
+func barred(b: Vector2i) -> bool:
+	if not Game.state.has("party") or not Game.party().is_empty():
+		return false
+	return Data.area == D.OUTDOOR and Data.tile(b.x, b.y) == D.T.TALL and not Data.in_town(b.x, b.y)
+
+
+## can_step for the hero himself; `note` says why when the tall grass stops him.
+func hero_can_step(a: Vector2i, b: Vector2i, note := true) -> bool:
+	if not can_step(a, b):
+		return false
+	if barred(b):
+		if note and t - grass_note_t > 5.0:
+			grass_note_t = t
+			message.emit("The tall grass rustles with wild beasts. Better not go in without a beast of your own.")
+		return false
+	return true
+
+
 func screen_to_tile(p: Vector2) -> Vector2i:
 	var a := p.x / (TW / 2.0)
 	var b := p.y / (TH / 2.0)
@@ -303,7 +360,7 @@ func screen_to_tile(p: Vector2) -> Vector2i:
 
 
 func player_tile_f() -> Vector2:
-	return Vector2(from).lerp(Vector2(to), prog)
+	return hero_f
 
 
 func player_screen_pos() -> Vector2:
@@ -351,6 +408,8 @@ func refresh_things() -> void:
 		door_fronts[dt + Vector2i(0, 1)] = true
 		if h.has("entry"):
 			things[dt] = {"kind": "door", "house": h}
+	if Data.world.has("meteor"):
+		things[meteor_tile()] = {"kind": "meteor"}
 	if Data.world.has("castle") and Data.world.castle.has("gate"):
 		var cs: Dictionary = Data.world.castle
 		things[Vector2i(int(cs.x) + int(cs.w) / 2, int(cs.y) + int(cs.d) - 1)] = {"kind": "gate", "gate": cs.gate}
@@ -412,7 +471,7 @@ func action_label() -> String:
 			return "Go down"
 		"chest":
 			return "Open"
-		"chest_open":
+		"chest_open", "meteor":
 			return "Look"
 		"gem", "find":
 			return "Pick up"
@@ -460,6 +519,9 @@ func interact() -> void:
 		"chest_open":
 			message.emit("The chest is open and empty.")
 			return
+		"meteor":
+			meteor_touch.emit()
+			return
 		"chest":
 			var b: Dictionary = th.box
 			if b.lock and int(st.keys) <= 0:
@@ -493,7 +555,10 @@ func interact() -> void:
 				st.stones = 5
 			var fresh := int(st.last_shrine) != si
 			st.last_shrine = si
-			message.emit("The shrine restores your beasts. You will return here if all of them faint." if fresh else "The shrine restores your beasts.")
+			if Game.party().is_empty():
+				message.emit("The fire's warmth settles over you. You feel rested.")
+			else:
+				message.emit("The shrine restores your beasts. You will return here if all of them faint." if fresh else "The shrine restores your beasts.")
 	refresh_things()
 	Game.save_game()
 	moved.emit()  # refreshes the HUD counters
@@ -530,12 +595,15 @@ func _reset_npcs() -> void:
 		if int(n.x) < 0:
 			continue
 		var home := Vector2i(int(n.x), int(n.y))
+		if n.has("prologue_at") and Game.state.get("flags", {}).has("prologue"):
+			home = Vector2i(int(n.prologue_at[0]), int(n.prologue_at[1]))  # Elder Maren waits at the shrine
 		var step := float(n.get("step", 0.5))
 		npcs[n.id] = {
 			"npc": n, "pos": home, "from": home, "prog": 1.0, "home": home,
 			"facing": Vector2i(int(n.face[0]), int(n.face[1])) if n.has("face") else Vector2i(0, 1),
 			"radius": int(n.get("wander", 0)), "step": step, "wait": rng.randf_range(0.5, 3.0),
 			"bark_t": rng.randf_range(3.0, 12.0), "bark": "", "bark_left": 0.0,
+			"route": [],
 		}
 
 
@@ -573,19 +641,26 @@ func _update_npcs(delta: float) -> void:
 				s.bark_t = rng.randf_range(8.0, 18.0)
 				var dd: Dictionary = Data.game.get("dialogue", {}).get(id, {})
 				var barks: Array = dd.get("barks", [])
+				if dd.has("prologue_barks") and Game.state.flags.has("prologue"):
+					barks = dd.prologue_barks  # before the blessing: they greet him as one of their own
 				if dd.has("beaten_barks") and Game.state.flags.has("won_" + String(id)):
 					barks = dd.beaten_barks  # a beaten trainer no longer asks for a duel
 				var dist: int = absi(s.pos.x - hero.x) + absi(s.pos.y - hero.y)
 				if active and not barks.is_empty() and dist <= 8 and showing < 2 and id != talking_id:
-					s.bark = barks[rng.randi() % barks.size()]
+					s.bark = String(barks[rng.randi() % barks.size()]).replace("{name}", String(Game.hero().get("name", "")))
 					s.bark_left = 2.8
 					showing += 1
 		# walking
 		if s.prog < 1.0:
+			var left: float = s.prog + delta / s.step - 1.0
 			s.prog = minf(1.0, s.prog + delta / s.step)
 			if s.prog >= 1.0:
 				occupied.erase(s.from)
 				s.from = s.pos
+				# on a stroll, step on at once so the walk does not hitch from tile to tile
+				if not s.route.is_empty() and id != talking_id and _npc_can_step(s, s.route[0]):
+					_npc_step(id, s, s.route.pop_front())
+					s.prog = clampf(left, 0.0, 0.5)
 			continue
 		var d: Vector2i = hero - s.pos
 		var next_to_hero := absi(d.x) + absi(d.y) == 1
@@ -593,6 +668,7 @@ func _update_npcs(delta: float) -> void:
 			# stand still and turn toward the hero while they are next to you
 			if next_to_hero:
 				s.facing = d
+			s.route.clear()
 			s.wait = maxf(s.wait, 1.0)
 			continue
 		if s.radius <= 0:
@@ -602,17 +678,68 @@ func _update_npcs(delta: float) -> void:
 		s.wait -= delta
 		if s.wait > 0.0:
 			continue
-		s.wait = rng.randf_range(s.step * 4.0, s.step * 12.0)
-		var dir: Vector2i = DIRS[rng.randi() % 4]
-		s.facing = dir
-		var n: Vector2i = s.pos + dir
-		if _npc_can_step(s, n):
-			things.erase(s.pos)
-			occupied[s.pos] = id
-			s.from = s.pos
-			s.pos = n
-			s.prog = 0.0
-			things[n] = {"kind": "npc", "npc": s.npc}
+		if not s.route.is_empty():
+			# on a stroll: walk on to the next tile without stopping
+			var n: Vector2i = s.route[0]
+			if _npc_can_step(s, n):
+				s.route.pop_front()
+				_npc_step(id, s, n)
+			else:
+				s.route.clear()  # someone in the way: stop and think again
+				s.wait = rng.randf_range(0.6, 1.6)
+			continue
+		# plan the next stroll: a spot a few tiles away within the villager's range
+		var child := float(s.npc.get("pal", {}).get("k", 1.0)) < 0.9
+		s.wait = rng.randf_range(1.2, 3.5) if child else rng.randf_range(2.5, 7.0)
+		var route := _npc_route(s)
+		if not route.is_empty():
+			s.route = route
+			s.facing = route[0] - s.pos  # turn first, then set off
+			s.wait = 0.25
+
+
+## Moves villager `id` one tile on to `n`.
+func _npc_step(id: String, s: Dictionary, n: Vector2i) -> void:
+	s.facing = n - s.pos
+	things.erase(s.pos)
+	occupied[s.pos] = id
+	s.from = s.pos
+	s.pos = n
+	s.prog = 0.0
+	things[n] = {"kind": "npc", "npc": s.npc}
+
+
+## A walk for a wandering villager: the tiles (without its own) to a spot 2 or more tiles away
+## within its range of home, found by a breadth-first search, or [] when there is none.
+func _npc_route(s: Dictionary) -> Array:
+	var start: Vector2i = s.pos
+	var came := {start: start}
+	var queue: Array[Vector2i] = [start]
+	var far: Array[Vector2i] = []
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		for dir in DIRS:
+			var n: Vector2i = c + dir
+			if came.has(n):
+				continue
+			var here: Vector2i = s.pos
+			s.pos = c  # _npc_can_step checks the step from s.pos
+			var ok := _npc_can_step(s, n) and not occupied.has(n) and not things.has(n)
+			s.pos = here
+			if not ok:
+				continue
+			came[n] = c
+			queue.append(n)
+			if absi(n.x - start.x) + absi(n.y - start.y) >= 2:
+				far.append(n)
+	if far.is_empty():
+		return []
+	var goal: Vector2i = far[rng.randi() % far.size()]
+	var route := []
+	while goal != start:
+		route.push_front(goal)
+		goal = came[goal]
+	return route
 
 
 func _npc_can_step(s: Dictionary, n: Vector2i) -> bool:
@@ -621,7 +748,7 @@ func _npc_can_step(s: Dictionary, n: Vector2i) -> bool:
 		return false
 	if not can_step(s.pos, n) or Data.tile(n.x, n.y) == D.T.PATH:  # villagers keep off the roads
 		return false
-	if n == Vector2i(px, py) or n == from or (not path.is_empty() and path[0] == n):
+	if n in hero_tiles() or n == from or (not path.is_empty() and path[0] == n):
 		return false
 	if door_fronts.has(n):  # never stand in a doorway
 		return false
@@ -634,7 +761,7 @@ var _bubble_sb := StyleBoxFlat.new()
 func _paint_bubbles(ci: CanvasItem) -> void:
 	if not rustle.is_empty() and rustle.t > 0.55:
 		_paint_alert(ci, player_screen_pos() + Vector2(0, -62), rustle.t - 0.55)
-	if not ambush.is_empty() and npcs.has(ambush.id):
+	if not ambush.is_empty() and npcs.has(ambush.id) and not ambush.get("quiet", false):
 		var tp := _npc_tile_f(npcs[ambush.id])
 		_paint_alert(ci, iso(tp.x, tp.y) + Vector2(0, -62), ambush.t)
 	if not active:
@@ -714,7 +841,7 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 			break
 		for d in dirs:
 			var n: Vector2i = c + d
-			if not came.has(n) and can_step(c, n):
+			if not came.has(n) and hero_can_step(c, n, false):
 				came[n] = c
 				queue.append(n)
 	if not came.has(goal):
@@ -729,20 +856,29 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 func _process(delta: float) -> void:
 	t += delta
 	if prog < 1.0:
-		prog = min(1.0, prog + delta / (RUN_STEP_TIME if running else STEP_TIME))
+		prog = min(1.0, prog + delta / ((RUN_STEP_TIME if running else STEP_TIME) * step_k))
+		hero_f = step_from.lerp(Vector2(to), prog)
 		if prog >= 1.0:
 			_arrive()
-	if prog >= 1.0 and active:
-		var dir := Vector2i.ZERO
-		if Input.is_action_pressed("move_up"):
-			dir = Vector2i(0, -1)
-		elif Input.is_action_pressed("move_down"):
-			dir = Vector2i(0, 1)
-		elif Input.is_action_pressed("move_left"):
-			dir = Vector2i(-1, 0)
-		elif Input.is_action_pressed("move_right"):
-			dir = Vector2i(1, 0)
-		if dir != Vector2i.ZERO:
+	free_moving = false
+	var sv: Vector2 = stick.vec if stick and active and prog >= 1.0 else Vector2.ZERO
+	if not active or prog < 1.0:
+		hero_vel = Vector2.ZERO
+	if sv != Vector2.ZERO or hero_vel != Vector2.ZERO:
+		path.clear()
+		pending_face = Vector2i(-1, -1)
+		_free_move(sv, delta)
+	elif prog >= 1.0 and active:
+		# two keys (or the pad's corners) at once walk diagonally: on the turned map that is straight
+		# up, down, left or right on screen
+		var dir := Vector2i(
+			int(Input.is_action_pressed("move_right")) - int(Input.is_action_pressed("move_left")),
+			int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("move_up")))
+		if dir.x != 0 and dir.y != 0:
+			path.clear()
+			pending_face = Vector2i(-1, -1)
+			_try_diagonal(dir)
+		elif dir != Vector2i.ZERO:
 			path.clear()
 			pending_face = Vector2i(-1, -1)
 			facing = dir  # walking into something just turns you toward it
@@ -765,6 +901,7 @@ func _process(delta: float) -> void:
 		_update_hero3d(delta)
 		_update_see_through(pf)
 		_update_chest_anim(delta)
+		_update_meteor(delta)
 		hero_layer.queue_redraw()
 		for pair in npc_layers:
 			var p := _npc_tile_f(npcs.get(pair[1].id, {}))
@@ -772,9 +909,15 @@ func _process(delta: float) -> void:
 			pair[0].queue_redraw()
 		bubble_layer.queue_redraw()
 		_update_shines()
+		if ambient:
+			ambient.tick(delta)
 
 
 func _try_step(n: Vector2i) -> void:
+	if can_step(Vector2i(px, py), n) and not hero_can_step(Vector2i(px, py), n):
+		facing = n - Vector2i(px, py)  # the tall grass, with no beast yet: only turn toward it
+		path.clear()
+		return
 	if walkable(n.x, n.y) and not level_ok(Vector2i(px, py), n):
 		facing = n - Vector2i(px, py)  # a cliff: only turn toward it
 		path.clear()
@@ -792,6 +935,104 @@ func _try_step(n: Vector2i) -> void:
 	px = n.x
 	py = n.y
 	prog = 0.0
+	step_from = hero_f
+	step_k = maxf(0.3, hero_f.distance_to(Vector2(n)))  # a step from off a tile's middle is shorter or longer
+
+
+## A diagonal step (`dir` has both x and y). Only when both tiles beside the corner are free too, so the
+## hero never squeezes between two things or cuts round a wall's corner; when just one of them is free he
+## slides along that side instead, so he can walk along a wall or a fence. He keeps facing one of the four
+## sides (`facing`, for the action button) while his body turns to the diagonal (`look`).
+func _try_diagonal(dir: Vector2i) -> void:
+	var p := Vector2i(px, py)
+	var n := p + dir
+	var a := p + Vector2i(dir.x, 0)
+	var b := p + Vector2i(0, dir.y)
+	var ok_a := hero_can_step(p, a)
+	var ok_b := hero_can_step(p, b)
+	if ok_a and ok_b and hero_can_step(a, n) and hero_can_step(b, n) and not stairs.has(p) and not stairs.has(n):
+		_try_step(n)
+		facing = Vector2i(0, dir.y)
+		look = Vector2(dir)
+	elif ok_a != ok_b:
+		facing = a - p if ok_a else b - p
+		_try_step(a if ok_a else b)
+	else:
+		facing = Vector2i(0, dir.y)
+		look = Vector2(dir)  # blocked: only turn that way
+
+
+## Walking with the analogue stick: the hero moves freely, not tile by tile. `sv` is the stick's
+## screen direction (y down) with its length, 0..1 past the dead zone; he walks that way on screen at
+## up to a tile per STEP_TIME (RUN_STEP_TIME with B held). His footprint (HERO_R each side) may only
+## overlap tiles he could step onto from the tile he is on, so he stops at walls, water, cliffs and
+## things and slides along them, and is nudged toward a tile's middle to slip into a gap he is pushing
+## into. Reaching a new tile counts as a step (encounters, trainers, saving: `_arrive`).
+func _free_move(sv: Vector2, delta: float) -> void:
+	var speed := 1.0 / (RUN_STEP_TIME if running else STEP_TIME)
+	# Like production character controllers: the hero moves the way the stick points, his velocity
+	# speeding up toward it (or braking to a stop when the stick is let go) in a fraction of a second,
+	# and his body turns to face the way he moves on its own (beast3d.gd `_turn`).
+	var want := Vector2.ZERO
+	if sv != Vector2.ZERO:
+		# a screen direction -> a direction in tiles (x runs down-right, y down-left)
+		var g := Vector2(sv.x / (TW / 2.0) + sv.y / (TH / 2.0), sv.y / (TH / 2.0) - sv.x / (TW / 2.0)).normalized()
+		want = g * speed * lerpf(STICK_SLOW, 1.0, clampf(sv.length(), 0.0, 1.0))
+		facing = Vector2i(signi(roundi(g.x * 10)), 0) if absf(g.x) >= absf(g.y) else Vector2i(0, signi(roundi(g.y * 10)))
+	var rate := speed / (MOVE_ACCEL if want != Vector2.ZERO else MOVE_BRAKE)
+	hero_vel = hero_vel.move_toward(want, rate * delta)
+	if hero_vel.length() > 0.05:
+		look = hero_vel.normalized()
+	var v := (hero_vel * delta).limit_length(0.2)  # a long frame never jumps through a thin wall
+	var p := hero_f
+	for axis in 2:
+		var q := p
+		q[axis] += v[axis]
+		if _free_ok(q):
+			p = q
+		elif sv == Vector2.ZERO:
+			hero_vel[axis] = 0.0  # braking into a wall: just stop
+		elif absf(v[axis]) > absf(v[1 - axis]) * 0.5:
+			# blocked: slide toward the middle of the row or column, into a gap if there is one
+			var mid := roundf(p[1 - axis])
+			var r := p
+			r[1 - axis] = move_toward(p[1 - axis], mid, absf(v[axis]))
+			var ahead := r
+			ahead[axis] += signf(v[axis]) * (HERO_R + 0.1)
+			if r != p and _free_ok(r) and _free_ok(ahead):
+				p = r
+	free_moving = p != hero_f
+	hero_f = p
+	step_from = p
+	var tile := Vector2i(roundi(p.x), roundi(p.y))
+	if tile != Vector2i(px, py):
+		from = Vector2i(px, py)
+		to = tile
+		px = tile.x
+		py = tile.y
+		_arrive()
+
+
+## May the hero stand at `q` (in tiles)? Every tile his footprint overlaps must be his own tile or one
+## he could step onto from it.
+func _free_ok(q: Vector2) -> bool:
+	var cur := Vector2i(roundi(hero_f.x), roundi(hero_f.y))
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var t := Vector2i(roundi(q.x + c.x * HERO_R), roundi(q.y + c.y * HERO_R))
+		if t != cur and not hero_can_step(cur, t):
+			return false
+	var mid := Vector2i(roundi(q.x), roundi(q.y))
+	return mid == cur or hero_can_step(cur, mid)
+
+
+## The tiles the hero's footprint overlaps (villagers keep off them).
+func hero_tiles() -> Array:
+	var out := [Vector2i(px, py)]
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var t := Vector2i(roundi(hero_f.x + c.x * HERO_R), roundi(hero_f.y + c.y * HERO_R))
+		if not t in out:
+			out.append(t)
+	return out
 
 
 func _arrive() -> void:
@@ -800,6 +1041,8 @@ func _arrive() -> void:
 	st.py = py
 	Game.save_soon()
 	moved.emit()
+	if ambient:
+		ambient.on_step(Vector2i(px, py))
 	if _check_ambush():
 		return
 	var tl := Data.tile(px, py)
@@ -870,7 +1113,7 @@ func _check_ambush() -> bool:
 	for id in npcs:
 		var s: Dictionary = npcs[id]
 		var n: Dictionary = s.npc
-		if int(n.get("sight", 0)) <= 0 or Game.state.flags.has("won_" + String(id)):
+		if int(n.get("sight", 0)) <= 0 or Game.state.flags.has("won_" + String(id)) or Game.party().is_empty():
 			continue
 		var f := _watch_dir(s)  # always their own direction, even if they turned to greet the hero
 		var p: Vector2i = s.pos
@@ -920,6 +1163,47 @@ func _update_ambush(delta: float) -> void:
 	var n2: Dictionary = s.npc
 	ambush = {}
 	ambushed.emit(n2)
+
+
+## A villager comes up to the hero to talk (the prologue's messenger): they appear a few tiles away
+## along a clear line and walk up, like a trainer's ambush; then `ambushed` fires. False if there is
+## no clear line.
+func summon(id: String, dist := 4) -> bool:
+	if not npcs.has(id) or not ambush.is_empty():
+		return false
+	var hero := Vector2i(px, py)
+	for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
+		var ok := true
+		for k in range(1, dist + 1):
+			var p: Vector2i = hero + d * k
+			if not walkable(p.x, p.y) or Data.tile(p.x, p.y) == D.T.TALL or not level_ok(p - d, p):
+				ok = false
+				break
+		if not ok:
+			continue
+		var s: Dictionary = npcs[id]
+		things.erase(s.pos)
+		occupied.erase(s.from)
+		var start: Vector2i = hero + d * dist
+		s.pos = start
+		s.from = start
+		s.prog = 1.0
+		s.route = []
+		s.wait = 999.0
+		things[start] = {"kind": "npc", "npc": s.npc}
+		_start_ambush(id, dist - 1, -d)
+		ambush.t = AMBUSH_ALERT  # no "!": they come to talk
+		ambush.quiet = true
+		return true
+	return false
+
+
+## The messenger stays near where they stopped and strolls about there.
+func settle(id: String) -> void:
+	if npcs.has(id):
+		npcs[id].home = npcs[id].pos
+		npcs[id].wait = 2.0
+		npcs[id].step = float(npcs[id].npc.get("step", 0.5))
 
 
 ## After a duel the trainer walks back to where they stand (snaps there, out of sight).
@@ -1180,6 +1464,11 @@ func _build_layers() -> void:
 	# Road pieces and ground patches lie flat on the ground, under everything else.
 	if not flat_paint.is_empty():
 		_new_layer(self, 0.0, _flat_pictures.bind(flat_paint), false)
+	ambient = null
+	if Data.area == D.OUTDOOR and AMBIENT:  # birds, butterflies, smoke, leaves, rings on the water (ambient.gd)
+		ambient = Ambient.new()
+		ambient.w = self
+		add_child(ambient)  # its own drawing (the rings) lies just above the lake
 	props = Node2D.new()
 	props.y_sort_enabled = true
 	add_child(props)
@@ -1192,6 +1481,12 @@ func _build_layers() -> void:
 		var fl := _new_layer(props, float(cf[0]) + 0.05, paint, false)
 		fl.material = fm
 	_add_waterfall()
+	meteor_layer = null
+	meteor_crack = -1.0
+	if Data.world.has("meteor") and Data.nature().has("meteor/MeteorClosed@0"):
+		var mt := meteor_tile()
+		_add_prop(float(mt.x + mt.y) + 0.3, func(g: Geo) -> void: g.ell(iso(mt.x, mt.y) + Vector2(0, 2), 30, 12, Color(0.08, 0.05, 0.03, 0.35)))
+		meteor_layer = _new_layer(props, float(mt.x + mt.y) + 0.31, _paint_meteor, false)
 	chest_layers.clear()
 	chest_layer_of.clear()
 	chest_anim.clear()
@@ -1238,6 +1533,8 @@ func _build_layers() -> void:
 	hero_layer = _new_layer(props, 0.0, _paint_hero, false)
 	bubble_layer = _new_layer(self, 0.0, _paint_bubbles, false)
 	bubble_layer.z_index = 10
+	if ambient:
+		ambient.attach()
 	rustle_layers = [_new_layer(props, 0.0, _paint_rustle.bind(0), false), _new_layer(props, 0.0, _paint_rustle.bind(1), false)]
 
 
@@ -1368,6 +1665,10 @@ func _plan_decor() -> void:
 		return
 	var w: Dictionary = Data.world
 	var keep := {}  # tiles kept clear
+	if w.has("meteor"):  # the fallen star's hollow is wider than its tile
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				keep[Vector2i(int(w.meteor.x) + dx, int(w.meteor.y) + dy)] = true
 	for key in ["boxes", "gems", "finds", "npcs", "shrines"]:
 		for o in w.get(key, []):
 			keep[Vector2i(int(o.x), int(o.y))] = true
@@ -3557,6 +3858,82 @@ func _paint_chest_picture(ci: CanvasItem, b: Dictionary) -> void:
 	ci.draw_texture_rect(e.tex, Rect2(foot - Vector2(e.ax, e.ay) * sc, Vector2(e.w, e.h) * sc), false)
 
 
+# ---------- the fallen star (the meteor scene, main.gd _egg_scene) ----------
+
+func meteor_tile() -> Vector2i:
+	var m: Dictionary = Data.world.get("meteor", {})
+	return Vector2i(int(m.get("x", -1)), int(m.get("y", -1)))
+
+
+## Shake the fallen star until it splits open (sets the flag "meteor_open"); meteor_cracked is
+## emitted once the eggs show.
+func crack_meteor() -> void:
+	meteor_crack = 0.0
+
+
+func _update_meteor(delta: float) -> void:
+	if meteor_layer == null:
+		return
+	if meteor_crack >= 0.0:
+		var before := meteor_crack
+		meteor_crack += delta
+		if before < METEOR_CRACK_T and meteor_crack >= METEOR_CRACK_T:
+			Game.state.flags["meteor_open"] = true
+			Game.save_soon()
+		if meteor_crack >= METEOR_CRACK_T + METEOR_SHOW_T:
+			meteor_crack = -1.0
+			meteor_cracked.emit()
+		meteor_layer.queue_redraw()
+	elif Vector2(meteor_tile()).distance_to(player_tile_f()) < 14.0:
+		meteor_layer.queue_redraw()  # it glows and hums, the eggs rock
+
+
+## The fallen star: closed, glowing in its cracks and humming (a slight wobble) until the hero has
+## his blessing; then shaking harder while it cracks, a flash, and the open shell with the eggs
+## left in it (the hatched one gone).
+func _paint_meteor(ci: CanvasItem) -> void:
+	var mt := meteor_tile()
+	var foot: Vector2 = iso(mt.x, mt.y) + Vector2(0, 2) - ci.position
+	var fl: Dictionary = Game.state.get("flags", {})
+	var open := bool(fl.get("meteor_open", false))
+	var cracking := meteor_crack >= 0.0 and meteor_crack < METEOR_CRACK_T
+	var hum := not open and not fl.has("prologue")
+	var glow := 0.5 + 0.5 * sin(t * (9.0 if cracking else 2.4))
+	if not open:  # an ember glow on the scorched ground round it
+		var k := 0.35 + 0.15 * glow + (meteor_crack / METEOR_CRACK_T * 0.5 if cracking else 0.0)
+		ci.draw_colored_polygon(_ellipse(foot + Vector2(0, -2), 40, 16), Color(Pal.EMBER, 0.18 * k))
+	var rot := 0.0
+	var off := Vector2.ZERO
+	if cracking:
+		var a := meteor_crack / METEOR_CRACK_T
+		rot = sin(t * 47.0) * 0.05 * a
+		off = Vector2(sin(t * 61.0), cos(t * 53.0)) * 2.2 * a
+	elif hum:
+		rot = sin(t * 3.1) * 0.012 * (0.4 + 0.6 * glow)
+	var pic: Array = _flat("meteor/MeteorOpen@0" if open else "meteor/MeteorClosed@0", Vector2.ZERO, 1.0)
+	ci.draw_set_transform(foot + off, rot)
+	ci.draw_texture_rect(pic[0], pic[1], false)
+	if cracking:  # light pours out of the cracks
+		var a2 := meteor_crack / METEOR_CRACK_T
+		ci.draw_colored_polygon(_ellipse(Vector2(0, -22), 30 * a2 + 6, 18 * a2 + 4), Color(Pal.WARN, 0.45 * a2 * (0.6 + 0.4 * glow)))
+	ci.draw_set_transform(Vector2.ZERO)
+	if open:
+		var hatched := String(fl.get("hatched", ""))
+		for e in EGGS:
+			if e[0] == hatched or not Data.nature().has(e[1]):
+				continue
+			var ep: Vector2 = foot + e[2] + Vector2(0, -6)
+			var er: float = sin(t * 2.6 + float(e[2].x) * 0.3) * 0.08 if hatched == "" else 0.0
+			var ept: Array = _flat(e[1], Vector2.ZERO, 1.0)
+			ci.draw_set_transform(ep, er)
+			ci.draw_texture_rect(ept[0], ept[1], false)
+		ci.draw_set_transform(Vector2.ZERO)
+		if meteor_crack >= METEOR_CRACK_T:  # the flash as it splits: a white burst and a ring
+			var f := (meteor_crack - METEOR_CRACK_T) / METEOR_SHOW_T
+			ci.draw_colored_polygon(_ellipse(foot + Vector2(0, -20), 30 + 30 * f, 20 + 16 * f), Color(1, 0.97, 0.85, 0.75 * (1.0 - f)))
+			ci.draw_arc(foot + Vector2(0, -10), 20 + 70 * f, 0, TAU, 40, Color(Pal.WARN, 0.8 * (1.0 - f)), 3.0)
+
+
 ## Moves the opening lids on; each opening chest's layer is redrawn until its lid is fully open.
 func _update_chest_anim(delta: float) -> void:
 	for id in chest_anim.keys():
@@ -3584,19 +3961,35 @@ func _paint_npc(ci: CanvasItem, n: Dictionary) -> void:
 	if not pic.is_empty():
 		var k := 0.72 if float(n.pal.get("k", 1.0)) < 0.9 else 1.0
 		Art.new(ci).ell(sp.x, sp.y, 10.0 * k, 4.0 * k, Color(0, 0, 0, 0.3))
-		ci.draw_texture_rect(pic[0], pic[1], false)
+		var r: Rect2 = pic[1]
+		r.position.y -= _walk_bob(s) * k
+		ci.draw_texture_rect(pic[0], r, false)
 		return
 	Art.new(ci).person(sp.x, sp.y, t, n.pal, f.x + f.y > 0, s.prog < 1.0, float(s.home.x), float(n.pal.get("k", 1.0)))
 
 
+## How far a walking villager's body rises (px): a little down while the legs are apart (the stride, first
+## half of each tile) and up as the legs pass under the body (second half), nothing when standing.
+func _walk_bob(s: Dictionary) -> float:
+	var q: float = s.prog
+	if q >= 1.0:
+		return 0.0
+	if q < STRIDE_PART:
+		return -0.7 * sin(PI * q / STRIDE_PART)
+	return 1.8 * sin(PI * (q - STRIDE_PART) / (1.0 - STRIDE_PART))
+
+
+const STRIDE_PART := 0.55  ## the share of each tile's step shown as a stride
+
+
 ## The baked picture of villager `id` (tools/nature_bake/npc_build.py and bake.gd: "npc/<id>_<frame>@<turn>")
 ## for its facing and walk, as [texture, rect], or [] when there is none (the villager is then drawn in code).
-## Walking, the first half of each step shows a stride (left or right leg forward, by turns from tile to
-## tile) and the second half the standing pose.
+## Walking, the first part of each step (`STRIDE_PART`) shows a stride (left or right leg forward, by turns
+## from tile to tile) and the rest the standing pose as the legs pass, so a stroll runs A, stand, B, stand.
 func _npc_picture(id: String, f: Vector2i, s: Dictionary) -> Array:
 	var turn := 0 if f.y > 0 else (90 if f.x > 0 else (180 if f.y < 0 else 270))
 	var frame := "stand"
-	if s.prog < 0.5:
+	if s.prog < STRIDE_PART:
 		var to: Vector2i = s.pos
 		frame = "stepA" if (to.x + to.y) % 2 == 0 else "stepB"
 	var name := "npc/%s_%s@%d" % [id, frame, turn]
@@ -3626,10 +4019,12 @@ func _update_hero3d(delta: float) -> void:
 		opts["map"] = true
 		hero3d.setup("", path, false, false, opts)
 		hero3d.sp = "hero_" + cls
-		hero3d.face(facing, true)
-	hero3d.face(facing)
-	hero3d.stride = move_toward(hero3d.stride, 1.0 if prog < 1.0 else 0.0, delta * 8.0)
+		hero3d.face(look, true)
+	hero3d.face(look)
+	hero3d.stride = move_toward(hero3d.stride, 1.0 if prog < 1.0 or free_moving else 0.0, delta * 8.0)
 	hero3d.running = running
+	# with the stick the legs keep pace with the walk (a light push, a slow stroll)
+	hero3d.pace = clampf(hero_vel.length() * (RUN_STEP_TIME if running else STEP_TIME), STICK_SLOW, 1.0) if free_moving else 1.0
 	hero3d.talking = talking
 	hero3d.animate(t, 0.0, 0.0)
 
@@ -3645,4 +4040,4 @@ func _paint_hero(ci: CanvasItem) -> void:
 		var k := HERO_PX_PER_M / hero3d.px_per_m()
 		ci.draw_texture_rect(hero3d.get_texture(), Rect2(pp - hero3d.feet_px() * k, Vector2(hero3d.size) * k), false)
 		return
-	Art.new(ci).person(pp.x, pp.y, t, Rules.hero_palette(Game.hero()), facing.x + facing.y > 0, prog < 1.0)
+	Art.new(ci).person(pp.x, pp.y, t, Rules.hero_palette(Game.hero()), look.x + look.y > 0, prog < 1.0 or free_moving)

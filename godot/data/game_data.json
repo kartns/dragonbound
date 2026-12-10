@@ -429,6 +429,7 @@
  "species": {
   "emberpup": {
    "n": "Emberpup",
+   "blurb": "A baby hellhound with a burning tail. Sturdy and steady.",
    "el": "Fire",
    "type": "Hound",
    "model": "res://models/emberpup.glb",
@@ -447,6 +448,7 @@
   },
   "shadepaw": {
    "n": "Shadepaw",
+   "blurb": "A shadow kitten. The fastest and hardest hitter, but frail.",
    "el": "Dark",
    "type": "Feline",
    "model": "res://models/shadepaw.glb",
@@ -472,6 +474,7 @@
   },
   "galefinch": {
    "n": "Galefinch",
+   "blurb": "A heron chick that rides the wind. Quick and balanced.",
    "el": "Wind",
    "type": "Flying",
    "model": "res://models/galefinch.glb",
@@ -634,6 +637,22 @@
    "model_turn": 150,
    "model_look_up": 5,
    "model_view": 1.9
+  },
+  "villager": {
+   "n": "Villager",
+   "b": [
+    62,
+    52,
+    52,
+    52
+   ],
+   "d": "No blessing yet: plain clothes and empty hands.",
+   "model": "res://models/hero_villager.glb",
+   "portrait_turn": -35,
+   "model_turn": 150,
+   "model_look_up": 5,
+   "model_view": 1.9,
+   "hidden": true
   }
  },
  "hero_skills": {
@@ -955,6 +974,14 @@
    "trim": "#6b4a33",
    "pants": "#2e3a4e",
    "cls": "healer"
+  },
+  "villager": {
+   "skin": "#f1c9a0",
+   "hair": "#1f1d26",
+   "shirt": "#8a9468",
+   "trim": "#6b4a33",
+   "pants": "#6a5038",
+   "cls": "villager"
   }
  },
  "quests": {
@@ -1145,6 +1172,10 @@
     "Mind the tall grass!",
     "Ah, a fine day.",
     "The old roads are safe enough."
+   ],
+   "prologue_barks": [
+    "Over here, {name}!",
+    "By the fire, {name}."
    ]
   },
   "healer": {
@@ -1166,6 +1197,15 @@
    "barks": [
     "Stay safe out there!",
     "Anyone hurt?"
+   ],
+   "prologue": [
+    [
+     "Good morning, {name}! Sleep well? You look a little pale.",
+     "Nerves before the Blessing, I'd wager. Everyone gets them."
+    ],
+    [
+     "Don't keep Elder Maren waiting. She's at the shrine by the west wall."
+    ]
    ]
   },
   "shop": {
@@ -1185,6 +1225,12 @@
    "barks": [
     "Fresh stock soon!",
     "Potions! Stones! ...Soon!"
+   ],
+   "prologue": [
+    [
+     "{name}! Big day! Once you're blessed, come by the shop. I'll give you the good price.",
+     "...Well. A better price."
+    ]
    ]
   },
   "smith": {
@@ -1206,6 +1252,12 @@
    "barks": [
     "*clang* *clang*",
     "Hot work today."
+   ],
+   "prologue": [
+    [
+     "Hah! {name}, up already? Last week you couldn't lift my smallest hammer.",
+     "Get yourself blessed and come back. We'll see about that arm."
+    ]
    ]
   },
   "pip": {
@@ -1228,6 +1280,18 @@
     "Wheee!",
     "Can't catch me!",
     "Look, a beast!"
+   ],
+   "prologue": [
+    [
+     "Go on, the shrine! By the west wall! Elder Maren's waiting!"
+    ],
+    [
+     "You're gonna get blessed! I'm so jealous!"
+    ]
+   ],
+   "prologue_barks": [
+    "{name}! Hurry!",
+    "Blessing day!"
    ]
   },
   "mira": {
@@ -1249,6 +1313,15 @@
    "barks": [
     "Bread's almost ready!",
     "Mmm, cinnamon."
+   ],
+   "prologue": [
+    [
+     "Morning, {name}! I baked you a honey roll for your Blessing.",
+     "...Then I ate it. Sorry! I'll bake another."
+    ]
+   ],
+   "prologue_barks": [
+    "Good luck today, {name}!"
    ]
   },
   "bryn": {
@@ -1269,6 +1342,15 @@
    "barks": [
     "These weeds...",
     "Lovely flowers this year."
+   ],
+   "prologue": [
+    [
+     "Ah, {name}. Mind the seedlings this time, eh?",
+     "Off to the shrine? Good luck, lad."
+    ]
+   ],
+   "prologue_barks": [
+    "Big day, {name}!"
    ]
   },
   "fen": {
@@ -1291,6 +1373,12 @@
     "Hmph.",
     "Eh? What's that?",
     "My old bones..."
+   ],
+   "prologue": [
+    [
+     "Eh? Who's that... oh, it's you, {name}. For a moment I took you for your father. Hah! Never mind an old man.",
+     "Off you go. Maren's waiting."
+    ]
    ]
   },
   "guard1": {
@@ -1309,6 +1397,14 @@
    "barks": [
     "All quiet.",
     "Move along."
+   ],
+   "prologue": [
+    [
+     "Morning, {name}. Elder Maren went by an hour ago, heading for the shrine. She looked pleased about something."
+    ]
+   ],
+   "prologue_barks": [
+    "Morning, {name}."
    ]
   },
   "guard2": {
@@ -1326,6 +1422,11 @@
    "barks": [
     "Halt! ...Never mind.",
     "Lovely weather for guarding."
+   ],
+   "prologue": [
+    [
+     "Halt! ...Ha, only joking, {name}. The castle's closed today, but the shrine isn't."
+    ]
    ]
   },
   "tam": {
@@ -1344,6 +1445,14 @@
     "Tag! You're it!",
     "Hehe!",
     "Too slow!"
+   ],
+   "prologue": [
+    [
+     "{name}! Are you gonna be a Mage? Be a Mage! Mages are the best!"
+    ]
+   ],
+   "prologue_barks": [
+    "Be a Mage!"
    ]
   },
   "lia": {
@@ -1362,6 +1471,14 @@
     "Shh!",
     "Over here!",
     "Can't find me!"
+   ],
+   "prologue": [
+    [
+     "{name}, when you're blessed, can you show me a trick? Please?"
+    ]
+   ],
+   "prologue_barks": [
+    "Blessing day!"
    ]
   },
   "hob": {
@@ -1380,6 +1497,11 @@
    "barks": [
     "Shoo, shoo!",
     "Good soil this year."
+   ],
+   "prologue": [
+    [
+     "Mornin', {name}. Shouldn't you be at the shrine today?"
+    ]
    ]
   },
   "kira": {
@@ -1398,6 +1520,12 @@
    "beaten_barks": [
     "Still training!",
     "Good duel, by the way."
+   ],
+   "prologue": [
+    [
+     "{name}! Blessing day, right?",
+     "Once you've got a beast, you and me are having a duel. No excuses!"
+    ]
    ]
   },
   "brann": {
@@ -1419,21 +1547,35 @@
    ]
   },
   "selene": {
-   "barks": [
-    "I sense a visitor...",
-    "Your thoughts are loud."
+   "first": [
+    "Oh! It's you, {name}. Did you see it too? Last night, the light that fell from the sky?",
+    "It came down right here. I've been watching it ever since."
    ],
    "chat": [
     [
-     "I keep replaying our match in my head. You were simply better."
+     "The stone has gone quiet now. Whatever was inside it chose you, I think."
     ],
     [
-     "I saw your win before it happened. I still had to try."
+     "I'm keeping the other two eggs warm. They're safe with me, I promise."
+    ],
+    [
+     "My grandmother said stars fall when a bond is about to be made. I never believed her. Until now."
     ]
    ],
-   "beaten_barks": [
-    "I knew you would pass.",
-    "Your beasts trust you."
+   "barks": [
+    "The stone is still warm...",
+    "Something fell from the sky!"
+   ],
+   "prologue": [
+    [
+     "{name}! Last night something fell from the sky, right here by the road!",
+     "It's still warm, and it hums when I put my ear to it. I daren't touch it.",
+     "Elder Maren would know what it is. Isn't today your Blessing day? Ask her!"
+    ]
+   ],
+   "prologue_barks": [
+    "It fell from the sky!",
+    "It's still warm..."
    ]
   },
   "morwen": {
@@ -1505,6 +1647,80 @@
   "morwen": [
    "You walk the shadowed road alone...",
    "Then you will face my beetle. Now."
+  ]
+ },
+ "prologue": {
+  "wake": [
+   "...",
+   "(Light through the shutters. A narrow bed. A quiet little room.)",
+   "Where... am I?",
+   "I can't remember anything. Not this room... not even how I got here.",
+   "(Plain clothes lie folded by the bed. They fit you perfectly.)",
+   "(Voices outside. Someone out there might know who you are.)"
+  ],
+  "messenger": [
+   "{name}! {name}! There you are!",
+   "Did you forget? Today's your Blessing day! The whole town's talking about it!",
+   "Elder Maren's waiting for you at the shrine, by the west wall. Hurry, hurry!",
+   "(He talks to you like an old friend. You nod, as if you remembered.)"
+  ],
+  "ceremony": [
+   "There you are, {name}. For a moment I feared you would sleep through your own Blessing day.",
+   "...You look at me as if you had never seen me before. Hm. The night before a Blessing does that to some.",
+   "Every child of Emberhold, when the time comes, kneels by this fire and chooses the gift they will carry for life.",
+   "The strength of arm and shield. The old words of the mage. Or the light that mends.",
+   "Choose with your heart, not your head. Kneel, and choose."
+  ],
+  "blessed": {
+   "warrior": [
+    "The fire burns red and steady.",
+    "The Warrior's blessing. May your arm be strong, and your shield never fail your friends."
+   ],
+   "mage": [
+    "The flames turn blue and dance.",
+    "The Mage's blessing. The old words will come to you when you need them."
+   ],
+   "healer": [
+    "The fire glows white and warm.",
+    "The Healer's blessing. What is broken, you will help to mend."
+   ]
+  },
+  "after": [
+   "(When you rise, you are dressed for the road. The blessing has given you what you need.)",
+   "One more thing, {name}. The blessed never walk alone for long.",
+   "Last night a light fell from the sky, beyond the west gate. Selene went out to look at it, and she has not come back.",
+   "Go and see what she found. Take these binding stones, just in case, and keep out of the tall grass until a beast walks beside you."
+  ],
+  "no_beast_duel": [
+   "No beast at your side? Then there's nothing to duel with.",
+   "Come back when you've found one, and we'll see what you're made of!"
+  ],
+  "meteor_look": [
+   "(A dark stone the size of a cart sits in a scorched hollow. Orange light glows in its cracks.)",
+   "(It is warm, and it seems to hum. Better ask Elder Maren about it first.)"
+  ],
+  "meteor_found": [
+   "{name}! You came! Elder Maren sent you, didn't she?",
+   "It fell last night, right in front of me. A ball of fire across the whole sky!",
+   "It's been humming all morning... and listen. It's louder now that you're here.",
+   "Touch it, {name}. I think it's been waiting for you."
+  ],
+  "meteor_open": [
+   "Eggs! Three of them! Look, they're still warm!",
+   "One of them is yours, {name}. I can feel it. Choose the one that calls to you."
+  ],
+  "eggs": {
+   "emberpup": "A charcoal egg with ember-orange spots and a warm golden band. It is hot to the touch, and something inside it kicks.",
+   "shadepaw": "A smooth egg as dark as night, with a gold crescent moon on its shell. It is very still, as if listening.",
+   "galefinch": "A sky-blue egg with white speckles and a lavender band. It feels light as a feather, and it rocks in the breeze."
+  },
+  "hatched": [
+   "(The shell cracks, and out tumbles a little {beast}! It blinks at you, then climbs into your arms.)",
+   "Oh, {name}! It knows you already!",
+   "I'll keep the other two eggs safe and warm. Go on, the two of you. The tall grass won't scare you now!"
+  ],
+  "meteor_after": [
+   "(The cracked stone is cold now. Only a faint warmth is left where the eggs lay.)"
   ]
  }
 }

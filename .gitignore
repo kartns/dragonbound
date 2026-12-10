@@ -27,6 +27,8 @@
 # The Universal Animation Library 1 and 2 (CC0, Quaternius); the hero clips retargeted from them are in the hero .glb files
 /Universal Animation Library\[Standard\]/
 /Universal Animation Library 2\[Standard\]/
+# The KayKit Character Animations (CC0, Kay Lousberg): chibi-rig clips, not used yet
+/KayKit_Character_Animations_1.1/
 /Solus the Knight/
 /Godot Engine Ready Model/
 /Godot Engine Ready Model2/

@@ -16,6 +16,10 @@ their sizes and foot points in `godot/data/nature.json`.
 
 ## Re-baking (after adding a model or changing a size)
 
+The mountains, the rocks at their foot and the waterfall are baked in a warm grey stone instead of the
+Cenji pack's pale green-grey: `WARM_STONE_KINDS` and `WARM_STONE` in `bake.gd` recolour the pack's rock
+materials while baking, so a re-bake keeps the colour.
+
 `assets/` holds only the models the game uses (in git): `cenji/` (from the Cenji LowPoly Nature Forest
 pack, with its `LICENSE.txt`) and `chest/` (the wooden and stone chests, converted from FBX in Blender;
 they are rigged, and `LIDS` in `bake.gd` names each one's lid bone, so they also get `"open"` frames:
@@ -87,6 +91,30 @@ blender -b --python tools/nature_bake/farm_build.py
 ```
 
 Re-bake them with `-- --only farm/`.
+
+## The fallen star
+
+The meteor of the story's egg scene (kind `meteor`: `meteor/MeteorClosed`, `MeteorOpen`, at `METEOR_PPM`) and
+its three eggs (kind `egg`: `EggFire`, `EggDark`, `EggWind`, at `EGG_PPM`), one turn each, are our own models,
+built by `meteor_build.py` with the `bpy` module (from the repo root):
+
+```
+python3.13 tools/nature_bake/meteor_build.py
+```
+
+Re-bake them with `-- --only meteor/`.
+
+## Ambient life
+
+The sparrow (`ambient/AmbientBird_perch`, `_peck`, `_flyA`, `_flyB`, `_flyC`, kind `bird`, `BIRD_PPM`) and the
+butterfly (`ambient/AmbientButterfly_A`, `_B`, `_C`, kind `butterfly`, `BUTTERFLY_PPM`, white wings the game tints)
+are our own low-poly models, one model per pose, four turns each, built by `ambient_build.py`:
+
+```
+blender -b --python tools/nature_bake/ambient_build.py
+```
+
+Re-bake them with `-- --only ambient/`. `godot/scripts/ambient.gd` uses them.
 
 ## Mountains and rocks around the island
 

@@ -3,6 +3,7 @@ extends Control
 ## letter and an optional small caption above it (A shows what it will do: Talk, Open, Next...).
 ## It reads touches from any finger, so it works while the other thumb holds the direction pad,
 ## and falls back to mouse events (a desktop mouse, or the ones Godot makes from the first touch).
+## Drawn as "liquid glass" (glass.gd, behind the letter), lightly tinted with its colour.
 ## Signals `down` when pressed and `up` when let go (also when hidden while held).
 ## Use with: const TouchButton := preload("res://scripts/touch_button.gd")
 
@@ -10,6 +11,7 @@ signal down
 signal up
 
 const Pal := preload("res://scripts/palette.gd")
+const Glass := preload("res://scripts/glass.gd")
 
 var letter := "A"
 var caption := ""  # small word above the button; "" for none
@@ -19,6 +21,7 @@ var dim := false  # drawn faded (nothing to do right now), still pressable
 var held := false
 var touch_id := -1
 var mouse_down := false
+var glass: Glass
 
 
 func setup(p_letter: String, p_tint: Color, p_radius: float) -> void:
@@ -30,6 +33,10 @@ func setup(p_letter: String, p_tint: Color, p_radius: float) -> void:
 	size = s
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
+	glass = Glass.new()
+	glass.setup(radius, tint, 0.28)
+	glass.show_behind_parent = true
+	add_child(glass)
 
 
 func set_caption(text: String, faded: bool) -> void:
@@ -94,17 +101,25 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	var c := _center()
 	var a := 0.55 if dim and not held else 1.0
-	draw_circle(c + Vector2(0, 4), radius, Color(Pal.SHADE, 0.35 * a))
-	var body := tint.lightened(0.15) if held else tint
-	draw_circle(c, radius, Color(body, 0.95 * a))
-	draw_arc(c, radius - 1.5, 0.0, TAU, 40, Color(Pal.GOLD if held else Pal.BUTTON_EDGE, a), 3.0, true)
+	glass.modulate.a = a
+	glass.place(c)
+	glass.set_press(1.0 if held else 0.0)
 	var font := get_theme_default_font()
 	var fs := int(radius * 0.9)
 	var ls := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	draw_string(font, c + Vector2(-ls.x * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Pal.TEXT, a))
+	var at := c + Vector2(-ls.x * 0.5, fs * 0.36)
+	draw_string(font, at + Vector2(0, 2), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Pal.SHADE, 0.45 * a))
+	draw_string(font, at, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Pal.TEXT, a))
 	if caption != "":
 		var cs := 15
 		var cw := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, cs).x
-		var box := Rect2(c.x - cw * 0.5 - 8.0, 0.0, cw + 16.0, 22.0)
-		draw_rect(box, Color(Pal.PANEL, 0.88 * a))
-		draw_string(font, Vector2(box.position.x + 8.0, 16.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, cs, Color(Pal.TEXT_WARM, a))
+		var box := Rect2(c.x - cw * 0.5 - 10.0, 0.0, cw + 20.0, 22.0)
+		draw_style_box(_pill(a), box)
+		draw_string(font, Vector2(box.position.x + 10.0, 16.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, cs, Color(Pal.TEXT_WARM, a))
+
+
+func _pill(a: float) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(Pal.PANEL, 0.75 * a)
+	sb.set_corner_radius_all(11)
+	return sb

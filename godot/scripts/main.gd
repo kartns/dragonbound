@@ -8,13 +8,16 @@ const Battle := preload("res://scripts/battle.gd")
 const Portrait := preload("res://scripts/portrait.gd")
 const Beast3D := preload("res://scripts/beast3d.gd")
 const Rules := preload("res://scripts/rules.gd")
-const DPad := preload("res://scripts/dpad.gd")
+const Joystick := preload("res://scripts/joystick.gd")
 const TouchButton := preload("res://scripts/touch_button.gd")
 ## How far the touch controls sit above the bottom edge (owner: raised to where the thumbs rest,
 ## about a sixth of a phone screen up), leaving the bottom free for the message and dialogue boxes.
 const TOUCH_LIFT := 220.0
+const STICK_ZONE := 300.0  # the stick's touch zone (a square at the bottom right; the base rests in its corner)
 const MAP_ZOOM_TOUCH := 1.5  # the map camera's zoom on phones (owner: "can we make more zoom?"); 1 on a computer
 var _warmed := false  # the starters 3D views were drawn once (_warm_models)
+const SETTINGS_PATH := "user://settings.cfg"  # the player's settings (not part of the save game)
+var stick_left := false  # Settings: the stick on the left and A / B on the right
 const TAP_GUARD := 0.3  # seconds a new card ignores taps after it shows (_guard_taps)
 
 var world
@@ -25,7 +28,7 @@ var hud_top: Label
 var hud_counts: Label
 var hud_msg: Label
 var action_btn: Button  # the on-screen action button (Talk / Open / Pick up / Pray / Next)
-var dpad: DPad  # the on-screen cross pad, bottom right (phones and touchscreens only)
+var dpad: Joystick  # the on-screen analogue stick, bottom right (phones and touchscreens only)
 var btn_a: TouchButton  # touch A button, bottom left: the action (Talk / Open / Next ...)
 var btn_b: TouchButton  # touch B button, bottom left: hold to run
 var dlg_panel: PanelContainer  # the dialogue box
@@ -45,6 +48,7 @@ var battle: Control
 
 func _ready() -> void:
 	_ensure_input_actions()
+	_load_settings()
 	world = World.new()
 	add_child(world)
 	camera = Camera2D.new()
@@ -66,6 +70,7 @@ func _ready() -> void:
 	world.say.connect(func(who: String, lines: Array): open_dialogue({"name": who, "id": ""}, lines))
 	world.travel.connect(_travel)
 	world.ambushed.connect(_on_ambush)
+	world.meteor_touch.connect(_on_meteor)
 	camera.position = world.player_screen_pos()
 	camera.reset_smoothing()
 	show_title()
@@ -77,7 +82,7 @@ func _process(delta: float) -> void:
 	var label: String = "Next" if dialogue_open() else (world.action_label() if world.active and not is_instance_valid(overlay) else "")
 	world.talking = dialogue_open()
 	if dpad:
-		# Touch controls: the cross pad and B while walking; A also in a conversation (Next).
+		# Touch controls: the stick and B while walking; A also in a conversation (Next).
 		var walking: bool = world.active and not is_instance_valid(overlay) and not dialogue_open()
 		dpad.visible = walking
 		btn_b.visible = walking
@@ -162,7 +167,6 @@ func _open_card(title: String, closable := true) -> VBoxContainer:
 	center.add_child(card)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0, minf(560, get_viewport_rect().size.y - 60))
 	card.add_child(scroll)
 	var vb := VBoxContainer.new()
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -175,8 +179,17 @@ func _open_card(title: String, closable := true) -> VBoxContainer:
 	head.add_child(tl)
 	if closable:
 		head.add_child(_btn("Close", close_overlay))
+	_fit_card.call_deferred(scroll, vb)
 	_guard_taps(overlay)
 	return vb
+
+
+## A card is as tall as what is in it, and scrolls only when that does not fit the screen
+## (it used to be 560 px tall whatever it held, mostly empty on a phone).
+func _fit_card(scroll: ScrollContainer, vb: VBoxContainer) -> void:
+	await get_tree().process_frame  # wrapping labels report their real height once they have a width
+	if is_instance_valid(scroll):
+		scroll.custom_minimum_size.y = minf(vb.get_combined_minimum_size().y, get_viewport_rect().size.y - 60)
 
 
 ## A new card ignores taps for a moment after it first shows. Opening a card can freeze the
@@ -206,32 +219,22 @@ func _warm_models() -> void:
 		if p != "" and ResourceLoader.exists(p) and not ResourceLoader.has_cached(p):
 			ResourceLoader.load_threaded_request(p)
 	# Loading the files is not the slow part: the first time a 3D beast is drawn, the phone
-	# builds the shaders for it (about 1.5 s on the beast page). Draw the starters once now,
-	# off screen, so that happens on the title (New game says Loading... meanwhile).
+	# builds the shaders for it (about 1.5 s on the beast page). The title shows the three
+	# starters, so that happens there (New game says Loading... meanwhile), and close_overlay
+	# keeps their views for the beast page.
 	if _warmed:
 		return
-	await get_tree().process_frame  # let the title show first
-	var views: Array = []
-	for sp in Data.game.starters:
-		var path := str(Data.game.species[sp].get("model", ""))
-		if path == "" or not ResourceLoader.exists(path):
-			continue
-		var v = Beast3D.new()
-		add_child(v)
-		v.setup(sp, path, false, true, {})
-		v.set_meta("key", sp)
-		views.append(v)
-	for i in 3:
+	for i in 4:
 		await get_tree().process_frame
-	# keep them for the beast page (portrait.gd takes them), not drawing meanwhile
-	for v in views:
-		v.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		Beast3D.spare[v.sp] = v
 	_warmed = true
 
 
-func close_overlay() -> void:
+func close_overlay(keep_views := true) -> void:
 	if is_instance_valid(overlay):
+		if keep_views:  # the next page may show the same beasts (title -> beast page)
+			for pic in overlay.find_children("*", "Control", true, false):
+				if pic.get_script() == Portrait:
+					pic.release(self)
 		overlay.queue_free()
 	overlay = null
 	if world and Game.state.has("hero") and not is_instance_valid(battle):
@@ -243,82 +246,428 @@ func close_overlay() -> void:
 func show_title() -> void:
 	world.active = false
 	hud.visible = false
-	var vb := _open_card("Dragonbound", false)
-	world.active = false
-	vb.add_child(_label("An isometric beast-taming adventure. Bind wild beasts, fight beside them, and explore the isle.", 15, Pal.TEXT_SOFT))
+	var page := _open_page()
+	var vb: VBoxContainer = page.box
+	vb.add_child(_spacer(0.6))
+	var vw := get_viewport_rect().size.x
+	var logo := _label("DRAGONBOUND", int(clampf(vw / 9.5, 40, 76)), Pal.GOLD)
+	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	logo.autowrap_mode = TextServer.AUTOWRAP_OFF
+	logo.add_theme_color_override("font_outline_color", Color("#3a2414"))
+	logo.add_theme_constant_override("outline_size", 14)
+	logo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+	logo.add_theme_constant_override("shadow_offset_y", 6)
+	logo.add_theme_constant_override("shadow_offset_x", 0)
+	vb.add_child(logo)
+	var tag := _label("A beast-taming adventure", 19, Pal.TEXT_WARM)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.add_theme_color_override("font_outline_color", Color(Pal.SHADE, 0.8))
+	tag.add_theme_constant_override("outline_size", 6)
+	vb.add_child(tag)
+	# the three starters on a glowing stage (drawing them here also builds their 3D shaders, so
+	# the beast page opens without a freeze; their views are kept for it, see close_overlay)
+	var stage := HBoxContainer.new()
+	stage.alignment = BoxContainer.ALIGNMENT_CENTER
+	stage.add_theme_constant_override("separation", 0)
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.size_flags_stretch_ratio = 1.6
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pw := minf(170.0, (minf(vw, 600.0) - 40.0) / 3.0)
+	for sp in Data.game.starters:
+		var pic := Portrait.new()
+		pic.sp = sp
+		pic.glow = Data.nature_color(Data.game.species[sp].el)
+		pic.custom_minimum_size = Vector2(pw, pw * 1.05)
+		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stage.add_child(pic)
+	vb.add_child(stage)
+	var col := _column(420)
+	vb.add_child(col.center)
 	var buttons: Array[Button] = []
+	var texts: Array[String] = []
 	if Game.load_game():
 		var lead: Dictionary = Game.lead()
-		buttons.append(_btn("Continue  (%s, %s Lv %d)" % [Game.hero().name, Rules.dname(lead), int(lead.lv)], _continue))
-	buttons.append(_btn("New game", _pick_starter))
-	var texts: Array[String] = []
-	for b in buttons:
-		vb.add_child(b)
-		texts.append(b.text)
-		b.disabled = true
-		b.text = "Loading…"
+		var sub := "%s · %s Lv %d" % [Game.hero().name, Rules.dname(lead), int(lead.lv)] if not lead.is_empty() \
+			else "%s · %s" % [Game.hero().name, Data.game.classes[Game.hero().cls].n]
+		var cont := _cta("Continue", _continue, sub)
+		col.box.add_child(cont)
+		buttons.append(cont)
+		var ng := _cta("New game", _pick_name, "", false)
+		col.box.add_child(ng)
+		buttons.append(ng)
+	else:
+		var ng := _cta("New game", _pick_name)
+		col.box.add_child(ng)
+		buttons.append(ng)
+	# the old new game (a starter and a class at once), kept for testing (owner)
+	var quick := _btn("Quick start (debug)", _pick_starter, Pal.BUTTON, 40)
+	quick.focus_mode = Control.FOCUS_NONE
+	quick.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.box.add_child(quick)
+	quick.disabled = true
+	for btn in buttons:
+		texts.append(btn.get_meta("title").text)
+		btn.disabled = true
+		btn.get_meta("title").text = "Loading…"
+	var foot := _label("Bind wild beasts · fight beside them · explore the isle", 14, Pal.TEXT_DIM)
+	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(foot)
+	vb.add_child(_spacer(0.25))
 	await _warm_models()
+	if is_instance_valid(quick):
+		quick.disabled = false
 	for i in buttons.size():
 		if is_instance_valid(buttons[i]):
 			buttons[i].disabled = false
-			buttons[i].text = texts[i]
+			buttons[i].get_meta("title").text = texts[i]
 
 
 func _continue() -> void:
-	close_overlay()
+	close_overlay(false)
 	_start_play()
 
 
+## The new-game pages: a full-screen page with a header (back arrow, title, subtitle), a
+## scrolling list of big cards (tap one to choose it) and a button at the bottom to go on.
+## Choosing first and then confirming also keeps a stray tap from starting a game by accident.
 func _pick_starter() -> void:
-	var vb := _open_card("Choose your first beast", false)
-	world.active = false
+	var page := _open_page("Choose your first beast", "Your partner for the whole journey", show_title)
+	var group := ButtonGroup.new()
+	var go := _cta("Choose a beast", func(): pass)
+	go.disabled = true
+	var chosen := [""]
+	go.pressed.connect(func():
+		if chosen[0] != "":
+			_pick_class(chosen[0]))
 	for sp in Data.game.starters:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		var info: Dictionary = Data.game.species[sp]
+		var col := Data.nature_color(info.el)
 		var pic := Portrait.new()
 		pic.sp = sp
-		pic.draw_scale = 0.55
-		pic.custom_minimum_size = Vector2(120, 86)
-		row.add_child(pic)
-		var info: Dictionary = Data.game.species[sp]
-		var b := _btn("%s\n%s nature · %s" % [info.n, info.el, info.get("type", "Dragon")], _pick_class.bind(sp), Data.nature_color(info.el).darkened(0.62), 72)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.add_child(b)
-		vb.add_child(row)
+		pic.glow = col
+		var card := _choice_card(pic, info.n, [[info.el, col, true], [info.get("type", ""), Pal.BUTTON, false]], str(info.get("blurb", "")), info.b, col, group)
+		card.get_meta("btn").pressed.connect(func():
+			chosen[0] = sp
+			go.disabled = false
+			go.get_meta("title").text = "Choose %s" % info.n)
+		page.list.add_child(card)
+	page.foot.add_child(go)
 
 
-func _pick_class(starter: String) -> void:
-	var vb := _open_card("Who are you?", false)
-	world.active = false
-	vb.add_child(_label("You fight beside your beasts. Choose your name and class:", 15, Pal.TEXT_SOFT))
+## The story's new game: only a name, then the hero wakes up in his house (see _prologue_tick).
+func _pick_name() -> void:
+	var page := _open_page("Who are you?", "A new day in Emberhold", show_title)
+	var name_edit := _name_edit()
+	page.list.add_child(name_edit)
+	var intro := _label("You wake in a small room you do not remember, in a town that seems to remember you.", 16, Pal.TEXT_SOFT)
+	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page.list.add_child(intro)
+	page.foot.add_child(_cta("Begin", func(): _new_story(name_edit.text)))
+
+
+func _new_story(hero_name: String) -> void:
+	Game.new_story(hero_name)
+	close_overlay(false)
+	_start_play()
+
+
+func _name_edit() -> LineEdit:
 	var name_edit := LineEdit.new()
 	name_edit.placeholder_text = "Your name"
 	name_edit.max_length = 12
-	name_edit.custom_minimum_size = Vector2(0, 40)
-	vb.add_child(name_edit)
+	name_edit.custom_minimum_size = Vector2(0, 58)
+	name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_edit.add_theme_font_size_override("font_size", 22)
+	name_edit.add_theme_color_override("font_color", Pal.TEXT)
+	name_edit.add_theme_color_override("font_placeholder_color", Pal.TEXT_DIM)
+	for st in ["normal", "focus"]:
+		var sb := _style(Color(Pal.SHADE, 0.85), Pal.GOLD if st == "focus" else Pal.EDGE, 16)
+		sb.set_border_width_all(2)
+		name_edit.add_theme_stylebox_override(st, sb)
+	return name_edit
+
+
+func _pick_class(starter: String) -> void:
+	var page := _open_page("Who are you?", "You fight beside your beasts", _pick_starter)
+	var name_edit := _name_edit()
+	page.list.add_child(name_edit)
+	var group := ButtonGroup.new()
+	var go := _cta("Choose a class", func(): pass)
+	go.disabled = true
+	var chosen := [""]
+	go.pressed.connect(func():
+		if chosen[0] != "":
+			_new_game(starter, chosen[0], name_edit.text))
 	for cls in Data.game.classes:
 		var c: Dictionary = Data.game.classes[cls]
-		var row := HBoxContainer.new()
+		if c.get("hidden", false):  # the villager (no class yet) is not a choice
+			continue
 		var pic := Portrait.new()
 		pic.pal = Data.game.hero_palettes[cls]
-		pic.cls = cls  # a class with a 3D model (the Mage) shows the model
-		pic.draw_scale = 1.6
-		pic.custom_minimum_size = Vector2(70, 84)
-		row.add_child(pic)
-		var b := _btn("%s\n%s" % [c.n, c.d], func(): _new_game(starter, cls, name_edit.text), Pal.WOOD_LIGHT, 72)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.add_child(b)
-		vb.add_child(row)
+		pic.cls = cls
+		pic.glow = Pal.GOLD
+		var card := _choice_card(pic, c.n, [], str(c.d), c.b, Pal.GOLD, group)
+		card.get_meta("btn").pressed.connect(func():
+			chosen[0] = cls
+			go.disabled = false
+			go.get_meta("title").text = "Start as %s" % c.n)
+		page.list.add_child(card)
+	page.foot.add_child(go)
+
+
+## A full-screen page over the dimmed map. With a title it has a header and returns
+## {box, list, foot}: `list` scrolls, `foot` stays at the bottom. Without one, `box` is the
+## whole page (the title screen).
+func _open_page(title := "", subtitle := "", back := Callable()) -> Dictionary:
+	close_overlay()
+	var vs := get_viewport_rect().size
+	overlay = TextureRect.new()
+	var g := Gradient.new()
+	g.set_color(0, Color(Pal.SHADE, 0.82))
+	g.set_color(1, Color(Pal.SHADE, 0.94))
+	g.add_point(0.45, Color(Pal.SHADE, 0.5 if title == "" else 0.78))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	gt.width = 4
+	gt.height = 128
+	overlay.texture = gt
+	overlay.stretch_mode = TextureRect.STRETCH_SCALE
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	ui.add_child(overlay)
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var side := maxf(18.0, (vs.x - 600.0) / 2.0)
+	margin.add_theme_constant_override("margin_left", int(side))
+	margin.add_theme_constant_override("margin_right", int(side))
+	margin.add_theme_constant_override("margin_top", 28)
+	margin.add_theme_constant_override("margin_bottom", 28)
+	overlay.add_child(margin)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	margin.add_child(vb)
+	var page := {"box": vb}
+	if title != "":
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 12)
+		vb.add_child(head)
+		if back.is_valid():
+			var bb := _btn("‹", back, Pal.BUTTON, 52)
+			bb.custom_minimum_size = Vector2(52, 52)
+			bb.add_theme_font_size_override("font_size", 30)
+			for st in ["normal", "hover", "pressed"]:
+				var sb: StyleBoxFlat = bb.get_theme_stylebox(st).duplicate()
+				sb.set_corner_radius_all(26)
+				sb.set_content_margin_all(0)
+				sb.content_margin_bottom = 4
+				bb.add_theme_stylebox_override(st, sb)
+			bb.focus_mode = Control.FOCUS_NONE
+			bb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			head.add_child(bb)
+		var tv := VBoxContainer.new()
+		tv.add_theme_constant_override("separation", 0)
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(tv)
+		var tl := _label(title, 30, Pal.GOLD)
+		tl.add_theme_color_override("font_outline_color", Color("#3a2414"))
+		tl.add_theme_constant_override("outline_size", 8)
+		tv.add_child(tl)
+		if subtitle != "":
+			tv.add_child(_label(subtitle, 16, Pal.TEXT_SOFT))
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		vb.add_child(scroll)
+		var list := VBoxContainer.new()
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_theme_constant_override("separation", 14)
+		scroll.add_child(list)
+		var foot := VBoxContainer.new()
+		vb.add_child(foot)
+		page.list = list
+		page.foot = foot
+	_guard_taps(overlay)
+	return page
+
+
+func _spacer(ratio := 1.0) -> Control:
+	var c := Control.new()
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.size_flags_stretch_ratio = ratio
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+## A centred column at most `w` wide: {center, box}.
+func _column(w: float) -> Dictionary:
+	var center := CenterContainer.new()
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	box.custom_minimum_size = Vector2(minf(w, get_viewport_rect().size.x - 36), 0)
+	center.add_child(box)
+	return {"center": center, "box": box}
+
+
+## A big pill-shaped button (the main action on a page): ember with a gold rim, or a quieter
+## walnut one when `primary` is false. Its title label is in the meta "title".
+func _cta(title: String, cb: Callable, sub := "", primary := true) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 78 if sub != "" else 66)
+	b.focus_mode = Control.FOCUS_NONE
+	var base := Pal.EMBER if primary else Pal.WOOD_LIGHT
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = base.lightened(0.1) if st == "hover" else (base.darkened(0.45).lerp(Pal.BUTTON, 0.5) if st == "disabled" else base)
+		s.border_color = Pal.GOLD if primary and st != "disabled" else Pal.BUTTON_EDGE
+		s.set_border_width_all(2)
+		s.border_width_bottom = 3 if st == "pressed" else 6
+		s.set_corner_radius_all(40)
+		s.shadow_color = Color(0, 0, 0, 0.35)
+		s.shadow_size = 8
+		s.shadow_offset = Vector2(0, 4)
+		if st == "pressed":
+			s.expand_margin_top = -3
+		b.add_theme_stylebox_override(st, s)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_bottom = -4
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 0)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(box)
+	var tl := _label(title, 26 if primary else 22, Pal.TEXT)
+	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.4))
+	tl.add_theme_constant_override("shadow_offset_y", 2)
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(tl)
+	if sub != "":
+		var sl := _label(sub, 15, Pal.TEXT_WARM)
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(sl)
+	b.set_meta("title", tl)
+	b.pressed.connect(cb)
+	return b
+
+
+## A tappable card for the new-game pages: a picture on a soft glow at the left; name, chips
+## ([text, colour, dark text]), a line of text and stat bars (HP, ATK, DEF, SPD) at the right.
+## It stays lit (gold rim) while chosen.
+func _choice_card(pic: Control, title: String, chips: Array, blurb: String, stats: Array, accent: Color, group: ButtonGroup) -> PanelContainer:
+	var card := PanelContainer.new()
+	var looks := {}
+	for on in [false, true]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(Pal.PANEL, 0.96).lerp(accent, 0.22 if on else 0.08)
+		s.border_color = Pal.GOLD if on else Color(accent, 0.55)
+		s.set_border_width_all(3 if on else 2)
+		s.set_corner_radius_all(20)
+		s.content_margin_left = 8
+		s.content_margin_right = 16
+		s.content_margin_top = 8
+		s.content_margin_bottom = 10
+		if on:
+			s.shadow_color = Color(Pal.GOLD, 0.35)
+			s.shadow_size = 10
+		looks[on] = s
+	card.add_theme_stylebox_override("panel", looks[false])
+	# the card sizes to its content; a see-through toggle button over it takes the taps
+	var b := Button.new()
+	b.toggle_mode = true
+	b.button_group = group
+	b.focus_mode = Control.FOCUS_NONE
+	b.flat = true
+	for st in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.toggled.connect(func(on: bool): card.add_theme_stylebox_override("panel", looks[on]))
+	card.set_meta("btn", b)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(row)
+	# bigger pictures on a tall screen (a phone held upright), which has the room for them
+	var ph := clampf((get_viewport_rect().size.y - 360.0) / 3.0 - 40.0, 132.0, 230.0)
+	pic.custom_minimum_size = Vector2(ph * 0.98, ph)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(pic)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_theme_constant_override("separation", 5)
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(info)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(head)
+	var nl := _label(title, 25 if ph < 180 else 30, Pal.TEXT)
+	nl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(nl)
+	for c in chips:
+		if str(c[0]) == "":
+			continue
+		var chip := PanelContainer.new()
+		var cs := StyleBoxFlat.new()
+		cs.bg_color = c[1]
+		cs.set_corner_radius_all(11)
+		cs.content_margin_left = 9
+		cs.content_margin_right = 9
+		cs.content_margin_top = 1
+		cs.content_margin_bottom = 2
+		chip.add_theme_stylebox_override("panel", cs)
+		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var cl := _label(c[0], 13, Color(0.07, 0.07, 0.07) if c[2] else Pal.TEXT)
+		cl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chip.add_child(cl)
+		head.add_child(chip)
+	if blurb != "":
+		var bl := _label(blurb, 14 if ph < 180 else 16, Pal.TEXT_SOFT)
+		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info.add_child(bl)
+	var bars := StatBars.new()
+	bars.stats = stats
+	bars.accent = accent
+	bars.custom_minimum_size = Vector2(0, 46)
+	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(bars)
+	card.add_child(b)
+	return card
+
+
+## Four small stat bars in two columns (HP, ATK / DEF, SPD) for the new-game cards.
+class StatBars extends Control:
+	const NAMES := ["HP", "ATK", "DEF", "SPD"]
+	const FULL := 80.0  # a base stat that fills the bar
+	var stats: Array = []
+	var accent := Color.WHITE
+
+	func _draw() -> void:
+		var f := ThemeDB.fallback_font
+		var cw := (size.x - 14.0) / 2.0
+		for i in mini(4, stats.size()):
+			var x := (i % 2) * (cw + 14.0)
+			var y := (i / 2) * 23.0
+			draw_string(f, Vector2(x, y + 15), NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Pal.TEXT_DIM)
+			draw_string(f, Vector2(x + 34, y + 15), str(int(stats[i])), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Pal.TEXT)
+			var bx := x + 58.0
+			var bwid := maxf(10.0, cw - 58.0)
+			draw_rect(Rect2(bx, y + 7, bwid, 7), Pal.BAR_BACK)
+			draw_rect(Rect2(bx, y + 7, bwid * clampf(float(stats[i]) / FULL, 0, 1), 7), accent.lightened(0.15))
 
 
 func _new_game(starter: String, cls: String, hero_name: String) -> void:
 	Game.new_game(starter, cls, hero_name)
-	close_overlay()
+	close_overlay(false)
 	_start_play()
-	show_message("Welcome, %s! Walk with the cross pad or the arrow keys / WASD. Face a villager, chest, shrine or pickup and press A (or Space / E). Emberhold and its castle are down-right of here." % Game.hero().name)
+	show_message("Welcome, %s! Walk with the stick or the arrow keys / WASD. Face a villager, chest, shrine or pickup and press A (or Space / E). Emberhold and its castle are down-right of here." % Game.hero().name)
 
 
 func _start_play() -> void:
@@ -332,6 +681,190 @@ func _start_play() -> void:
 	hud.visible = true
 	world.active = true
 	refresh_hud()
+	_prologue_tick()
+
+
+# ---------- the story's opening (the prologue) ----------
+# New game: the hero wakes in his own house remembering nothing (flag "woke"); stepping outside,
+# Pip runs up and tells him it is his Blessing day (flag "told"); Elder Maren waits by the town
+# shrine and gives him his blessing, a class (Game.bless ends the flag "prologue"). Until he has a
+# beast he keeps out of the tall grass and nobody duels him. Lines: game_data.json "prologue", and
+# each villager's "prologue" / "prologue_barks" in "dialogue".
+
+func _prologue_tick() -> void:
+	var f: Dictionary = Game.state.get("flags", {})
+	if not f.has("prologue"):
+		return
+	if not f.has("woke") and Data.area == Game.HOME:
+		f["woke"] = true
+		_wake_up()
+	elif Data.area == Data.OUTDOOR and not f.has("told"):
+		world.summon("pip")  # Pip runs up; main.gd _on_ambush gives his news
+
+
+func _prologue(key: String) -> Array:
+	return _named(Data.game.get("prologue", {}).get(key, []))
+
+
+## The lines with {name} turned into the hero's name.
+func _named(lines: Array) -> Array:
+	var out: Array = []
+	for l in lines:
+		out.append(String(l).replace("{name}", String(Game.hero().get("name", ""))))
+	return out
+
+
+func _wake_up() -> void:
+	world.active = false
+	var fr := _fade()
+	fr.modulate.a = 1.0
+	fr.visible = true
+	var tw := create_tween()
+	tw.tween_interval(0.6)
+	tw.tween_property(fr, "modulate:a", 0.0, 1.8)
+	await tw.finished
+	fr.visible = false
+	dlg_after = func():
+		show_message("The doorway out is at the front of the room. Face it and press A.")
+		if not is_instance_valid(overlay):
+			world.active = true
+	open_dialogue({"id": "", "name": Game.hero().name}, _prologue("wake"))
+
+
+## Pip came up to the hero outside: his news, then he stays about there.
+func _messenger(n: Dictionary) -> void:
+	Game.state.flags["told"] = true
+	Game.save_soon()
+	dlg_after = func():
+		world.settle(n.id)
+		if not is_instance_valid(overlay) and not is_instance_valid(battle):
+			world.active = true
+	open_dialogue(n, _prologue("messenger"))
+
+
+## Elder Maren by the shrine: the ceremony, then the choice of blessing.
+func _ceremony(n: Dictionary) -> void:
+	dlg_after = func(): _blessing_page(n)
+	open_dialogue(n, _prologue("ceremony"))
+
+
+func _blessing_page(elder: Dictionary) -> void:
+	var page := _open_page("Choose your blessing", "The gift you will carry for life", func(): close_overlay())
+	var group := ButtonGroup.new()
+	var go := _cta("Choose a blessing", func(): pass)
+	go.disabled = true
+	var chosen := [""]
+	go.pressed.connect(func():
+		if chosen[0] != "":
+			_bless(chosen[0], elder))
+	for cls in Data.game.classes:
+		var c: Dictionary = Data.game.classes[cls]
+		if c.get("hidden", false):
+			continue
+		var pic := Portrait.new()
+		pic.pal = Data.game.hero_palettes[cls]
+		pic.cls = cls
+		pic.glow = Pal.GOLD
+		var card := _choice_card(pic, c.n, [], str(c.d), c.b, Pal.GOLD, group)
+		card.get_meta("btn").pressed.connect(func():
+			chosen[0] = cls
+			go.disabled = false
+			go.get_meta("title").text = "Be blessed as %s" % c.n)
+		page.list.add_child(card)
+	page.foot.add_child(go)
+
+
+func _bless(cls: String, elder: Dictionary) -> void:
+	Game.bless(cls)
+	# everyone in town knows him: nobody greets him as a stranger afterwards
+	for id in Data.game.get("dialogue", {}):
+		if Data.game.dialogue[id].has("prologue"):
+			Game.state.flags["met_" + String(id)] = true
+	Game.state.flags["met_" + String(elder.id)] = true
+	Game.save_game()
+	close_overlay(false)
+	refresh_hud()
+	var lines: Array = _named(Data.game.prologue.blessed.get(cls, []))
+	lines.append_array(_prologue("after"))
+	dlg_after = func():
+		show_message("You received the %s's blessing! Binding stones: %d." % [Data.game.classes[cls].n, int(Game.state.stones)])
+		if not is_instance_valid(overlay) and not is_instance_valid(battle):
+			world.active = true
+	open_dialogue(elder, lines)
+
+
+# ---------- the fallen star (after the blessing) ----------
+# Elder Maren sends the hero beyond the west gate, where Selene found a star that fell in the
+# night (world.json "meteor", drawn by world.gd _paint_meteor). Talking to her, or touching the
+# stone, cracks it open (world.crack_meteor; flag "meteor_open"), three eggs lie inside, one per
+# starter, and the one he picks hatches into his first beast (Game.hatch; flag "hatched").
+
+func _meteor_who() -> String:
+	return String(Data.outdoor.get("meteor", {}).get("who", ""))
+
+
+func _on_meteor() -> void:
+	var f: Dictionary = Game.state.flags
+	if not Game.party().is_empty():
+		open_dialogue({"id": "", "name": ""}, _prologue("meteor_after"))
+	elif not f.has("blessed"):
+		open_dialogue({"id": "", "name": ""}, _prologue("meteor_look"))
+	elif world.npcs.has(_meteor_who()):
+		_egg_scene(world.npcs[_meteor_who()].npc)
+
+
+func _egg_scene(n: Dictionary) -> void:
+	world.active = false
+	if Game.state.flags.has("meteor_open"):  # it is already open: straight to the eggs
+		dlg_after = func(): _egg_page(n)
+		open_dialogue(n, _prologue("meteor_open"))
+		return
+	dlg_after = func():
+		world.crack_meteor()
+		await world.meteor_cracked
+		dlg_after = func(): _egg_page(n)
+		open_dialogue(n, _prologue("meteor_open"))
+	open_dialogue(n, _prologue("meteor_found"))
+
+
+func _egg_page(n: Dictionary) -> void:
+	var page := _open_page("Choose your egg", "One of them is calling to you", func(): close_overlay())
+	var group := ButtonGroup.new()
+	var go := _cta("Choose an egg", func(): pass)
+	go.disabled = true
+	var chosen := [""]
+	go.pressed.connect(func():
+		if chosen[0] != "":
+			_hatch(chosen[0], n))
+	var eggs: Dictionary = Data.game.prologue.get("eggs", {})
+	for sp in Data.game.starters:
+		var info: Dictionary = Data.game.species[sp]
+		var col := Data.nature_color(info.el)
+		var pic := Portrait.new()
+		pic.sp = sp
+		pic.glow = col
+		var card := _choice_card(pic, info.n, [[info.el, col, true], [info.get("type", ""), Pal.BUTTON, false]], str(eggs.get(sp, info.get("blurb", ""))), info.b, col, group)
+		card.get_meta("btn").pressed.connect(func():
+			chosen[0] = sp
+			go.disabled = false
+			go.get_meta("title").text = "Hatch %s" % info.n)
+		page.list.add_child(card)
+	page.foot.add_child(go)
+
+
+func _hatch(sp: String, n: Dictionary) -> void:
+	Game.hatch(sp)
+	close_overlay(false)
+	refresh_hud()
+	var beast := String(Data.game.species[sp].n)
+	var lines: Array = []
+	for l in _prologue("hatched"):
+		lines.append(String(l).replace("{beast}", beast))
+	dlg_after = func():
+		show_message("%s joined you! Wild beasts in the tall grass can fight you now." % beast)
+		if not is_instance_valid(overlay) and not is_instance_valid(battle):
+			world.active = true
+	open_dialogue(n, lines)
 
 
 # ---------- HUD ----------
@@ -365,6 +898,7 @@ func _build_hud() -> void:
 	btns.add_child(_btn("Bag", open_bag))
 	btns.add_child(_btn("Hero", open_hero))
 	btns.add_child(_btn("Save", func(): Game.save_game(); show_message("Saved ✓")))
+	btns.add_child(_btn("Settings", open_settings))
 	for b in btns.get_children():
 		b.focus_mode = Control.FOCUS_NONE  # so Space / Enter never press them by accident
 	# Big round action button, bottom right (the keyboard uses Space / E / Enter).
@@ -385,31 +919,26 @@ func _build_hud() -> void:
 	action_btn.offset_bottom = -16
 	action_btn.visible = false
 	hud.add_child(action_btn)
-	# Touch controls (a phone, or a touch device in the browser): the classic cross pad on the
+	# Touch controls (a phone, or a touch device in the browser): an analogue stick on the
 	# right, A (the action) and B (hold to run) on the left, A up and to the right of B.
 	var touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	if touch:
 		camera.zoom = Vector2.ONE * MAP_ZOOM_TOUCH
-		dpad = DPad.new()
-		world.tap_walk = false  # the owner moves with the pad only, not by tapping tiles
-		dpad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		dpad.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		dpad.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		dpad.offset_right = -16
-		dpad.offset_left = -16 - DPad.SIZE
-		dpad.offset_bottom = -16 - TOUCH_LIFT
-		dpad.offset_top = -16 - TOUCH_LIFT - DPad.SIZE
+		dpad = Joystick.new()
+		world.tap_walk = false  # the owner moves with the stick only, not by tapping tiles
+		world.stick = dpad  # the stick walks the hero freely (world.gd _free_move)
 		dpad.visible = false
 		hud.add_child(dpad)
 		btn_b = TouchButton.new()
 		btn_b.setup("B", Pal.BUTTON, 36.0)
-		_place_bottom_left(btn_b, 16.0, 16.0 + TOUCH_LIFT)
+		btn_b.visible = false
 		hud.add_child(btn_b)
 		btn_a = TouchButton.new()
 		btn_a.setup("A", Pal.EMBER, 44.0)
-		_place_bottom_left(btn_a, 16.0 + 76.0, 16.0 + 62.0 + TOUCH_LIFT)
+		btn_a.visible = false
 		btn_a.down.connect(_on_action)
 		hud.add_child(btn_a)
+		_layout_touch()
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -427,14 +956,75 @@ func _build_hud() -> void:
 
 
 ## Put a fixed-size control at the bottom left, `left` px from the left edge and `bottom` px up.
-func _place_bottom_left(c: Control, left: float, bottom: float) -> void:
-	c.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+## Place the stick and the A and B buttons for the side chosen in Settings: by default the stick
+## at the bottom right and the buttons at the bottom left (B in the corner, A up and in from it);
+## with `stick_left` the other way round. The stick floats a little: its zone is a square round its
+## resting spot in the corner.
+func _layout_touch() -> void:
+	if not dpad:
+		return
+	dpad.release()
+	dpad.left = stick_left
+	_place_bottom(dpad, Vector2(STICK_ZONE, STICK_ZONE), 16.0, 16.0 + TOUCH_LIFT, not stick_left)
+	_place_bottom(btn_b, btn_b.size, 16.0, 16.0 + TOUCH_LIFT, stick_left)
+	_place_bottom(btn_a, btn_a.size, 16.0 + 76.0, 16.0 + 62.0 + TOUCH_LIFT, stick_left)
+
+
+## Anchor `c` (of size `sz`) at the bottom left, `side` px from the left edge, or at the bottom
+## right, `side` px from the right edge; `bottom` px above the bottom edge.
+func _place_bottom(c: Control, sz: Vector2, side: float, bottom: float, right: bool) -> void:
+	c.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT if right else Control.PRESET_BOTTOM_LEFT)
+	c.grow_horizontal = Control.GROW_DIRECTION_BEGIN if right else Control.GROW_DIRECTION_END
 	c.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	c.offset_left = left
-	c.offset_right = left + c.size.x
+	if right:
+		c.offset_right = -side
+		c.offset_left = -side - sz.x
+	else:
+		c.offset_left = side
+		c.offset_right = side + sz.x
 	c.offset_bottom = -bottom
-	c.offset_top = -bottom - c.size.y
-	c.visible = false
+	c.offset_top = -bottom - sz.y
+
+
+# ---------- Settings ----------
+
+func _load_settings() -> void:
+	var cf := ConfigFile.new()
+	if cf.load(SETTINGS_PATH) == OK:
+		stick_left = bool(cf.get_value("controls", "stick_left", false))
+
+
+func _save_settings() -> void:
+	var cf := ConfigFile.new()
+	cf.set_value("controls", "stick_left", stick_left)
+	cf.save(SETTINGS_PATH)
+
+
+## The Settings card (HUD button): which side the stick and the A / B buttons go on
+## (owner: "settings that can change the sides of joystick and buttons").
+func open_settings() -> void:
+	if is_instance_valid(battle):
+		return
+	var vb := _open_card("Settings")
+	world.active = false
+	vb.add_child(_label("Touch controls", 16, Pal.GOLD))
+	vb.add_child(_label("Which side the stick goes on; the A and B buttons go on the other side.", 13, Pal.TEXT_SOFT))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	vb.add_child(row)
+	for left in [false, true]:
+		var on: bool = left == stick_left
+		var b := _btn(("Stick left · A B right" if left else "Stick right · A B left") + ("  ✓" if on else ""),
+			func():
+				stick_left = left
+				_save_settings()
+				_layout_touch()
+				open_settings(),
+			Pal.EMBER if on else Pal.BUTTON, 56)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(b)
+	if not dpad:
+		vb.add_child(_label("The stick and buttons show on phones and tablets.", 13, Pal.TEXT_DIM))
 
 
 func show_message(text: String) -> void:
@@ -448,7 +1038,11 @@ func refresh_hud() -> void:
 		return
 	var s: Dictionary = Game.state
 	var lead: Dictionary = Game.lead()
-	hud_top.text = "%s  Lv %d   HP %d/%d" % [Rules.dname(lead), int(lead.lv), int(lead.hp), Rules.stat(lead, 0)]
+	if lead.is_empty():  # no beast yet: the hero himself
+		var h := Game.hero()
+		hud_top.text = "%s  ·  %s   HP %d/%d" % [h.name, Data.game.classes[h.cls].n, int(h.hp), Rules.hero_stat(h, 0, "")]
+	else:
+		hud_top.text = "%s  Lv %d   HP %d/%d" % [Rules.dname(lead), int(lead.lv), int(lead.hp), Rules.stat(lead, 0)]
 	hud_counts.text = "Stones %d   Potions %d   Keys %d" % [int(s.stones), int(s.potions), int(s.keys)]
 
 
@@ -460,6 +1054,8 @@ func open_party() -> void:
 	var vb := _open_card("Your beasts")
 	world.active = false
 	var p := Game.party()
+	if p.is_empty():
+		vb.add_child(_label("No beasts yet. Elder Maren says one will find you when the time is right.", 15, Pal.TEXT_SOFT))
 	for i in p.size():
 		var d: Dictionary = p[i]
 		var row := HBoxContainer.new()
@@ -515,6 +1111,8 @@ func open_hero() -> void:
 	row.add_child(info)
 	vb.add_child(row)
 	vb.add_child(_label("Skills", 16, Pal.GOLD))
+	if not Data.game.hero_skills.values().any(func(x): return x.c == h.cls):
+		vb.add_child(_label("None yet: you have not been blessed.", 13, Pal.TEXT_DIM))
 	for k in Data.game.hero_skills:
 		var x: Dictionary = Data.game.hero_skills[k]
 		if x.c != h.cls:
@@ -670,6 +1268,16 @@ func _use_potion(who: Dictionary, is_hero: bool) -> void:
 # ---------- NPCs ----------
 
 func _on_npc(n: Dictionary) -> void:
+	if Game.state.flags.has("prologue") and n.get("prologue_at") != null:
+		_ceremony(n)  # Elder Maren by the shrine
+		return
+	if n.id == _meteor_who() and Game.state.flags.has("blessed") and Game.party().is_empty():
+		_egg_scene(n)  # Selene by the fallen star: the eggs
+		return
+	if n.has("trainer") and n.trainer is Dictionary and Game.party().is_empty():
+		var d: Dictionary = Data.game.get("dialogue", {}).get(n.id, {})
+		open_dialogue(n, _named(d.prologue[randi() % d.prologue.size()]) if d.has("prologue") else _prologue("no_beast_duel"))
+		return
 	# A trainer you have beaten does not fight again (owner): they just talk, like any villager.
 	if n.has("trainer") and n.trainer is Dictionary and not Game.state.flags.has("won_" + String(n.id)):
 		var lead := Game.lead()
@@ -693,8 +1301,14 @@ func _on_npc(n: Dictionary) -> void:
 ## What a villager says this time: their first-meeting lines once, then one of their chats
 ## (never the same one twice in a row). Lines live in game_data.json "dialogue".
 func _lines_for(n: Dictionary) -> Array:
+	return _named(_lines_pick(n))
+
+
+func _lines_pick(n: Dictionary) -> Array:
 	var d: Dictionary = Data.game.get("dialogue", {}).get(n.id, {})
 	var flags: Dictionary = Game.state.flags
+	if flags.has("prologue") and d.has("prologue"):  # before the blessing everyone knows him
+		return d.prologue[randi() % d.prologue.size()]
 	if d.has("first") and not flags.has("met_" + String(n.id)):
 		flags["met_" + String(n.id)] = true
 		Game.save_soon()
@@ -808,7 +1422,7 @@ var fade_rect: ColorRect
 
 
 ## Fade to black, switch area, fade back in.
-func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
+func _fade() -> ColorRect:
 	if not is_instance_valid(fade_rect):
 		fade_rect = ColorRect.new()
 		fade_rect.color = Pal.SHADE
@@ -816,6 +1430,11 @@ func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
 		fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui.add_child(fade_rect)
 	ui.move_child(fade_rect, -1)
+	return fade_rect
+
+
+func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
+	_fade()
 	world.active = false
 	fade_rect.modulate.a = 0.0
 	fade_rect.visible = true
@@ -832,6 +1451,7 @@ func _travel(area: String, spawn: Vector2i, face: Vector2i) -> void:
 	fade_rect.visible = false
 	if not is_instance_valid(overlay) and not dialogue_open() and not is_instance_valid(battle):
 		world.active = true
+	_prologue_tick()
 
 
 # ---------- battles ----------
@@ -843,6 +1463,9 @@ func _on_encounter() -> void:
 
 ## A trainer spotted the hero and walked up: their challenge, then the duel, no way out.
 func _on_ambush(n: Dictionary) -> void:
+	if not (n.has("trainer") and n.trainer is Dictionary):
+		_messenger(n)
+		return
 	var lv: int = int(n.trainer.lv) if n.trainer.has("lv") else clampi(int(Game.lead().lv) + int(n.trainer.get("dl", 0)), 4, 30)
 	var lines: Array = Data.game.get("duel_ambush", {}).get(n.id, Data.game.duel_intro[n.id]).duplicate()
 	lines.append("(%s sends out %s, Lv %d!)" % [n.name, Data.game.species[n.trainer.sp].n, lv])

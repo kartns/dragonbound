@@ -58,7 +58,26 @@ const R2B := [0, 90]
 const FARM_PPM := 26.0  # the farm: wheat about waist high on a villager, the scarecrow a head taller
 const ROOM_PPM := 16.0  # room furniture: a chair about 20 px tall, a table about 30 px with what stands on it
 const TAVERN_PPM := 20.0  # the tavern pieces: the fireplace about one tile wide, the chimney up to the wall top
+const BIRD_PPM := 13.0  # the ambient sparrow (about 1 m long as modelled): a dozen pixels long on the map
+const BUTTERFLY_PPM := 14.0  # the ambient butterfly (about 1 m across as modelled)
+const METEOR_PPM := 20.0  # the meteor's crater (3.4 m) about a tile wide
+const EGG_PPM := 26.0  # an egg (0.85 m) about 22 px tall, under half the hero's height
 const FLAT := {
+	# the story's meteor and its three eggs (meteor_build.py; world.gd _add_meteor)
+	"meteor/MeteorClosed": ["meteor", METEOR_PPM, [0]],
+	"meteor/MeteorOpen": ["meteor", METEOR_PPM, [0]],
+	"meteor/EggFire": ["egg", EGG_PPM, [0]],
+	"meteor/EggDark": ["egg", EGG_PPM, [0]],
+	"meteor/EggWind": ["egg", EGG_PPM, [0]],
+	# ambient life (ambient_build.py, world: ambient.gd)
+	"ambient/AmbientBird_perch": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientBird_peck": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientBird_flyA": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientBird_flyB": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientBird_flyC": ["bird", BIRD_PPM, R4],
+	"ambient/AmbientButterfly_A": ["butterfly", BUTTERFLY_PPM, R4],
+	"ambient/AmbientButterfly_B": ["butterfly", BUTTERFLY_PPM, R4],
+	"ambient/AmbientButterfly_C": ["butterfly", BUTTERFLY_PPM, R4],
 	# the farm in the north-west meadow (farm_build.py): crops in the fields, hay and a scarecrow
 	"farm/FarmWheat": ["crop", FARM_PPM, [0, 120, 240]],
 	"farm/FarmCabbage": ["crop", FARM_PPM, [0, 120, 240]],
@@ -221,7 +240,9 @@ func _bake_all() -> void:
 		for deg in spec[2]:
 			var name: String = "%s@%d" % [base, deg]
 			var entry := {"kind": spec[0]}
+			warm_stone = spec[0] in WARM_STONE_KINDS
 			entry["iso"] = await _bake(name, true, 0.0, 0.0, float(spec[1]) * ISO_SCALE)
+			warm_stone = false
 			entry["iso"]["scale"] = 1.0 / ISO_SCALE
 			entry["iso"].erase("ppm")
 			if spec[0] == "stairs" or spec[0] == "townwall":  # the tile direction this turn climbs / faces out
@@ -286,6 +307,8 @@ func _bake(name: String, iso: bool, target_h: float, max_w: float, fixed_ppm := 
 	if parts.size() > 1:
 		model.rotation_degrees.y = float(parts[1])
 	_toon(model)
+	if warm_stone:
+		_warm_stone(model)
 	if lid != "":
 		var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
 		var bi := sk.find_bone(lid)
@@ -415,6 +438,33 @@ func _bounds(n: Node) -> AABB:
 
 
 ## The same comic look as the beasts: banded toon light, no shine, cut-out leaves kept.
+## The mountains, the rocks at their foot and the waterfall's rocks are baked in a warm grey stone instead of
+## the pack's pale, cool green-grey (2026-12-10, owner's pick 2 of four: now, warm grey, warm brown, dark
+## slate): close to the castle's dark stone, with the light and dark faces further apart than the pack's so
+## the faces read. The Cenji rocks share these materials (linear colours, as in the glTF).
+const WARM_STONE_KINDS := ["mountain", "foothill", "waterfall"]
+const WARM_STONE := {
+	"CENJI | RockLight": Color(0.32, 0.29, 0.26),  # was 0.44, 0.46, 0.41
+	"CENJI | Rock": Color(0.22, 0.20, 0.18),  # was 0.32, 0.36, 0.34
+	"CENJI | RockDark": Color(0.14, 0.126, 0.113),  # was 0.23, 0.28, 0.28
+	"CENJI | WetRock": Color(0.10, 0.09, 0.085),  # was 0.13, 0.2, 0.2 (the waterfall's)
+}
+var warm_stone := false
+
+
+func _warm_stone(n: Node) -> void:
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i) as StandardMaterial3D
+			var src := mi.mesh.surface_get_material(i)
+			if m == null or src == null or not WARM_STONE.has(String(src.resource_name)):
+				continue
+			m.albedo_color = (WARM_STONE[String(src.resource_name)] as Color).linear_to_srgb()
+	for c in n.get_children():
+		_warm_stone(c)
+
+
 func _toon(n: Node) -> void:
 	if n is MeshInstance3D:
 		var mi: MeshInstance3D = n

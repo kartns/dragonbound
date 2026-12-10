@@ -26,6 +26,7 @@ The HTML game described below is **frozen** as the original prototype and is no 
 - Castle guards' armour: **Solus the Knight** by **ManNeko** (manneko.itch.io/solustheknight), free to use in games.
 - 3D beasts and heroes: made for this game in Blender.
 - The heroes' animations (walking, running, battle moves, opening chests, praying): **Universal Animation Library** 1 and 2 by **Quaternius** (quaternius.com), CC0, retargeted onto our heroes.
+- More of the heroes' battle moves (chop, block, spellcasting, throw, potion, dodge, cheer): **KayKit Character Animations** by **Kay Lousberg** (kaylousberg.com), CC0, retargeted onto our heroes.
 
 ## Play
 

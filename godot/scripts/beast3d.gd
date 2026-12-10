@@ -30,7 +30,7 @@ const LEG_SWING := 0.5  # radians
 ## the pose he was modelled in. (In Blender the loops end in "_Loop"; Godot's importer drops that and
 ## makes them loop.)
 const WALK_ANIM_SPEED := 2.4  # the clips are for a real stride; the hero crosses a tile in 0.16 s
-const RUN_ANIM_SPEED := 2.2
+const RUN_ANIM_SPEED := 1.65  # the run slowed from 0.09 to 0.12 s a tile, the clip with it (2.2 x 0.09 / 0.12)
 const ANIM_BLEND := 0.12  # seconds to blend from one clip into the next
 
 ## Views made ahead (main.gd _warm_models), by key: a portrait takes its own instead of
@@ -58,8 +58,24 @@ var legs: Array[Node3D] = []  # "LegPivotL" / "LegPivotR"
 var stride := 0.0  # 0 standing .. 1 walking (map view)
 var yaw := 0.0  # map view: where the model faces (radians), turned smoothly toward face()
 var yaw_goal := 0.0
+var yaw_vel := 0.0  # map view: how fast the body is turning (radians a second)
+var lean := 0.0  # map view: the sideways lean into a turn (radians)
+var last_t := -1.0  # animate(): the time of the last frame, for a frame-rate-free turn
+const TURN_RATE := 12.5  # map view: the body turns toward where he is going at up to this many radians a second (about 720 degrees) ...
+const TURN_GAIN := 14.0  # ... slowing down over the last few degrees (radians a second per radian left) ...
+const TURN_ACCEL := 160.0  # ... and starts and stops turning this quickly (radians a second, per second), so it never jerks
+const LEAN_K := 0.018  # sideways lean of the whole body per radian a second of turning ...
+const LEAN_MAX := 0.12  # ... up to about 7 degrees
+const TWIST_VEL := 0.045  # the chest, neck and head turn a little ahead into the turn, per radian a second ...
+const TWIST_MAX := 0.3  # ... up to about 17 degrees in all (most of it in the head)
+const BEND_K := 0.02  # the spine bends sideways into the curve per radian a second of turning ...
+const BEND_MAX := 0.1  # ... up to about 6 degrees over the three spine bones
+const POSE_EASE := 6.0  # how fast the lean, twist and bend follow (per second): slow, so they never jerk
+const BodyBend := preload("res://scripts/body_bend.gd")
+var bender: BodyBend  # body_bend.gd on the hero's skeleton (map view, rigged heroes only)
 var anim: AnimationPlayer  # the model's clips, if it has any
 var running := false  # map view: the hero runs (B held) instead of walking
+var pace := 1.0  # map view: walk / run clip speed factor (a light push on the stick walks slower)
 var portrait_view := false
 var talking := false  # map view: a conversation is open
 var gesturing := ""  # map view: a one-time clip playing (gesture()); walking ends it
@@ -142,6 +158,10 @@ func setup(species_id: String, path: String, flip: bool, portrait := false, opts
 	for n in model.find_children("*Fire", "Node3D", true, false):
 		_add_fire(n)
 	anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var sk := _find_skeleton(model)
+	if map_view and sk:
+		bender = BodyBend.new()
+		sk.add_child(bender)
 	if anim:
 		if map_view:
 			play("Idle")
@@ -282,28 +302,61 @@ func animate(t: float, phase: float, flash: float) -> void:
 		elif stride < 0.3:
 			play("Talk" if talking else "Idle")
 		elif running:
-			play("Run", RUN_ANIM_SPEED)
+			play("Run", RUN_ANIM_SPEED * pace)
 		else:
-			play("Walk", WALK_ANIM_SPEED)
+			play("Walk", WALK_ANIM_SPEED * pace)
 	for i in legs.size():  # walking: the legs swing in turn and the body bobs a little with each step
 		var swing := sin(t * WALK_SPEED) * LEG_SWING * stride
 		legs[i].rotation.x = swing if i == 0 else -swing
 	if map_view and anim == null:
 		model.position.y = absf(sin(t * WALK_SPEED)) * 0.03 * stride
 	if map_view:
-		yaw = lerp_angle(yaw, yaw_goal, 0.25)
-		model.rotation.y = yaw
+		_turn(t)
 	light.light_energy = 0.9 + flash * 3.0
 	env.ambient_light_energy = 0.4 + flash * 2.0
 	for m in fires:
 		m.set_shader_parameter("flash", flash)
 
 
+## Map view: the whole body turns toward yaw_goal (the way he walks) at a steady rate, easing in and
+## out so it never snaps or jerks, leaning into the turn while it walks and a
+## little forward while it runs. Time-based, so it turns the same at any frame rate.
+func _turn(t: float) -> void:
+	var dt := clampf(t - last_t, 0.0, 0.05) if last_t >= 0.0 else 0.0
+	last_t = t
+	if dt > 0.0:
+		var diff := wrapf(yaw_goal - yaw, -PI, PI)
+		# like the "orient rotation to movement" of production character controllers: a steady turn
+		# rate toward the way he walks, eased at both ends
+		var want := clampf(diff * TURN_GAIN, -TURN_RATE, TURN_RATE)
+		yaw_vel = move_toward(yaw_vel, want, TURN_ACCEL * dt)
+		yaw = wrapf(yaw + yaw_vel * dt, -PI, PI)
+		if absf(diff) < 0.002 and absf(yaw_vel) < 0.02:
+			yaw = yaw_goal
+			yaw_vel = 0.0
+		var lean_goal := clampf(-yaw_vel * LEAN_K * (0.4 + stride), -LEAN_MAX, LEAN_MAX)
+		lean = lerpf(lean, lean_goal, 1.0 - exp(-dt * POSE_EASE))
+		if bender:
+			var tw := clampf(yaw_vel * TWIST_VEL, -TWIST_MAX, TWIST_MAX)
+			var bd := clampf(-yaw_vel * BEND_K * stride, -BEND_MAX, BEND_MAX)
+			var k := 1.0 - exp(-dt * POSE_EASE)
+			bender.twist = lerpf(bender.twist, tw, k)
+			bender.bend = lerpf(bender.bend, bd, k)
+	model.rotation = Vector3((0.07 if running else 0.025) * stride, yaw, lean)
+
+
+func _find_skeleton(n: Node) -> Skeleton3D:
+	for c in n.find_children("*", "Skeleton3D", true, false):
+		return c as Skeleton3D
+	return null
+
+
 ## Map view: face along a tile direction (x runs down-right on screen, y down-left).
-func face(dir: Vector2i, instant := false) -> void:
+func face(dir: Vector2, instant := false) -> void:
 	yaw_goal = atan2(float(dir.x), float(dir.y))
 	if instant:
 		yaw = yaw_goal
+		yaw_vel = 0.0
 
 
 func px_per_m() -> float:

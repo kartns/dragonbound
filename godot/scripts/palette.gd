@@ -51,3 +51,8 @@ const SKY_TOP := Color("#7fb2dc")
 const SKY_HAZE := Color("#e8dfc4")  # the warm haze at the horizon
 const FIELD := Color("#6a9a46")
 const FIELD_NEAR := Color("#3f6b35")
+
+# ambient life (ambient.gd)
+const SMOKE := Color("#d9d4cb")  # chimney smoke and campfire wisps
+const BLOSSOM := Color("#e39ab4")  # a pink butterfly
+const LEAF := Color("#7fa64a")  # a leaf blowing off an oak

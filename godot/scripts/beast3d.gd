@@ -61,8 +61,11 @@ var yaw_goal := 0.0
 var yaw_vel := 0.0  # map view: how fast the body is turning (radians a second)
 var lean := 0.0  # map view: the sideways lean into a turn (radians)
 var last_t := -1.0  # animate(): the time of the last frame, for a frame-rate-free turn
+var last_goal := 0.0  # yaw_goal on the last frame ...
+var goal_vel := 0.0  # ... and how fast it is turning (a steady turn, such as walking in a circle)
 const TURN_SPRING := 90.0  # map view: how hard the body swings toward where it is going (a damped spring)
 const TURN_DAMP := 17.0  # ... and how much that swing is braked, so it settles without overshooting
+const GOAL_JUMP := 0.35  # radians in one frame: more is a new heading, not a steady turn
 const TURN_MAX := 11.0  # radians a second at most (a half turn in about 0.35 s)
 const LEAN_K := 0.018  # sideways lean per radian a second of turning ...
 const LEAN_MAX := 0.16  # ... up to about 9 degrees
@@ -315,7 +318,13 @@ func _turn(t: float) -> void:
 	last_t = t
 	if dt > 0.0:
 		var diff := wrapf(yaw_goal - yaw, -PI, PI)
-		yaw_vel += (diff * TURN_SPRING - yaw_vel * TURN_DAMP) * dt
+		# the heading's own steady turn is followed too (the spring alone lagged behind it, so walking
+		# in a circle he went a little sideways); a sudden new heading (a key press) is just a jump
+		var step := wrapf(yaw_goal - last_goal, -PI, PI)
+		last_goal = yaw_goal
+		var gv := step / dt if absf(step) < GOAL_JUMP else 0.0
+		goal_vel = lerpf(goal_vel, clampf(gv, -TURN_MAX, TURN_MAX), 1.0 - exp(-dt * 12.0))
+		yaw_vel += (diff * TURN_SPRING + (goal_vel - yaw_vel) * TURN_DAMP) * dt
 		yaw_vel = clampf(yaw_vel, -TURN_MAX, TURN_MAX)
 		yaw = wrapf(yaw + yaw_vel * dt, -PI, PI)
 		if absf(diff) < 0.002 and absf(yaw_vel) < 0.02:
@@ -337,6 +346,8 @@ func face(dir: Vector2, instant := false) -> void:
 	if instant:
 		yaw = yaw_goal
 		yaw_vel = 0.0
+		last_goal = yaw_goal
+		goal_vel = 0.0
 
 
 func px_per_m() -> float:

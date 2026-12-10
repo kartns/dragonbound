@@ -917,9 +917,17 @@ func _free_move(sv: Vector2, delta: float) -> void:
 	# a screen direction -> a direction in tiles (x runs down-right, y down-left)
 	var g := Vector2(sv.x / (TW / 2.0) + sv.y / (TH / 2.0), sv.y / (TH / 2.0) - sv.x / (TW / 2.0)).normalized()
 	var speed := 1.0 / (RUN_STEP_TIME if running else STEP_TIME)
-	var v := g * speed * lerpf(STICK_SLOW, 1.0, clampf(sv.length(), 0.0, 1.0)) * delta
-	if hero3d:  # while the body is still swinging round to a new heading he slows down, so he never slides sideways or backwards
-		v *= lerpf(TURN_SLOW, 1.0, maxf(0.0, cos(hero3d.turn_left())))
+	var go := g
+	var k := 1.0
+	if hero3d:
+		# he walks the way his body faces, so a curve or a circle is walked body first, never sideways;
+		# while the body is still swinging round to a heading far off (a sharp turn) he goes slowly
+		# toward it instead, so he never slides sideways or backwards
+		var off := hero3d.turn_left()
+		var body := Vector2(sin(hero3d.yaw), cos(hero3d.yaw))
+		go = g.lerp(body, clampf((1.2 - off) / 0.6, 0.0, 1.0)).normalized()
+		k = lerpf(TURN_SLOW, 1.0, maxf(0.0, cos(off)))
+	var v := go * speed * lerpf(STICK_SLOW, 1.0, clampf(sv.length(), 0.0, 1.0)) * delta * k
 	v = v.limit_length(0.2)  # a long frame never jumps through a thin wall
 	look = g
 	facing = Vector2i(signi(roundi(g.x * 10)), 0) if absf(g.x) >= absf(g.y) else Vector2i(0, signi(roundi(g.y * 10)))

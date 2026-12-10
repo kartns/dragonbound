@@ -232,7 +232,9 @@ func _bake_all() -> void:
 		for deg in spec[2]:
 			var name: String = "%s@%d" % [base, deg]
 			var entry := {"kind": spec[0]}
+			warm_stone = spec[0] in WARM_STONE_KINDS
 			entry["iso"] = await _bake(name, true, 0.0, 0.0, float(spec[1]) * ISO_SCALE)
+			warm_stone = false
 			entry["iso"]["scale"] = 1.0 / ISO_SCALE
 			entry["iso"].erase("ppm")
 			if spec[0] == "stairs" or spec[0] == "townwall":  # the tile direction this turn climbs / faces out
@@ -297,6 +299,8 @@ func _bake(name: String, iso: bool, target_h: float, max_w: float, fixed_ppm := 
 	if parts.size() > 1:
 		model.rotation_degrees.y = float(parts[1])
 	_toon(model)
+	if warm_stone:
+		_warm_stone(model)
 	if lid != "":
 		var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
 		var bi := sk.find_bone(lid)
@@ -426,6 +430,33 @@ func _bounds(n: Node) -> AABB:
 
 
 ## The same comic look as the beasts: banded toon light, no shine, cut-out leaves kept.
+## The mountains, the rocks at their foot and the waterfall's rocks are baked in a warm grey stone instead of
+## the pack's pale, cool green-grey (2026-12-10, owner's pick 2 of four: now, warm grey, warm brown, dark
+## slate): close to the castle's dark stone, with the light and dark faces further apart than the pack's so
+## the faces read. The Cenji rocks share these materials (linear colours, as in the glTF).
+const WARM_STONE_KINDS := ["mountain", "foothill", "waterfall"]
+const WARM_STONE := {
+	"CENJI | RockLight": Color(0.32, 0.29, 0.26),  # was 0.44, 0.46, 0.41
+	"CENJI | Rock": Color(0.22, 0.20, 0.18),  # was 0.32, 0.36, 0.34
+	"CENJI | RockDark": Color(0.14, 0.126, 0.113),  # was 0.23, 0.28, 0.28
+	"CENJI | WetRock": Color(0.10, 0.09, 0.085),  # was 0.13, 0.2, 0.2 (the waterfall's)
+}
+var warm_stone := false
+
+
+func _warm_stone(n: Node) -> void:
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i) as StandardMaterial3D
+			var src := mi.mesh.surface_get_material(i)
+			if m == null or src == null or not WARM_STONE.has(String(src.resource_name)):
+				continue
+			m.albedo_color = (WARM_STONE[String(src.resource_name)] as Color).linear_to_srgb()
+	for c in n.get_children():
+		_warm_stone(c)
+
+
 func _toon(n: Node) -> void:
 	if n is MeshInstance3D:
 		var mi: MeshInstance3D = n

@@ -16,6 +16,10 @@ their sizes and foot points in `godot/data/nature.json`.
 
 ## Re-baking (after adding a model or changing a size)
 
+The mountains, the rocks at their foot and the waterfall are baked in a warm grey stone instead of the
+Cenji pack's pale green-grey: `WARM_STONE_KINDS` and `WARM_STONE` in `bake.gd` recolour the pack's rock
+materials while baking, so a re-bake keeps the colour.
+
 `assets/` holds only the models the game uses (in git): `cenji/` (from the Cenji LowPoly Nature Forest
 pack, with its `LICENSE.txt`) and `chest/` (the wooden and stone chests, converted from FBX in Blender;
 they are rigged, and `LIDS` in `bake.gd` names each one's lid bone, so they also get `"open"` frames:

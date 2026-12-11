@@ -23,7 +23,7 @@ func new_game(starter: String, cls: String, hero_name: String) -> void:
 		"stones": 8, "potions": 3, "keys": 0,
 		"party": [d],
 		"hero": Rules.new_hero(cls, hero_name, 5, starter),
-		"mats": {}, "items": [], "flags": {}, "quests": {},
+		"mats": {}, "items": [], "flags": {"meteor_landed": true, "meteor_open": true, "eggs_fled": true}, "quests": {},
 		"found": [], "opened": [], "collected": [],
 		"last_shrine": int(Data.outdoor.get("first_shrine", 0)),  # a shrine's "id" in world.json
 		"time": MORNING,  # minutes since midnight (daynight.gd)
@@ -215,6 +215,10 @@ func _normalize() -> void:
 			d[k] = int(d.get(k, 0))
 		if not Data.game.species.has(d.sp):
 			state.party[i] = _replace_removed(d)
+	# Saves from before the star's fall was a scene (and the quick start): it lies open and empty.
+	if not state.party.is_empty() and not state.flags.has("meteor_landed"):
+		for f in ["meteor_landed", "meteor_open", "eggs_fled"]:
+			state.flags[f] = true
 	var h: Dictionary = state.hero
 	for k in ["lv", "xp", "hp", "mp"]:
 		h[k] = int(h.get(k, 0))

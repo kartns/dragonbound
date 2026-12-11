@@ -1548,15 +1548,15 @@
   },
   "selene": {
    "first": [
-    "Oh! It's you, {name}. Did you see it too? Last night, the light that fell from the sky?",
-    "It came down right here. I've been watching it ever since."
+    "Oh! It's you, {name}. Did you see it too? The star that fell, right here by the road?",
+    "I was picking herbs when the ground started to shake. I'll never forget it."
    ],
    "chat": [
     [
      "The stone has gone quiet now. Whatever was inside it chose you, I think."
     ],
     [
-     "I'm keeping the other two eggs warm. They're safe with me, I promise."
+     "The other two ran off before I could catch them. One into the grass, one... away. I hope they're all right."
     ],
     [
      "My grandmother said stars fall when a bond is about to be made. I never believed her. Until now."
@@ -1564,18 +1564,20 @@
    ],
    "barks": [
     "The stone is still warm...",
-    "Something fell from the sky!"
+    "Where did the other two go?"
    ],
    "prologue": [
     [
-     "{name}! Last night something fell from the sky, right here by the road!",
-     "It's still warm, and it hums when I put my ear to it. I daren't touch it.",
-     "Elder Maren would know what it is. Isn't today your Blessing day? Ask her!"
+     "Morning, {name}! Up early on your Blessing day?",
+     "Elder Maren's waiting for you at the shrine. Don't keep her waiting!"
+    ],
+    [
+     "The birds went quiet a moment ago. All at once. Strange, isn't it?"
     ]
    ],
    "prologue_barks": [
-    "It fell from the sky!",
-    "It's still warm..."
+    "Lovely morning!",
+    "The birds are so quiet today..."
    ]
   },
   "morwen": {
@@ -1686,10 +1688,10 @@
    ]
   },
   "after": [
-   "(When you rise, you are dressed for the road. The blessing has given you what you need.)",
-   "One more thing, {name}. The blessed never walk alone for long.",
-   "Last night a light fell from the sky, beyond the west gate. Selene went out to look at it, and she has not come back.",
-   "Go and see what she found. Take these binding stones, just in case, and keep out of the tall grass until a beast walks beside you."
+   "...By the old fire. Are you hurt, {name}?",
+   "A star. A star fell out of the sky, just beyond the west gate! I saw it with my own eyes.",
+   "On your Blessing day, of all days... The old songs say a falling star means a bond is about to be made.",
+   "Go and see, quickly. Take these binding stones, just in case, and keep out of the tall grass until a beast walks beside you."
   ],
   "no_beast_duel": [
    "No beast at your side? Then there's nothing to duel with.",
@@ -1700,9 +1702,8 @@
    "(It is warm, and it seems to hum. Better ask Elder Maren about it first.)"
   ],
   "meteor_found": [
-   "{name}! You came! Elder Maren sent you, didn't she?",
-   "It fell last night, right in front of me. A ball of fire across the whole sky!",
-   "It's been humming all morning... and listen. It's louder now that you're here.",
+   "{name}! Did you see it?! It came down right in front of me! I thought the whole sky was falling!",
+   "The whole town's come to look... but listen. It's humming. And it got louder the moment you came close.",
    "Touch it, {name}. I think it's been waiting for you."
   ],
   "meteor_open": [
@@ -1715,12 +1716,128 @@
    "galefinch": "A sky-blue egg with white speckles and a lavender band. It feels light as a feather, and it rocks in the breeze."
   },
   "hatched": [
-   "(The shell cracks, and out tumbles a little {beast}! It blinks at you, then climbs into your arms.)",
-   "Oh, {name}! It knows you already!",
-   "I'll keep the other two eggs safe and warm. Go on, the two of you. The tall grass won't scare you now!"
+   "(The shell bursts, and out tumbles a little {beast}! It shakes off the eggshell, blinks at you, and trots straight to your feet.)",
+   "Oh, {name}! It knows you already!"
   ],
   "meteor_after": [
-   "(The cracked stone is cold now. Only a faint warmth is left where the eggs lay.)"
+   "(The cracked stone is cold now. Three empty hollows are all that is left where the eggs lay.)"
+  ],
+  "rise": [
+   "(When you rise, you are dressed for the road. The blessing has given you what you need.)"
+  ],
+  "quake_barks": {
+   "elder": "The ground...!",
+   "pip": "Earthquake!!"
+  },
+  "impact_barks": [
+   "Whoa!",
+   "What was THAT?!",
+   "The sky!",
+   "Something fell!",
+   "Did you see that?!"
+  ],
+  "gather_barks": [
+   "To the west gate!",
+   "Something fell!",
+   "Come on, come on!",
+   "Did you feel that?!"
+  ],
+  "crowd_barks": [
+   "Did you see it fall?!",
+   "A real star!",
+   "Don't get too close!",
+   "It's still smoking...",
+   "What's inside it?"
+  ],
+  "crowd_talk": [
+   [
+    "Did you see it come down?! The whole sky turned white!"
+   ],
+   [
+    "My windows rattled like a drum. I thought the castle was falling!"
+   ],
+   [
+    "Go on, {name}. Selene was right there when it landed. Ask her."
+   ]
+  ],
+  "crowd": [
+   [
+    "pip",
+    [
+     "Whoa, whoa, WHOA! What IS that?!",
+     "I've seen every beast on this island, {name}. Every single one. And I've never seen one like that!"
+    ]
+   ],
+   [
+    "shop",
+    [
+     "Not in any of my books, either. And I have a great many books."
+    ]
+   ],
+   [
+    "bryn",
+    [
+     "Forty years I've walked this island. Budlings, Brawlmice, beetles... but a {beast}? Never."
+    ]
+   ],
+   [
+    "tam",
+    [
+     "Can I pet it? Can I? Pleeease?"
+    ]
+   ],
+   [
+    "healer",
+    [
+     "It's healthy, and strong. And look how it stays close to you, {name}. It has chosen already."
+    ]
+   ],
+   [
+    "fen",
+    [
+     "...",
+     "I saw one like it once, I think. Long ago. Or did I dream it?",
+     "Bah. My memory plays tricks on me."
+    ]
+   ],
+   [
+    "elder",
+    [
+     "A beast from the stars. In all my years, none of us has ever seen its like.",
+     "Take good care of it, {name}, and it will take care of you."
+    ]
+   ],
+   [
+    "selene",
+    [
+     "Wait... look! The other two eggs! They're moving!"
+    ]
+   ]
+  ],
+  "fled": [
+   [
+    "selene",
+    [
+     "No, no, come back! Oh... they're gone."
+    ]
+   ],
+   [
+    "pip",
+    [
+     "Did you see how fast they were?! Should we go after them?"
+    ]
+   ],
+   [
+    "elder",
+    [
+     "Let them go, Pip. A beast from the stars will find its own road.",
+     "Perhaps one day those roads will cross yours again, {name}.",
+     "Now then, everyone! Home with you. The show is over."
+    ]
+   ]
+  ],
+  "stowed": [
+   "({beast} curls up inside one of your binding stones, warm in your pocket. It will come out whenever you need it.)"
   ]
  }
 }

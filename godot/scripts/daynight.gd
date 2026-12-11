@@ -218,9 +218,16 @@ func _gather_lights() -> void:
 		lights.append([w.iso(gx, gy) + Vector2(0, -16), 56.0, Pal.LAMPLIGHT, 0.0])
 	for cf in w.campfires:
 		lights.append([cf[1], 70.0, Pal.FIRELIGHT, 0.0])
-	if Data.world.has("meteor"):
-		var mt: Dictionary = Data.world.meteor
-		lights.append([w.iso(float(mt.x), float(mt.y)) + Vector2(0, -6), 50.0, Pal.FIRELIGHT, 0.0])
+	if Data.world.has("meteor") and w.star_down():
+		add_meteor_light()
+
+
+## The fallen star glows at night (from the moment it lands, world.gd _update_star).
+func add_meteor_light() -> void:
+	var mt: Dictionary = Data.world.meteor
+	lights.append([w.iso(float(mt.x), float(mt.y)) + Vector2(0, -6), 50.0, Pal.FIRELIGHT, 0.0])
+	if glow:
+		glow.queue_redraw()
 
 
 func _draw_lights() -> void:

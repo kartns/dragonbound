@@ -79,7 +79,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	camera.position = world.player_screen_pos()
+	# during a scene (the falling star) the camera can look somewhere else, and the ground can shake
+	camera.position = world.cam_focus if world.cam_focus_on else world.player_screen_pos()
+	camera.position_smoothing_speed = world.cam_speed
+	camera.offset = world.shake_vec
 	# The action button shows only when something usable is right in front of the hero.
 	var label: String = "Next" if dialogue_open() else (world.action_label() if world.active and not is_instance_valid(overlay) else "")
 	world.talking = dialogue_open()
@@ -696,6 +699,15 @@ func _start_play() -> void:
 func _prologue_tick() -> void:
 	var f: Dictionary = Game.state.get("flags", {})
 	if not f.has("prologue"):
+		# a game saved between the scenes after the blessing picks them up again
+		if Data.area == Data.OUTDOOR and f.has("blessed") and not f.has("meteor_landed") and world.fall < 0.0:
+			_star_falls(world.npcs.get("elder", {}).get("npc", {"id": "", "name": "Elder Maren"}))
+		elif Data.area == Data.OUTDOOR and f.has("hatched") and not f.has("eggs_fled") and world.hero_beast().is_empty():
+			if Vector2(world.meteor_tile()).distance_to(world.player_tile_f()) < 6.0:
+				world.show_hero_beast(String(f.hatched))
+				_crowd_reaction(String(f.hatched))
+			else:
+				f["eggs_fled"] = true
 		return
 	if not f.has("woke") and Data.area == Game.HOME:
 		f["woke"] = true
@@ -787,12 +799,45 @@ func _bless(cls: String, elder: Dictionary) -> void:
 	close_overlay(false)
 	refresh_hud()
 	var lines: Array = _named(Data.game.prologue.blessed.get(cls, []))
-	lines.append_array(_prologue("after"))
+	lines.append_array(_prologue("rise"))
 	dlg_after = func():
 		show_message("You received the %s's blessing! Binding stones: %d." % [Data.game.classes[cls].n, int(Game.state.stones)])
+		_star_falls(elder)
+	open_dialogue(elder, lines)
+
+
+## Right after the blessing (owner): the ground shakes, a star falls beyond the west gate, and the
+## whole town hurries out to see it (world.gd star_fall, gather_start).
+func _star_falls(elder: Dictionary) -> void:
+	world.active = false
+	world.star_fall()
+	var quake: Dictionary = Data.game.prologue.get("quake_barks", {})
+	for id in quake:
+		world.bark(id, String(quake[id]), 3.0)
+	await get_tree().create_timer(world.QUAKE_T + world.FALL_T + 0.25).timeout
+	var cries: Array = Data.game.prologue.get("impact_barks", [])
+	for c in world.crowd():  # everyone in sight cries out
+		if not cries.is_empty() and randf() < 0.5:
+			world.bark(String(c[0]), String(cries[randi() % cries.size()]), 2.4)
+	await world.star_landed
+	world.cam_focus_on = false  # back to the hero
+	await get_tree().create_timer(1.3).timeout
+	world.cam_speed = 8.0
+	dlg_after = func():
+		world.scene_barks = false
+		world.gather_start()
+		var go: Array = Data.game.prologue.get("gather_barks", [])
+		var n := 0
+		for c in world.crowd():
+			if n < 3 and not go.is_empty() and world.npcs.has(c[0]) and Vector2(world.npcs[c[0]].pos).distance_to(world.player_tile_f()) < 9.0:
+				world.bark(String(c[0]), String(go[randi() % go.size()]), 2.8)
+				n += 1
+		show_message("The whole town is heading out of the west gate. Go and see what fell!")
 		if not is_instance_valid(overlay) and not is_instance_valid(battle):
 			world.active = true
-	open_dialogue(elder, lines)
+	if elder.is_empty():
+		elder = {"id": "", "name": ""}
+	open_dialogue(elder, _prologue("after"))
 
 
 # ---------- the fallen star (after the blessing) ----------
@@ -858,15 +903,60 @@ func _hatch(sp: String, n: Dictionary) -> void:
 	Game.hatch(sp)
 	close_overlay(false)
 	refresh_hud()
-	var beast := String(Data.game.species[sp].n)
-	var lines: Array = []
-	for l in _prologue("hatched"):
-		lines.append(String(l).replace("{beast}", beast))
-	dlg_after = func():
-		show_message("%s joined you! Wild beasts in the tall grass can fight you now." % beast)
-		if not is_instance_valid(overlay) and not is_instance_valid(battle):
-			world.active = true
-	open_dialogue(n, lines)
+	world.active = false
+	world.hatch_out(sp)  # it bursts out of its egg and hops down in front of the stone
+	await world.beast_out
+	await get_tree().create_timer(0.4).timeout
+	dlg_after = func(): _crowd_reaction(sp)
+	open_dialogue(n, _beast_lines(_prologue("hatched"), sp))
+
+
+func _beast_lines(lines: Array, sp: String) -> Array:
+	var out: Array = []
+	for l in lines:
+		out.append(String(l).replace("{beast}", String(Data.game.species[sp].n)))
+	return out
+
+
+## Everyone comes to see the new beast: nobody has ever seen one like it (owner). Then the other two
+## eggs hatch, and those beasts run away out of the village.
+func _crowd_reaction(sp: String) -> void:
+	world.active = false
+	var wait := 0.0
+	while not world.crowd_arrived() and wait < 10.0:  # let the stragglers walk up
+		await get_tree().process_frame
+		wait += get_process_delta_time()
+	world.crowd_snap()
+	var b: Dictionary = world.hero_beast()
+	if not b.is_empty():
+		world.crowd_face(b.p)
+	_say_chain(Data.game.prologue.get("crowd", []), sp, func():
+		world.flee_eggs()
+		await world.eggs_gone
+		await get_tree().create_timer(0.5).timeout
+		_say_chain(Data.game.prologue.get("fled", []), sp, func():
+			world.stow_beast()
+			await get_tree().create_timer(1.0).timeout
+			dlg_after = func():
+				world.gather_home()
+				show_message("%s joined you! Wild beasts in the tall grass can fight you now." % Data.game.species[sp].n)
+				if not is_instance_valid(overlay) and not is_instance_valid(battle):
+					world.active = true
+			open_dialogue({"id": "", "name": ""}, _beast_lines(_prologue("stowed"), sp))))
+
+
+## Conversations one after another, each [villager id ("" for none), [lines]], then `done`.
+func _say_chain(chain: Array, sp: String, done: Callable, i := 0) -> void:
+	if i >= chain.size():
+		done.call()
+		return
+	var id := String(chain[i][0])
+	var who: Dictionary = world.npcs[id].npc if world.npcs.has(id) else {"id": "", "name": ""}
+	if id != "" and not world.npcs.has(id):  # not on the map: skip them
+		_say_chain(chain, sp, done, i + 1)
+		return
+	dlg_after = func(): _say_chain(chain, sp, done, i + 1)
+	open_dialogue(who, _named(_beast_lines(chain[i][1], sp)))
 
 
 # ---------- HUD ----------
@@ -1286,9 +1376,14 @@ func _on_npc(n: Dictionary) -> void:
 	if Game.state.flags.has("prologue") and n.get("prologue_at") != null:
 		_ceremony(n)  # Elder Maren by the shrine
 		return
-	if n.id == _meteor_who() and Game.state.flags.has("blessed") and Game.party().is_empty():
+	if n.id == _meteor_who() and Game.state.flags.has("blessed") and Game.party().is_empty() and world.star_down():
 		_egg_scene(n)  # Selene by the fallen star: the eggs
 		return
+	if world.crowd_gathered() and world.in_crowd(n.id):  # everyone has come to see the fallen star
+		var talk: Array = Data.game.prologue.get("crowd_talk", [])
+		if not talk.is_empty():
+			open_dialogue(n, _named(talk[randi() % talk.size()]))
+			return
 	if n.has("trainer") and n.trainer is Dictionary and Game.party().is_empty():
 		var d: Dictionary = Data.game.get("dialogue", {}).get(n.id, {})
 		open_dialogue(n, _named(d.prologue[randi() % d.prologue.size()]) if d.has("prologue") else _prologue("no_beast_duel"))

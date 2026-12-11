@@ -217,6 +217,7 @@ func _rebuild_layers() -> void:
 	grass_paint.clear()
 	npc_layers.clear()
 	shine_layers.clear()
+	_clear_scene()
 	_reset_npcs()
 	_build_layers()
 
@@ -411,7 +412,7 @@ func refresh_things() -> void:
 		door_fronts[dt + Vector2i(0, 1)] = true
 		if h.has("entry"):
 			things[dt] = {"kind": "door", "house": h}
-	if Data.world.has("meteor"):
+	if Data.world.has("meteor") and star_down():
 		things[meteor_tile()] = {"kind": "meteor"}
 	if Data.world.has("castle") and Data.world.castle.has("gate"):
 		var cs: Dictionary = Data.world.castle
@@ -608,6 +609,17 @@ func _reset_npcs() -> void:
 			"bark_t": rng.randf_range(3.0, 12.0), "bark": "", "bark_left": 0.0,
 			"route": [],
 		}
+	if crowd_gathered():  # the star has fallen: the town stands round it until the eggs are gone
+		for c in crowd():
+			if not npcs.has(c[0]):
+				continue
+			var s: Dictionary = npcs[c[0]]
+			var spot := Vector2i(int(c[1]), int(c[2]))
+			s.pos = spot
+			s.from = spot
+			s.home = spot
+			s.radius = 0
+			s.facing = _card(Vector2(meteor_tile() - spot))
 
 
 func _npc_tile_f(s: Dictionary) -> Vector2:
@@ -648,6 +660,8 @@ func _update_npcs(delta: float) -> void:
 					barks = dd.prologue_barks  # before the blessing: they greet him as one of their own
 				if dd.has("beaten_barks") and Game.state.flags.has("won_" + String(id)):
 					barks = dd.beaten_barks  # a beaten trainer no longer asks for a duel
+				if crowd_gathered() and in_crowd(id):
+					barks = Data.game.prologue.get("crowd_barks", barks)
 				var dist: int = absi(s.pos.x - hero.x) + absi(s.pos.y - hero.y)
 				if active and not barks.is_empty() and dist <= 8 and showing < 2 and id != talking_id:
 					s.bark = String(barks[rng.randi() % barks.size()]).replace("{name}", String(Game.hero().get("name", "")))
@@ -664,6 +678,9 @@ func _update_npcs(delta: float) -> void:
 				if not s.route.is_empty() and id != talking_id and _npc_can_step(s, s.route[0]):
 					_npc_step(id, s, s.route.pop_front())
 					s.prog = clampf(left, 0.0, 0.5)
+			continue
+		if s.get("go", false):  # on the way to the fallen star, or home again
+			_npc_go(id, s, delta)
 			continue
 		var d: Vector2i = hero - s.pos
 		var next_to_hero := absi(d.x) + absi(d.y) == 1
@@ -746,14 +763,15 @@ func _npc_route(s: Dictionary) -> Array:
 
 
 func _npc_can_step(s: Dictionary, n: Vector2i) -> bool:
+	var go: bool = s.get("go", false)  # hurrying somewhere: roads, doorways and any distance are fine
 	var home: Vector2i = s.home
-	if absi(n.x - home.x) + absi(n.y - home.y) > s.radius:
+	if not go and absi(n.x - home.x) + absi(n.y - home.y) > s.radius:
 		return false
-	if not can_step(s.pos, n) or Data.tile(n.x, n.y) == D.T.PATH:  # villagers keep off the roads
+	if not can_step(s.pos, n) or (not go and Data.tile(n.x, n.y) == D.T.PATH):  # villagers keep off the roads
 		return false
 	if n in hero_tiles() or n == from or (not path.is_empty() and path[0] == n):
 		return false
-	if door_fronts.has(n):  # never stand in a doorway
+	if not go and door_fronts.has(n):  # never stand in a doorway
 		return false
 	return true
 
@@ -767,7 +785,7 @@ func _paint_bubbles(ci: CanvasItem) -> void:
 	if not ambush.is_empty() and npcs.has(ambush.id) and not ambush.get("quiet", false):
 		var tp := _npc_tile_f(npcs[ambush.id])
 		_paint_alert(ci, iso(tp.x, tp.y) + Vector2(0, -62), ambush.t)
-	if not active:
+	if not active and not scene_barks:
 		return
 	var font := ThemeDB.fallback_font
 	for id in npcs:
@@ -905,6 +923,7 @@ func _process(delta: float) -> void:
 		_update_see_through(pf)
 		_update_chest_anim(delta)
 		_update_meteor(delta)
+		_update_star(delta)
 		hero_layer.queue_redraw()
 		for pair in npc_layers:
 			var p := _npc_tile_f(npcs.get(pair[1].id, {}))
@@ -1492,8 +1511,11 @@ func _build_layers() -> void:
 	meteor_crack = -1.0
 	if Data.world.has("meteor") and Data.nature().has("meteor/MeteorClosed@0"):
 		var mt := meteor_tile()
-		_add_prop(float(mt.x + mt.y) + 0.3, func(g: Geo) -> void: g.ell(iso(mt.x, mt.y) + Vector2(0, 2), 30, 12, Color(0.08, 0.05, 0.03, 0.35)))
 		meteor_layer = _new_layer(props, float(mt.x + mt.y) + 0.31, _paint_meteor, false)
+		sky_layer = Node2D.new()
+		sky_layer.z_index = 9  # the falling star and its flash, over everything on the map
+		sky_layer.draw.connect(_draw_sky)
+		add_child(sky_layer)
 	chest_layers.clear()
 	chest_layer_of.clear()
 	chest_anim.clear()
@@ -3894,23 +3916,27 @@ func _update_meteor(delta: float) -> void:
 			meteor_crack = -1.0
 			meteor_cracked.emit()
 		meteor_layer.queue_redraw()
-	elif Vector2(meteor_tile()).distance_to(player_tile_f()) < 14.0:
-		meteor_layer.queue_redraw()  # it glows and hums, the eggs rock
+	elif land_t >= 0.0 or eggs_t >= 0.0 or not burst.is_empty() or Vector2(meteor_tile()).distance_to(player_tile_f()) < 14.0:
+		meteor_layer.queue_redraw()  # it glows, smokes and hums, the eggs rock
 
 
 ## The fallen star: closed, glowing in its cracks and humming (a slight wobble) until the hero has
 ## his blessing; then shaking harder while it cracks, a flash, and the open shell with the eggs
 ## left in it (the hatched one gone).
 func _paint_meteor(ci: CanvasItem) -> void:
+	if not star_down():
+		return  # it has not fallen yet
 	var mt := meteor_tile()
 	var foot: Vector2 = iso(mt.x, mt.y) + Vector2(0, 2) - ci.position
 	var fl: Dictionary = Game.state.get("flags", {})
 	var open := bool(fl.get("meteor_open", false))
+	ci.draw_colored_polygon(_ellipse(foot, 30, 12), Color(0.08, 0.05, 0.03, 0.35))
+	var hot := 1.0 - land_t / HOT_T if land_t >= 0.0 else 0.0  # just landed: glowing hot and smoking
 	var cracking := meteor_crack >= 0.0 and meteor_crack < METEOR_CRACK_T
 	var hum := not open and not fl.has("prologue")
 	var glow := 0.5 + 0.5 * sin(t * (9.0 if cracking else 2.4))
 	if not open:  # an ember glow on the scorched ground round it
-		var k := 0.35 + 0.15 * glow + (meteor_crack / METEOR_CRACK_T * 0.5 if cracking else 0.0)
+		var k := 0.35 + 0.15 * glow + (meteor_crack / METEOR_CRACK_T * 0.5 if cracking else 0.0) + hot * 2.2
 		ci.draw_colored_polygon(_ellipse(foot + Vector2(0, -2), 40, 16), Color(Pal.EMBER, 0.18 * k))
 	var rot := 0.0
 	var off := Vector2.ZERO
@@ -3930,18 +3956,620 @@ func _paint_meteor(ci: CanvasItem) -> void:
 	if open:
 		var hatched := String(fl.get("hatched", ""))
 		for e in EGGS:
-			if e[0] == hatched or not Data.nature().has(e[1]):
-				continue
 			var ep: Vector2 = foot + e[2] + Vector2(0, -6)
+			if burst.has(e[0]):
+				_paint_egg_burst(ci, ep, e[0], burst[e[0]])
+				continue
+			if e[0] == hatched or fl.has("eggs_fled") or not Data.nature().has(e[1]):
+				continue
 			var er: float = sin(t * 2.6 + float(e[2].x) * 0.3) * 0.08 if hatched == "" else 0.0
+			var eo := Vector2.ZERO
+			if eggs_t >= 0.0:  # the two left rock harder and harder until they burst
+				var u := clampf(eggs_t / EGGS_T, 0.0, 1.0)
+				er = sin(t * (14.0 + 16.0 * u) + float(e[2].x)) * (0.1 + 0.3 * u)
+				eo = Vector2(sin(t * 41.0 + float(e[2].x)), 0.0) * 1.5 * u
 			var ept: Array = _flat(e[1], Vector2.ZERO, 1.0)
-			ci.draw_set_transform(ep, er)
+			ci.draw_set_transform(ep + eo, er)
 			ci.draw_texture_rect(ept[0], ept[1], false)
 		ci.draw_set_transform(Vector2.ZERO)
 		if meteor_crack >= METEOR_CRACK_T:  # the flash as it splits: a white burst and a ring
 			var f := (meteor_crack - METEOR_CRACK_T) / METEOR_SHOW_T
 			ci.draw_colored_polygon(_ellipse(foot + Vector2(0, -20), 30 + 30 * f, 20 + 16 * f), Color(1, 0.97, 0.85, 0.75 * (1.0 - f)))
 			ci.draw_arc(foot + Vector2(0, -10), 20 + 70 * f, 0, TAU, 40, Color(Pal.WARN, 0.8 * (1.0 - f)), 3.0)
+	if hot > 0.0:  # smoke rises from the hot stone, drifting with the breeze
+		for i in 7:
+			var ph := fposmod(t * 0.3 + float(i) / 7.0, 1.0)
+			var sp := foot + Vector2(sin(float(i) * 2.3 + t * 0.7) * 6.0 + ph * 22.0, -24.0 - ph * 95.0)
+			ci.draw_circle(sp, 6.0 + ph * 13.0, Color(Pal.SMOKE.darkened(0.25 * (1.0 - ph)), (1.0 - ph) * 0.42 * hot))
+
+
+# ---------- the star falls (main.gd _star_falls), the crowd, the beasts of the egg scene ----------
+# After the blessing the ground shakes (QUAKE_T), a star streaks down from the sky beyond the west
+# gate (FALL_T) and lands with a flash, a ring of dust and a hard shake (flag "meteor_landed"); the
+# camera looks there meanwhile (cam_focus). The town then walks out and stands round it (world.json
+# meteor "crowd": [id, x, y]) until the other two eggs have hatched and run away (flag "eggs_fled").
+
+signal star_landed  # the dust has settled after the star came down
+signal beast_out  # the chosen beast has hopped out of its egg
+signal eggs_gone  # the other two beasts have run (and flown) away
+const QUAKE_T := 1.9  # the ground shakes before anything shows in the sky
+const FALL_T := 1.15  # the star streaks down
+const SETTLE_T := 2.0  # the flash, the ring of dust, the shake dying away
+const HOT_T := 45.0  # seconds the fallen stone glows hot and smokes
+const EGGS_T := 1.3  # the eggs left rock harder and harder, then burst
+const GO_STEP := 0.24  # seconds a tile for villagers hurrying out to see (children a little faster)
+const BEAST_PX_PER_M := 32.0  # the hatchlings on the map: a baby, smaller than the hero (44)
+const EGG_SHELL := {"emberpup": [Color("2e2a2c"), Color("d9722b")], "shadepaw": [Color("1d1a22"), Color("e8b64c")], "galefinch": [Color("8ec5ea"), Color("f4f2ff")]}
+var fall := -1.0  # seconds since the ground began to shake (star_fall), -1 when not falling
+var land_t := -1.0  # seconds since it landed (hot glow and smoke), -1 once cooled
+var shake_amp := 0.0
+var shake_vec := Vector2.ZERO  # main.gd adds it to the camera's offset
+var cam_focus := Vector2.ZERO  # while cam_focus_on, main.gd's camera looks here instead of at the hero
+var cam_focus_on := false
+var cam_speed := 8.0  # main.gd's camera smoothing; slower while it pans to and from the star
+var scene_barks := false  # speech bubbles show during a scene, while the hero cannot move
+var sky_layer: Node2D = null
+var eggs_t := -1.0  # seconds since the eggs left began to rock (flee_eggs), -1 when not
+var burst := {}  # species -> seconds since its egg burst (shell pieces and a flash)
+var scene_beasts := {}  # species -> the hatchling on the map: see _spawn_beast
+
+
+func star_down() -> bool:
+	return Game.state.get("flags", {}).has("meteor_landed")
+
+
+## The town stands round the fallen star from the moment it lands until the other eggs are gone.
+func crowd_gathered() -> bool:
+	var f: Dictionary = Game.state.get("flags", {})
+	return Data.area == D.OUTDOOR and f.has("meteor_landed") and not f.has("eggs_fled")
+
+
+func crowd() -> Array:
+	return Data.world.get("meteor", {}).get("crowd", [])
+
+
+func in_crowd(id: String) -> bool:
+	for c in crowd():
+		if c[0] == id:
+			return true
+	return false
+
+
+## The nearest of the four sides to a direction.
+func _card(d: Vector2) -> Vector2i:
+	if d == Vector2.ZERO:
+		return Vector2i(0, 1)
+	if absf(d.x) >= absf(d.y):
+		return Vector2i(int(signf(d.x)), 0)
+	return Vector2i(0, int(signf(d.y)))
+
+
+func _clear_scene() -> void:
+	fall = -1.0
+	eggs_t = -1.0
+	burst.clear()
+	shake_amp = 0.0
+	shake_vec = Vector2.ZERO
+	cam_focus_on = false
+	cam_speed = 8.0
+	scene_barks = false
+	sky_layer = null
+	for sp in scene_beasts:
+		if is_instance_valid(scene_beasts[sp].view):
+			scene_beasts[sp].view.queue_free()
+	scene_beasts.clear()
+
+
+func bark(id: String, text: String, secs := 2.6) -> void:
+	if npcs.has(id):
+		npcs[id].bark = text.replace("{name}", String(Game.hero().get("name", "")))
+		npcs[id].bark_left = secs
+
+
+## The ground shakes, the star falls beyond the west gate and lands; star_landed when it settles.
+func star_fall() -> void:
+	fall = 0.0
+	scene_barks = true
+	cam_speed = 2.0
+
+
+func _update_star(delta: float) -> void:
+	if fall >= 0.0:
+		var before := fall
+		fall += delta
+		var mt := meteor_tile()
+		if fall < QUAKE_T:
+			shake_amp = 1.0 + 3.0 * fall / QUAKE_T
+			if before < 0.8 and fall >= 0.8:  # the camera turns to the sky over the west gate
+				cam_focus = iso(mt.x, mt.y) + Vector2(0, -40)
+				cam_focus_on = true
+		elif fall < QUAKE_T + FALL_T:
+			shake_amp = 3.0
+		else:
+			if before < QUAKE_T + FALL_T:  # it lands
+				Game.state.flags["meteor_landed"] = true
+				Game.save_soon()
+				land_t = 0.0
+				things[mt] = {"kind": "meteor"}
+				shake_amp = 15.0
+				if daynight:
+					daynight.add_meteor_light()
+			shake_amp *= exp(-delta * 2.4)
+			if fall >= QUAKE_T + FALL_T + SETTLE_T:
+				fall = -1.0
+				shake_amp = 0.0
+				star_landed.emit()
+		if sky_layer:
+			sky_layer.queue_redraw()
+	if land_t >= 0.0:
+		land_t += delta
+		if land_t > HOT_T:
+			land_t = -1.0
+	# an earthquake shakes side to side more than up and down
+	shake_vec = Vector2(sin(t * 31.0) + 0.5 * sin(t * 73.0), 0.55 * cos(t * 43.0)) * shake_amp * 0.7 if shake_amp > 0.05 else Vector2.ZERO
+	if eggs_t >= 0.0:
+		eggs_t += delta
+		if eggs_t >= EGGS_T:
+			eggs_t = -1.0
+			_eggs_burst()
+	for sp in burst.keys():
+		burst[sp] += delta
+	_update_beasts(delta)
+
+
+## The falling star (a white-hot ball with a fiery tail and smoke behind it), then the flash, the ring
+## of dust rolling out over the ground and the dust thrown up.
+func _draw_sky() -> void:
+	if fall < QUAKE_T:
+		return
+	var ci := sky_layer
+	var mt := meteor_tile()
+	var foot := iso(mt.x, mt.y) + Vector2(0, -6)
+	var start := foot + Vector2(430, -660)
+	var ft := fall - QUAKE_T
+	if ft < FALL_T:
+		var u := ft / FALL_T
+		for i in range(22, -1, -1):  # smoke left behind, widening
+			var uu := u - float(i) * 0.022
+			if uu < 0.0:
+				continue
+			var k := 1.0 - float(i) / 22.0
+			ci.draw_circle(start.lerp(foot, uu * uu) + Vector2(0, -3), 5.0 + 14.0 * (1.0 - k), Color(Pal.SMOKE, 0.28 * k))
+		for i in range(12, -1, -1):  # the fiery tail, red at its end to yellow at the head
+			var uu := u - float(i) * 0.012
+			if uu < 0.0:
+				continue
+			var k := 1.0 - float(i) / 12.0
+			ci.draw_circle(start.lerp(foot, uu * uu), 3.0 + 10.0 * k, Color(Pal.BAD.lerp(Pal.WARN, k), 0.35 + 0.6 * k))
+		var p := start.lerp(foot, u * u)
+		ci.draw_circle(p, 26.0, Color(Pal.WARN, 0.25))
+		ci.draw_circle(p, 13.0, Color(1, 0.95, 0.75, 0.9))
+		ci.draw_circle(p, 8.0, Color.WHITE)
+		for i in 6:  # sparks flung off it
+			var a := float(i) * 1.7 + t * 3.0
+			var q := p + Vector2(cos(a), sin(a)) * (14.0 + fposmod(t * 90.0 + float(i) * 13.0, 30.0))
+			ci.draw_circle(q, 1.6, Color(Pal.WARN, 0.8))
+		return
+	var it := ft - FALL_T  # since it landed
+	if it < 0.7:  # the flash fills the screen
+		ci.draw_rect(Rect2(foot - Vector2(3000, 3000), Vector2(6000, 6000)), Color(1, 0.96, 0.85, 0.85 * (1.0 - it / 0.7)))
+	if it < 1.4:  # a ring of dust rolls out over the ground
+		var e := it / 1.4
+		ci.draw_set_transform(foot + Vector2(0, 6), 0.0, Vector2(1.0, 0.5))
+		ci.draw_arc(Vector2.ZERO, 24.0 + 300.0 * e, 0.0, TAU, 64, Color(Pal.WARN, 0.75 * (1.0 - e)), 7.0 * (1.0 - e) + 1.0)
+		ci.draw_arc(Vector2.ZERO, 16.0 + 210.0 * e, 0.0, TAU, 64, Color(Pal.DIRT, 0.5 * (1.0 - e)), 12.0 * (1.0 - e) + 1.0)
+		ci.draw_set_transform(Vector2.ZERO)
+	if it < SETTLE_T:  # dust thrown up all round it
+		var e := it / SETTLE_T
+		for i in 14:
+			var a := float(i) / 14.0 * TAU + 0.3
+			var d := Vector2(cos(a), sin(a) * 0.5) * (22.0 + 110.0 * sqrt(e) * (0.7 + 0.3 * sin(float(i) * 5.1)))
+			ci.draw_circle(foot + d + Vector2(0, -26.0 * e), 9.0 + 16.0 * e, Color(Pal.DIRT.lerp(Pal.SMOKE, e), 0.55 * (1.0 - e)))
+
+
+# ---------- the crowd: out to the star and home again ----------
+
+## Everyone in the crowd hurries out to their spot round the star (world.json meteor "crowd").
+func gather_start() -> void:
+	for c in crowd():
+		if not npcs.has(c[0]):
+			continue
+		var s: Dictionary = npcs[c[0]]
+		_npc_send(s, _free_near(Vector2i(int(c[1]), int(c[2]))), false)
+		s.wait = rng.randf_range(0.0, 1.4)
+
+
+## The show is over: everyone walks home (where world.json puts them) and goes back to their day.
+func gather_home() -> void:
+	for c in crowd():
+		if not npcs.has(c[0]):
+			continue
+		var s: Dictionary = npcs[c[0]]
+		_npc_send(s, Vector2i(int(s.npc.x), int(s.npc.y)), true)
+		s.wait = rng.randf_range(0.2, 2.0)
+
+
+func _npc_send(s: Dictionary, goal: Vector2i, home: bool) -> void:
+	s.go = true
+	s.goal = goal
+	s.going_home = home
+	s.route = []
+	s.radius = 0
+	s.stuck = 0.0
+	s.blocked = 0.0
+	var child := float(s.npc.get("pal", {}).get("k", 1.0)) < 0.9
+	s.step = GO_STEP * (0.85 if child else 1.0) * (1.6 if home else 1.0)  # out in a hurry, home at a stroll
+
+
+## Everyone in the crowd is standing at their spot (or was never on the map).
+func crowd_arrived() -> bool:
+	for c in crowd():
+		if npcs.has(c[0]) and npcs[c[0]].get("go", false):
+			return false
+	return true
+
+
+## Anyone still on the way is put at their spot (main.gd, if the crowd takes too long).
+func crowd_snap() -> void:
+	for c in crowd():
+		if npcs.has(c[0]) and npcs[c[0]].get("go", false):
+			var s: Dictionary = npcs[c[0]]
+			_npc_snap(c[0], s, s.goal)
+			_npc_arrive(s)
+
+
+## The crowd all turn toward a tile (the new beast).
+func crowd_face(at: Vector2) -> void:
+	for c in crowd():
+		if npcs.has(c[0]) and not npcs[c[0]].get("go", false):
+			npcs[c[0]].facing = _card(at - Vector2(npcs[c[0]].pos))
+
+
+func _npc_go(id: String, s: Dictionary, delta: float) -> void:
+	if s.wait > 0.0:
+		s.wait -= delta
+		return
+	var goal: Vector2i = s.goal
+	if s.pos == goal:
+		_npc_arrive(s)
+		return
+	if s.route.is_empty():
+		s.route = _go_path(s, false)
+		if s.route.is_empty():
+			s.stuck += 0.5
+			s.wait = 0.5
+			if s.stuck > 6.0:
+				_npc_snap(id, s, goal)
+			return
+	var n: Vector2i = s.route[0]
+	if _npc_can_step(s, n):
+		s.route.pop_front()
+		_npc_step(id, s, n)
+		s.blocked = 0.0
+		return
+	# someone in the way: wait a moment, then find a way round them
+	s.blocked += delta
+	if s.blocked > 0.7:
+		s.blocked = 0.0
+		s.stuck += 0.7
+		if n == goal:  # someone stands on their spot: take the nearest free one
+			s.goal = _free_near(goal)
+		var r := _go_path(s, true)
+		if not r.is_empty():
+			s.route = r
+		if s.stuck > 7.0:
+			_npc_snap(id, s, s.goal)
+
+
+func _npc_arrive(s: Dictionary) -> void:
+	s.go = false
+	s.route = []
+	s.home = s.pos
+	s.step = float(s.npc.get("step", 0.5))
+	s.wait = rng.randf_range(1.0, 3.0)
+	if s.get("going_home", false):
+		s.radius = int(s.npc.get("wander", 0))
+		s.facing = Vector2i(int(s.npc.face[0]), int(s.npc.face[1])) if s.npc.has("face") else Vector2i(0, 1)
+	else:
+		s.radius = 0
+		s.facing = _card(Vector2(meteor_tile() - s.pos))
+
+
+func _npc_snap(id: String, s: Dictionary, goal: Vector2i) -> void:
+	var g := goal
+	if things.has(g) or occupied.has(g) or g in hero_tiles():
+		g = _free_near(goal)
+	things.erase(s.pos)
+	occupied.erase(s.from)
+	s.pos = g
+	s.from = g
+	s.prog = 1.0
+	s.route = []
+	s.stuck = 0.0
+	s.goal = g
+	things[g] = {"kind": "npc", "npc": s.npc}
+
+
+## A tile a villager can walk onto from `a` (on the way out to the star or home), ignoring other
+## people unless `avoid`.
+func _go_ok(a: Vector2i, b: Vector2i, avoid: bool, me: Vector2i) -> bool:
+	if b.x < 0 or b.y < 0 or b.x >= Data.map_w or b.y >= Data.map_h:
+		return false
+	if (Data.tile(b.x, b.y) in BLOCKING and not jetty.has(b)) or decor_solid.has(b) or not level_ok(a, b):
+		return false
+	if things.has(b) and b != me:
+		if things[b].kind != "npc" or avoid:
+			return false
+	if avoid and (occupied.has(b) or b in hero_tiles()):
+		return false
+	return true
+
+
+func _go_path(s: Dictionary, avoid: bool) -> Array:
+	var start: Vector2i = s.pos
+	var goal: Vector2i = s.goal
+	var came := {start: start}
+	var queue: Array[Vector2i] = [start]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		if c == goal:
+			break
+		for dir in DIRS:
+			var n: Vector2i = c + dir
+			if not came.has(n) and _go_ok(c, n, avoid, start):
+				came[n] = c
+				queue.append(n)
+	if not came.has(goal):
+		return []
+	var route := []
+	var c2 := goal
+	while c2 != start:
+		route.push_front(c2)
+		c2 = came[c2]
+	return route
+
+
+## The nearest tile to `p` where nobody and nothing stands.
+func _free_near(p: Vector2i) -> Vector2i:
+	var hero := hero_tiles()
+	for r in range(0, 5):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var q := p + Vector2i(dx, dy)
+				if walkable(q.x, q.y) and not q in hero and Data.tile(q.x, q.y) != D.T.TALL:
+					return q
+	return p
+
+
+# ---------- the hatchlings on the map ----------
+
+## Where on the map (in tiles) a point drawn `px` pixels from a tile's foot is, on flat ground.
+func _px_to_tiles(px: Vector2) -> Vector2:
+	return Vector2((px.x / (TW / 2.0) + px.y / (TH / 2.0)) / 2.0, (px.y / (TH / 2.0) - px.x / (TW / 2.0)) / 2.0)
+
+
+func _egg_spot(sp: String) -> Vector2:
+	for e in EGGS:
+		if e[0] == sp:
+			return Vector2(meteor_tile()) + _px_to_tiles(e[2] + Vector2(0, -4))
+	return Vector2(meteor_tile())
+
+
+## A hatchling on the map: its 3D model seen from the map's angle (beast3d.gd map view), at tile
+## position p, `lift` pixels off the ground. `path`: points it runs or flies to ({p, lift, fade});
+## `jump`: a hop {from, to, h, dur, t}; `stow`: it goes into a binding stone.
+func _spawn_beast(sp: String, at: Vector2, lift: float) -> Dictionary:
+	var b := {"sp": sp, "p": at, "lift": lift, "alpha": 1.0, "path": [], "speed": 4.0, "jump": {},
+		"wait": 0.0, "view": null, "k": 1.0, "stow": -1.0, "out": false, "flee": false, "fly": false, "bob": 0.0, "look": Vector2(1, 1)}
+	var path: String = Data.game.species.get(sp, {}).get("model", "")
+	if path != "" and ResourceLoader.exists(path):
+		var v := Beast3D.new()
+		add_child(v)
+		v.setup(sp, path, false, false, {"map": true})
+		v.face(Vector2(1, 1), true)
+		b.view = v
+	b.layer = _new_layer(props, at.x + at.y + 0.5, _paint_scene_beast.bind(sp), false)
+	scene_beasts[sp] = b
+	return b
+
+
+func _jump(b: Dictionary, to: Vector2, to_lift: float, h: float, dur: float) -> void:
+	b.jump = {"from": b.p, "from_lift": b.lift, "to": to, "to_lift": to_lift, "h": h, "dur": dur, "t": 0.0}
+
+
+## The chosen beast bursts out of its egg and hops down in front of the stone; beast_out after.
+func hatch_out(sp: String) -> void:
+	burst[sp] = 0.0
+	var b := _spawn_beast(sp, _egg_spot(sp), 8.0)
+	b.out = true
+	_jump(b, Vector2(meteor_tile()) + Vector2(0.75, 0.75), 0.0, 26.0, 0.6)
+
+
+## The beast that hatched for the hero (or {}).
+func hero_beast() -> Dictionary:
+	for sp in scene_beasts:
+		if not scene_beasts[sp].flee:
+			return scene_beasts[sp]
+	return {}
+
+
+## Put the hero's hatchling back on the map (a game loaded in the middle of the scene).
+func show_hero_beast(sp: String) -> void:
+	if not scene_beasts.has(sp) and meteor_layer:
+		_spawn_beast(sp, Vector2(meteor_tile()) + Vector2(0.75, 0.75), 0.0)
+
+
+## It goes into a binding stone: it shrinks into a sparkle of gold and is gone.
+func stow_beast() -> void:
+	var b := hero_beast()
+	if not b.is_empty():
+		b.stow = 0.0
+
+
+## The other two eggs rock, burst, and the beasts in them run (or fly) away; eggs_gone after.
+func flee_eggs() -> void:
+	eggs_t = 0.0
+	scene_barks = true
+
+
+func _eggs_burst() -> void:
+	var hatched := String(Game.state.flags.get("hatched", ""))
+	var runs := 0
+	var mt := Vector2(meteor_tile())
+	for e in EGGS:
+		var sp: String = e[0]
+		if sp == hatched or not Data.game.species.has(sp):
+			continue
+		burst[sp] = 0.0
+		var b := _spawn_beast(sp, _egg_spot(sp), 8.0)
+		b.flee = true
+		_jump(b, b.p, 8.0, 18.0, 0.4)  # pops up out of the shell
+		b.wait = 0.9  # and looks round for a moment
+		if Data.game.species[sp].get("type", "") == "Flying":
+			b.fly = true
+			b.speed = 2.4
+			b.path = [{"p": mt + Vector2(0.3, -0.3), "lift": 46.0}, {"p": mt + Vector2(-5.0, -8.0), "lift": 330.0, "fade": true}]
+		elif runs == 0:  # off into the tall grass to the north
+			runs += 1
+			b.speed = 3.3
+			b.path = [{"p": mt + Vector2(1.4, -0.45), "lift": 0.0}, {"p": mt + Vector2(1.5, -2.6), "lift": 0.0}, {"p": mt + Vector2(1.2, -8.0), "lift": 0.0, "fade": true}]
+		else:  # down the road to the west
+			runs += 1
+			b.speed = 3.6
+			b.path = [{"p": mt + Vector2(-0.5, 1.45), "lift": 0.0}, {"p": mt + Vector2(-2.0, 2.0), "lift": 0.0}, {"p": mt + Vector2(-12.0, 2.0), "lift": 0.0, "fade": true}]
+		b.look = Vector2(b.path[0].p) - b.p
+	var cries := ["Hey!", "Whoa!", "Look out!", "Come back!", "They're getting away!"]
+	var who := crowd().duplicate()
+	who.shuffle()
+	for i in mini(4, who.size()):  # a few of the crowd cry out
+		bark(String(who[i][0]), String(cries[i % cries.size()]), 2.2)
+
+
+func _update_beasts(delta: float) -> void:
+	var hero := player_tile_f()
+	var gone := false
+	for sp in scene_beasts.keys():
+		var b: Dictionary = scene_beasts[sp]
+		var moving := false
+		if not b.jump.is_empty():
+			var j: Dictionary = b.jump
+			j.t += delta
+			var u := clampf(j.t / j.dur, 0.0, 1.0)
+			b.p = Vector2(j.from).lerp(j.to, u)
+			b.lift = lerpf(j.from_lift, j.to_lift, u) + sin(u * PI) * j.h
+			if u >= 1.0:
+				b.jump = {}
+				if b.out:
+					b.out = false
+					beast_out.emit()
+		elif b.wait > 0.0:
+			b.wait -= delta
+		elif not b.path.is_empty():
+			var w: Dictionary = b.path[0]
+			var to: Vector2 = w.p
+			var d: Vector2 = to - b.p
+			var dl: float = (w.lift - b.lift) / 32.0  # height counts like distance (32 px a tile)
+			var dist := sqrt(d.length_squared() + dl * dl)
+			var step: float = b.speed * delta
+			if w.get("fade", false):
+				if not b.has("fade_len"):
+					b.fade_len = maxf(dist, 0.01)
+				b.alpha = clampf(dist / b.fade_len, 0.0, 1.0)
+			if dist <= step:
+				b.p = to
+				b.lift = w.lift
+				b.path.pop_front()
+			else:
+				b.p += d / dist * step
+				b.lift += dl * 32.0 / dist * step
+			if d.length() > 0.05:
+				b.look = d
+			moving = true
+		elif b.flee:
+			gone = true
+			_free_beast(sp)
+			continue
+		if b.stow >= 0.0:
+			b.stow += delta
+			b.k = maxf(0.0, 1.0 - b.stow / 0.7)
+			if b.stow > 1.0:
+				_free_beast(sp)
+				continue
+		if b.view:
+			if b.flee or moving:
+				b.view.face(b.look)
+			else:
+				b.view.face(hero - b.p)  # it watches the hero
+			if b.fly:
+				b.view.flap_speed = 28.0
+				b.view.flap_amount = 0.55
+			b.view.animate(t, 0.0, 0.0)
+		b.bob = absf(sin(t * 17.0)) * 3.0 if moving and not b.fly else (absf(sin(t * 3.0)) * 1.2 if b.jump.is_empty() else 0.0)
+		b.layer.position = _depth_pos(b.p.x + b.p.y + 0.5)
+		b.layer.z_index = 9 if b.lift > 40.0 else 0  # flying high: over everything
+		b.layer.queue_redraw()
+	if gone:
+		var left := false
+		for sp in scene_beasts:
+			left = left or scene_beasts[sp].flee
+		if not left:
+			Game.state.flags["eggs_fled"] = true
+			Game.save_soon()
+			scene_barks = false
+			if meteor_layer:
+				meteor_layer.queue_redraw()
+			eggs_gone.emit()
+
+
+func _free_beast(sp: String) -> void:
+	var b: Dictionary = scene_beasts[sp]
+	if is_instance_valid(b.view):
+		b.view.queue_free()
+	if is_instance_valid(b.layer):
+		b.layer.queue_free()
+	scene_beasts.erase(sp)
+
+
+func _paint_scene_beast(ci: CanvasItem, sp: String) -> void:
+	var b: Dictionary = scene_beasts.get(sp, {})
+	if b.is_empty():
+		return
+	ci.draw_set_transform(-ci.position)
+	var foot := iso(b.p.x, b.p.y)
+	var sh: float = b.alpha / (1.0 + b.lift / 30.0)
+	ci.draw_colored_polygon(_ellipse(foot, 9.0 * b.k, 3.6 * b.k), Color(0, 0, 0, 0.3 * sh))
+	var up := foot - Vector2(0, b.lift + float(b.get("bob", 0.0)))
+	if b.view:
+		var k: float = BEAST_PX_PER_M * b.k / b.view.px_per_m()
+		ci.draw_texture_rect(b.view.get_texture(), Rect2(up - b.view.feet_px() * k, Vector2(b.view.size) * k), false, Color(1, 1, 1, b.alpha))
+	else:
+		Art.new(ci).creature(sp, up.x, up.y, 0.4 * b.k, b.look.x - b.look.y < 0.0, t, {"alpha": b.alpha})
+	if b.stow >= 0.0:  # a sparkle of gold as it goes into the stone
+		var e: float = clampf(b.stow / 1.0, 0.0, 1.0)
+		var c := up + Vector2(0, -12)
+		ci.draw_circle(c, 6.0 + 16.0 * e, Color(Pal.GOLD, 0.45 * (1.0 - e)))
+		for i in 8:
+			var a := float(i) / 8.0 * TAU + e * 2.0
+			ci.draw_circle(c + Vector2(cos(a), sin(a)) * (6.0 + 22.0 * e), 1.8, Color(Pal.TEXT_WARM, 1.0 - e))
+
+
+## An egg bursting: a flash and pieces of shell flying out and falling.
+func _paint_egg_burst(ci: CanvasItem, ep: Vector2, sp: String, bt: float) -> void:
+	if bt > 0.9:
+		return
+	var cols: Array = EGG_SHELL.get(sp, [Color.WHITE, Color.WHITE])
+	if bt < 0.35:
+		ci.draw_circle(ep + Vector2(0, -6), 6.0 + 40.0 * bt, Color(1, 0.97, 0.85, 0.9 * (1.0 - bt / 0.35)))
+	for i in 7:
+		var a := -PI * (0.1 + 0.8 * float(i) / 6.0)
+		var v := Vector2(cos(a), sin(a)) * (36.0 + 10.0 * float(i % 3))
+		var q := ep + Vector2(0, -6) + v * bt + Vector2(0, 110.0 * bt * bt)
+		var r := 2.6 + float(i % 2)
+		var rot := bt * 9.0 + float(i)
+		var pts := PackedVector2Array([q + Vector2(cos(rot), sin(rot)) * r, q + Vector2(cos(rot + 2.3), sin(rot + 2.3)) * r, q + Vector2(cos(rot + 4.1), sin(rot + 4.1)) * r * 0.8])
+		ci.draw_colored_polygon(pts, Color(cols[i % 2], 1.0 - bt / 0.9))
 
 
 ## Moves the opening lids on; each opening chest's layer is redrawn until its lid is fully open.

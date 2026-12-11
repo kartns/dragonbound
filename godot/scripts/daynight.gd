@@ -3,9 +3,9 @@ extends Node2D
 ## the sun position"). world.gd makes one in every area, just under the Y-sorted props, and calls
 ## attach() once everything is built.
 ##
-## - The clock: Game.state.time, minutes since midnight, runs while the map shows: a whole day takes
-##   about 16 minutes (DAY_RATE game minutes a second by day, NIGHT_RATE at night, so the night is
-##   shorter). Settings can jump to a time of day.
+## - The clock: Game.state.time, minutes since midnight, runs while the map shows: 15 real minutes
+##   of day and 15 of night (owner's choice; DAY_RATE game minutes a second by day, NIGHT_RATE at
+##   night). Settings can jump to a time of day.
 ## - The light: a CanvasModulate tints the whole map (TINTS: moonlit blue at night, pink at dawn,
 ##   warm after sunrise, white by day, golden, then red at sunset). Rooms stay as they are. The
 ##   interface and battles are on their own canvas layers and are not tinted.
@@ -25,8 +25,8 @@ const Pal := preload("res://scripts/palette.gd")
 const D := preload("res://scripts/data.gd")
 const SHADOW_SHADER := preload("res://shaders/sun_shadow.gdshader")
 
-const DAY_RATE := 1.5  # game minutes a real second by day (06:00 - 20:00 takes about 9 minutes)
-const NIGHT_RATE := 2.5  # at night (20:00 - 06:00, about 4 minutes)
+const DAY_RATE := 840.0 / 900.0  # game minutes a real second by day (06:00 - 20:00 takes 15 minutes)
+const NIGHT_RATE := 600.0 / 900.0  # at night (20:00 - 06:00 takes 15 minutes)
 const SUNRISE := 5.5  # hours: the sun's path
 const SUNSET := 19.5
 const MOONRISE := 20.0

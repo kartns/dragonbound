@@ -728,21 +728,92 @@ func _named(lines: Array) -> Array:
 	return out
 
 
+## The story's first scene: the screen fades in from black on the hero asleep in his bed (Zzz rising),
+## he lies still a moment, then sits up and gets out of bed (the villager model's WakeUp clip, slowed),
+## stepping down beside it, and says his first lines. Without the clip he just stands by the bed.
+const BED_LIFT := 9.0  # px: the hero lies on the mattress, not the floor
+const WAKE_SPEED := 0.7  # the WakeUp clip, slowed: a sleepy, heavy get-up
+const SLEEP_FADE := 2.6  # s: the fade in from black while he sleeps
+const SLEEP_HOLD := 1.6  # s: asleep once the screen is clear, before he stirs
+
+
 func _wake_up() -> void:
 	world.active = false
 	var fr := _fade()
 	fr.modulate.a = 1.0
 	fr.visible = true
+	await get_tree().process_frame  # the hero's 3D view is made on the map's first frame
+	await get_tree().process_frame
+	var bed := _find_bed()
+	var h3 = world.hero3d
+	var lying: bool = bed.x >= 0 and h3 != null and h3.anim != null and h3.anim.has_animation("WakeUp")
+	var foot := Vector2(1, 0)
+	var stand := Vector2.ZERO
+	if lying:
+		foot = world.bed_foot(bed.x, bed.y)
+		world.place_hero(Vector2(bed) + foot * 0.22)  # his head on the pillow, his body on the mattress
+		world.hero_lift = BED_LIFT
+		world.hero_depth_k = 0.6
+		# the clip lies him on his back across the way he will face (facing +x, his head points +y),
+		# so a quarter turn from the bed's foot lays his head on the pillow
+		var lie := Vector2(-foot.y, foot.x)
+		world.look = lie
+		h3.face(lie, true)
+		h3.hold_pose("WakeUp")
+		world.asleep = 1.0
+		stand = _bedside(bed, foot)
 	var tw := create_tween()
 	tw.tween_interval(0.6)
-	tw.tween_property(fr, "modulate:a", 0.0, 1.8)
+	tw.tween_property(fr, "modulate:a", 0.0, SLEEP_FADE)
 	await tw.finished
 	fr.visible = false
+	if lying:
+		await get_tree().create_timer(SLEEP_HOLD).timeout
+		var dur: float = h3.anim.get_animation("WakeUp").length / WAKE_SPEED
+		create_tween().tween_property(world, "asleep", 0.0, 0.5)
+		h3.gesture("WakeUp", WAKE_SPEED)
+		await get_tree().create_timer(dur * 0.5).timeout  # sitting up
+		# swinging his legs out: he turns toward the room and steps down beside the bed
+		var start: Vector2 = world.hero_f
+		world.look = (stand - start).normalized()
+		var tm := create_tween().set_parallel()
+		tm.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tm.tween_method(func(v: Vector2): world.place_hero(v), start, stand, dur * 0.45)
+		tm.tween_property(world, "hero_lift", 0.0, dur * 0.45)
+		tm.tween_property(world, "hero_depth_k", 0.0, dur * 0.45)
+		await tm.finished
+		world.place_hero(stand)
+		Game.state.px = int(stand.x)
+		Game.state.py = int(stand.y)
+		await get_tree().create_timer(dur * 0.1 + 0.4).timeout
 	dlg_after = func():
 		show_message("The doorway out is at the front of the room. Face it and press A.")
 		if not is_instance_valid(overlay):
 			world.active = true
 	open_dialogue({"id": "", "name": Game.hero().name}, _prologue("wake"))
+
+
+## The bed in this room, (-1, -1) if there is none.
+func _find_bed() -> Vector2i:
+	for y in Data.map_h:
+		for x in Data.map_w:
+			if Data.tile(x, y) == Data.T.BED:
+				return Vector2i(x, y)
+	return Vector2i(-1, -1)
+
+
+## The floor tile beside the bed where the hero gets out: free, and closest to the room's spawn.
+func _bedside(bed: Vector2i, foot: Vector2) -> Vector2:
+	var side := Vector2i(roundi(-foot.y), roundi(foot.x))
+	var best := Vector2(Game.state.px, Game.state.py)
+	var best_d := INF
+	var spawn := Vector2(Game.state.px, Game.state.py)
+	for d in [side, -side, Vector2i(roundi(foot.x), roundi(foot.y))]:
+		var c: Vector2i = bed + d
+		if world.walkable(c.x, c.y) and Vector2(c).distance_to(spawn) < best_d:
+			best_d = Vector2(c).distance_to(spawn)
+			best = Vector2(c)
+	return best
 
 
 ## Pip came up to the hero outside: his news, then he stays about there.

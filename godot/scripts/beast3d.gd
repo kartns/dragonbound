@@ -79,6 +79,7 @@ var pace := 1.0  # map view: walk / run clip speed factor (a light push on the s
 var portrait_view := false
 var talking := false  # map view: a conversation is open
 var gesturing := ""  # map view: a one-time clip playing (gesture()); walking ends it
+var held := ""  # map view: a clip held on one frame (hold_pose())
 var down := false  # battle: knocked out (the Death clip stays on its last frame)
 
 
@@ -169,13 +170,29 @@ func setup(species_id: String, path: String, flip: bool, portrait := false, opts
 			play("Battle_Idle")
 
 
-## Map view: play a one-time clip ("Open", "PickUp", "Pray"); idle again when it ends or he walks.
-func gesture(clip: String) -> void:
+## Map view: play a one-time clip ("Open", "PickUp", "Pray", "WakeUp"); idle again when it ends or he walks.
+func gesture(clip: String, speed := 1.0) -> void:
 	if anim == null or not anim.has_animation(clip):
 		return
-	anim.speed_scale = 1.0
-	anim.play(clip, ANIM_BLEND)
+	held = ""
+	anim.speed_scale = speed
+	anim.play(clip, 0.0 if anim.assigned_animation == clip else ANIM_BLEND)
 	gesturing = clip
+
+
+## Map view: hold one frame of a clip (the first of "WakeUp": asleep in bed) until gesture() or
+## release_pose(). `at` is the share of the clip.
+func hold_pose(clip: String, at := 0.0) -> void:
+	if anim == null or not anim.has_animation(clip):
+		return
+	anim.play(clip, 0.0)
+	anim.seek(anim.current_animation_length * at, true)
+	anim.pause()
+	held = clip
+
+
+func release_pose() -> void:
+	held = ""
 
 
 ## Battle: play a one-time clip ("Attack", "Skill", "Hit", "Death"), then back to "Battle_Idle"
@@ -294,7 +311,7 @@ func animate(t: float, phase: float, flash: float) -> void:
 		# both wings lift together: the left one turns the other way round the body's axis
 		var sgn := -1.0 if wings[i].name.ends_with("L") else 1.0
 		wings[i].rotation.z = wing_base[i] + sgn * (0.5 + 0.5 * sin(t * flap_speed + phase)) * flap_amount
-	if anim and map_view:  # the clips do the walking
+	if anim and map_view and held == "":  # the clips do the walking
 		if gesturing != "" and (stride >= 0.3 or anim.current_animation != gesturing):
 			gesturing = ""
 		if gesturing != "":

@@ -82,6 +82,9 @@ var hero_vel := Vector2.ZERO  # stick walking: the hero's velocity, in tiles a s
 var active := false
 var running := false  # the B button is held: steps take RUN_STEP_TIME
 var talking := false  # a conversation is open (main.gd): the hero's model gestures as he talks
+var hero_lift := 0.0  # px the hero is drawn above his tile (lying on his bed as the story starts)
+var hero_depth_k := 0.0  # added to the hero's draw depth (on the bed: drawn after it)
+var asleep := 0.0  # > 0: Zzz rise over the sleeping hero (their strength)
 var tap_walk := true  # tapping a tile walks there (off with the touch pad)
 var pending_face := Vector2i(-1, -1)  # after a tap on a thing: turn to face it on arrival
 var things := {}  # Vector2i -> {kind: npc / chest / gem / find / shrine, ...}; see refresh_things()
@@ -369,7 +372,7 @@ func player_tile_f() -> Vector2:
 
 func player_screen_pos() -> Vector2:
 	var p := player_tile_f()
-	return iso(p.x, p.y)
+	return iso(p.x, p.y) - Vector2(0, hero_lift)
 
 
 func walkable(x: int, y: int) -> bool:
@@ -918,7 +921,7 @@ func _process(delta: float) -> void:
 		if Game.state.has("hero"):
 			_update_npcs(delta)
 		var pf := player_tile_f()
-		hero_layer.position = _depth_pos(pf.x + pf.y + 0.5)
+		hero_layer.position = _depth_pos(pf.x + pf.y + 0.5 + hero_depth_k)
 		_update_hero3d(delta)
 		_update_see_through(pf)
 		_update_chest_anim(delta)
@@ -3103,6 +3106,25 @@ func _room_props(tl: int) -> Array:
 
 
 ## One of the baked turns of `base` ("kaykit/room/chair" -> "kaykit/room/chair@90"), picked per tile.
+## The way a bed at (x, y) runs from its pillow to its foot (the story's opening lays the hero in it).
+## The KayKit bed's pillow is at -x at turn 0 (BED_FOOT); its turn is _turn_of's.
+const BED_FOOT := {0: Vector2(1, 0), 90: Vector2(0, -1), 180: Vector2(-1, 0), 270: Vector2(0, 1)}
+func bed_foot(x: int, y: int) -> Vector2:
+	var name := _turn_of("kaykit/room/bed_frame", x, y)
+	return BED_FOOT.get(int(name.get_slice("@", 1)), Vector2(1, 0)) if name != "" else Vector2(1, 0)
+
+
+## Puts the hero at a spot in tiles (anywhere while a scene moves him; a whole tile to end on).
+func place_hero(p: Vector2) -> void:
+	hero_f = p
+	step_from = p
+	prog = 1.0
+	px = roundi(p.x)
+	py = roundi(p.y)
+	from = Vector2i(px, py)
+	to = from
+
+
 func _turn_of(base: String, x: int, y: int) -> String:
 	var turns: Array = []
 	for d in [0, 90, 180, 270]:
@@ -4667,6 +4689,22 @@ func _update_hero3d(delta: float) -> void:
 	hero3d.animate(t, 0.0, 0.0)
 
 
+## Zzz drifting up from the sleeping hero's head (the story's opening): three letters, each rising,
+## swaying, growing and fading in turn.
+func _paint_zzz(ci: CanvasItem, pp: Vector2) -> void:
+	var font := ThemeDB.fallback_font
+	for i in 3:
+		var f := fposmod(t * 0.45 + i / 3.0, 1.0)
+		var at := pp + Vector2(-14.0 + 10.0 * f + sin(f * TAU + i) * 3.0, -10.0 - 30.0 * f)
+		var size := int(9 + 8 * f)
+		var col := Pal.TEXT
+		col.a = asleep * minf(1.0, sin(f * PI) * 1.6)
+		var out := Pal.SHADE
+		out.a = col.a * 0.8
+		ci.draw_string_outline(font, at, "z", HORIZONTAL_ALIGNMENT_LEFT, -1, size, 2, out)
+		ci.draw_string(font, at, "z", HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+
+
 ## The hero's picture on the map as [texture, Rect2, foot y] (for his shadow), [] if he is drawn in code.
 func hero_picture() -> Array:
 	if not hero3d or not Game.state.has("hero"):
@@ -4683,8 +4721,11 @@ func _paint_hero(ci: CanvasItem) -> void:
 	var pp := player_screen_pos()
 	if hero3d:
 		var a := Art.new(ci)
-		a.ell(pp.x, pp.y, 10, 4, Color(0, 0, 0, 0.3))
+		if hero_lift < 1.0:
+			a.ell(pp.x, pp.y, 10, 4, Color(0, 0, 0, 0.3))
 		var k := HERO_PX_PER_M / hero3d.px_per_m()
 		ci.draw_texture_rect(hero3d.get_texture(), Rect2(pp - hero3d.feet_px() * k, Vector2(hero3d.size) * k), false)
+		if asleep > 0.0:
+			_paint_zzz(ci, pp)
 		return
 	Art.new(ci).person(pp.x, pp.y, t, Rules.hero_palette(Game.hero()), look.x + look.y > 0, prog < 1.0 or free_moving)

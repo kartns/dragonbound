@@ -82,7 +82,10 @@ BATTLE_CLIPS = {
 }
 SHARED_BATTLE = [("Hit", "Hit_Chest", {}), ("Death", "Death01", {}),
                  ("Dodge", "kk:Dodge_Backward", {"move": 0.3})]  # a hop back when the foe misses him
-CLIPS = MAP_CLIPS + BATTLE_CLIPS.get(HERO, []) + SHARED_BATTLE
+# The story, per hero: the villager wakes up in his bed (lying on his back, he sits up and stands;
+# the game holds its first frame while he sleeps)
+STORY_CLIPS = {"villager": [("WakeUp", "LayToIdle", {})]}
+CLIPS = MAP_CLIPS + BATTLE_CLIPS.get(HERO, []) + SHARED_BATTLE + STORY_CLIPS.get(HERO, [])
 
 # Joints in metres (Blender: the hero faces -Y, +X is his left). Shared by the three heroes (the
 # same young man); ARMS per hero, because each holds his arms differently.

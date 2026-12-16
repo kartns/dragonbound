@@ -291,17 +291,21 @@ def skin(rig, meshes):
 # Arm bones kept close to the pose the hero was modelled in (share of the clip's turn kept), per hero:
 # the Mage's long staff would swing like a pendulum with a walking arm.
 HOLD = {"mage": {"upperarm_l": 0.3, "lowerarm_l": 0.3, "hand_l": 0.2}}
+# ... looser on the map, so the staff arm walks with him (owner, 2026-12-16: "the arms are not moving
+# like the animation")
+HOLD_MAP = {"mage": {"upperarm_l": 0.6, "lowerarm_l": 0.5, "hand_l": 0.3}}
 MIRROR = Matrix.Diagonal((-1.0, 1.0, 1.0))  # left <-> right
-# The free arm held a little away from the body on the map (degrees, per hero and arm): the clips' arms
+# The free arm held a little away from the body on the map (degrees, per hero and arm; the Mage's book
+# arm too, which hung hidden inside his coat): the clips' arms
 # hang close to a slim body, and on the chibi hero's thick tunic the Warrior's off hand swung hidden
 # inside it (owner: "the off hand miss movement"). The whole arm is turned out round the body's
 # front-back axis, so its swing shows beside the tunic.
-SPREAD = {"warrior": {"l": 20.0}, "villager": {"l": 20.0, "r": 20.0}}  # the villager holds nothing
+SPREAD = {"warrior": {"l": 20.0}, "villager": {"l": 20.0, "r": 20.0}, "mage": {"r": 20.0}}  # the villager holds nothing
 # ... and its swing made wider while walking and running (how many times the clip's forward-back swing
 # of the upper arm, about the arm's middle position SWING_MID radians behind straight down): on the
 # short chibi arm with its bent elbow the clip's swing kept the hand by the belly, while the sword
 # made the other arm's swing look big.
-SWING = {"warrior": {"l": 1.0}, "villager": {"l": 1.0, "r": 1.0}}  # per arm: a share of the clip's own factor (SWING_CLIPS)
+SWING = {"warrior": {"l": 1.0}, "villager": {"l": 1.0, "r": 1.0}, "mage": {"r": 1.0}}  # per arm: a share of the clip's own factor (SWING_CLIPS)
 SWING_MID = 0.15
 SWING_CLIPS = {"Walk_Loop": 1.9}  # the jog swings its arms far back already (more would lift them up behind)
 SWING_MAX = 0.55  # radians at most added
@@ -449,7 +453,9 @@ def retarget(rig, srcs, acts):
         swing = {**swing, "k": k} if swing and k else None
         parts = [acts[p] for p in clip.split("+")]
         calm = CALM_HEAD if parts[0][0]["calm"] else {}
-        holds = {**(HOLD.get(HERO, {}) if holding else {}), **damp.get("hold", {})}
+        on_map = (game_name, clip, damp) in MAP_CLIPS
+        hold = (HOLD_MAP if on_map else HOLD).get(HERO, HOLD.get(HERO, {}))
+        holds = {**(hold if holding else {}), **damp.get("hold", {})}
         damp = {**calm, **{b: v for b, v in damp.items() if b not in ("mirror", "free", "hold")}}  # "move": share of the hips' travel kept
         act = bpy.data.actions.new(game_name)
         act.use_fake_user = True

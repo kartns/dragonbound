@@ -51,8 +51,8 @@ CALM_TORSO = {"pelvis": 0.2, "spine_01": 0.25, "spine_02": 0.25, "spine_03": 0.2
 CALM_HEAD = {"neck_01": 0.4, "Head": 0.4}  # every clip: the big chibi head would look at its feet
 MAP_CLIPS = [  # the map (every hero); "+" chains library clips one after another
     ("Idle_Loop", "Idle_Loop", {}),
-    ("Walk_Loop", "Walk_Loop", {}),
-    ("Run_Loop", "Jog_Fwd_Loop", CALM_TORSO),
+    ("Walk_Loop", "Walk_Formal_Loop", {}),  # owner, 2026-12-16: try the formal walk (was Walk_Loop)
+    ("Run_Loop", "Sprint_Loop", CALM_TORSO),  # owner, 2026-12-16: try the sprint (was Jog_Fwd_Loop)
     ("Talk_Loop", "Idle_Talking_Loop", {}),  # while a conversation is open
     ("Open", "Chest_Open", {}),  # opening a chest
     ("PickUp", "PickUp_Table", {}),  # picking up a gem or a material

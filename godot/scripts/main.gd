@@ -72,6 +72,7 @@ func _ready() -> void:
 	world.say.connect(func(who: String, lines: Array): open_dialogue({"name": who, "id": ""}, lines))
 	world.travel.connect(_travel)
 	world.ambushed.connect(_on_ambush)
+	world.gate_stop.connect(_on_gate_stop)
 	world.meteor_touch.connect(_on_meteor)
 	camera.position = world.player_screen_pos()
 	camera.reset_smoothing()
@@ -859,7 +860,54 @@ func _blessing_page(elder: Dictionary) -> void:
 	page.foot.add_child(go)
 
 
+## The blessing (owner: "animation when you take the blessing and the hero wears his uniform"): he
+## kneels, a column of golden light comes down on him with sparks spiralling up (world.gd
+## _paint_blessing), the screen flashes white and under the flash he is blessed: the class changes,
+## and with it the 3D model, so he rises in his new gear and raises his weapon as the light lifts.
+const BLESS_SPARK := {"warrior": Pal.EMBER, "mage": Pal.MANA_SOFT, "healer": Pal.GOOD}
+
+
 func _bless(cls: String, elder: Dictionary) -> void:
+	close_overlay(false)
+	world.active = false
+	world.bless_col = BLESS_SPARK.get(cls, Pal.GOLD)
+	if world.hero3d:
+		world.hero3d.gesture("Pray", 0.8)
+	world.bless_t = 0.0
+	var tw := create_tween()
+	tw.tween_property(world, "bless_t", world.BLESS_FLASH, world.BLESS_FLASH)
+	await tw.finished
+	var fr := _fade()
+	fr.color = Color(1.0, 0.97, 0.86)
+	fr.modulate.a = 0.0
+	fr.visible = true
+	var fl := create_tween()
+	fl.tween_property(fr, "modulate:a", 0.92, 0.12)
+	await fl.finished
+	_blessed(cls, elder)
+	await get_tree().process_frame  # the new model is made and drawn under the flash
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if world.hero3d:
+		var h3 = world.hero3d
+		h3.gesture("Cheer" if h3.anim and h3.anim.has_animation("Cheer") else "Skill")
+	var out := create_tween().set_parallel()
+	out.tween_property(fr, "modulate:a", 0.0, 0.7)
+	out.tween_property(world, "bless_t", world.BLESS_END, world.BLESS_END - world.BLESS_FLASH)
+	await out.finished
+	fr.visible = false
+	fr.color = Pal.SHADE
+	world.bless_t = -1.0
+	await get_tree().create_timer(0.3).timeout
+	var lines: Array = _named(Data.game.prologue.blessed.get(cls, []))
+	lines.append_array(_prologue("rise"))
+	dlg_after = func():
+		show_message("You received the %s's blessing! Binding stones: %d." % [Data.game.classes[cls].n, int(Game.state.stones)])
+		_star_falls(elder)
+	open_dialogue(elder, lines)
+
+
+func _blessed(cls: String, elder: Dictionary) -> void:
 	Game.bless(cls)
 	# everyone in town knows him: nobody greets him as a stranger afterwards
 	for id in Data.game.get("dialogue", {}):
@@ -867,14 +915,47 @@ func _bless(cls: String, elder: Dictionary) -> void:
 			Game.state.flags["met_" + String(id)] = true
 	Game.state.flags["met_" + String(elder.id)] = true
 	Game.save_game()
-	close_overlay(false)
 	refresh_hud()
-	var lines: Array = _named(Data.game.prologue.blessed.get(cls, []))
-	lines.append_array(_prologue("rise"))
+
+
+## Before his blessing the hero tries to leave town (world.gd gate_barred): the nearest castle guard
+## calls out, runs up to him, sends him back to the Elder, and walks back to his post.
+const GATE_GUARDS := ["guard1", "guard2"]
+
+
+func _on_gate_stop(gate: Vector2i) -> void:
+	if is_instance_valid(overlay) or is_instance_valid(battle) or dialogue_open():
+		return
+	world.active = false
+	var hero := Vector2(world.px, world.py)
+	var id := ""
+	for g in GATE_GUARDS:
+		if world.npcs.has(g) and (id == "" or Vector2(world.npcs[g].pos).distance_to(hero) < Vector2(world.npcs[id].pos).distance_to(hero)):
+			id = g
+	var lines := _prologue("gate_stop")
+	if id == "" or not world.fetch(id):
+		dlg_after = func(): world.active = true
+		open_dialogue({"id": "", "name": "A voice behind you"}, lines)
+		return
+	var halt: String = _named([Data.game.prologue.get("gate_halt", "Halt!")])[0]
+	world.bark(id, halt, 2.0)
+	show_message("\"%s\" A castle guard comes running." % halt)
+	# he turns round toward the voice
+	var d: Vector2 = Vector2(world.npcs[id].pos) - hero
+	world.look = d.normalized()
+	var waited := 0.0
+	while not world.arrived(id) and waited < 8.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	world.fetch_snap(id)
+	d = Vector2(world.npcs[id].pos) - hero
+	world.look = d.normalized()
+	world.facing = world._card(d)
 	dlg_after = func():
-		show_message("You received the %s's blessing! Binding stones: %d." % [Data.game.classes[cls].n, int(Game.state.stones)])
-		_star_falls(elder)
-	open_dialogue(elder, lines)
+		world.send_home(id)
+		if not is_instance_valid(overlay) and not is_instance_valid(battle):
+			world.active = true
+	open_dialogue(world.npcs[id].npc, lines)
 
 
 ## Right after the blessing (owner): the ground shakes, a star falls beyond the west gate, and the

@@ -1838,6 +1838,12 @@
   ],
   "stowed": [
    "({beast} curls up inside one of your binding stones, warm in your pocket. It will come out whenever you need it.)"
+  ],
+  "gate_halt": "Halt! {name}, wait!",
+  "gate_stop": [
+   "Hold on there, {name}! Where do you think you're going?",
+   "Not today. Elder Maren is waiting for you by the shrine, the whole town knows it's your Blessing day.",
+   "And without a beast of your own, the wild ones out there would eat you alive. The shrine is in the west corner of town, by the wall."
   ]
  }
 }

@@ -16,6 +16,7 @@ signal say(who: String, lines: Array)  # show these lines in the dialogue box (d
 signal travel(area: String, spawn: Vector2i, face: Vector2i)
 signal meteor_touch  # the action button was pressed facing the fallen star (main.gd runs the scene)
 signal meteor_cracked  # the fallen star has split open and the eggs are showing
+signal gate_stop(gate: Vector2i)  # before his blessing the hero tried to leave town (main.gd: a guard stops him)
 signal ambushed(npc: Dictionary)  # a trainer saw the hero, walked up and wants to fight now  # go through a door; main.gd fades and calls enter_area()
 
 const D := preload("res://scripts/data.gd")
@@ -343,9 +344,23 @@ func barred(b: Vector2i) -> bool:
 	return Data.area == D.OUTDOOR and Data.tile(b.x, b.y) == D.T.TALL and not Data.in_town(b.x, b.y)
 
 
+## Before his blessing the hero may not leave town: the town's gates are shut to him (from inside).
+func gate_barred(a: Vector2i, b: Vector2i) -> bool:
+	return Data.area == D.OUTDOOR and Game.state.get("flags", {}).has("prologue") \
+		and Data.in_town(a.x, a.y) and not is_gate(a.x, a.y) and is_gate(b.x, b.y)
+
+
+var gate_note_t := -99.0
+
+
 ## can_step for the hero himself; `note` says why when the tall grass stops him.
 func hero_can_step(a: Vector2i, b: Vector2i, note := true) -> bool:
 	if not can_step(a, b):
+		return false
+	if gate_barred(a, b):
+		if note and active and t - gate_note_t > 4.0:
+			gate_note_t = t
+			gate_stop.emit(b)
 		return false
 	if barred(b):
 		if note and t - grass_note_t > 5.0:
@@ -1229,6 +1244,57 @@ func settle(id: String) -> void:
 		npcs[id].home = npcs[id].pos
 		npcs[id].wait = 2.0
 		npcs[id].step = float(npcs[id].npc.get("step", 0.5))
+
+
+## A villager hurries over to stand beside the hero (the guard who stops him at the gate before his
+## blessing); main.gd waits until `arrived(id)`. The tile beside him nearest them, not the gate.
+func fetch(id: String) -> bool:
+	if not npcs.has(id):
+		return false
+	var s: Dictionary = npcs[id]
+	var hero := Vector2i(px, py)
+	var best := Vector2i(-1, -1)
+	var best_d := INF
+	for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		var q: Vector2i = hero + d
+		if not walkable(q.x, q.y) or is_gate(q.x, q.y) or not Data.in_town(q.x, q.y) or q in hero_tiles():
+			continue
+		var dd := Vector2(q).distance_to(Vector2(s.pos)) + (0.0 if d.x == 0 or d.y == 0 else 1.5)
+		if q == s.pos:
+			dd = -1.0
+		if dd < best_d:
+			best_d = dd
+			best = q
+	if best.x < 0:
+		return false
+	_npc_send(s, best, false)
+	s.step = FETCH_STEP
+	s.wait = 0.0
+	s.fetch = true
+	return true
+
+
+const FETCH_STEP := 0.17  # s a tile: a guard running up
+
+
+func arrived(id: String) -> bool:
+	return not npcs.has(id) or not npcs[id].get("go", false)
+
+
+## A fetched villager who is still on the way is put beside the hero (if the walk takes too long).
+func fetch_snap(id: String) -> void:
+	if npcs.has(id) and npcs[id].get("go", false):
+		var s: Dictionary = npcs[id]
+		_npc_snap(id, s, s.goal)
+		_npc_arrive(s)
+
+
+## They walk back to where world.json puts them.
+func send_home(id: String) -> void:
+	if npcs.has(id):
+		var s: Dictionary = npcs[id]
+		_npc_send(s, Vector2i(int(s.npc.x), int(s.npc.y)), true)
+		s.step = GO_STEP * 1.3
 
 
 ## After a duel the trainer walks back to where they stand (snaps there, out of sight).
@@ -4289,7 +4355,11 @@ func _npc_arrive(s: Dictionary) -> void:
 	s.home = s.pos
 	s.step = float(s.npc.get("step", 0.5))
 	s.wait = rng.randf_range(1.0, 3.0)
-	if s.get("going_home", false):
+	if s.get("fetch", false):  # came to the hero: face him
+		s.fetch = false
+		s.radius = 0
+		s.facing = _card(Vector2(Vector2i(px, py) - s.pos))
+	elif s.get("going_home", false):
 		s.radius = int(s.npc.get("wander", 0))
 		s.facing = Vector2i(int(s.npc.face[0]), int(s.npc.face[1])) if s.npc.has("face") else Vector2i(0, 1)
 	else:
@@ -4705,6 +4775,78 @@ func _paint_zzz(ci: CanvasItem, pp: Vector2) -> void:
 		ci.draw_string(font, at, "z", HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 
+# ---------- the blessing (the story's opening) ----------
+# Elder Maren blesses him: he kneels, a column of golden light comes down on him with sparks spiralling
+# up round him, a flash (main.gd: the screen goes white and the class, and so the model, changes under
+# it), then the light lifts and the sparks burst outward in the colour of his blessing.
+# main.gd tweens bless_t from 0 to BLESS_END; -1 is off.
+const BLESS_FLASH := 2.6  # s: the flash, when he is blessed
+const BLESS_END := 4.4
+const BLESS_SPARKS := 16
+var bless_t := -1.0
+var bless_col := Pal.GOLD  # the sparks' colour: the blessing's own (main.gd)
+
+
+func _paint_blessing(ci: CanvasItem, pp: Vector2, front: bool) -> void:
+	var bt := bless_t
+	var rise := clampf(bt / BLESS_FLASH, 0.0, 1.0)  # the light grows until the flash
+	var after := clampf((bt - BLESS_FLASH) / (BLESS_END - BLESS_FLASH), 0.0, 1.0)  # then lifts
+	var power := rise * rise * (1.0 - after)
+	var glow := Pal.GOLD.lerp(Pal.TEXT, 0.35)
+	if not front:
+		# a ring of light on the ground, and the column coming down from the sky
+		var col := glow
+		col.a = 0.7 * power
+		var top := pp.y - 300.0 * clampf(bt / 0.7, 0.0, 1.0)  # it comes down first
+		for layer in 2:
+			var w := (16.0 + 8.0 * sin(t * 9.0) * 0.3) * (1.6 if layer == 0 else 0.7) * (0.6 + 0.4 * rise) * (1.0 + after * 0.8)
+			var c_bot := col
+			c_bot.a = col.a * (0.5 if layer == 0 else 0.9)
+			var c_top := c_bot
+			c_top.a = 0.0
+			ci.draw_polygon(PackedVector2Array([Vector2(pp.x - w, top), Vector2(pp.x + w, top), Vector2(pp.x + w, pp.y), Vector2(pp.x - w, pp.y)]),
+				PackedColorArray([c_top, c_top, c_bot, c_bot]))
+		ci.draw_set_transform(pp - ci.position, 0.0, Vector2(1.0, 0.5))
+		for i in 3:
+			var r := 18.0 + i * 7.0 + 4.0 * sin(t * 4.0 + i) + after * 30.0
+			var rc := glow
+			rc.a = power * (0.7 - i * 0.2)
+			ci.draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, rc, 2.0 - i * 0.5, true)
+		ci.draw_circle(Vector2.ZERO, 16.0, Color(glow, 0.25 * power))
+		ci.draw_set_transform(-ci.position)
+	# sparks: spiralling up round him until the flash, then bursting outward and fading
+	for i in BLESS_SPARKS:
+		var a0 := float(i) / BLESS_SPARKS * TAU
+		var p: Vector2
+		var alpha := 0.0
+		if bt < BLESS_FLASH:
+			var h := fposmod(bt * 34.0 + i * 13.0, 72.0)
+			var a := a0 + bt * 3.2
+			var r := 22.0 * (1.0 - h / 100.0)
+			if (sin(a) > 0.0) != front:
+				continue
+			p = pp + Vector2(cos(a) * r, sin(a) * r * 0.5 - h)
+			alpha = rise * sin(h / 72.0 * PI)
+		else:
+			if front == (i % 2 == 1):
+				continue
+			var e := bt - BLESS_FLASH
+			var a := a0 + 0.3
+			var r := 14.0 + e * 70.0 / (1.0 + e)
+			p = pp + Vector2(cos(a) * r, sin(a) * r * 0.5 - 30.0 - 18.0 * sin(i * 1.7) + e * 12.0)
+			alpha = 1.0 - after
+		var sc := bless_col.lerp(Pal.TEXT, 0.4) if i % 3 == 0 else bless_col
+		_sparkle(ci, p, 3.0 + 1.5 * sin(t * 12.0 + i), Color(sc, alpha))
+
+
+## A little four-pointed star.
+func _sparkle(ci: CanvasItem, p: Vector2, s: float, col: Color) -> void:
+	if col.a <= 0.01:
+		return
+	ci.draw_polygon(PackedVector2Array([p + Vector2(0, -s * 1.6), p + Vector2(s * 0.35, 0), p + Vector2(0, s * 1.6), p + Vector2(-s * 0.35, 0)]), PackedColorArray([col]))
+	ci.draw_polygon(PackedVector2Array([p + Vector2(-s * 1.6, 0), p + Vector2(0, s * 0.35), p + Vector2(s * 1.6, 0), p + Vector2(0, -s * 0.35)]), PackedColorArray([col]))
+
+
 ## The hero's picture on the map as [texture, Rect2, foot y] (for his shadow), [] if he is drawn in code.
 func hero_picture() -> Array:
 	if not hero3d or not Game.state.has("hero"):
@@ -4724,7 +4866,11 @@ func _paint_hero(ci: CanvasItem) -> void:
 		if hero_lift < 1.0:
 			a.ell(pp.x, pp.y, 10, 4, Color(0, 0, 0, 0.3))
 		var k := HERO_PX_PER_M / hero3d.px_per_m()
+		if bless_t >= 0.0:
+			_paint_blessing(ci, pp, false)
 		ci.draw_texture_rect(hero3d.get_texture(), Rect2(pp - hero3d.feet_px() * k, Vector2(hero3d.size) * k), false)
+		if bless_t >= 0.0:
+			_paint_blessing(ci, pp, true)
 		if asleep > 0.0:
 			_paint_zzz(ci, pp)
 		return

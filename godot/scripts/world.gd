@@ -3173,11 +3173,21 @@ func _room_props(tl: int) -> Array:
 
 ## One of the baked turns of `base` ("kaykit/room/chair" -> "kaykit/room/chair@90"), picked per tile.
 ## The way a bed at (x, y) runs from its pillow to its foot (the story's opening lays the hero in it).
-## The KayKit bed's pillow is at -x at turn 0 (BED_FOOT); its turn is _turn_of's.
-const BED_FOOT := {0: Vector2(1, 0), 90: Vector2(0, -1), 180: Vector2(-1, 0), 270: Vector2(0, 1)}
+## Measured on the baked pictures: at turn 0 the KayKit bed's pillow is at -y (up-right on screen), at
+## turn 90 at -x (up-left); its turn is _turn_of's (only 0 and 90 are baked).
+const BED_FOOT := {0: Vector2(0, 1), 90: Vector2(1, 0), 180: Vector2(0, -1), 270: Vector2(-1, 0)}
 func bed_foot(x: int, y: int) -> Vector2:
 	var name := _turn_of("kaykit/room/bed_frame", x, y)
 	return BED_FOOT.get(int(name.get_slice("@", 1)), Vector2(1, 0)) if name != "" else Vector2(1, 0)
+
+
+## The middle of the bed's mattress, in tiles from the tile's middle: the KayKit bed's mattress and
+## pillow lie toward the back of its frame, behind a wide front rail. Measured in the hero's house
+## (turn 90: 0.2 tile toward -y, judged on screenshots); turn 0 is its mirror image.
+const BED_MID := {0: Vector2(-0.2, 0), 90: Vector2(0, -0.2)}
+func bed_mid(x: int, y: int) -> Vector2:
+	var name := _turn_of("kaykit/room/bed_frame", x, y)
+	return BED_MID.get(int(name.get_slice("@", 1)), Vector2.ZERO) if name != "" else Vector2.ZERO
 
 
 ## Puts the hero at a spot in tiles (anywhere while a scene moves him; a whole tile to end on).

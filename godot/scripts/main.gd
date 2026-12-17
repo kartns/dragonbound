@@ -730,9 +730,21 @@ func _named(lines: Array) -> Array:
 
 
 ## The story's first scene: the screen fades in from black on the hero asleep in his bed (Zzz rising),
-## he lies still a moment, then sits up and gets out of bed (the villager model's WakeUp clip, slowed),
-## stepping down beside it, and says his first lines. Without the clip he just stands by the bed.
-const BED_LIFT := 9.0  # px: the hero lies on the mattress, not the floor
+## he lies still a moment, then gets out of bed (the villager model's WakeUp clip, slowed) and says his
+## first lines. Without the clip he just stands by the bed.
+## The clip is a get-up from the floor: lying on his back along the way he faces (head behind his
+## origin), he sits up (to WAKE_SIT of the clip), draws his feet in under him into a crouch, the hips a
+## hand's width over the feet (to WAKE_EDGE), then stands. On the bed that crouch is him sitting on the
+## bed's edge with his feet on the floor: while his feet come in, he turns toward the free side of the
+## bed round his hips, which stay on the mattress, and sinks from the bed's height to the floor's as his
+## hips rise in the clip, so his seat stays on the bed. He stands up from the edge, then steps away.
+const BED_LIFT := 7.0  # px: the top of the KayKit bed's mattress over the floor (measured on its picture)
+const BED_HEAD := 0.06  # tiles from the bed's middle toward its foot: his head lies on the pillow
+const BED_EDGE := 0.24  # tiles from the bed's middle to its long edge, where he sits to get up
+const BED_END := 0.4  # tiles from the bed's middle to its foot (if only the foot end is free)
+const HIP_BACK := 0.08  # tiles his hips lie behind his origin in the clip (pelvis z -0.09 to -0.07 m)
+const WAKE_SIT := 0.3  # share of the clip: sat up, the legs still out along the bed
+const WAKE_EDGE := 0.5  # share of the clip: in the crouch, the feet under him: sitting on the bed's edge
 const WAKE_SPEED := 0.7  # the WakeUp clip, slowed: a sleepy, heavy get-up
 const SLEEP_FADE := 2.6  # s: the fade in from black while he sleeps
 const SLEEP_HOLD := 1.6  # s: asleep once the screen is clear, before he stirs
@@ -750,16 +762,17 @@ func _wake_up() -> void:
 	var lying: bool = bed.x >= 0 and h3 != null and h3.anim != null and h3.anim.has_animation("WakeUp")
 	var foot := Vector2(1, 0)
 	var stand := Vector2.ZERO
+	var mattress := Vector2.ZERO  # the middle of the bed's mattress (tiles)
 	if lying:
 		foot = world.bed_foot(bed.x, bed.y)
-		world.place_hero(Vector2(bed) + foot * 0.22)  # his head on the pillow, his body on the mattress
+		mattress = Vector2(bed) + world.bed_mid(bed.x, bed.y)
+		# the clip lies him on his back along the way he faces, his head behind him: facing the bed's
+		# foot lays his head on the pillow and his body along the mattress
+		world.place_hero(mattress + foot * BED_HEAD)
 		world.hero_lift = BED_LIFT
 		world.hero_depth_k = 0.6
-		# the clip lies him on his back across the way he will face (facing +x, his head points +y),
-		# so a quarter turn from the bed's foot lays his head on the pillow
-		var lie := Vector2(-foot.y, foot.x)
-		world.look = lie
-		h3.face(lie, true)
+		world.look = foot
+		h3.face(foot, true)
 		h3.hold_pose("WakeUp")
 		world.asleep = 1.0
 		stand = _bedside(bed, foot)
@@ -770,23 +783,38 @@ func _wake_up() -> void:
 	fr.visible = false
 	if lying:
 		await get_tree().create_timer(SLEEP_HOLD).timeout
-		var dur: float = h3.anim.get_animation("WakeUp").length / WAKE_SPEED
 		create_tween().tween_property(world, "asleep", 0.0, 0.5)
 		h3.gesture("WakeUp", WAKE_SPEED)
-		await get_tree().create_timer(dur * 0.5).timeout  # sitting up
-		# swinging his legs out: he turns toward the room and steps down beside the bed
-		var start: Vector2 = world.hero_f
-		world.look = (stand - start).normalized()
-		var tm := create_tween().set_parallel()
-		tm.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		tm.tween_method(func(v: Vector2): world.place_hero(v), start, stand, dur * 0.45)
-		tm.tween_property(world, "hero_lift", 0.0, dur * 0.45)
-		tm.tween_property(world, "hero_depth_k", 0.0, dur * 0.45)
-		await tm.finished
-		world.place_hero(stand)
+		# the way out of bed: toward the free floor tile beside it (its long side, if one is free)
+		var out := (stand - Vector2(bed)).normalized()
+		var hips_lie: Vector2 = mattress + foot * (BED_HEAD - HIP_BACK)
+		var reach := BED_EDGE if absf(out.dot(foot)) < 0.5 else BED_END
+		var hips_edge: Vector2 = Vector2(bed) + foot * (BED_HEAD - HIP_BACK) + out * reach
+		var turn_to := foot.angle_to(out)
+		# follow the clip as it plays: each frame, where it is decides where his hips and feet are
+		while h3.anim.current_animation == "WakeUp":
+			var f: float = h3.anim.current_animation_position / h3.anim.current_animation_length
+			var k := smoothstep(WAKE_SIT, WAKE_EDGE, f)  # 0 sitting up on the bed .. 1 on its edge
+			var dir := foot.rotated(turn_to * k)
+			world.look = dir
+			h3.face(dir, true)
+			# turning round his hips, which slide to the edge; his origin (his feet) is in front of them
+			world.place_hero(hips_lie.lerp(hips_edge, k) + dir * HIP_BACK)
+			world.hero_lift = BED_LIFT * (1.0 - k)  # his feet come down to the floor
+			world.hero_depth_k = 0.6 * (1.0 - k)
+			await get_tree().process_frame
+		# standing at the bed's edge: one step away from it, onto the floor tile beside it
+		world.hero_lift = 0.0
+		world.hero_depth_k = 0.0
+		world.look = out
+		world._try_step(Vector2i(stand))
+		while world.prog < 1.0:
+			await get_tree().process_frame
+		if world.hero_f != stand:  # the step was refused: stand beside the bed anyway
+			world.place_hero(stand)
 		Game.state.px = int(stand.x)
 		Game.state.py = int(stand.y)
-		await get_tree().create_timer(dur * 0.1 + 0.4).timeout
+		await get_tree().create_timer(0.4).timeout
 	dlg_after = func():
 		show_message("The doorway out is at the front of the room. Face it and press A.")
 		if not is_instance_valid(overlay):
